@@ -15,11 +15,22 @@ export function AboutPreview() {
             Discover our story &rarr;
           </Link>
         </div>
-        <div className="flex-1 relative aspect-square md:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800">
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-transparent mix-blend-overlay" />
-          <div className="w-full h-full bg-zinc-800/60 flex flex-col items-center justify-center text-zinc-400 p-8 text-center">
-            <span className="text-3xl font-extrabold tracking-widest text-indigo-400 mb-2">ICT MUMBAI</span>
-            <span className="text-xs uppercase tracking-widest text-zinc-400">Where Legacy Meets Innovation</span>
+        <div className="flex-1 relative aspect-square md:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 group shadow-2xl shadow-indigo-500/10">
+          <img
+            src="/images/ict-mumbai-concert.jpg"
+            alt="ICT Mumbai Live Concert at MANZAR"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/40" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+            <div className="backdrop-blur-md bg-black/50 border border-white/15 px-6 py-4 rounded-xl shadow-2xl">
+              <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-white font-heading">
+                ICT MUMBAI
+              </span>
+              <span className="block text-xs uppercase tracking-widest text-indigo-300 font-mono mt-1">
+                Where Legacy Meets Innovation
+              </span>
+            </div>
           </div>
         </div>
       </div>
