@@ -41,25 +41,9 @@ const SPONSORS: Sponsor[] = [
   },
   {
     name: 'Dublin Square',
+    image: '/sponsors/dublin-square.png',
+    imgClassName: 'h-12 sm:h-15 w-auto max-w-[145px] sm:max-w-[165px]',
     whiteBg: true,
-    logo: (
-      <div className="flex flex-col items-center justify-center text-center py-0.5">
-        <div className="flex items-center gap-1 mb-0.5">
-          <svg className="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm0 2.84L18 11.2V18h-2v-6H8v6H6v-6.8L12 5.84z" />
-          </svg>
-          <span className="text-[8px] font-mono tracking-[0.25em] text-emerald-700 uppercase font-bold">
-            VENUE PARTNER
-          </span>
-        </div>
-        <span className="font-heading font-black text-base sm:text-lg tracking-wider text-slate-950 leading-tight">
-          DUBLIN <span className="text-emerald-600">SQUARE</span>
-        </span>
-        <span className="text-[8px] font-mono tracking-[0.2em] text-slate-500 uppercase mt-0.5">
-          PHOENIX MARKETCITY
-        </span>
-      </div>
-    ),
   },
 ];
 
