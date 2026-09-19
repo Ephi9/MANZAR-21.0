@@ -8,6 +8,8 @@ import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
 import { WireframePerformer } from '@/components/animations/WireframePerformer';
+import { WireframeDrums } from '@/components/animations/WireframeDrums';
+import { WireframeSaxophone } from '@/components/animations/WireframeSaxophone';
 import dynamic from 'next/dynamic';
 
 const DynamicHeroScene = dynamic(() => import('@/components/three/HeroScene'), { ssr: false });
@@ -72,9 +74,19 @@ export function HeroSection() {
         <WireframeGuitar springX={springX} springY={springY} />
       </div>
 
+      {/* Bottom-Left Perspective Object: 3D Wireframe Drum Kit */}
+      <div className="absolute left-4 xl:left-14 bottom-16 z-10 hidden lg:block pointer-events-none opacity-75">
+        <WireframeDrums springX={springX} springY={springY} />
+      </div>
+
       {/* Right Wireframe Object: Michael Jackson Performer with Floating Parallax */}
       <div className="absolute right-2 xl:right-8 top-1/2 -translate-y-1/2 z-10 hidden md:block pointer-events-none opacity-85">
         <WireframePerformer springX={springX} springY={springY} />
+      </div>
+
+      {/* Top-Right Perspective Object: 3D Wireframe Jazz Saxophone */}
+      <div className="absolute right-4 xl:right-14 top-24 z-10 hidden lg:block pointer-events-none opacity-75">
+        <WireframeSaxophone springX={springX} springY={springY} />
       </div>
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
