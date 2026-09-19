@@ -22,7 +22,6 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
 
       {/* Global UI Overlays */}
       <CustomCursor />
-      <GrainOverlay />
       <ScrollProgress />
 
       {/* Global 3D Background Canvas */}
