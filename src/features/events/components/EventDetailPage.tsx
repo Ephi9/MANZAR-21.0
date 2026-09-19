@@ -1,0 +1,240 @@
+'use client';
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { Calendar, MapPin, Users, ArrowLeft, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { formatCurrency } from '@/lib/utils';
+import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
+
+interface Props {
+  event: {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    category?: { name: string; color?: string | null } | null;
+    startDate: string | Date;
+    endDate?: string | Date | null;
+    registrationDeadline?: string | Date | null;
+    venue?: string | null;
+    registrationFee: number | string;
+    capacity: number;
+    soldCount: number;
+    status: string;
+    coverImage?: string | null;
+    rules?: string | null;
+    eligibility?: string | null;
+    isTeamEvent?: boolean;
+    minTeamSize?: number;
+    maxTeamSize?: number;
+    coordinator?: { name: string; email?: string | null; phone?: string | null } | null;
+  };
+}
+
+export function EventDetailPage({ event }: Props) {
+  const {
+    title,
+    slug,
+    description,
+    category,
+    startDate,
+    endDate,
+    registrationDeadline,
+    venue,
+    registrationFee,
+    capacity,
+    soldCount,
+    status,
+    coverImage,
+    rules,
+    eligibility,
+    isTeamEvent,
+    minTeamSize,
+    maxTeamSize,
+    coordinator,
+  } = event;
+
+  const spotsLeft = Math.max(0, capacity - soldCount);
+  const isRegistrationOpen = status === 'PUBLISHED' && spotsLeft > 0 && (!registrationDeadline || new Date() <= new Date(registrationDeadline));
+
+  return (
+    <div className="min-h-screen bg-black text-white pb-24">
+      {/* Hero Header */}
+      <div className="relative h-[65vh] min-h-[480px] w-full bg-slate-950 overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ 
+            backgroundImage: coverImage ? `url(${coverImage})` : 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
+            opacity: 0.6,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+        
+        {/* Navigation Back */}
+        <div className="absolute top-28 left-4 md:left-12 z-20">
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 hover:bg-black/90 border border-white/10 text-xs font-semibold tracking-wider uppercase text-slate-300 hover:text-white backdrop-blur-md transition-all"
+            data-cursor="BACK"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Event Universe
+          </Link>
+        </div>
+
+        {/* Title and Category */}
+        <div className="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10 max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {category && (
+              <span
+                className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 backdrop-blur-md shadow-lg"
+                style={{
+                  backgroundColor: `${category.color || '#6366f1'}33`,
+                  color: category.color || '#a5b4fc',
+                  borderColor: `${category.color || '#6366f1'}66`,
+                  borderWidth: '1px',
+                }}
+              >
+                {category.name}
+              </span>
+            )}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-heading max-w-4xl leading-tight">
+              {title}
+            </h1>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="max-w-7xl mx-auto px-4 md:px-12 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        {/* Left 2 Cols: Details, Rules, Eligibility */}
+        <div className="lg:col-span-2 space-y-10">
+          <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+            <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
+              About the Event
+            </h2>
+            <div className="prose prose-invert max-w-none text-slate-300 leading-relaxed text-sm md:text-base whitespace-pre-wrap font-body">
+              {description}
+            </div>
+          </section>
+
+          {rules && (
+            <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+              <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-indigo-400" /> Rules &amp; Regulations
+              </h2>
+              <div className="prose prose-invert max-w-none text-slate-300 whitespace-pre-wrap text-sm md:text-base leading-relaxed">
+                {rules}
+              </div>
+            </section>
+          )}
+
+          {eligibility && (
+            <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+              <h2 className="text-xl font-bold mb-3 font-heading text-white flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Eligibility
+              </h2>
+              <p className="text-slate-300 text-sm md:text-base">{eligibility}</p>
+            </section>
+          )}
+
+          {coordinator && (
+            <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+              <h2 className="text-xl font-bold mb-3 font-heading text-white">Event Coordinator</h2>
+              <p className="text-slate-200 font-medium">{coordinator.name}</p>
+              {coordinator.email && <p className="text-slate-400 text-sm">{coordinator.email}</p>}
+              {coordinator.phone && <p className="text-slate-400 text-sm">{coordinator.phone}</p>}
+            </section>
+          )}
+        </div>
+
+        {/* Right Col: Sticky Action Box */}
+        <div className="space-y-6">
+          <div className="sticky top-28 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 backdrop-blur-xl shadow-2xl">
+            <div>
+              <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">Registration Fee</span>
+              <div className="text-4xl font-black text-white font-mono mt-1">
+                {Number(registrationFee) === 0 ? 'FREE' : formatCurrency(Number(registrationFee))}
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-slate-800 text-sm">
+              <div className="flex items-start gap-3">
+                <Calendar className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-slate-400">Date &amp; Schedule</p>
+                  <p className="font-semibold text-white">
+                    {startDate ? new Date(startDate).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBA'}
+                  </p>
+                  {endDate && (
+                    <p className="text-xs text-slate-400">
+                      Until {new Date(endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-pink-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-slate-400">Venue</p>
+                  <p className="font-semibold text-white">{venue || 'Institute of Chemical Technology, Mumbai'}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Users className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-slate-400">Format &amp; Team Size</p>
+                  <p className="font-semibold text-white">
+                    {isTeamEvent ? `Team (${minTeamSize || 2} - ${maxTeamSize || 8} Members)` : 'Individual Solo Entry'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-slate-400">Registration Availability</p>
+                  <p className="font-semibold text-white">
+                    {spotsLeft > 0 ? `${spotsLeft} Slots Remaining` : 'Full'}
+                  </p>
+                  {registrationDeadline && (
+                    <p className="text-xs text-slate-400">
+                      Closes: {new Date(registrationDeadline).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-800">
+              {isRegistrationOpen ? (
+                <MagneticWrapper className="w-full">
+                  <Link
+                    href={`/register/${slug}`}
+                    className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
+                    data-cursor="REGISTER"
+                  >
+                    REGISTER NOW
+                  </Link>
+                </MagneticWrapper>
+              ) : (
+                <button
+                  disabled
+                  className="block w-full py-4 bg-slate-800 text-slate-500 text-center font-bold rounded-2xl cursor-not-allowed text-sm uppercase"
+                >
+                  {spotsLeft <= 0 ? 'EVENT SOLD OUT' : 'REGISTRATION CLOSED'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

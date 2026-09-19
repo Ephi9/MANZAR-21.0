@@ -1,0 +1,131 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export interface MobileMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user?: { name: string; role: string } | null;
+}
+
+const navLinks = [
+  { name: 'Events', href: '/events' },
+  { name: 'Schedule', href: '/schedule' },
+  { name: 'Gallery', href: '/gallery' },
+  { name: 'About', href: '/about' },
+];
+
+export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
+  React.useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: '-100%' }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: '-100%' }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--manzar-bg)] p-6"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40">
+                <img
+                  src="/manzar-logo.png"
+                  alt="MANZAR 21.0 Logo"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="font-heading font-black text-xl tracking-tight text-white">
+                MANZAR <span className="text-amber-400 font-mono text-sm">21.0</span>
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-full p-2 text-[var(--manzar-text)] hover:bg-white/10 transition-colors"
+            >
+              <X className="h-8 w-8" />
+            </button>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-center gap-8">
+            {navLinks.map((link, i) => (
+              <motion.div
+                key={link.name}
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.1, duration: 0.5 }}
+              >
+                <Link
+                  href={link.href}
+                  onClick={onClose}
+                  className="text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-[var(--manzar-primary)] transition-colors"
+                >
+                  {link.name}
+                </Link>
+              </motion.div>
+            ))}
+
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 + navLinks.length * 0.1, duration: 0.5 }}
+              className="mt-8 border-t border-white/10 pt-8"
+            >
+              {user ? (
+                <div className="flex flex-col gap-4">
+                  <span className="text-xl font-medium text-[var(--manzar-text-muted)]">
+                    Welcome, {user.name}
+                  </span>
+                  <div className="flex gap-4">
+                    {user.role === 'ADMIN' ? (
+                      <Link href="/admin" onClick={onClose} className="w-full">
+                        <Button className="w-full">Admin Panel</Button>
+                      </Link>
+                    ) : (
+                      <Link href="/dashboard" onClick={onClose} className="w-full">
+                        <Button className="w-full">Dashboard</Button>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <Link href="/login" onClick={onClose}>
+                  <Button size="lg" className="w-full text-lg">Login</Button>
+                </Link>
+              )}
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="flex justify-center gap-6 pb-6"
+          >
+            {/* Social Links Placeholders */}
+            {['Instagram', 'Twitter', 'YouTube'].map((social) => (
+              <a key={social} href="#" className="text-sm text-[var(--manzar-text-muted)] hover:text-[var(--manzar-text)]">
+                {social}
+              </a>
+            ))}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

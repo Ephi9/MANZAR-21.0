@@ -1,0 +1,59 @@
+'use client';
+
+import * as React from 'react';
+import { ReactLenis } from 'lenis/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { usePathname } from 'next/navigation';
+import { useReducedMotion } from 'framer-motion';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+  const lenisRef = React.useRef<any>(null);
+  const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
+
+  React.useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    function update(time: number) {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    }
+    
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, [prefersReducedMotion]);
+
+  React.useEffect(() => {
+    if (lenisRef.current?.lenis) {
+      lenisRef.current.lenis.scrollTo(0, { immediate: true });
+    }
+  }, [pathname]);
+
+  if (prefersReducedMotion) {
+    return <>{children}</>;
+  }
+
+  return (
+    <ReactLenis
+      ref={lenisRef}
+      autoRaf={false}
+      root
+      options={{
+        lerp: 0.1,
+        duration: 1.2,
+        smoothWheel: true,
+      }}
+      onScroll={ScrollTrigger.update}
+    >
+      {children}
+    </ReactLenis>
+  );
+}

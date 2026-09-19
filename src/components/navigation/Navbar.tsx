@@ -1,0 +1,157 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { Menu, Search } from 'lucide-react';
+import { MobileMenu } from './MobileMenu';
+import { Button } from '@/components/ui/button';
+import { SearchModal } from '@/components/shared/SearchModal';
+import { logoutAction } from '@/features/auth/actions';
+
+export interface NavbarProps {
+  user?: { name: string; role: string } | null;
+}
+
+const navLinks = [
+  { name: 'Events', href: '/events' },
+  { name: 'Schedule', href: '/schedule' },
+  { name: 'Gallery', href: '/gallery' },
+  { name: 'About', href: '/about' },
+];
+
+export function Navbar({ user }: NavbarProps) {
+  const { scrollY } = useScroll();
+  const [hidden, setHidden] = React.useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const lastYRef = React.useRef(0);
+
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const difference = y - lastYRef.current;
+    if (Math.abs(difference) > 50) {
+      setHidden(difference > 0 && y > 100);
+      lastYRef.current = y;
+    }
+  });
+
+  const handleLogout = async () => {
+    await logoutAction();
+  };
+
+  return (
+    <>
+      <motion.header
+        variants={{
+          visible: { y: 0, opacity: 1 },
+          hidden: { y: '-100%', opacity: 0 },
+        }}
+        animate={hidden ? 'hidden' : 'visible'}
+        transition={{ duration: 0.35, ease: 'easeInOut' }}
+        className="fixed inset-x-0 top-0 z-40 flex h-20 items-center justify-between px-6 md:px-12 bg-black/70 backdrop-blur-xl border-b border-white/10"
+      >
+        <Link href="/" className="flex items-center gap-3 group" data-cursor="Home">
+          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
+            <Image
+              src="/manzar-logo.png"
+              alt="MANZAR 21.0 Logo"
+              fill
+              unoptimized
+              className="object-cover"
+              priority
+            />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
+              MANZAR
+            </span>
+            <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase leading-tight font-mono">
+              21.0 • ICT MUMBAI
+            </span>
+          </div>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-8">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              data-cursor={`Go to ${link.name}`}
+              className="group relative text-sm font-medium text-slate-300 hover:text-white transition-colors"
+            >
+              {link.name}
+              <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-amber-400 transition-all group-hover:w-full" />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-3">
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-400 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 rounded-full transition-all"
+            data-cursor="Search"
+          >
+            <Search className="w-3.5 h-3.5 text-amber-400" />
+            <span>Search</span>
+            <kbd className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">⌘K</kbd>
+          </button>
+
+          {user ? (
+            <div className="flex items-center gap-3 pl-2">
+              <span className="text-sm font-medium text-slate-200">
+                {user.name}
+              </span>
+              <div className="flex items-center gap-2">
+                {user.role === 'ADMIN' ? (
+                  <Link href="/admin">
+                    <Button variant="outline" size="sm">Admin</Button>
+                  </Link>
+                ) : (
+                  <Link href="/dashboard">
+                    <Button variant="outline" size="sm">Dashboard</Button>
+                  </Link>
+                )}
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  Logout
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Link href="/login">
+              <Button variant="glow" size="sm" className="border-amber-400/40 text-amber-300 hover:bg-amber-400/10">
+                Login
+              </Button>
+            </Link>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            className="p-2 text-slate-300 hover:text-white"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          <button
+            className="text-slate-300 hover:text-white p-2"
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <Menu className="h-6 w-6" />
+          </button>
+        </div>
+      </motion.header>
+
+      <SearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+      />
+
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        user={user}
+      />
+    </>
+  );
+}

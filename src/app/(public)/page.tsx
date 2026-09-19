@@ -1,0 +1,28 @@
+import { Suspense } from 'react';
+import { HeroSection } from '@/components/sections/HeroSection';
+import { EventsPreview } from '@/components/sections/EventsPreview';
+import { AboutPreview } from '@/components/sections/AboutPreview';
+import { StatsSection } from '@/components/sections/StatsSection';
+import { SponsorsSection } from '@/components/sections/SponsorsSection';
+import { CTASection } from '@/components/sections/CTASection';
+
+export default function HomePage() {
+  return (
+    <div className="flex flex-col w-full overflow-hidden">
+      <HeroSection />
+      
+      <Suspense fallback={<div className="h-96 flex items-center justify-center text-slate-500">Loading Event Universe...</div>}>
+        <EventsPreview />
+      </Suspense>
+
+      <AboutPreview />
+      
+      <Suspense fallback={<div className="h-64 flex items-center justify-center text-slate-500">Loading Festival Stats...</div>}>
+        <StatsSection />
+      </Suspense>
+
+      <SponsorsSection />
+      <CTASection />
+    </div>
+  );
+}

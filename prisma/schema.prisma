@@ -1,0 +1,288 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  STUDENT
+  COORDINATOR
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  WAITLISTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum TicketStatus {
+  VALID
+  CHECKED_IN
+  REVOKED
+}
+
+enum TeamRole {
+  LEADER
+  MEMBER
+}
+
+model User {
+  id               String           @id @default(uuid())
+  email            String           @unique
+  name             String
+  phone            String?
+  college          String           @default("Institute of Chemical Technology, Mumbai")
+  role             UserRole         @default(STUDENT)
+  passwordHash     String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+
+  organizedEvents  Event[]          @relation("EventCoordinator")
+  registrations    Registration[]
+  ledTeams         Team[]           @relation("TeamLeader")
+  teamMemberships  TeamMember[]
+  payments         Payment[]
+  checkedInTickets Ticket[]         @relation("TicketCheckedInBy")
+  auditLogs        AuditLog[]
+}
+
+model Event {
+  id                  String           @id @default(uuid())
+  slug                String           @unique
+  title               String
+  description         String           @db.Text
+  status              EventStatus      @default(DRAFT)
+  venue               String?
+  startDate           DateTime
+  endDate             DateTime
+  registrationDeadline DateTime?
+  capacity            Int
+  registrationFee     Decimal          @db.Decimal(10, 2)
+  currency            String           @default("INR")
+  isTeamEvent         Boolean          @default(false)
+  minTeamSize         Int              @default(1)
+  maxTeamSize         Int              @default(1)
+  soldCount           Int              @default(0)
+  coverImage          String?
+  rules               String?          @db.Text
+  eligibility         String?
+  version             Int              @default(0)
+  categoryId          String?
+  coordinatorId       String?
+
+  category            EventCategory?   @relation(fields: [categoryId], references: [id])
+  coordinator         User?            @relation("EventCoordinator", fields: [coordinatorId], references: [id])
+  theme               EventTheme?
+  registrations       Registration[]
+  teams               Team[]
+
+  @@index([categoryId])
+  @@index([coordinatorId])
+  @@index([status, startDate])
+}
+
+model EventCategory {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  color       String?
+  icon        String?
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  events      Event[]
+}
+
+model EventTheme {
+  id              String   @id @default(uuid())
+  eventId         String   @unique
+  accentColor     String?
+  coverImage      String?
+  backgroundStyle String?
+  typographyStyle String?
+  galleryImages   Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  event           Event    @relation(fields: [eventId], references: [id])
+}
+
+model Registration {
+  id             String             @id @default(uuid())
+  userId         String
+  eventId        String
+  teamId         String?
+  status         RegistrationStatus @default(PENDING)
+  idempotencyKey String?            @unique
+  expiresAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  deletedAt      DateTime?
+
+  user           User               @relation(fields: [userId], references: [id])
+  event          Event              @relation(fields: [eventId], references: [id])
+  team           Team?              @relation(fields: [teamId], references: [id])
+  payments       Payment[]
+  tickets        Ticket[]
+
+  // A partial index should be created via migration for unique active registrations
+  // CREATE UNIQUE INDEX "Registration_userId_eventId_idx" ON "Registration"("userId", "eventId") WHERE "status" != 'CANCELLED';
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId, status])
+  @@index([teamId])
+  @@index([status, expiresAt])
+}
+
+model Team {
+  id        String         @id @default(uuid())
+  name      String
+  code      String         @unique
+  eventId   String
+  leaderId  String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  deletedAt DateTime?
+
+  event     Event          @relation(fields: [eventId], references: [id])
+  leader    User           @relation("TeamLeader", fields: [leaderId], references: [id])
+  members   TeamMember[]
+  registrations Registration[]
+
+  @@index([eventId])
+  @@index([leaderId])
+}
+
+model TeamMember {
+  id       String   @id @default(uuid())
+  teamId   String
+  userId   String
+  role     TeamRole @default(MEMBER)
+  joinedAt DateTime @default(now())
+
+  team     Team     @relation(fields: [teamId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  registrationId    String
+  userId            String
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  provider          String        @default("RAZORPAY")
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  idempotencyKey    String        @unique
+  failureReason     String?
+  metadata          Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  registration      Registration  @relation(fields: [registrationId], references: [id])
+  user              User          @relation(fields: [userId], references: [id])
+
+  @@index([registrationId])
+  @@index([userId])
+  @@index([status])
+}
+
+model Ticket {
+  id             String       @id @default(uuid())
+  registrationId String
+  ticketCode     String       @unique
+  qrToken        String       @unique
+  status         TicketStatus @default(VALID)
+  checkedInAt    DateTime?
+  checkedInById  String?
+
+  registration   Registration @relation(fields: [registrationId], references: [id])
+  checkedInBy    User?        @relation("TicketCheckedInBy", fields: [checkedInById], references: [id])
+
+  @@index([registrationId])
+  @@index([status])
+}
+
+model Announcement {
+  id        String    @id @default(uuid())
+  title     String
+  content   String    @db.Text
+  priority  Int       @default(0)
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model SiteContent {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model Theme {
+  id        String   @id @default(uuid())
+  name      String
+  config    Json
+  isActive  Boolean  @default(false)
+  isPreset  Boolean  @default(false)
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  entity      String
+  entityId    String
+  action      String
+  oldValues   Json?
+  newValues   Json?
+  diff        Json?
+  performedBy String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [performedBy], references: [id])
+
+  @@index([entity, entityId])
+  @@index([performedBy])
+  @@index([createdAt])
+}
+
+model ProcessedWebhook {
+  id          String   @id @default(uuid())
+  eventId     String   @unique
+  eventType   String
+  processedAt DateTime @default(now())
+}
