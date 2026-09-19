@@ -24,14 +24,14 @@ export function WireframeDrums({ springX, springY }: WireframeDrumsProps) {
         transformStyle: 'preserve-3d',
       }}
       animate={{
-        y: [-10, 10, -10],
-        rotateZ: [-4, 4, -4],
+        y: [-8, 8, -8],
+        rotateZ: [-2, 4, -2],
       }}
       transition={{
         y: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' },
         rotateZ: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
       }}
-      className="relative w-40 sm:w-48 md:w-56 lg:w-64 aspect-[1.1/1] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(245,158,11,0.35)]"
+      className="relative w-36 sm:w-40 md:w-44 lg:w-48 aspect-[1.1/1] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(245,158,11,0.3)]"
       aria-hidden="true"
     >
       <svg

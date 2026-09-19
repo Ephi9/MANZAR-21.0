@@ -24,14 +24,14 @@ export function WireframeGuitar({ springX, springY }: WireframeGuitarProps) {
         transformStyle: 'preserve-3d',
       }}
       animate={{
-        y: [-14, 14, -14],
-        rotateZ: [-12, -4, -12],
+        y: [-10, 10, -10],
+        rotateZ: [-28, -20, -28],
       }}
       transition={{
         y: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
         rotateZ: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
       }}
-      className="relative w-48 sm:w-56 md:w-64 lg:w-72 aspect-[1/2] pointer-events-none select-none drop-shadow-[0_0_25px_rgba(99,102,241,0.4)]"
+      className="relative w-32 sm:w-36 md:w-40 lg:w-44 aspect-[1/2] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(99,102,241,0.35)]"
       aria-hidden="true"
     >
       <svg

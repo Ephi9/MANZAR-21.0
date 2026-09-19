@@ -24,14 +24,14 @@ export function WireframePerformer({ springX, springY }: WireframePerformerProps
         transformStyle: 'preserve-3d',
       }}
       animate={{
-        y: [12, -14, 12],
-        rotateZ: [2, -6, 2],
+        y: [8, -10, 8],
+        rotateZ: [-2, 4, -2],
       }}
       transition={{
         y: { duration: 7, repeat: Infinity, ease: 'easeInOut' },
         rotateZ: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
       }}
-      className="relative w-48 sm:w-56 md:w-64 lg:w-72 aspect-[1/2] pointer-events-none select-none drop-shadow-[0_0_25px_rgba(236,72,153,0.4)]"
+      className="relative w-36 sm:w-40 md:w-44 lg:w-48 aspect-[1/2] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(236,72,153,0.35)]"
       aria-hidden="true"
     >
       <svg

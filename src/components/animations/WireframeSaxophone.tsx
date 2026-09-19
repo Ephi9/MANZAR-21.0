@@ -24,14 +24,14 @@ export function WireframeSaxophone({ springX, springY }: WireframeSaxophoneProps
         transformStyle: 'preserve-3d',
       }}
       animate={{
-        y: [10, -12, 10],
-        rotateZ: [8, 16, 8],
+        y: [8, -8, 8],
+        rotateZ: [14, 22, 14],
       }}
       transition={{
         y: { duration: 7, repeat: Infinity, ease: 'easeInOut' },
         rotateZ: { duration: 8.5, repeat: Infinity, ease: 'easeInOut' },
       }}
-      className="relative w-36 sm:w-44 md:w-52 lg:w-60 aspect-[1/1.6] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+      className="relative w-28 sm:w-32 md:w-36 lg:w-40 aspect-[1/1.6] pointer-events-none select-none drop-shadow-[0_0_20px_rgba(16,185,129,0.35)]"
       aria-hidden="true"
     >
       <svg

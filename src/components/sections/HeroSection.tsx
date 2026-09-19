@@ -69,24 +69,24 @@ export function HeroSection() {
         }}
       />
 
-      {/* Left Wireframe Object: Electric Guitar with Floating Parallax */}
-      <div className="absolute left-2 xl:left-8 top-1/2 -translate-y-1/2 z-10 hidden md:block pointer-events-none opacity-85">
+      {/* Upper-Left Perspective Object: Electric Guitar */}
+      <div className="absolute left-2 xl:left-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
         <WireframeGuitar springX={springX} springY={springY} />
       </div>
 
-      {/* Bottom-Left Perspective Object: 3D Wireframe Drum Kit */}
-      <div className="absolute left-4 xl:left-14 bottom-16 z-10 hidden lg:block pointer-events-none opacity-75">
+      {/* Lower-Left Perspective Object: 3D Wireframe Drum Kit */}
+      <div className="absolute left-2 xl:left-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
         <WireframeDrums springX={springX} springY={springY} />
       </div>
 
-      {/* Right Wireframe Object: Michael Jackson Performer with Floating Parallax */}
-      <div className="absolute right-2 xl:right-8 top-1/2 -translate-y-1/2 z-10 hidden md:block pointer-events-none opacity-85">
-        <WireframePerformer springX={springX} springY={springY} />
+      {/* Upper-Right Perspective Object: 3D Wireframe Jazz Saxophone */}
+      <div className="absolute right-3 xl:right-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframeSaxophone springX={springX} springY={springY} />
       </div>
 
-      {/* Top-Right Perspective Object: 3D Wireframe Jazz Saxophone */}
-      <div className="absolute right-4 xl:right-14 top-24 z-10 hidden lg:block pointer-events-none opacity-75">
-        <WireframeSaxophone springX={springX} springY={springY} />
+      {/* Lower-Right Perspective Object: Michael Jackson Performer */}
+      <div className="absolute right-2 xl:right-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframePerformer springX={springX} springY={springY} />
       </div>
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
