@@ -8,77 +8,55 @@ interface Sponsor {
   category: string;
   badgeColor: string;
   accentGradient: string;
-  logo: React.ReactNode;
+  image?: string;
+  logo?: React.ReactNode;
+  invertOnDark?: boolean;
 }
 
 const SPONSORS: Sponsor[] = [
-  {
-    name: 'Dublin Square',
-    category: 'Venue & Arena Partner',
-    badgeColor: '#10b981',
-    accentGradient: 'from-emerald-500/20 via-emerald-400/5 to-transparent',
-    logo: (
-      <svg viewBox="0 0 240 60" className="h-10 w-auto fill-current">
-        <rect x="2" y="10" width="40" height="40" rx="8" fill="none" stroke="#10b981" strokeWidth="3" />
-        <rect x="10" y="18" width="24" height="24" rx="4" fill="#10b981" fillOpacity="0.2" stroke="#34d399" strokeWidth="2" />
-        <text x="54" y="32" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="20" fontWeight="800" letterSpacing="1">DUBLIN</text>
-        <text x="54" y="47" fill="#10b981" fontFamily="var(--font-heading)" fontSize="13" fontWeight="600" letterSpacing="4">SQUARE</text>
-      </svg>
-    ),
-  },
   {
     name: 'Phoenix Marketcity',
     category: 'Official Mall Partner',
     badgeColor: '#f43f5e',
     accentGradient: 'from-rose-500/20 via-rose-400/5 to-transparent',
-    logo: (
-      <svg viewBox="0 0 260 60" className="h-10 w-auto fill-current">
-        <path d="M22 10 C12 20, 10 35, 22 48 C28 40, 28 32, 22 28 C28 26, 32 20, 22 10 Z" fill="#f43f5e" />
-        <path d="M30 18 C36 26, 34 36, 26 44 C34 40, 38 30, 30 18 Z" fill="#fb7185" />
-        <text x="52" y="30" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="18" fontWeight="800" letterSpacing="1.5">PHOENIX</text>
-        <text x="52" y="46" fill="#f43f5e" fontFamily="var(--font-heading)" fontSize="11" fontWeight="700" letterSpacing="3">MARKETCITY</text>
-      </svg>
-    ),
-  },
-  {
-    name: 'Krafton',
-    category: 'Gaming & Esports Partner',
-    badgeColor: '#f59e0b',
-    accentGradient: 'from-amber-500/20 via-amber-400/5 to-transparent',
-    logo: (
-      <svg viewBox="0 0 220 60" className="h-10 w-auto fill-current">
-        <path d="M8 12 L22 12 L38 32 L22 50 L8 50 L24 32 Z" fill="#f59e0b" />
-        <text x="50" y="39" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="24" fontWeight="900" letterSpacing="2.5">KRAFTON</text>
-      </svg>
-    ),
+    image: '/sponsors/phoenix-marketcity.png',
   },
   {
     name: 'Hell Energy',
     category: 'Energy Drink Partner',
     badgeColor: '#ef4444',
     accentGradient: 'from-red-500/20 via-red-400/5 to-transparent',
-    logo: (
-      <svg viewBox="0 0 220 60" className="h-10 w-auto fill-current">
-        <polygon points="18,10 8,34 22,34 14,52 34,26 20,26" fill="#ef4444" />
-        <text x="46" y="33" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="22" fontWeight="900" letterSpacing="2">HELL</text>
-        <text x="46" y="47" fill="#ef4444" fontFamily="var(--font-heading)" fontSize="12" fontWeight="800" letterSpacing="3.5">ENERGY</text>
-      </svg>
-    ),
+    image: '/sponsors/hell-energy.png',
+  },
+  {
+    name: 'Krafton',
+    category: 'Gaming & Esports Partner',
+    badgeColor: '#f59e0b',
+    accentGradient: 'from-amber-500/20 via-amber-400/5 to-transparent',
+    image: '/sponsors/krafton.png',
   },
   {
     name: 'Kreative Keeda',
     category: 'Creative & Talent Partner',
-    badgeColor: '#8b5cf6',
-    accentGradient: 'from-purple-500/20 via-purple-400/5 to-transparent',
+    badgeColor: '#84cc16',
+    accentGradient: 'from-lime-500/20 via-lime-400/5 to-transparent',
+    image: '/sponsors/kreative-keeda.png',
+    invertOnDark: false,
+  },
+  {
+    name: 'Dublin Square',
+    category: 'Venue & Arena Partner',
+    badgeColor: '#10b981',
+    accentGradient: 'from-emerald-500/20 via-emerald-400/5 to-transparent',
     logo: (
-      <svg viewBox="0 0 250 60" className="h-10 w-auto fill-current">
-        <circle cx="22" cy="30" r="16" fill="none" stroke="#8b5cf6" strokeWidth="2.5" />
-        <circle cx="17" cy="26" r="3" fill="#a78bfa" />
-        <circle cx="27" cy="26" r="3" fill="#a78bfa" />
-        <path d="M16 35 Q22 40 28 35" fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" />
-        <text x="50" y="31" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="18" fontWeight="800" letterSpacing="1">KREATIVE</text>
-        <text x="50" y="46" fill="#a78bfa" fontFamily="var(--font-heading)" fontSize="12" fontWeight="700" letterSpacing="3">KEEDA</text>
-      </svg>
+      <div className="flex flex-col items-center justify-center">
+        <span className="font-heading font-black text-2xl tracking-wider text-white">
+          DUBLIN <span className="text-emerald-400">SQUARE</span>
+        </span>
+        <span className="text-[9px] font-mono tracking-[0.25em] text-emerald-300 uppercase mt-0.5">
+          Phoenix Marketcity Kurla
+        </span>
+      </div>
     ),
   },
   {
@@ -87,12 +65,14 @@ const SPONSORS: Sponsor[] = [
     badgeColor: '#ec4899',
     accentGradient: 'from-pink-500/20 via-pink-400/5 to-transparent',
     logo: (
-      <svg viewBox="0 0 240 60" className="h-10 w-auto fill-current">
-        <path d="M20 12 Q28 24 20 36 Q12 24 20 12 Z" fill="#ec4899" fillOpacity="0.7" />
-        <path d="M20 24 Q32 32 20 44 Q8 32 20 24 Z" fill="#f472b6" fillOpacity="0.5" />
-        <text x="48" y="32" fill="#ffffff" fontFamily="var(--font-heading)" fontSize="20" fontWeight="800" letterSpacing="1.5">SOHRAI</text>
-        <text x="48" y="47" fill="#ec4899" fontFamily="var(--font-heading)" fontSize="11" fontWeight="600" letterSpacing="3">BEAUTY</text>
-      </svg>
+      <div className="flex flex-col items-center justify-center">
+        <span className="font-heading font-black text-2xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-rose-200 to-amber-200">
+          SOHRAI
+        </span>
+        <span className="text-[10px] font-mono tracking-[0.3em] text-pink-300 uppercase mt-0.5">
+          BEAUTY
+        </span>
+      </div>
     ),
   },
 ];
@@ -143,8 +123,20 @@ export function SponsorsSection() {
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: sponsor.badgeColor }} />
                 </div>
 
-                <div className="py-2 flex items-center justify-center">
-                  {sponsor.logo}
+                <div className="py-2 flex items-center justify-center h-16 w-full">
+                  {sponsor.image ? (
+                    <div className="relative h-14 w-full flex items-center justify-center">
+                      <img
+                        src={sponsor.image}
+                        alt={`${sponsor.name} Official Logo`}
+                        className={`max-h-14 max-w-[200px] object-contain drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)] group-hover:scale-105 transition-transform duration-300 ${
+                          sponsor.name === 'Kreative Keeda' ? 'bg-white rounded-lg p-1.5 shadow-md' : ''
+                        }`}
+                      />
+                    </div>
+                  ) : (
+                    sponsor.logo
+                  )}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[11px] text-slate-400 font-mono">
