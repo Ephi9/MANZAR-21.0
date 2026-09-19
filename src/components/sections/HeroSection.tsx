@@ -57,6 +57,14 @@ export function HeroSection() {
         }}
       />
 
+      {/* Central Text Contrast Shield */}
+      <div 
+        className="absolute inset-0 z-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 55%, transparent 85%)',
+        }}
+      />
+
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
