@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
+import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
+import { WireframePerformer } from '@/components/animations/WireframePerformer';
 import dynamic from 'next/dynamic';
 
 const DynamicHeroScene = dynamic(() => import('@/components/three/HeroScene'), { ssr: false });
@@ -64,6 +66,16 @@ export function HeroSection() {
           background: 'radial-gradient(circle at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 55%, transparent 85%)',
         }}
       />
+
+      {/* Left Wireframe Object: Electric Guitar with Floating Parallax */}
+      <div className="absolute left-2 xl:left-8 top-1/2 -translate-y-1/2 z-10 hidden md:block pointer-events-none opacity-85">
+        <WireframeGuitar springX={springX} springY={springY} />
+      </div>
+
+      {/* Right Wireframe Object: Michael Jackson Performer with Floating Parallax */}
+      <div className="absolute right-2 xl:right-8 top-1/2 -translate-y-1/2 z-10 hidden md:block pointer-events-none opacity-85">
+        <WireframePerformer springX={springX} springY={springY} />
+      </div>
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
         <motion.div
