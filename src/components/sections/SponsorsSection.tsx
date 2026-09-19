@@ -126,21 +126,6 @@ export function SponsorsSection() {
             </motion.div>
           ))}
         </div>
-
-        {/* Marquee ticker for infinite banner */}
-        <div className="mt-20 pt-10 border-t border-white/10 overflow-hidden relative">
-          <div className="flex w-max animate-marquee space-x-12 whitespace-nowrap">
-            {[...SPONSORS, ...SPONSORS].map((sponsor, idx) => (
-              <div
-                key={`${sponsor.name}-marquee-${idx}`}
-                className="flex items-center gap-3 px-6 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider text-slate-300"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                <span>{sponsor.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
