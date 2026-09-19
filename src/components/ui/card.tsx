@@ -49,12 +49,12 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     };
 
     return (
-      <div className={cn('perspective-[1000px]', className)}>
+      <div className={cn('perspective-[1000px] h-full w-full', className)}>
         {tilt ? (
           <motion.div
             ref={ref}
             className={cn(
-              'relative rounded-xl overflow-hidden transition-shadow duration-300 hover:shadow-2xl',
+              'relative rounded-xl overflow-hidden transition-shadow duration-300 hover:shadow-2xl h-full w-full flex flex-col',
               variants[variant]
             )}
             style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
@@ -78,7 +78,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         ) : (
           <div
             ref={ref}
-            className={cn('relative rounded-xl overflow-hidden', variants[variant])}
+            className={cn('relative rounded-xl overflow-hidden h-full w-full flex flex-col', variants[variant])}
             {...props}
           >
             {children}

@@ -97,7 +97,7 @@ export function Navbar({ user }: NavbarProps) {
             <kbd className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">⌘K</kbd>
           </button>
 
-          {user ? (
+          {user && (
             <div className="flex items-center gap-3 pl-2">
               <span className="text-sm font-medium text-slate-200">
                 {user.name}
@@ -117,12 +117,6 @@ export function Navbar({ user }: NavbarProps) {
                 </Button>
               </div>
             </div>
-          ) : (
-            <Link href="/login">
-              <Button variant="glow" size="sm" className="border-amber-400/40 text-amber-300 hover:bg-amber-400/10">
-                Login
-              </Button>
-            </Link>
           )}
         </div>
 
