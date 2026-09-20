@@ -89,6 +89,9 @@ model Event {
   coverImage          String?
   rules               String?          @db.Text
   eligibility         String?
+  isCurrentTenure     Boolean          @default(false)
+  edition             String           @default("legacy")
+  tenureBadge         String?
   version             Int              @default(0)
   categoryId          String?
   coordinatorId       String?
