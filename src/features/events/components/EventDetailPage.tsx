@@ -29,6 +29,9 @@ interface Props {
     minTeamSize?: number;
     maxTeamSize?: number;
     coordinator?: { name: string; email?: string | null; phone?: string | null } | null;
+    isCurrentTenure?: boolean;
+    tenureBadge?: string;
+    edition?: string;
   };
 }
 
@@ -53,6 +56,8 @@ export function EventDetailPage({ event }: Props) {
     minTeamSize,
     maxTeamSize,
     coordinator,
+    isCurrentTenure,
+    tenureBadge,
   } = event;
 
   const spotsLeft = Math.max(0, capacity - soldCount);
@@ -89,19 +94,32 @@ export function EventDetailPage({ event }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            {category && (
-              <span
-                className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 backdrop-blur-md shadow-lg"
-                style={{
-                  backgroundColor: `${category.color || '#6366f1'}33`,
-                  color: category.color || '#a5b4fc',
-                  borderColor: `${category.color || '#6366f1'}66`,
-                  borderWidth: '1px',
-                }}
-              >
-                {category.name}
-              </span>
-            )}
+            <div className="flex items-center gap-2.5 flex-wrap mb-4">
+              {isCurrentTenure ? (
+                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_20px_rgba(251,191,36,0.6)] border border-amber-300">
+                  <span>✨</span> MANZAR 21.0 NEW TENURE • EVENT #1
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">
+                  <span>🏛️</span> PREVIOUS YEARS ARCHIVE / PAST EDITION
+                </span>
+              )}
+
+              {category && (
+                <span
+                  className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-lg"
+                  style={{
+                    backgroundColor: `${category.color || '#6366f1'}33`,
+                    color: category.color || '#a5b4fc',
+                    borderColor: `${category.color || '#6366f1'}66`,
+                    borderWidth: '1px',
+                  }}
+                >
+                  {category.name}
+                </span>
+              )}
+            </div>
+
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-heading max-w-4xl leading-tight">
               {title}
             </h1>

@@ -20,6 +20,9 @@ interface EventProps {
     isTeamEvent?: boolean;
     soldCount?: number;
     capacity?: number;
+    isCurrentTenure?: boolean;
+    tenureBadge?: string;
+    edition?: string;
   };
 }
 
@@ -36,6 +39,8 @@ export function EventPreviewCard({ event }: EventProps) {
     isTeamEvent,
     soldCount = 0,
     capacity = 100,
+    isCurrentTenure,
+    tenureBadge,
   } = event;
 
   const spotsLeft = Math.max(0, capacity - soldCount);
@@ -63,19 +68,31 @@ export function EventPreviewCard({ event }: EventProps) {
         <div className="relative z-10 flex flex-col justify-between h-full p-6">
           {/* Top Badges */}
           <div className="flex items-center justify-between gap-2 w-full">
-            {category ? (
-              <span
-                className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full backdrop-blur-md shadow-lg truncate max-w-[200px]"
-                style={{
-                  backgroundColor: `${category.color || '#6366f1'}33`,
-                  color: category.color || '#a5b4fc',
-                  borderColor: `${category.color || '#6366f1'}55`,
-                  borderWidth: '1px',
-                }}
-              >
-                {category.name}
-              </span>
-            ) : <span />}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {isCurrentTenure ? (
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)] border border-amber-300">
+                  ✨ 21.0 NEW TENURE
+                </span>
+              ) : (
+                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">
+                  PAST EDITION
+                </span>
+              )}
+
+              {category && (
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-lg truncate max-w-[130px]"
+                  style={{
+                    backgroundColor: `${category.color || '#6366f1'}33`,
+                    color: category.color || '#a5b4fc',
+                    borderColor: `${category.color || '#6366f1'}55`,
+                    borderWidth: '1px',
+                  }}
+                >
+                  {category.name}
+                </span>
+              )}
+            </div>
 
             <span
               className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full border shrink-0 ${

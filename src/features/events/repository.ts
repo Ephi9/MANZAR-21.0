@@ -20,6 +20,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Pronite & Pro Shows', slug: 'pronite', color: '#ec4899' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Valid College ID + Generated MANZAR Pass mandatory at turnstiles.\n2. Gates close at 19:30 IST sharp.\n3. Security wristband check required for pit entry.',
     eligibility: 'Open to all university students with authorized ticket pass.',
     coordinator: { name: 'Pronite Incharge', email: 'pronite@manzar.ictmumbai.edu.in', phone: '9876543210' }
@@ -42,6 +45,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 8,
     coverImage: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Music & Bandwars', slug: 'music', color: '#6366f1' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Max performance time: 15 mins (including soundcheck).\n2. Standard drumkit and bass backline provided.\n3. Original songs carry +20% score weight.',
     eligibility: 'College and semi-pro youth bands across India.',
     coordinator: { name: 'Bandwars Coordinator', email: 'bandwars@manzar.ictmumbai.edu.in', phone: '9876543211' }
@@ -64,6 +70,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: '/images/joy-of-giving.jpg',
     category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
+    isCurrentTenure: true,
+    edition: '21.0',
+    tenureBadge: 'MANZAR 21.0 • EVENT #1',
     rules: "You can donate:\n• Clothes\n• Shoes\n• Blankets\n• Books\n• Stationery\n\nGuidelines:\n1. Collection desk is open daily from 10:30 AM to 5:30 PM at Godrej Canteen.\n2. All clothes, shoes, and blankets should be clean and gently used or new.\n3. Books and stationery must be in usable condition.\n4. Every small act of giving can light up someone's world! 💛",
     eligibility: 'Open to everyone — students, faculty, staff, and visitors.',
     coordinator: { name: 'Anushka Ghodake & Tushar Kumbharde', email: 'rckcm@manzar.ictmumbai.edu.in', phone: '8788375120 / 7666319300' }
@@ -86,6 +95,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 18,
     coverImage: 'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Dance Showcase', slug: 'dance', color: '#f43f5e' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Time limit: 6 to 10 minutes.\n2. Audio tracks must be uploaded in 320kbps format 48 hours prior.\n3. Stage dimensions: 40ft x 30ft wooden sprung floor.',
     eligibility: 'Undergraduate and postgraduate cultural dance squads.',
     coordinator: { name: 'Dance Secretary', email: 'dance@manzar.ictmumbai.edu.in', phone: '9876543212' }
@@ -108,6 +120,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 20,
     coverImage: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Fashion & Vogue', slug: 'fashion', color: '#d946ef' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Ramp sequence: 10 to 14 mins.\n2. Green room access 3 hours prior.\n3. Judging on choreography, theme adherence, styling & poise.',
     eligibility: 'College fashion societies and design institutes.',
     coordinator: { name: 'Fashion Incharge', email: 'fashion@manzar.ictmumbai.edu.in', phone: '9876543213' }
@@ -130,6 +145,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Literary & Open Mic', slug: 'open-mic', color: '#06b6d4' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. 4 minutes stage slot per performer.\n2. Original content preferred.\n3. Acoustic guitars / cajon provided upon request.',
     eligibility: 'Individual solo performers.',
     coordinator: { name: 'Literary Secretary', email: 'openmic@manzar.ictmumbai.edu.in', phone: '9876543214' }
@@ -152,6 +170,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Workshops & CAMP', slug: 'camp', color: '#f59e0b' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Art supplies & canvas provided.\n2. Certificate of participation awarded to all workshop attendees.',
     eligibility: 'Open to all creative enthusiasts.',
     coordinator: { name: 'Fine Arts Head', email: 'camp@manzar.ictmumbai.edu.in', phone: '9876543215' }
@@ -174,6 +195,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Gloves, collection bags, and refreshments provided.\n2. Bus shuttle available from ICT campus.',
     eligibility: 'Open to all volunteers across Mumbai.',
     coordinator: { name: 'Eco Cell Lead', email: 'eco@manzar.ictmumbai.edu.in', phone: '9876543217' }
@@ -196,6 +220,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 3,
     coverImage: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Literary & Debates', slug: 'letters', color: '#8b5cf6' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Oxford Parliamentary debate format.\n2. 5 minutes prep time after topic disclosure.',
     eligibility: 'College debate teams.',
     coordinator: { name: 'Debating Society President', email: 'debate@manzar.ictmumbai.edu.in', phone: '9876543218' }
@@ -218,6 +245,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Ceremonials', slug: 'ceremony', color: '#eab308' },
+    isCurrentTenure: false,
+    edition: 'legacy',
+    tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: '1. Open entry for all ICTians and alumni.',
     eligibility: 'All students and staff.',
     coordinator: { name: 'Festival Secretary', email: 'core@manzar.ictmumbai.edu.in', phone: '9876543219' }
