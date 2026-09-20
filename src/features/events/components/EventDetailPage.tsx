@@ -113,6 +113,17 @@ export function EventDetailPage({ event }: Props) {
       <div className="max-w-7xl mx-auto px-4 md:px-12 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Left 2 Cols: Details, Rules, Eligibility */}
         <div className="lg:col-span-2 space-y-10">
+          {/* Event Official Poster (if available) */}
+          {coverImage && (
+            <div className="rounded-2xl overflow-hidden border border-slate-800/80 bg-slate-900/40 p-3 md:p-4 flex items-center justify-center backdrop-blur-sm">
+              <img
+                src={coverImage}
+                alt={`${title} Official Poster`}
+                className="max-h-[550px] w-auto rounded-xl object-contain shadow-2xl"
+              />
+            </div>
+          )}
+
           <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
             <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
               About the Event
@@ -125,7 +136,8 @@ export function EventDetailPage({ event }: Props) {
           {rules && (
             <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
               <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-indigo-400" /> Rules &amp; Regulations
+                <ShieldCheck className="w-5 h-5 text-indigo-400" />
+                {slug === 'joy-of-giving' ? 'Donation Items & Guidelines' : 'Rules & Regulations'}
               </h2>
               <div className="prose prose-invert max-w-none text-slate-300 whitespace-pre-wrap text-sm md:text-base leading-relaxed">
                 {rules}
@@ -158,7 +170,7 @@ export function EventDetailPage({ event }: Props) {
             <div>
               <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">Registration Fee</span>
               <div className="text-4xl font-black text-white font-mono mt-1">
-                {Number(registrationFee) === 0 ? 'FREE' : formatCurrency(Number(registrationFee))}
+                {Number(registrationFee) === 0 ? 'FREE / OPEN' : formatCurrency(Number(registrationFee))}
               </div>
             </div>
 
@@ -168,13 +180,13 @@ export function EventDetailPage({ event }: Props) {
                 <div>
                   <p className="text-xs text-slate-400">Date &amp; Schedule</p>
                   <p className="font-semibold text-white">
-                    {startDate ? new Date(startDate).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'TBA'}
+                    {startDate ? new Date(startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'TBA'}
+                    {endDate && new Date(startDate).toDateString() !== new Date(endDate).toDateString() && ` – ${new Date(endDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`}
+                    {(!endDate || new Date(startDate).toDateString() === new Date(endDate).toDateString()) && startDate && ` (${new Date(startDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric' })})`}
                   </p>
-                  {endDate && (
-                    <p className="text-xs text-slate-400">
-                      Until {new Date(endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </p>
-                  )}
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    10:30 AM – 5:30 PM IST
+                  </p>
                 </div>
               </div>
 
@@ -220,7 +232,7 @@ export function EventDetailPage({ event }: Props) {
                     className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
                     data-cursor="REGISTER"
                   >
-                    REGISTER NOW
+                    {slug === 'joy-of-giving' ? 'JOIN INITIATIVE / DONATE' : 'REGISTER NOW'}
                   </Link>
                 </MagneticWrapper>
               ) : (
