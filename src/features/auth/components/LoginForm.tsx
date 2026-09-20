@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  identifier: z.string().min(1, 'Username or email is required'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -37,13 +37,13 @@ export function LoginForm() {
   const { execute, isExecuting } = useAction(loginAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        router.push(redirectUrl);
+        router.push(data.data?.redirectPath || redirectUrl);
       } else {
         setServerError('Login failed');
       }
     },
     onError: () => {
-      setServerError('An unexpected error occurred. Please try again.');
+      setServerError('Invalid username/email or password');
     },
   });
 
@@ -66,20 +66,22 @@ export function LoginForm() {
           <h1 className="text-3xl font-bold tracking-tight text-white mb-2 font-heading">
             MANZAR <span className="text-[var(--manzar-primary)]">21.0</span>
           </h1>
-          <p className="text-sm text-gray-400">Enter the scene</p>
+          <p className="text-sm text-gray-400">Enter your credentials to continue</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Input
-              {...register('email')}
-              type="email"
-              placeholder="Email address"
+              {...register('identifier')}
+              type="text"
+              placeholder="Username or Email (e.g. admin)"
               className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
-              aria-invalid={!!errors.email}
+              aria-invalid={!!errors.identifier}
+              autoCapitalize="none"
+              autoCorrect="off"
             />
-            {errors.email && (
-              <p className="text-sm text-red-400">{errors.email.message}</p>
+            {errors.identifier && (
+              <p className="text-sm text-red-400">{errors.identifier.message}</p>
             )}
           </div>
 

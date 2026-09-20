@@ -46,15 +46,85 @@ export async function getAllEventsAdmin() {
   }
 }
 
+export async function getEventByIdAdmin(id: string) {
+  try {
+    return await prisma.event.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        theme: true,
+      },
+    });
+  } catch (err) {
+    console.warn('DB error fetching event by id:', err);
+    return null;
+  }
+}
+
+export async function getAllCategoriesAdmin() {
+  try {
+    return await prisma.eventCategory.findMany({
+      orderBy: { sortOrder: 'asc' },
+    });
+  } catch (err) {
+    console.warn('DB error fetching categories:', err);
+    return [];
+  }
+}
+
 export async function createEventAdmin(data: any) {
-  return prisma.event.create({ data });
+  const { theme, ...eventData } = data;
+  const created = await prisma.event.create({ data: eventData });
+
+  if (theme) {
+    await prisma.eventTheme.create({
+      data: {
+        eventId: created.id,
+        accentColor: theme.accentColor || '#6366f1',
+        coverImage: theme.coverImage || eventData.coverImage,
+        backgroundStyle: theme.backgroundStyle || 'gradient',
+        typographyStyle: theme.typographyStyle || 'cinematic',
+      },
+    });
+  }
+
+  return created;
 }
 
 export async function updateEventAdmin(id: string, data: any) {
-  return prisma.event.update({ where: { id }, data });
+  const { theme, ...eventData } = data;
+  const updated = await prisma.event.update({
+    where: { id },
+    data: {
+      ...eventData,
+      version: { increment: 1 },
+    },
+  });
+
+  if (theme) {
+    await prisma.eventTheme.upsert({
+      where: { eventId: id },
+      update: {
+        accentColor: theme.accentColor,
+        coverImage: theme.coverImage || eventData.coverImage,
+        backgroundStyle: theme.backgroundStyle,
+        typographyStyle: theme.typographyStyle,
+      },
+      create: {
+        eventId: id,
+        accentColor: theme.accentColor || '#6366f1',
+        coverImage: theme.coverImage || eventData.coverImage,
+        backgroundStyle: theme.backgroundStyle || 'gradient',
+        typographyStyle: theme.typographyStyle || 'cinematic',
+      },
+    });
+  }
+
+  return updated;
 }
 
 export async function deleteEventAdmin(id: string) {
+  await prisma.eventTheme.deleteMany({ where: { eventId: id } });
   return prisma.event.delete({ where: { id } });
 }
 

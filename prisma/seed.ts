@@ -27,6 +27,7 @@ async function main() {
   const admin = await prisma.user.create({
     data: {
       name: 'Admin Coordinator',
+      username: 'admin',
       email: 'admin@manzar.ictmumbai.edu.in',
       phone: '9876543210',
       college: 'Institute of Chemical Technology, Mumbai',
@@ -38,6 +39,7 @@ async function main() {
   const coordinator = await prisma.user.create({
     data: {
       name: 'Cultural Secretary',
+      username: 'coord',
       email: 'coord@manzar.ictmumbai.edu.in',
       phone: '9876543211',
       college: 'Institute of Chemical Technology, Mumbai',
@@ -49,6 +51,7 @@ async function main() {
   const student = await prisma.user.create({
     data: {
       name: 'Aarav Sharma',
+      username: 'aarav',
       email: 'aarav@ictmumbai.edu.in',
       phone: '9876543212',
       college: 'Institute of Chemical Technology, Mumbai',

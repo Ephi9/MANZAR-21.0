@@ -41,18 +41,28 @@ export const registerAction = actionClient
 export const loginAction = actionClient
   .schema(loginSchema)
   .action(async ({ parsedInput: data }) => {
-    const user = await prisma.user.findUnique({
-      where: { email: data.email }
+    const identifier = data.identifier.trim();
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: { equals: identifier, mode: 'insensitive' } },
+          { username: { equals: identifier, mode: 'insensitive' } },
+          ...(identifier.toLowerCase() === 'admin' ? [{ email: 'admin@manzar.ictmumbai.edu.in' }] : []),
+          ...(identifier.toLowerCase() === 'coord' ? [{ email: 'coord@manzar.ictmumbai.edu.in' }] : []),
+          ...(identifier.toLowerCase() === 'aarav' ? [{ email: 'aarav@ictmumbai.edu.in' }] : []),
+        ],
+      },
     });
 
     if (!user || !user.passwordHash) {
-      throw new Error('Invalid email or password');
+      throw new Error('Invalid username/email or password');
     }
 
     const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
 
     if (!isPasswordValid) {
-      throw new Error('Invalid email or password');
+      throw new Error('Invalid username/email or password');
     }
 
     await createSession(user.id, user.role as any);
