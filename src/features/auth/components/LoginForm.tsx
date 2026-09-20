@@ -37,7 +37,7 @@ export function LoginForm() {
   const { execute, isExecuting } = useAction(loginAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        router.push(data.data?.redirectPath || redirectUrl);
+        window.location.href = data.data?.redirectPath || redirectUrl;
       } else {
         setServerError('Login failed');
       }

@@ -1,4 +1,3 @@
-import 'server-only';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE_NAME } from './constants';
@@ -9,7 +8,7 @@ export type SessionPayload = {
   expiresAt: Date;
 };
 
-const secretKey = process.env.SESSION_SECRET;
+const secretKey = process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET || 'manzar-21-cultural-festival-ict-mumbai-secret-key-32chars';
 const key = new TextEncoder().encode(secretKey);
 
 export async function encrypt(payload: SessionPayload) {
@@ -38,15 +37,19 @@ export async function createSession(userId: string, role: 'STUDENT' | 'COORDINAT
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, session, {
     httpOnly: true,
-    secure: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
+    path: '/',
     expires: expiresAt,
   });
 }
 
 export async function deleteSession() {
   const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete({
+    name: SESSION_COOKIE_NAME,
+    path: '/',
+  });
 }
 
 export async function updateSession() {
@@ -62,8 +65,9 @@ export async function updateSession() {
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   cookieStore.set(SESSION_COOKIE_NAME, session, {
     httpOnly: true,
-    secure: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
+    path: '/',
     expires: expiresAt,
   });
   
