@@ -62,17 +62,17 @@ export const loginAction = actionClient
     const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
 
     if (!isPasswordValid) {
-      throw new Error('Invalid username/email or password');
+      throw new Error('Invalid admin username or password');
+    }
+
+    if (user.role !== 'ADMIN') {
+      throw new Error('Access denied. Administrator privileges required.');
     }
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');
 
-    let redirectPath = '/dashboard';
-    if (user.role === 'ADMIN') redirectPath = '/admin';
-    else if (user.role === 'COORDINATOR') redirectPath = '/staff';
-
-    return { success: true, redirectPath };
+    return { success: true, redirectPath: '/admin' };
   });
 
 export const logoutAction = actionClient

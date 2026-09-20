@@ -105,7 +105,9 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
                 </div>
               ) : (
                 <Link href="/login" onClick={onClose}>
-                  <Button size="lg" className="w-full text-lg">Login</Button>
+                  <Button size="lg" variant="outline" className="w-full text-base border-amber-400/30 text-amber-300 hover:bg-amber-400/10">
+                    🛡️ Admin Portal
+                  </Button>
                 </Link>
               )}
             </motion.div>

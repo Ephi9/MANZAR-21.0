@@ -63,18 +63,24 @@ export function LoginForm() {
       
       <div className="relative z-10">
         <div className="mb-8 text-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-[11px] font-mono uppercase tracking-widest mb-3">
+            🛡️ Admin Portal Only
+          </div>
           <h1 className="text-3xl font-bold tracking-tight text-white mb-2 font-heading">
             MANZAR <span className="text-[var(--manzar-primary)]">21.0</span>
           </h1>
-          <p className="text-sm text-gray-400">Enter your credentials to continue</p>
+          <p className="text-sm text-slate-400">Festival Administration &amp; Operations</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Admin Username
+            </label>
             <Input
               {...register('identifier')}
               type="text"
-              placeholder="Username or Email (e.g. admin)"
+              placeholder="e.g. admin"
               className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
               aria-invalid={!!errors.identifier}
               autoCapitalize="none"
@@ -86,10 +92,13 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Password
+            </label>
             <Input
               {...register('password')}
               type="password"
-              placeholder="Password"
+              placeholder="••••••••"
               className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
               aria-invalid={!!errors.password}
             />
@@ -106,26 +115,18 @@ export function LoginForm() {
 
           <Button
             type="submit"
-            className="w-full bg-[var(--manzar-primary)] hover:bg-[var(--manzar-primary-dark)] text-black font-semibold mt-4"
+            className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-3 mt-4 rounded-xl shadow-lg shadow-indigo-500/25"
             disabled={isExecuting}
             // @ts-ignore - Assuming magnetic/loading exist on custom Button
             magnetic={true}
             loading={isExecuting}
           >
-            {isExecuting ? 'Authenticating...' : 'Login'}
+            {isExecuting ? 'Authenticating Admin...' : 'Sign In as Admin'}
           </Button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-gray-400">
-          <p>
-            Don't have an account?{' '}
-            <Link
-              href="/register"
-              className="text-[var(--manzar-primary)] hover:underline transition-all"
-            >
-              Register here
-            </Link>
-          </p>
+        <div className="mt-8 text-center text-xs text-slate-500 font-mono border-t border-white/10 pt-4">
+          <p>Restricted Access • Authorized Festival Administrators Only</p>
         </div>
       </div>
     </motion.div>
