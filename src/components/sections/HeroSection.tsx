@@ -37,7 +37,7 @@ export function HeroSection() {
     <section 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-10"
+      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16"
     >
       {/* 3D View Portal Layer */}
       <div 
@@ -108,10 +108,10 @@ export function HeroSection() {
           className="w-full flex flex-col items-center justify-center mb-6 select-none"
         >
           <h1 className="font-stencil tracking-wider text-center">
-            <span className="block text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none bg-gradient-to-b from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent drop-shadow-[0_15px_50px_rgba(255,255,255,0.25)]">
+            <span className="block text-5xl sm:text-7xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none bg-gradient-to-b from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent drop-shadow-[0_15px_50px_rgba(255,255,255,0.25)]">
               MANZAR
             </span>
-            <span className="inline-block text-3xl sm:text-5xl md:text-7xl font-normal tracking-widest bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent drop-shadow-[0_10px_30px_rgba(99,102,241,0.5)] mt-2">
+            <span className="inline-block text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-normal tracking-widest bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent drop-shadow-[0_10px_30px_rgba(99,102,241,0.5)] mt-2">
               21.0
             </span>
           </h1>

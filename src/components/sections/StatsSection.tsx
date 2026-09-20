@@ -16,11 +16,11 @@ export async function StatsSection() {
       <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 text-center">
         {statItems.map((stat, idx) => (
           <div key={idx} className="flex flex-col items-center space-y-2">
-            <div className="text-5xl md:text-7xl font-bold text-white tracking-tighter flex items-center">
+            <div className="text-3xl sm:text-5xl md:text-7xl font-bold text-white tracking-tighter flex items-center">
               <AnimatedCounter value={stat.value} />
               {stat.suffix && <span>{stat.suffix}</span>}
             </div>
-            <div className="text-sm md:text-base text-zinc-400 uppercase tracking-widest font-medium">
+            <div className="text-xs sm:text-sm md:text-base text-zinc-400 uppercase tracking-widest font-medium">
               {stat.label}
             </div>
           </div>
