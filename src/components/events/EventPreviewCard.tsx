@@ -71,7 +71,7 @@ export function EventPreviewCard({ event }: EventProps) {
             <div className="flex items-center gap-1.5 flex-wrap">
               {isCurrentTenure ? (
                 <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)] border border-amber-300">
-                  ✨ 21.0 NEW TENURE
+                  ✨ MANZAR 21.0
                 </span>
               ) : (
                 <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">

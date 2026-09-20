@@ -97,7 +97,7 @@ export function EventDetailPage({ event }: Props) {
             <div className="flex items-center gap-2.5 flex-wrap mb-4">
               {isCurrentTenure ? (
                 <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_20px_rgba(251,191,36,0.6)] border border-amber-300">
-                  <span>✨</span> MANZAR 21.0 NEW TENURE • EVENT #1
+                  <span>✨</span> MANZAR 21.0
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">

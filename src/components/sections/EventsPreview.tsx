@@ -23,17 +23,17 @@ export async function EventsPreview() {
             EVENT UNIVERSE
           </h2>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
-            The new tenure kicks off with our social impact initiative, followed by the legendary legacy of MANZAR.
+            Explore our active initiatives alongside the legendary legacy of MANZAR.
           </p>
         </div>
 
-        {/* 1. Spotlight: New Tenure Inaugural Event (Joy of Giving) */}
+        {/* 1. Spotlight: Featured Event (Joy of Giving) */}
         {joyOfGiving && (
           <div className="mb-20">
             <div className="flex items-center gap-2 mb-6">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
               <span className="text-xs uppercase tracking-[0.25em] font-mono font-black text-amber-400">
-                1st Event of the New Tenure
+                Upcoming Initiative
               </span>
             </div>
 
@@ -56,7 +56,7 @@ export async function EventsPreview() {
                   <div>
                     <div className="flex items-center gap-2.5 flex-wrap mb-3">
                       <span className="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-lg">
-                        ✨ 21.0 NEW TENURE • EVENT #1
+                        ✨ MANZAR 21.0
                       </span>
                       <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         Social Initiative

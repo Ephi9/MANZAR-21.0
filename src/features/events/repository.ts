@@ -72,7 +72,7 @@ export const OFFICIAL_MANZAR_EVENTS = [
     category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
     isCurrentTenure: true,
     edition: '21.0',
-    tenureBadge: 'MANZAR 21.0 • EVENT #1',
+    tenureBadge: 'MANZAR 21.0',
     rules: "You can donate:\n• Clothes\n• Shoes\n• Blankets\n• Books\n• Stationery\n\nGuidelines:\n1. Collection desk is open daily from 10:30 AM to 5:30 PM at Godrej Canteen.\n2. All clothes, shoes, and blankets should be clean and gently used or new.\n3. Books and stationery must be in usable condition.\n4. Every small act of giving can light up someone's world! 💛",
     eligibility: 'Open to everyone — students, faculty, staff, and visitors.',
     coordinator: { name: 'Anushka Ghodake & Tushar Kumbharde', email: 'rckcm@manzar.ictmumbai.edu.in', phone: '8788375120 / 7666319300' }

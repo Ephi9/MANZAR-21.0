@@ -63,7 +63,7 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
               : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
           }`}
         >
-          <span>✨</span> MANZAR 21.0 New Tenure ({initialEvents.filter(e => e.isCurrentTenure).length})
+          <span>✨</span> MANZAR 21.0 ({initialEvents.filter(e => e.isCurrentTenure).length})
         </button>
         <button
           onClick={() => setTenureTab('legacy')}
@@ -119,16 +119,16 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
       {/* Segregated Content View */}
       {tenureTab === 'all' && !searchQuery && activeCategory === 'all' ? (
         <div className="space-y-16">
-          {/* 1. New Tenure Section */}
+          {/* 1. MANZAR 21.0 Section */}
           <div className="space-y-6">
             <div className="flex items-center gap-3 border-b border-amber-400/20 pb-4">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
               <div>
                 <h2 className="text-xl sm:text-2xl font-black font-heading text-white flex items-center gap-2">
-                  MANZAR 21.0 NEW TENURE <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-400 border border-amber-400/30">Active &amp; Upcoming</span>
+                  MANZAR 21.0 <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-400 border border-amber-400/30">Active &amp; Upcoming</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Official inaugural events for the new MANZAR 21.0 tenure. More 21.0 events releasing soon!
+                  Official events for MANZAR 21.0. More events releasing soon!
                 </p>
               </div>
             </div>
