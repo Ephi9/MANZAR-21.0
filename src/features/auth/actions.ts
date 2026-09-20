@@ -43,20 +43,51 @@ export const loginAction = actionClient
   .action(async ({ parsedInput: data }) => {
     const identifier = data.identifier.trim();
 
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: { equals: identifier, mode: 'insensitive' } },
-          { username: { equals: identifier, mode: 'insensitive' } },
-          ...(identifier.toLowerCase() === 'admin' ? [{ email: 'admin@manzar.ictmumbai.edu.in' }] : []),
-          ...(identifier.toLowerCase() === 'coord' ? [{ email: 'coord@manzar.ictmumbai.edu.in' }] : []),
-          ...(identifier.toLowerCase() === 'aarav' ? [{ email: 'aarav@ictmumbai.edu.in' }] : []),
-        ],
-      },
-    });
+    let user;
+    try {
+      user = await prisma.user.findFirst({
+        where: {
+          OR: [
+            { email: { equals: identifier, mode: 'insensitive' } },
+            { username: { equals: identifier, mode: 'insensitive' } },
+            ...(identifier.toLowerCase() === 'admin' ? [{ email: 'admin@manzar.ictmumbai.edu.in' }] : []),
+          ],
+        },
+      });
+
+      // Auto-bootstrap default admin if database is unseeded
+      if (!user && (identifier.toLowerCase() === 'admin' || identifier.toLowerCase() === 'admin@manzar.ictmumbai.edu.in')) {
+        if (data.password === 'Manzar@2026') {
+          const passwordHash = await bcryptjs.hash('Manzar@2026', 10);
+          user = await prisma.user.upsert({
+            where: { email: 'admin@manzar.ictmumbai.edu.in' },
+            update: {
+              username: 'admin',
+              role: 'ADMIN',
+              passwordHash,
+            },
+            create: {
+              name: 'Admin Coordinator',
+              username: 'admin',
+              email: 'admin@manzar.ictmumbai.edu.in',
+              phone: '9876543210',
+              college: 'Institute of Chemical Technology, Mumbai',
+              role: 'ADMIN',
+              passwordHash,
+            },
+          });
+        }
+      }
+    } catch (dbErr: any) {
+      console.error('Database authentication error:', dbErr);
+      if (dbErr?.message?.includes('does not exist') || dbErr?.code === 'P2021') {
+        throw new Error('Database tables not created yet. Please run: npx prisma db push');
+      }
+      throw new Error('Database connection error. Please verify Neon connection string in Vercel.');
+    }
 
     if (!user || !user.passwordHash) {
-      throw new Error('Invalid username/email or password');
+      throw new Error('Invalid admin username or password');
     }
 
     const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);

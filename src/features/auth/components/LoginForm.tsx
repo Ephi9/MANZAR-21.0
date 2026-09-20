@@ -42,8 +42,8 @@ export function LoginForm() {
         setServerError('Login failed');
       }
     },
-    onError: () => {
-      setServerError('Invalid username/email or password');
+    onError: (err) => {
+      setServerError(err.error?.serverError || 'Invalid admin username or password');
     },
   });
 
