@@ -1,17 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { ThemeProvider } from '@/features/theme/components/ThemeProvider';
 import { ToastProvider } from '@/components/ui/toast';
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider';
 
 const CustomCursor = dynamic(() => import('@/components/layout/CustomCursor').then((mod) => mod.CustomCursor), { ssr: false });
-const GrainOverlay = dynamic(() => import('@/components/layout/GrainOverlay').then((mod) => mod.GrainOverlay), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/animations/ScrollProgress'), { ssr: false });
 const GlobalCanvas = dynamic(() => import('@/components/three/GlobalCanvas'), { ssr: false });
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    // Defensive safeguard: ensure body and html overflow are unlocked
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+
+    // Clear any legacy preloader storage keys from previous sessions
+    try {
+      sessionStorage.removeItem('manzar_seen_intro_v21');
+      localStorage.removeItem('manzar_seen_intro_v21');
+    } catch {}
+  }, []);
+
   return (
     <ThemeProvider>
       <ToastProvider>
