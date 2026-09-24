@@ -14,6 +14,8 @@ import {
   ChevronRight,
   Maximize2,
   Flame,
+  LayoutGrid,
+  GalleryHorizontal,
 } from 'lucide-react';
 
 type FilterCategory = 'all' | 'events' | 'ehsaas' | 'awaaz' | 'camp';
@@ -21,6 +23,11 @@ type FilterCategory = 'all' | 'events' | 'ehsaas' | 'awaaz' | 'camp';
 export function GalleryClient() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+
+  // Mobile Swipe Cards state
+  const [mobileView, setMobileView] = useState<'cards' | 'grid'>('cards');
+  const [mobileCardIndex, setMobileCardIndex] = useState<number>(0);
+  const [swipeDirection, setSwipeDirection] = useState<number>(0);
 
   // Filter items
   const filteredItems = React.useMemo(() => {
@@ -33,6 +40,29 @@ export function GalleryClient() {
     }
     return GALLERY_ITEMS.filter((item) => item.category === activeFilter);
   }, [activeFilter]);
+
+  // Reset mobile card index when filter changes
+  useEffect(() => {
+    setMobileCardIndex(0);
+  }, [activeFilter]);
+
+  const safeMobileIndex = Math.min(mobileCardIndex, Math.max(0, filteredItems.length - 1));
+  const currentMobileCard = filteredItems[safeMobileIndex] || filteredItems[0];
+  const nextMobileCard =
+    filteredItems.length > 1
+      ? filteredItems[(safeMobileIndex + 1) % filteredItems.length]
+      : null;
+
+  const handleMobileSwipe = useCallback((direction: 'next' | 'prev') => {
+    if (filteredItems.length <= 1) return;
+    if (direction === 'next') {
+      setSwipeDirection(1);
+      setMobileCardIndex((prev) => (prev + 1) % filteredItems.length);
+    } else {
+      setSwipeDirection(-1);
+      setMobileCardIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
+    }
+  }, [filteredItems.length]);
 
   const selectedItem: GalleryItem | null =
     selectedPhotoIndex !== null && filteredItems[selectedPhotoIndex]
@@ -111,7 +141,7 @@ export function GalleryClient() {
   return (
     <div className="w-full">
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10 sm:mb-14">
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-12">
         {filters.map((f) => {
           const Icon = f.icon;
           const isActive = activeFilter === f.id;
@@ -123,7 +153,7 @@ export function GalleryClient() {
                 setSelectedPhotoIndex(null);
               }}
               data-cursor={`Filter ${f.label}`}
-              className={`inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25'
                   : 'bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-zinc-800/80'
@@ -143,8 +173,182 @@ export function GalleryClient() {
         })}
       </div>
 
-      {/* Gallery Grid - Clean CSS grid without FLIP layout thrashing during scroll */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+      {/* Mobile View Mode Switcher (Visible only on mobile screens) */}
+      <div className="flex sm:hidden items-center justify-center mb-6">
+        <div className="inline-flex p-1 bg-zinc-900/90 border border-zinc-800 rounded-full backdrop-blur-md shadow-lg">
+          <button
+            onClick={() => setMobileView('cards')}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              mobileView === 'cards'
+                ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <GalleryHorizontal className="w-3.5 h-3.5" />
+            <span>Swipe Deck</span>
+          </button>
+          <button
+            onClick={() => setMobileView('grid')}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              mobileView === 'grid'
+                ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>Grid</span>
+          </button>
+        </div>
+      </div>
+
+      {/* MOBILE SWIPE CARDS DECK (Only rendered on mobile when mobileView === 'cards') */}
+      {mobileView === 'cards' && currentMobileCard && (
+        <div className="block sm:hidden w-full max-w-sm mx-auto px-2">
+          {/* 3D Stacked Card Container */}
+          <div className="relative h-[480px] w-full flex items-center justify-center">
+            {/* Background Peek Card */}
+            {nextMobileCard && (
+              <div
+                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800/80 shadow-2xl scale-[0.92] translate-y-3 opacity-40 pointer-events-none rotate-2 transition-transform duration-300"
+                aria-hidden="true"
+              >
+                <img
+                  src={nextMobileCard.src}
+                  alt={nextMobileCard.alt}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/60" />
+              </div>
+            )}
+
+            {/* Foreground Active Swipe Card */}
+            <AnimatePresence mode="popLayout" custom={swipeDirection}>
+              <motion.div
+                key={currentMobileCard.id}
+                custom={swipeDirection}
+                variants={{
+                  enter: (dir: number) => ({
+                    x: dir > 0 ? 180 : dir < 0 ? -180 : 0,
+                    opacity: 0,
+                    scale: 0.94,
+                    rotate: dir > 0 ? 6 : dir < 0 ? -6 : 0,
+                  }),
+                  center: {
+                    x: 0,
+                    opacity: 1,
+                    scale: 1,
+                    rotate: 0,
+                    transition: { duration: 0.3, ease: 'easeOut' },
+                  },
+                  exit: (dir: number) => ({
+                    x: dir > 0 ? -180 : 180,
+                    opacity: 0,
+                    scale: 0.94,
+                    rotate: dir > 0 ? -6 : 6,
+                    transition: { duration: 0.25, ease: 'easeIn' },
+                  }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.65}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -45 || info.velocity.x < -250) {
+                    handleMobileSwipe('next');
+                  } else if (info.offset.x > 45 || info.velocity.x > 250) {
+                    handleMobileSwipe('prev');
+                  }
+                }}
+                onClick={() => setSelectedPhotoIndex(safeMobileIndex)}
+                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800/90 shadow-2xl shadow-indigo-500/10 cursor-grab active:cursor-grabbing touch-pan-y"
+              >
+                {/* Photo Image */}
+                <img
+                  src={currentMobileCard.src}
+                  alt={currentMobileCard.alt}
+                  className="w-full h-full object-cover select-none pointer-events-none"
+                />
+
+                {/* Dark Gradient Overlay for readability */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30 pointer-events-none" />
+
+                {/* Top Badge Info */}
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] uppercase tracking-wider font-bold bg-black/70 backdrop-blur-md border border-white/15 text-indigo-300">
+                    {currentMobileCard.categoryLabel}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-black/70 backdrop-blur-md border border-white/15 text-zinc-300">
+                    {safeMobileIndex + 1} / {filteredItems.length}
+                  </span>
+                </div>
+
+                {/* Bottom Card Details & Expand Hint */}
+                <div className="absolute bottom-0 inset-x-0 p-5 pointer-events-none flex flex-col justify-end">
+                  <h3 className="text-lg font-extrabold text-white line-clamp-1 leading-tight drop-shadow-md">
+                    {currentMobileCard.title}
+                  </h3>
+                  <p className="text-xs text-zinc-300 line-clamp-2 mt-1 font-light leading-relaxed drop-shadow">
+                    {currentMobileCard.description}
+                  </p>
+
+                  <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-zinc-400 text-xs">
+                    <span className="inline-flex items-center gap-1 font-medium text-amber-300">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      Tap to view fullscreen
+                    </span>
+                    <span className="text-[11px] text-zinc-400 font-mono">
+                      Swipe ⇄
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Swipe Card Bottom Navigation Controls */}
+          <div className="mt-4 flex items-center justify-between gap-3 px-2">
+            <button
+              onClick={() => handleMobileSwipe('prev')}
+              className="p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all shadow-md"
+              aria-label="Previous card"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            {/* Progress dots / bar */}
+            <div className="flex-1 flex flex-col items-center gap-1.5">
+              <div className="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 h-full transition-all duration-300 rounded-full"
+                  style={{
+                    width: `${((safeMobileIndex + 1) / filteredItems.length) * 100}%`,
+                  }}
+                />
+              </div>
+              <span className="text-[11px] text-zinc-400 font-mono">
+                {safeMobileIndex + 1} of {filteredItems.length} Moments
+              </span>
+            </div>
+
+            <button
+              onClick={() => handleMobileSwipe('next')}
+              className="p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all shadow-md"
+              aria-label="Next card"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* GRID VIEW (Always shown on desktop `sm:grid`, and on mobile when mobileView === 'grid') */}
+      <div
+        className={`${
+          mobileView === 'grid' ? 'grid' : 'hidden sm:grid'
+        } grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6`}
+      >
         <AnimatePresence mode="popLayout">
           {filteredItems.map((item, idx) => (
             <motion.div
@@ -204,7 +408,7 @@ export function GalleryClient() {
         </AnimatePresence>
       </div>
 
-      {/* Lightbox Fullscreen Modal */}
+      {/* Lightbox Fullscreen Modal with Touch Swipe Support */}
       <AnimatePresence>
         {selectedItem && selectedPhotoIndex !== null && (
           <motion.div
@@ -251,17 +455,27 @@ export function GalleryClient() {
                 <ChevronRight className="w-6 h-6" />
               </button>
 
-              {/* Main Image View */}
-              <div 
-                className="relative w-full max-h-[72vh] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950"
+              {/* Main Image View with Touch Drag Swipe */}
+              <motion.div
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.65}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -50 || info.velocity.x < -200) {
+                    handleNext();
+                  } else if (info.offset.x > 50 || info.velocity.x > 200) {
+                    handlePrev();
+                  }
+                }}
+                className="relative w-full max-h-[72vh] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950 touch-pan-y cursor-grab active:cursor-grabbing"
                 data-cursor=""
               >
                 <img
                   src={selectedItem.src}
                   alt={selectedItem.alt}
-                  className="max-h-[72vh] w-auto max-w-full object-contain rounded-xl select-none"
+                  className="max-h-[72vh] w-auto max-w-full object-contain rounded-xl select-none pointer-events-none"
                 />
-              </div>
+              </motion.div>
 
               {/* Caption Bar */}
               <div className="w-full mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-3">
@@ -272,6 +486,9 @@ export function GalleryClient() {
                     </span>
                     <span className="text-xs text-zinc-500 font-mono">
                       {selectedPhotoIndex + 1} of {filteredItems.length}
+                    </span>
+                    <span className="sm:hidden text-[11px] text-zinc-500 font-mono">
+                      (Swipe ⇄)
                     </span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-white">{selectedItem.title}</h2>
