@@ -5,7 +5,10 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
-import { DynamicFocusLight } from '@/components/animations/DynamicFocusLight';
+import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
+import { WireframePerformer } from '@/components/animations/WireframePerformer';
+import { WireframeDrums } from '@/components/animations/WireframeDrums';
+import { WireframeSaxophone } from '@/components/animations/WireframeSaxophone';
 import { ThreeDManzarLogo } from '@/components/animations/ThreeDManzarLogo';
 import dynamic from 'next/dynamic';
 
@@ -39,7 +42,7 @@ export function HeroSection() {
       {/* 3D View Portal Layer */}
       <div 
         ref={viewRef} 
-        className="absolute inset-0 pointer-events-none z-0 opacity-70"
+        className="absolute inset-0 pointer-events-none z-0 opacity-80"
         aria-hidden="true"
       >
         <View track={viewRef as any}>
@@ -49,7 +52,7 @@ export function HeroSection() {
 
       {/* Dynamic Background Glow */}
       <motion.div 
-        className="absolute inset-0 z-0 opacity-30 blur-[130px] pointer-events-none"
+        className="absolute inset-0 z-0 opacity-30 blur-[120px] pointer-events-none"
         style={{
           background: 'radial-gradient(circle at center, var(--manzar-primary, #6366f1) 0%, var(--manzar-secondary, #ec4899) 40%, transparent 70%)',
           x: springX,
@@ -66,40 +69,53 @@ export function HeroSection() {
         }}
       />
 
-      {/* ============================================================== */}
-      {/* Dynamic Focus Light concentrating on MANZAR with color shifts */}
-      {/* ============================================================== */}
-      <DynamicFocusLight springX={springX} springY={springY} />
+      {/* Upper-Left Perspective Object: Electric Guitar */}
+      <div className="absolute left-2 xl:left-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframeGuitar springX={springX} springY={springY} />
+      </div>
 
-      {/* ============================================================== */}
-      {/* Main Hero Foreground Content & 3D Centerpiece                  */}
-      {/* ============================================================== */}
-      <div className="relative z-20 flex flex-col items-center text-center max-w-5xl mx-auto pt-6 sm:pt-10">
+      {/* Lower-Left Perspective Object: 3D Wireframe Drum Kit */}
+      <div className="absolute left-2 xl:left-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframeDrums springX={springX} springY={springY} />
+      </div>
+
+      {/* Upper-Right Perspective Object: 3D Wireframe Jazz Saxophone */}
+      <div className="absolute right-3 xl:right-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframeSaxophone springX={springX} springY={springY} />
+      </div>
+
+      {/* Lower-Right Perspective Object: Michael Jackson Performer */}
+      <div className="absolute right-2 xl:right-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
+        <WireframePerformer springX={springX} springY={springY} />
+      </div>
+
+      {/* Main Hero Centerpiece */}
+      <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-8 sm:pt-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-4 sm:mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.2)]"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-6 sm:mb-8 backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.2)]"
         >
           <span className="w-2 h-2 rounded-full bg-indigo-400 animate-ping" />
           The Annual Cultural Festival
         </motion.div>
 
-        {/* 3D MANZAR 21.0 LOGO CENTERPIECE WITH PERSPECTIVE & SPECULAR SHEEN */}
+        {/* 3D MANZAR 21.0 LOGO CENTERPIECE */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 25 }}
+          initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full flex flex-col items-center justify-center my-1 sm:my-2"
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full flex flex-col items-center justify-center mb-6 select-none"
         >
           <ThreeDManzarLogo springX={springX} springY={springY} />
         </motion.div>
         
-        <div className="text-xl sm:text-2xl md:text-3xl text-slate-200 mb-3 font-light tracking-wide max-w-2xl mt-4 sm:mt-6">
+        <div className="text-xl sm:text-2xl md:text-3xl text-slate-200 mb-3 font-light tracking-wide max-w-2xl mt-2">
           <MaskedTextReveal text="Where moments become memories." />
         </div>
         
-        <p className="text-xs sm:text-sm text-slate-400 uppercase tracking-[0.3em] mb-10 sm:mb-12 font-medium">
+        <p className="text-xs sm:text-sm text-slate-400 uppercase tracking-[0.3em] mb-12 font-medium">
           Institute of Chemical Technology, Mumbai
         </p>
 
@@ -112,7 +128,7 @@ export function HeroSection() {
           <MagneticWrapper>
             <Link 
               href="/events"
-              className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white rounded-full font-bold tracking-wider shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-105 transition-all text-sm uppercase inline-block text-center"
+              className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-full font-bold tracking-wider shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-105 transition-all text-sm uppercase inline-block text-center"
               data-cursor="EXPLORE"
             >
               EXPLORE EVENTS
@@ -120,7 +136,7 @@ export function HeroSection() {
           </MagneticWrapper>
           <MagneticWrapper>
             <Link 
-              href="/events"
+              href="#events-section"
               className="w-full sm:w-auto px-9 py-4 border border-white/20 hover:border-white/50 text-white rounded-full font-bold tracking-wider hover:bg-white/5 transition-all text-sm uppercase inline-block text-center backdrop-blur-sm"
               data-cursor="LINEUP"
             >
@@ -130,8 +146,7 @@ export function HeroSection() {
         </motion.div>
       </div>
 
-      {/* Scroll Down Indicator */}
-      <div className="absolute bottom-6 sm:bottom-8 flex flex-col items-center gap-2 text-slate-500 animate-bounce pointer-events-none z-20">
+      <div className="absolute bottom-8 flex flex-col items-center gap-2 text-slate-500 animate-bounce pointer-events-none z-10">
         <span className="text-[10px] uppercase tracking-widest font-mono">Scroll Down</span>
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
