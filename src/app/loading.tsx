@@ -1,19 +1,8 @@
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white">
-      <div className="flex flex-col items-center gap-6">
-        <h1 className="text-4xl font-bold tracking-widest font-heading animate-pulse text-[var(--manzar-primary)]">
-          MANZAR
-        </h1>
-        <div className="w-12 h-12 relative">
-          {/* Subtle spinning loader */}
-          <div className="absolute inset-0 rounded-full border-t-2 border-[var(--manzar-primary)] animate-spin opacity-80" />
-          <div 
-            className="absolute inset-2 rounded-full border-b-2 border-white/50 animate-spin opacity-60" 
-            style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} 
-          />
-        </div>
-      </div>
+    <div className="fixed top-0 left-0 right-0 z-[9999] pointer-events-none" aria-hidden="true">
+      {/* Sleek top-edge glowing progress bar (zero full-screen blackout) */}
+      <div className="h-[2.5px] w-full bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 animate-pulse shadow-[0_0_12px_rgba(99,102,241,0.8)]" />
     </div>
   );
 }
