@@ -55,15 +55,20 @@ export function CustomCursor() {
         document.documentElement.classList.add('has-custom-cursor');
       }
 
+      // Initial placement without offscreen flying animation
+      if (ringPos.current.x < 0) {
+        ringPos.current.x = e.clientX;
+        ringPos.current.y = e.clientY;
+        dotPos.current.x = e.clientX;
+        dotPos.current.y = e.clientY;
+      }
+
       mouse.current.x = e.clientX;
       mouse.current.y = e.clientY;
       isVisibleRef.current = true;
     };
 
-    const onPointerOver = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-
-      const target = e.target as HTMLElement | null;
+    const updateHoverTarget = (target: HTMLElement | null) => {
       if (!target) return;
 
       // Check if hovering over native form input / textarea / editable
@@ -79,11 +84,17 @@ export function CustomCursor() {
       // Check for custom cursor badge text
       const cursorTarget = target.closest('[data-cursor]');
       if (cursorTarget) {
-        isHoveringRef.current = true;
         const text = cursorTarget.getAttribute('data-cursor') || '';
-        cursorTextRef.current = text;
-        if (textSpanRef.current) {
-          textSpanRef.current.textContent = text;
+        if (text) {
+          isHoveringRef.current = true;
+          cursorTextRef.current = text;
+          if (textSpanRef.current) {
+            textSpanRef.current.textContent = text;
+          }
+        } else {
+          cursorTextRef.current = '';
+          const isClickable = !!target.closest('a, button, [role="button"], summary, label');
+          isHoveringRef.current = isClickable;
         }
       } else {
         const isClickable = !!target.closest('a, button, [role="button"], summary, label');
@@ -92,14 +103,36 @@ export function CustomCursor() {
       }
     };
 
+    const onPointerOver = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      updateHoverTarget(e.target as HTMLElement | null);
+    };
+
+    let scrollRafId: number | null = null;
+    const onScrollOrWheel = () => {
+      if (!isVisibleRef.current || scrollRafId !== null) return;
+      scrollRafId = requestAnimationFrame(() => {
+        scrollRafId = null;
+        if (!isVisibleRef.current) return;
+        const el = document.elementFromPoint(mouse.current.x, mouse.current.y) as HTMLElement | null;
+        updateHoverTarget(el);
+      });
+    };
+
     const onDocumentMouseLeave = () => {
       isVisibleRef.current = false;
       isHoveringRef.current = false;
       cursorTextRef.current = '';
     };
 
-    const onDocumentMouseEnter = () => {
+    const onDocumentMouseEnter = (e: MouseEvent) => {
       isVisibleRef.current = true;
+      mouse.current.x = e.clientX;
+      mouse.current.y = e.clientY;
+      if (ringPos.current.x < 0) {
+        ringPos.current.x = e.clientX;
+        ringPos.current.y = e.clientY;
+      }
     };
 
     const onTouchStart = () => {
@@ -110,6 +143,8 @@ export function CustomCursor() {
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerover', onPointerOver, { passive: true });
+    window.addEventListener('scroll', onScrollOrWheel, { passive: true });
+    window.addEventListener('wheel', onScrollOrWheel, { passive: true });
     document.addEventListener('mouseleave', onDocumentMouseLeave);
     document.addEventListener('mouseenter', onDocumentMouseEnter);
     window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -152,8 +187,11 @@ export function CustomCursor() {
     return () => {
       document.documentElement.classList.remove('has-custom-cursor');
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      if (scrollRafId) cancelAnimationFrame(scrollRafId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerover', onPointerOver);
+      window.removeEventListener('scroll', onScrollOrWheel);
+      window.removeEventListener('wheel', onScrollOrWheel);
       document.removeEventListener('mouseleave', onDocumentMouseLeave);
       document.removeEventListener('mouseenter', onDocumentMouseEnter);
       window.removeEventListener('touchstart', onTouchStart);

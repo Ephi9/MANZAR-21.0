@@ -33,6 +33,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
   React.useEffect(() => {
     if (lenisRef.current?.lenis) {
+      if (typeof window !== 'undefined') {
+        (window as any).__lenis = lenisRef.current.lenis;
+      }
       lenisRef.current.lenis.scrollTo(0, { immediate: true });
     }
   }, [pathname]);
