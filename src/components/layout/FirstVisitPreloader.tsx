@@ -1,260 +1,193 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ManzarLogoSVG } from '@/components/shared/ManzarLogoSVG';
-import { Sparkles, Zap, ArrowRight } from 'lucide-react';
 
-const STORAGE_KEY = 'manzar_preloader_seen_v21';
+const STORAGE_KEY = 'manzar_intro_v21';
 
 export function FirstVisitPreloader() {
-  const [showPreloader, setShowPreloader] = useState(false);
+  const [phase, setPhase] = useState<'hidden' | 'active' | 'exiting'>('hidden');
   const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState('INITIALIZING FESTIVAL MATRIX');
-  const [isExiting, setIsExiting] = useState(false);
+  const rafRef = useRef<number>(0);
+  const startRef = useRef(0);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const completePreloader = useCallback(() => {
-    setIsExiting(true);
-    try {
-      sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage access errors if in restricted mode
-    }
-    setTimeout(() => {
-      setShowPreloader(false);
+  const dismiss = useCallback(() => {
+    if (phase === 'exiting' || phase === 'hidden') return;
+    setPhase('exiting');
+    try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch {}
+    exitTimerRef.current = setTimeout(() => {
+      setPhase('hidden');
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
-    }, 600);
-  }, []);
+    }, 800);
+  }, [phase]);
 
   useEffect(() => {
-    // Check if user already saw the intro in this browser session
-    let alreadySeen = false;
-    try {
-      alreadySeen = !!sessionStorage.getItem(STORAGE_KEY);
-    } catch {
-      alreadySeen = false;
-    }
+    let seen = false;
+    try { seen = !!sessionStorage.getItem(STORAGE_KEY); } catch {}
+    if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Check prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (alreadySeen || prefersReducedMotion) {
-      return;
-    }
-
-    // First visit in this session: activate preloader and lock scroll
-    setShowPreloader(true);
+    setPhase('active');
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
-    // Keyboard listener: Esc or Enter to skip
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'Enter') {
-        completePreloader();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') dismiss();
+    };
+    window.addEventListener('keydown', onKey);
+
+    const duration = 2400;
+    startRef.current = performance.now();
+
+    const tick = (now: number) => {
+      const t = Math.min((now - startRef.current) / duration, 1);
+      // Smooth ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      setProgress(Math.round(eased * 100));
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        setTimeout(dismiss, 350);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-
-    // Progress simulation (~1.8 seconds)
-    const startTime = performance.now();
-    const duration = 1800; // ms
-
-    let animationFrameId: number;
-
-    const updateProgress = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const rawProgress = Math.min(elapsed / duration, 1);
-      
-      // Smooth cubic bezier easing
-      const easedProgress = Math.floor(
-        (rawProgress < 0.5 
-          ? 4 * rawProgress * rawProgress * rawProgress 
-          : 1 - Math.pow(-2 * rawProgress + 2, 3) / 2) * 100
-      );
-
-      setProgress(Math.min(easedProgress, 100));
-
-      if (easedProgress < 25) {
-        setStatusText('INITIALIZING FESTIVAL MATRIX');
-      } else if (easedProgress < 55) {
-        setStatusText('SYNCING AWAAZ CSR & CULTURAL STAGES');
-      } else if (easedProgress < 85) {
-        setStatusText('CALIBRATING ARENA SOUNDSCAPES');
-      } else if (easedProgress < 99) {
-        setStatusText('IGNITING IMMERSIVE EXPERIENCE');
-      } else {
-        setStatusText('WELCOME TO MANZAR 21.0');
-      }
-
-      if (rawProgress < 1) {
-        animationFrameId = requestAnimationFrame(updateProgress);
-      } else {
-        // Hold for 250ms at 100% then exit
-        setTimeout(() => {
-          completePreloader();
-        }, 250);
-      }
-    };
-
-    animationFrameId = requestAnimationFrame(updateProgress);
+    rafRef.current = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('keydown', handleKeyDown);
+      cancelAnimationFrame(rafRef.current);
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+      window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
     };
-  }, [completePreloader]);
-
-  if (!showPreloader) return null;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AnimatePresence>
-      {!isExiting && (
+      {phase !== 'hidden' && (
         <motion.div
-          key="first-visit-preloader"
+          key="preloader"
           initial={{ opacity: 1 }}
-          exit={{ 
-            opacity: 0, 
-            scale: 1.04, 
-            filter: 'blur(12px)',
-            transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
+          animate={phase === 'exiting' ? {
+            opacity: 0,
+            scale: 1.06,
+            filter: 'blur(16px)',
+          } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          transition={{
+            duration: phase === 'exiting' ? 0.75 : 0.1,
+            ease: [0.22, 1, 0.36, 1],
           }}
-          className="fixed inset-0 z-[100000] bg-black text-white flex flex-col items-center justify-between p-6 sm:p-12 select-none overflow-hidden"
+          onAnimationComplete={() => {
+            if (phase === 'exiting') {
+              setPhase('hidden');
+              document.body.style.overflow = '';
+              document.documentElement.style.overflow = '';
+            }
+          }}
+          className="fixed inset-0 z-[100000] bg-black flex flex-col items-center justify-center select-none overflow-hidden"
           style={{ willChange: 'opacity, transform, filter' }}
+          onClick={dismiss}
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Loading MANZAR 21.0"
         >
-          {/* ================= BACKGROUND GLOWS & GRID ================= */}
+          {/* ── Subtle radial glow behind logo ── */}
           <div className="absolute inset-0 pointer-events-none">
-            {/* Tech grid texture */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#6366f112_1px,transparent_1px),linear-gradient(to_bottom,#6366f112_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,#000_60%,transparent_100%)]" />
-
-            {/* Glowing neon aura nodes */}
-            <motion.div 
-              animate={{ 
-                scale: [1, 1.25, 1],
-                opacity: [0.35, 0.6, 0.35]
+            <div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[700px] sm:h-[700px] rounded-full opacity-40"
+              style={{
+                background: 'radial-gradient(circle, rgba(99,102,241,0.35) 0%, rgba(139,92,246,0.15) 40%, transparent 70%)',
               }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[350px] bg-indigo-600/30 blur-[140px] rounded-full" 
-            />
-            <motion.div 
-              animate={{ 
-                scale: [1.1, 0.9, 1.1],
-                opacity: [0.25, 0.45, 0.25]
-              }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[250px] bg-amber-500/20 blur-[130px] rounded-full" 
             />
           </div>
 
-          {/* ================= TOP INSTITUTION BADGE ================= */}
-          <div className="relative z-10 w-full max-w-5xl flex items-center justify-between text-xs font-mono tracking-widest text-zinc-400">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-zinc-300 font-bold uppercase">ICT MUMBAI • ESTD 1933</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 text-[11px] text-zinc-500">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>ANNUAL CULTURAL FESTIVAL</span>
-            </div>
+          {/* ── Orbital spinning rings ── */}
+          <div className="relative flex items-center justify-center mb-10 sm:mb-14">
+            {/* Outer ring */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+              className="absolute w-28 h-28 sm:w-40 sm:h-40 rounded-full border border-indigo-500/30"
+              style={{ borderTopColor: 'rgba(99,102,241,0.8)', borderRightColor: 'transparent' }}
+            />
+            {/* Middle ring (reverse) */}
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+              className="absolute w-20 h-20 sm:w-28 sm:h-28 rounded-full border border-purple-500/25"
+              style={{ borderBottomColor: 'rgba(168,85,247,0.7)', borderLeftColor: 'transparent' }}
+            />
+            {/* Inner ring */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+              className="absolute w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-amber-400/30"
+              style={{ borderTopColor: 'rgba(251,191,36,0.7)', borderRightColor: 'transparent' }}
+            />
+            {/* Center dot */}
+            <div className="w-2 h-2 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
           </div>
 
-          {/* ================= CENTER LOGO & TITLE ================= */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-3xl w-full px-4 my-auto space-y-6 sm:space-y-8">
-            {/* Centerpiece Vector Logo with Glowing Stencil */}
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-lg sm:max-w-2xl px-2"
-            >
-              <ManzarLogoSVG className="w-full h-auto drop-shadow-[0_0_35px_rgba(99,102,241,0.5)]" />
-              
-              {/* Shimmer sweep effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer pointer-events-none" />
-            </motion.div>
+          {/* ── MANZAR wordmark ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="relative text-center mb-3"
+          >
+            <h1 className="font-stencil text-5xl sm:text-7xl md:text-8xl tracking-wider uppercase leading-none bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent select-none">
+              MANZAR
+            </h1>
+          </motion.div>
 
-            {/* Tagline */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-              className="space-y-1.5"
-            >
-              <p className="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-indigo-300 font-semibold">
-                Where Moments Become Memories
-              </p>
-              <div className="flex items-center justify-center gap-3 text-[11px] text-zinc-500 font-mono">
-                <span>STAGE</span>
-                <span>•</span>
-                <span>AWAAZ CSR</span>
-                <span>•</span>
-                <span>CONCERTS</span>
-                <span>•</span>
-                <span>CAMP</span>
-              </div>
-            </motion.div>
-          </div>
+          {/* ── Edition number ── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="mb-6 sm:mb-8"
+          >
+            <span className="text-xl sm:text-3xl md:text-4xl font-stencil tracking-[0.35em] bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+              21.0
+            </span>
+          </motion.div>
 
-          {/* ================= BOTTOM PROGRESS & TELEMETRY ================= */}
-          <div className="relative z-10 w-full max-w-xl mx-auto space-y-4">
-            {/* Equalizer frequency bars + percentage */}
-            <div className="flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-1.5 text-zinc-400">
-                <Zap className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                <span className="text-[11px] tracking-wider uppercase font-bold text-zinc-300">
-                  {statusText}
-                </span>
-              </div>
+          {/* ── Tagline ── */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.55 }}
+            className="text-[11px] sm:text-xs text-zinc-500 uppercase tracking-[0.3em] font-mono mb-10 sm:mb-14"
+          >
+            Where moments become memories
+          </motion.p>
 
-              {/* Progress percentage digits */}
-              <div className="flex items-center gap-2">
-                <span className="text-base sm:text-lg font-black font-mono text-amber-300 tabular-nums">
-                  {String(progress).padStart(2, '0')}%
-                </span>
-              </div>
-            </div>
-
-            {/* Progress Bar Container */}
-            <div className="relative w-full h-1.5 sm:h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800/80 p-[1px] shadow-inner">
-              <motion.div
-                className="h-full bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 rounded-full relative"
+          {/* ── Bottom progress section ── */}
+          <div className="absolute bottom-8 sm:bottom-12 left-0 right-0 px-8 sm:px-16 md:px-24 max-w-lg mx-auto w-full">
+            {/* Progress bar */}
+            <div className="w-full h-[2px] bg-zinc-800/80 rounded-full overflow-hidden mb-3">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 rounded-full transition-[width] duration-100 ease-linear"
                 style={{ width: `${progress}%` }}
-                transition={{ ease: 'linear' }}
-              >
-                {/* Glowing light head on the progress bar */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full blur-[2px] shadow-[0_0_12px_#ffffff]" />
-              </motion.div>
+              />
             </div>
 
-            {/* Micro equalizers & skip prompt */}
-            <div className="flex items-center justify-between pt-1 text-[10px] sm:text-[11px] font-mono text-zinc-500">
-              <div className="flex items-center gap-1">
-                {[40, 75, 55, 90, 60, 85, 45].map((h, i) => (
-                  <span
-                    key={i}
-                    className="w-0.5 bg-indigo-500/70 rounded-full animate-pulse"
-                    style={{
-                      height: `${(h / 100) * 14}px`,
-                      animationDelay: `${i * 0.12}s`,
-                      animationDuration: '0.8s',
-                    }}
-                  />
-                ))}
-                <span className="ml-1 text-[10px] tracking-widest text-zinc-400">SYSTEM ONLINE</span>
-              </div>
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-zinc-600">
+              <span className="uppercase tracking-widest">
+                Institute of Chemical Technology
+              </span>
+              <span className="text-zinc-400 tabular-nums font-semibold">
+                {progress}%
+              </span>
+            </div>
 
-              {/* Interactive Skip Button */}
-              <button
-                type="button"
-                onClick={completePreloader}
-                className="group flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/60 hover:border-zinc-500 text-zinc-300 hover:text-white transition-all cursor-pointer backdrop-blur-md"
-                aria-label="Skip loading animation"
-              >
-                <span>SKIP INTRO</span>
-                <span className="hidden sm:inline text-zinc-500">[ESC]</span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-              </button>
+            {/* Skip hint */}
+            <div className="mt-4 text-center">
+              <span className="text-[10px] text-zinc-600 font-mono tracking-wider">
+                TAP ANYWHERE OR PRESS ESC TO SKIP
+              </span>
             </div>
           </div>
         </motion.div>
