@@ -150,13 +150,6 @@ export default function AwaazPage() {
     },
   ];
 
-  const stats = [
-    { value: '2,500+', label: 'Articles Donated', sub: 'Clothes, blankets & books' },
-    { value: '650+', label: 'Blood Units Donated', sub: 'Lives touched & saved' },
-    { value: '1,200+', label: 'Active Volunteers', sub: 'ICTians & campus partners' },
-    { value: '100%', label: 'Grassroots Reach', sub: 'Direct delivery without middlemen' },
-  ];
-
   return (
     <div className="relative min-h-screen text-white selection:bg-emerald-500 selection:text-black overflow-hidden">
       {/* ===================== NATURE BACKGROUND & ATMOSPHERE ===================== */}
@@ -220,22 +213,6 @@ export default function AwaazPage() {
               <Mail className="w-4 h-4 text-emerald-400" />
             </a>
           </div>
-        </section>
-
-        {/* ===================== STATS BAR ===================== */}
-        <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-          {stats.map((stat, i) => (
-            <div
-              key={i}
-              className="p-6 rounded-2xl bg-gradient-to-b from-emerald-950/60 to-black/80 border border-emerald-500/30 backdrop-blur-md text-center hover:border-emerald-400/50 transition-colors shadow-[0_4px_30px_rgba(0,0,0,0.7)]"
-            >
-              <div className="text-3xl sm:text-4xl md:text-5xl font-black font-mono text-emerald-300 mb-1">
-                {stat.value}
-              </div>
-              <div className="text-sm font-bold text-white tracking-wide">{stat.label}</div>
-              <div className="text-xs text-emerald-200/60 mt-1">{stat.sub}</div>
-            </div>
-          ))}
         </section>
 
         {/* ===================== ACTIVE INITIATIVES ===================== */}
