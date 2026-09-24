@@ -86,3 +86,14 @@ html {
   animation: scan 2s infinite ease-in-out;
   background: linear-gradient(to bottom, transparent, var(--manzar-primary), transparent);
 }
+
+/* Shimmer Keyframes */
+@keyframes shimmer {
+  0% { transform: translateX(-150%) skewX(-12deg); }
+  100% { transform: translateX(200%) skewX(-12deg); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.2s infinite ease-in-out;
+}
+
