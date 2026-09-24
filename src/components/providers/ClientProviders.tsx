@@ -10,10 +10,6 @@ const CustomCursor = dynamic(() => import('@/components/layout/CustomCursor').th
 const GrainOverlay = dynamic(() => import('@/components/layout/GrainOverlay').then((mod) => mod.GrainOverlay), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/animations/ScrollProgress'), { ssr: false });
 const GlobalCanvas = dynamic(() => import('@/components/three/GlobalCanvas'), { ssr: false });
-const FirstVisitPreloader = dynamic(
-  () => import('@/components/layout/FirstVisitPreloader').then((mod) => mod.FirstVisitPreloader),
-  { ssr: false }
-);
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +21,6 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
       </ToastProvider>
 
       {/* Global UI Overlays */}
-      <FirstVisitPreloader />
       <CustomCursor />
       <ScrollProgress />
 
