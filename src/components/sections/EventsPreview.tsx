@@ -1,13 +1,14 @@
 import { getPublishedEvents } from '@/features/events/repository';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 import Link from 'next/link';
-import { Calendar, MapPin, HeartHandshake, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, HeartHandshake, ArrowRight, Camera } from 'lucide-react';
 
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
   const legacyEvents = allEvents.filter((e: any) => !e.isCurrentTenure).slice(0, 3);
-  const joyOfGiving = currentTenureEvents[0];
+  const joyOfGiving = currentTenureEvents.find((e: any) => e.slug === 'joy-of-giving') || currentTenureEvents[0];
+  const otherCurrentEvents = currentTenureEvents.filter((e: any) => e.slug !== 'joy-of-giving');
 
   return (
     <section id="events-section" className="py-24 px-4 md:px-12 bg-black text-white relative overflow-hidden">
@@ -23,7 +24,7 @@ export async function EventsPreview() {
             EVENT UNIVERSE
           </h2>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
-            Explore our active initiatives alongside the legendary legacy of MANZAR.
+            Explore our official AWAAZ social &amp; environmental drives alongside the cultural extravaganza of MANZAR 21.0.
           </p>
         </div>
 
@@ -33,7 +34,7 @@ export async function EventsPreview() {
             <div className="flex items-center gap-2 mb-6">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
               <span className="text-xs uppercase tracking-[0.25em] font-mono font-black text-amber-400">
-                Upcoming Initiative
+                Active Campus Drive
               </span>
             </div>
 
@@ -43,7 +44,7 @@ export async function EventsPreview() {
                 <div className="lg:col-span-4 flex justify-center">
                   <div className="relative group max-w-[280px] sm:max-w-[320px] rounded-2xl overflow-hidden shadow-2xl border border-white/10">
                     <img
-                      src={joyOfGiving.coverImage || '/images/joy-of-giving.jpg'}
+                      src={joyOfGiving.coverImage || '/images/gallery/awaaz/joy-of-giving.jpg'}
                       alt="Joy of Giving Official Flyer"
                       className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -56,7 +57,7 @@ export async function EventsPreview() {
                   <div>
                     <div className="flex items-center gap-2.5 flex-wrap mb-3">
                       <span className="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-lg">
-                        ✨ MANZAR 21.0
+                        ✨ AWAAZ 21.0
                       </span>
                       <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         Social Initiative
@@ -79,32 +80,30 @@ export async function EventsPreview() {
                     <div className="flex items-start gap-3">
                       <Calendar className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">Date &amp; Time</span>
-                        <span className="font-bold text-white">28 Sep – 01 Oct</span>
-                        <span className="text-xs text-slate-400 block">10:30 AM – 5:30 PM</span>
+                        <div className="font-bold text-white">Dates</div>
+                        <div className="text-slate-400 text-xs">28 Sep – 1 Oct</div>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3">
-                      <MapPin className="w-5 h-5 text-pink-400 shrink-0 mt-0.5" />
+                      <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">Venue</span>
-                        <span className="font-bold text-white">Godrej Canteen</span>
-                        <span className="text-xs text-slate-400 block">ICT Mumbai Campus</span>
+                        <div className="font-bold text-white">Collection Desk</div>
+                        <div className="text-slate-400 text-xs">Godrej Canteen, ICT</div>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3">
-                      <HeartHandshake className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                      <HeartHandshake className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">You Can Donate</span>
-                        <span className="font-bold text-white text-xs">Clothes, Shoes, Blankets, Books, Stationery</span>
+                        <div className="font-bold text-white">Impact Partner</div>
+                        <div className="text-slate-400 text-xs">RCKCM &amp; Local Shelters</div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Action Link */}
-                  <div className="pt-2">
+                  {/* Action CTA */}
+                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-4">
                     <Link
                       href={`/events/${joyOfGiving.slug}`}
                       className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-black font-extrabold rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
@@ -119,31 +118,81 @@ export async function EventsPreview() {
           </div>
         )}
 
-        {/* 2. Previous Years' Legacy Archive */}
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-slate-500" />
-                <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-400">
-                  Past Editions Highlights
-                </span>
+        {/* 2. Official 21.0 Active Events Grid */}
+        {otherCurrentEvents.length > 0 && (
+          <div className="mb-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4 mb-8">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-emerald-400 font-bold">
+                    Active 21.0 Lineup
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
+                  AWAAZ DRIVES &amp; MANZAR FESTIVAL
+                </h3>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
-                PREVIOUS YEARS&apos; LEGACY ARCHIVE
-              </h3>
+              <p className="text-xs text-slate-400 max-w-md sm:text-right">
+                Mangrove &amp; Beach Cleanups, Blood Donation, Orientation, CAMP &amp; Main Event.
+              </p>
             </div>
-            <p className="text-xs text-slate-400 max-w-md sm:text-right">
-              Explore past iconic spectacles while more official 21.0 events are scheduled.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {legacyEvents.map((event: any) => (
-              <EventPreviewCard key={event.id} event={event} />
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {otherCurrentEvents.map((event: any) => (
+                <EventPreviewCard key={event.id} event={event} />
+              ))}
+            </div>
           </div>
+        )}
+
+        {/* 3. Visual Gallery Invitation Banner */}
+        <div className="mb-20 relative rounded-3xl overflow-hidden border border-indigo-500/30 bg-gradient-to-r from-indigo-950/60 via-purple-950/40 to-slate-950 p-8 sm:p-12 text-center flex flex-col items-center">
+          <div className="p-3 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 mb-4">
+            <Camera className="w-6 h-6" />
+          </div>
+          <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-heading">
+            EXPLORE 33+ OFFICIAL FESTIVAL PHOTOGRAPHS
+          </h3>
+          <p className="text-sm sm:text-base text-zinc-300 max-w-xl mt-3 font-light">
+            Dive into the authentic visual archive of concerts, EHSAAS stage drama, coastal cleanups, and behind-the-scenes camp moments.
+          </p>
+          <Link
+            href="/gallery"
+            className="mt-6 inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-indigo-500/25 transition-all hover:scale-105"
+          >
+            <span>Open Interactive Gallery</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
+
+        {/* 4. Previous Years' Legacy Archive */}
+        {legacyEvents.length > 0 && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-slate-500" />
+                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-400">
+                    Past Editions Highlights
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
+                  PREVIOUS YEARS&apos; LEGACY ARCHIVE
+                </h3>
+              </div>
+              <p className="text-xs text-slate-400 max-w-md sm:text-right">
+                Explore past iconic spectacles while official 21.0 events unfold.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {legacyEvents.map((event: any) => (
+                <EventPreviewCard key={event.id} event={event} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Bottom CTA */}
         <div className="mt-16 text-center">
