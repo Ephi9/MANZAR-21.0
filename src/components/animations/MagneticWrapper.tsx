@@ -34,10 +34,33 @@ export function MagneticWrapper({
   const contentX = useSpring(useTransform(x, (val) => val * contentIntensity), springConfig);
   const contentY = useSpring(useTransform(y, (val) => val * contentIntensity), springConfig);
 
+  const rectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+
+  const handleMouseEnter = () => {
+    if (isTouch || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    rectRef.current = {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isTouch || !ref.current) return;
+    if (!rectRef.current) {
+      const rect = ref.current.getBoundingClientRect();
+      rectRef.current = {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+    }
+    const rect = rectRef.current;
+    if (!rect) return;
     
-    const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     
@@ -46,6 +69,7 @@ export function MagneticWrapper({
   };
 
   const handleMouseLeave = () => {
+    rectRef.current = null;
     if (isTouch) return;
     x.set(0);
     y.set(0);
@@ -58,6 +82,7 @@ export function MagneticWrapper({
   return (
     <div
       ref={ref}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={className}

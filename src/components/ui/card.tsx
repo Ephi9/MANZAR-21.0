@@ -22,21 +22,43 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ['100%', '0%']);
     const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ['100%', '0%']);
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rectRef = React.useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+
+    const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
       if (!tilt) return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
+      rectRef.current = {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+    };
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!tilt) return;
+      if (!rectRef.current) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        rectRef.current = {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        };
+      }
+      const rect = rectRef.current;
+      if (!rect || rect.width === 0 || rect.height === 0) return;
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
-      const xPct = mouseX / width - 0.5;
-      const yPct = mouseY / height - 0.5;
+      const xPct = mouseX / rect.width - 0.5;
+      const yPct = mouseY / rect.height - 0.5;
       x.set(xPct);
       y.set(yPct);
     };
 
     const handleMouseLeave = () => {
       if (!tilt) return;
+      rectRef.current = null;
       x.set(0);
       y.set(0);
     };
@@ -58,6 +80,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
               variants[variant]
             )}
             style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+            onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             {...(props as any)}

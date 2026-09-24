@@ -20,9 +20,30 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const mouseXSpring = useSpring(x, { stiffness: 150, damping: 15, mass: 0.1 });
     const mouseYSpring = useSpring(y, { stiffness: 150, damping: 15, mass: 0.1 });
 
+    const rectRef = React.useRef<{ height: number; width: number; left: number; top: number } | null>(null);
+
+    const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      rectRef.current = {
+        height: rect.height,
+        width: rect.width,
+        left: rect.left,
+        top: rect.top,
+      };
+    };
+
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
       const { clientX, clientY } = e;
-      const { height, width, left, top } = e.currentTarget.getBoundingClientRect();
+      if (!rectRef.current) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        rectRef.current = {
+          height: rect.height,
+          width: rect.width,
+          left: rect.left,
+          top: rect.top,
+        };
+      }
+      const { height, width, left, top } = rectRef.current;
       const middleX = clientX - (left + width / 2);
       const middleY = clientY - (top + height / 2);
       x.set(middleX * 0.3);
@@ -30,6 +51,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const handleMouseLeave = () => {
+      rectRef.current = null;
       x.set(0);
       y.set(0);
     };
@@ -71,6 +93,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <motion.div
           style={{ x: mouseXSpring, y: mouseYSpring }}
+          onMouseEnter={handleMouseEnter}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           className="inline-block"

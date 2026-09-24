@@ -23,11 +23,30 @@ export function HeroSection() {
   const springX = useSpring(mouseX, { stiffness: 80, damping: 25 });
   const springY = useSpring(mouseY, { stiffness: 80, damping: 25 });
 
+  const rectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+
+  const updateRect = () => {
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      rectRef.current = {
+        left: rect.left + window.scrollX,
+        top: rect.top + window.scrollY,
+        width: rect.width,
+        height: rect.height,
+      };
+    }
+  };
+
+  function handleMouseEnter() {
+    updateRect();
+  }
+
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (!containerRef.current) return;
-    const { left, top, width, height } = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - left) / width - 0.5;
-    const y = (e.clientY - top) / height - 0.5;
+    if (!rectRef.current) updateRect();
+    const rect = rectRef.current;
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const x = (e.pageX - rect.left) / rect.width - 0.5;
+    const y = (e.pageY - rect.top) / rect.height - 0.5;
     mouseX.set(x * 60);
     mouseY.set(y * 60);
   }
@@ -35,6 +54,7 @@ export function HeroSection() {
   return (
     <section 
       ref={containerRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16"
     >
