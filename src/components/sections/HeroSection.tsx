@@ -5,7 +5,7 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
-import { StageSpotlights } from '@/components/animations/StageSpotlights';
+import { DynamicFocusLight } from '@/components/animations/DynamicFocusLight';
 import { ThreeDManzarLogo } from '@/components/animations/ThreeDManzarLogo';
 import dynamic from 'next/dynamic';
 
@@ -67,9 +67,9 @@ export function HeroSection() {
       />
 
       {/* ============================================================== */}
-      {/* Dynamic Stage Spotlights converging from all 4 corners        */}
+      {/* Dynamic Focus Light concentrating on MANZAR with color shifts */}
       {/* ============================================================== */}
-      <StageSpotlights springX={springX} springY={springY} />
+      <DynamicFocusLight springX={springX} springY={springY} />
 
       {/* ============================================================== */}
       {/* Main Hero Foreground Content & 3D Centerpiece                  */}

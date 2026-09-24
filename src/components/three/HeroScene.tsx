@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useMemo } from 'react';
+import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Float } from '@react-three/drei';
 import * as THREE from 'three';
@@ -10,197 +10,153 @@ interface HeroSceneProps {
   intensity?: number;
 }
 
-// Symmetrical kaleidoscopic crystal node
-function KaleidoscopeCrystal({
-  position,
-  rotation,
-  color,
-  scale = 1,
-  geometryType = 'icosahedron',
-}: {
-  position: [number, number, number];
-  rotation: [number, number, number];
-  color: string;
-  scale?: number;
-  geometryType?: 'icosahedron' | 'octahedron' | 'dodecahedron';
-}) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const wireRef = useRef<THREE.LineSegments>(null);
+// 3D Kaleidoscopic Wireframe Sacred Polyhedron
+function KaleidoscopicWireframeCore() {
+  const coreRef = useRef<THREE.Group>(null);
+  const ring1Ref = useRef<THREE.Group>(null);
+  const ring2Ref = useRef<THREE.Group>(null);
+  const ring3Ref = useRef<THREE.Group>(null);
 
-  useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 0.3;
-      meshRef.current.rotation.y += delta * 0.4;
+  // Dynamic color cycling uniforms
+  const wireColor1 = useRef(new THREE.Color('#fbbf24'));
+  const wireColor2 = useRef(new THREE.Color('#818cf8'));
+  const wireColor3 = useRef(new THREE.Color('#f472b6'));
+
+  useFrame((state) => {
+    const time = state.clock.getElapsedTime();
+
+    // Smoothly cycle wireframe line colors across festival gradient palette
+    const hue1 = (time * 0.08) % 1;
+    const hue2 = (time * 0.08 + 0.33) % 1;
+    const hue3 = (time * 0.08 + 0.66) % 1;
+
+    wireColor1.current.setHSL(hue1, 0.85, 0.65);
+    wireColor2.current.setHSL(hue2, 0.85, 0.65);
+    wireColor3.current.setHSL(hue3, 0.85, 0.65);
+
+    // Dynamic rotation for each concentric wireframe layer
+    if (coreRef.current) {
+      coreRef.current.rotation.x = time * 0.25;
+      coreRef.current.rotation.y = time * 0.35;
+    }
+    if (ring1Ref.current) {
+      ring1Ref.current.rotation.z = time * 0.18;
+      ring1Ref.current.rotation.x = Math.sin(time * 0.2) * 0.3;
+    }
+    if (ring2Ref.current) {
+      ring2Ref.current.rotation.z = -time * 0.14;
+      ring2Ref.current.rotation.y = Math.cos(time * 0.2) * 0.3;
+    }
+    if (ring3Ref.current) {
+      ring3Ref.current.rotation.z = time * 0.08;
     }
   });
 
   return (
-    <group position={position} rotation={rotation} scale={scale}>
-      <mesh ref={meshRef}>
-        {geometryType === 'icosahedron' && <icosahedronGeometry args={[0.7, 0]} />}
-        {geometryType === 'octahedron' && <octahedronGeometry args={[0.8, 0]} />}
-        {geometryType === 'dodecahedron' && <dodecahedronGeometry args={[0.75, 0]} />}
-        <meshPhysicalMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={0.15}
-          roughness={0.15}
-          metalness={0.2}
-          transmission={0.7}
-          thickness={0.8}
-          transparent={true}
-          opacity={0.75}
-        />
-      </mesh>
+    <group position={[0, 0, -1.5]}>
+      {/* 1. Core Rotating Wireframe Icosahedron */}
+      <group ref={coreRef}>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.IcosahedronGeometry(1.6, 1)]} />
+          <lineBasicMaterial color="#fbbf24" transparent opacity={0.55} linewidth={1.5} />
+        </lineSegments>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.OctahedronGeometry(1.2, 0)]} />
+          <lineBasicMaterial color="#818cf8" transparent opacity={0.65} linewidth={1.5} />
+        </lineSegments>
+        {/* Luminous vertex point nodes */}
+        <points>
+          <icosahedronGeometry args={[1.6, 1]} />
+          <pointsMaterial color="#fde047" size={0.06} transparent opacity={0.8} />
+        </points>
+      </group>
 
-      {/* Subtle glowing wireframe cage for futuristic prismatic effect */}
-      <lineSegments ref={wireRef}>
-        <edgesGeometry
-          args={[
-            geometryType === 'icosahedron'
-              ? new THREE.IcosahedronGeometry(0.72, 0)
-              : geometryType === 'octahedron'
-              ? new THREE.OctahedronGeometry(0.82, 0)
-              : new THREE.DodecahedronGeometry(0.77, 0),
-          ]}
-        />
-        <lineBasicMaterial color={color} transparent opacity={0.35} />
-      </lineSegments>
-    </group>
-  );
-}
+      {/* 2. Middle Kaleidoscopic 12-Faceted Wireframe Ring */}
+      <group ref={ring1Ref}>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.TorusGeometry(2.6, 0.35, 8, 12)]} />
+          <lineBasicMaterial color="#818cf8" transparent opacity={0.4} />
+        </lineSegments>
+        <points>
+          <torusGeometry args={[2.6, 0.35, 8, 12]} />
+          <pointsMaterial color="#c084fc" size={0.05} transparent opacity={0.7} />
+        </points>
+      </group>
 
-// Symmetrical Kaleidoscope Ring orbiting outside the central text zone
-function KaleidoscopeRing({
-  count = 8,
-  radius = 4.8,
-  zDepth = -3.5,
-  direction = 1,
-  colors,
-  geometryType = 'icosahedron',
-  speed = 0.2,
-}: {
-  count?: number;
-  radius?: number;
-  zDepth?: number;
-  direction?: number;
-  colors: string[];
-  geometryType?: 'icosahedron' | 'octahedron' | 'dodecahedron';
-  speed?: number;
-}) {
-  const ringRef = useRef<THREE.Group>(null);
+      {/* 3. Outer Sacred Geometric 24-Sided Wireframe Mandala */}
+      <group ref={ring2Ref}>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.TorusGeometry(3.6, 0.15, 6, 24)]} />
+          <lineBasicMaterial color="#ec4899" transparent opacity={0.35} />
+        </lineSegments>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.DodecahedronGeometry(3.2, 0)]} />
+          <lineBasicMaterial color="#38bdf8" transparent opacity={0.25} />
+        </lineSegments>
+      </group>
 
-  const items = useMemo(() => {
-    return Array.from({ length: count }, (_, i) => {
-      const angle = (i / count) * Math.PI * 2;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      const color = colors[i % colors.length];
-      return {
-        id: i,
-        position: [x, y, zDepth] as [number, number, number],
-        rotation: [0, 0, angle] as [number, number, number],
-        color,
-      };
-    });
-  }, [count, radius, zDepth, colors]);
-
-  useFrame((_, delta) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.z += delta * speed * direction;
-    }
-  });
-
-  return (
-    <group ref={ringRef}>
-      {items.map((item) => (
-        <KaleidoscopeCrystal
-          key={item.id}
-          position={item.position}
-          rotation={item.rotation}
-          color={item.color}
-          geometryType={geometryType}
-        />
-      ))}
+      {/* 4. Deep Atmospheric Geometric Orbitals */}
+      <group ref={ring3Ref}>
+        <lineSegments>
+          <edgesGeometry args={[new THREE.TorusGeometry(4.8, 0.08, 4, 32)]} />
+          <lineBasicMaterial color="#a855f7" transparent opacity={0.2} />
+        </lineSegments>
+      </group>
     </group>
   );
 }
 
 export default function HeroScene({ intensity = 1 }: HeroSceneProps) {
   const masterGroupRef = useRef<THREE.Group>(null);
-  const lightRef = useRef<THREE.PointLight>(null);
-
-  // Palette: Gold, Indigo, Violet, Cyan
-  const innerColors = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b'];
-  const outerColors = ['#38bdf8', '#818cf8', '#f43f5e', '#fbbf24'];
+  const spotlightRef = useRef<THREE.SpotLight>(null);
 
   useFrame((state, delta) => {
     if (!masterGroupRef.current) return;
 
-    // Interactive pointer parallax with smooth damping
-    const targetRotX = (state.pointer.y * Math.PI) / 8 * intensity;
-    const targetRotY = (state.pointer.x * Math.PI) / 8 * intensity;
+    // Interactive pointer parallax tilt with smooth damping
+    const targetRotX = (state.pointer.y * Math.PI) / 10 * intensity;
+    const targetRotY = (state.pointer.x * Math.PI) / 10 * intensity;
 
-    easing.dampE(masterGroupRef.current.rotation, [targetRotX, targetRotY, 0], 0.3, delta);
+    easing.dampE(masterGroupRef.current.rotation, [targetRotX, targetRotY, 0], 0.25, delta);
 
-    // Interactive breathing scale based on pointer distance from center
-    const pointerDist = Math.sqrt(state.pointer.x ** 2 + state.pointer.y ** 2);
-    const targetScale = 1 + pointerDist * 0.08 * intensity;
-    easing.damp(masterGroupRef.current.scale, 'x', targetScale, 0.3, delta);
-    easing.damp(masterGroupRef.current.scale, 'y', targetScale, 0.3, delta);
-    easing.damp(masterGroupRef.current.scale, 'z', targetScale, 0.3, delta);
+    // Subtle scale response to mouse movement
+    const dist = Math.sqrt(state.pointer.x ** 2 + state.pointer.y ** 2);
+    const targetScale = 1 + dist * 0.05 * intensity;
+    easing.damp(masterGroupRef.current.scale, 'x', targetScale, 0.25, delta);
+    easing.damp(masterGroupRef.current.scale, 'y', targetScale, 0.25, delta);
+    easing.damp(masterGroupRef.current.scale, 'z', targetScale, 0.25, delta);
 
-    // Moving light follows mouse to create dynamic facet glints
-    if (lightRef.current) {
-      lightRef.current.position.x = state.pointer.x * 6;
-      lightRef.current.position.y = state.pointer.y * 4;
+    // Dynamic gradient spotlight tracking mouse
+    if (spotlightRef.current) {
+      spotlightRef.current.position.x = state.pointer.x * 5;
+      spotlightRef.current.position.y = state.pointer.y * 3 + 2;
+
+      // Cycle spotlight color smoothly
+      const time = state.clock.getElapsedTime();
+      spotlightRef.current.color.setHSL((time * 0.05) % 1, 0.8, 0.6);
     }
   });
 
   return (
     <>
-      <ambientLight intensity={0.6} />
-      <pointLight ref={lightRef} position={[0, 0, 4]} intensity={2.5} color="#c084fc" distance={15} />
-      <directionalLight position={[5, 8, 5]} intensity={1.2} color="#ffffff" />
-      <directionalLight position={[-5, -8, -2]} intensity={0.8} color="#6366f1" />
+      <ambientLight intensity={0.5} />
+      <spotLight
+        ref={spotlightRef}
+        position={[0, 4, 6]}
+        angle={0.6}
+        penumbra={0.8}
+        intensity={3}
+        color="#818cf8"
+        distance={20}
+      />
+      <pointLight position={[-4, -2, 2]} intensity={1.2} color="#f59e0b" distance={12} />
+      <pointLight position={[4, -2, 2]} intensity={1.2} color="#ec4899" distance={12} />
 
       <group ref={masterGroupRef}>
-        <Float speed={1.5 * intensity} rotationIntensity={0.8 * intensity} floatIntensity={1.2 * intensity}>
-          {/* Inner 8-Fold Symmetrical Kaleidoscope Ring (Radius: 4.6, deep in Z space) */}
-          <KaleidoscopeRing
-            count={8}
-            radius={4.8}
-            zDepth={-3.0}
-            direction={1}
-            colors={innerColors}
-            geometryType="icosahedron"
-            speed={0.15}
-          />
-
-          {/* Outer 6-Fold Counter-Rotating Symmetrical Ring (Radius: 6.6, further back) */}
-          <KaleidoscopeRing
-            count={6}
-            radius={6.8}
-            zDepth={-4.5}
-            direction={-1}
-            colors={outerColors}
-            geometryType="octahedron"
-            speed={0.1}
-          />
-
-          {/* Deep Background Prismatic Mandala Ring (Radius: 8.5, Z: -6) */}
-          <KaleidoscopeRing
-            count={12}
-            radius={8.8}
-            zDepth={-6.0}
-            direction={0.5}
-            colors={['#818cf8', '#c084fc', '#f472b6']}
-            geometryType="dodecahedron"
-            speed={0.06}
-          />
+        <Float speed={1.2 * intensity} rotationIntensity={0.5 * intensity} floatIntensity={0.8 * intensity}>
+          <KaleidoscopicWireframeCore />
         </Float>
       </group>
     </>
   );
 }
-
