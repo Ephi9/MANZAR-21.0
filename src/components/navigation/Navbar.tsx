@@ -16,6 +16,7 @@ export interface NavbarProps {
 
 const navLinks = [
   { name: 'Events', href: '/events' },
+  { name: 'Awwaz', href: '/awwaz', badge: 'CSR' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },
@@ -72,16 +73,21 @@ export function Navbar({ user }: NavbarProps) {
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-7">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
               data-cursor={`Go to ${link.name}`}
-              className="group relative text-sm font-medium text-slate-300 hover:text-white transition-colors"
+              className="group relative flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
             >
-              {link.name}
-              <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-amber-400 transition-all group-hover:w-full" />
+              <span>{link.name}</span>
+              {link.badge && (
+                <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
+                  {link.badge}
+                </span>
+              )}
+              <span className={`absolute -bottom-1 left-0 h-0.5 w-0 ${link.badge ? 'bg-emerald-400' : 'bg-amber-400'} transition-all group-hover:w-full`} />
             </Link>
           ))}
         </nav>

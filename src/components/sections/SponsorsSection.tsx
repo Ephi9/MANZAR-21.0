@@ -54,13 +54,13 @@ export function SponsorsSection() {
       <div className="container mx-auto px-6 md:px-12 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-20">
           <span className="text-xs uppercase font-mono tracking-widest text-amber-400 border border-amber-400/30 px-3.5 py-1 rounded-full bg-amber-400/10">
-            Official Partners
+            Past Brand Associations
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mt-4 font-heading">
-            OUR SPONSORS
+            PREVIOUS SPONSORS
           </h2>
           <p className="text-sm text-slate-400 mt-3">
-            Proudly partnering with global leaders, entertainment giants, and creative visionaries for MANZAR 21.0.
+            Proudly partnered with global leaders, entertainment giants, and creative visionaries across previous editions of MANZAR.
           </p>
         </div>
 

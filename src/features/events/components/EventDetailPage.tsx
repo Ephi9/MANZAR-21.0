@@ -155,7 +155,7 @@ export function EventDetailPage({ event }: Props) {
             <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
               <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-indigo-400" />
-                {slug === 'joy-of-giving' ? 'Donation Items & Guidelines' : 'Rules & Regulations'}
+                {slug === 'joy-of-giving' || slug === 'blood-donation-camp' ? 'Donation Guidelines & Details' : 'Rules & Regulations'}
               </h2>
               <div className="prose prose-invert max-w-none text-slate-300 whitespace-pre-wrap text-sm md:text-base leading-relaxed">
                 {rules}
@@ -225,21 +225,6 @@ export function EventDetailPage({ event }: Props) {
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs text-slate-400">Registration Availability</p>
-                  <p className="font-semibold text-white">
-                    {spotsLeft > 0 ? `${spotsLeft} Slots Remaining` : 'Full'}
-                  </p>
-                  {registrationDeadline && (
-                    <p className="text-xs text-slate-400">
-                      Closes: {new Date(registrationDeadline).toLocaleDateString()}
-                    </p>
-                  )}
-                </div>
-              </div>
             </div>
 
             <div className="pt-4 border-t border-slate-800">
@@ -250,7 +235,7 @@ export function EventDetailPage({ event }: Props) {
                     className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
                     data-cursor="REGISTER"
                   >
-                    {slug === 'joy-of-giving' ? 'JOIN INITIATIVE / DONATE' : 'REGISTER NOW'}
+                    {slug === 'joy-of-giving' || slug === 'blood-donation-camp' ? 'JOIN INITIATIVE / DONATE' : 'REGISTER NOW'}
                   </Link>
                 </MagneticWrapper>
               ) : (

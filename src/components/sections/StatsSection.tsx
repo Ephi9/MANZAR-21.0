@@ -5,9 +5,9 @@ export async function StatsSection() {
   const stats = await getEventStats();
   
   const statItems = [
-    { label: 'Events', value: stats.totalEvents || 50 },
-    { label: 'Registrations', value: stats.totalRegistrations || 15000 },
-    { label: 'Participants', value: stats.totalParticipants || 8000 },
+    { label: 'Events', value: 25, suffix: '+' },
+    { label: 'Registrations', value: 50, suffix: 'k+' },
+    { label: 'Participants', value: 10, suffix: 'k+' },
     { label: 'Memories', value: 1000000, suffix: '+' }
   ];
 

@@ -75,7 +75,32 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "You can donate:\n• Clothes\n• Shoes\n• Blankets\n• Books\n• Stationery\n\nGuidelines:\n1. Collection desk is open daily from 10:30 AM to 5:30 PM at Godrej Canteen.\n2. All clothes, shoes, and blankets should be clean and gently used or new.\n3. Books and stationery must be in usable condition.\n4. Every small act of giving can light up someone's world! 💛",
     eligibility: 'Open to everyone — students, faculty, staff, and visitors.',
-    coordinator: { name: 'Anushka Ghodake & Tushar Kumbharde', email: 'rckcm@manzar.ictmumbai.edu.in', phone: '8788375120 / 7666319300' }
+    coordinator: { name: 'Awwaz Head', email: 'manzarsecretary.ta@ictmumbai.edu.in', phone: '8788375120 / 7666319300' }
+  },
+  {
+    id: 'evt-blood-donation-21',
+    title: 'Blood Donation Camp (AWWAZ Initiative)',
+    slug: 'blood-donation-camp',
+    description: "🩸 AWWAZ × MANZAR 21.0 PRESENTS: ANNUAL BLOOD DONATION DRIVE 🩸\n\nEvery drop counts, every donation saves a life. Join hands with AWWAZ, the CSR initiative of MANZAR 21.0, and authorized medical blood banks to support critical healthcare emergencies across Mumbai.\n\n📅 Date: Upcoming / October 2026\n⏰ Time: 09:30 AM – 04:30 PM\n📍 Venue: Health Center & Old Quad, ICT Mumbai\n\n✨ Certified medical practitioners & doctors on site. Donor certificate, refreshments & blood donor card provided to all generous contributors! ✨",
+    status: EventStatus.PUBLISHED,
+    venue: 'Health Center & Old Quad, ICT Mumbai',
+    startDate: new Date('2026-10-15T09:30:00+05:30'),
+    endDate: new Date('2026-10-15T16:30:00+05:30'),
+    registrationDeadline: new Date('2026-10-15T16:00:00+05:30'),
+    capacity: 500,
+    registrationFee: 0.00 as any,
+    soldCount: 142,
+    isTeamEvent: false,
+    minTeamSize: 1,
+    maxTeamSize: 1,
+    coverImage: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80',
+    category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
+    isCurrentTenure: true,
+    edition: '21.0',
+    tenureBadge: 'MANZAR 21.0',
+    rules: "Donor Guidelines:\n1. Age must be between 18 and 60 years.\n2. Weight should be at least 45 kg.\n3. Hemoglobin levels checked on-spot (min 12.5 g/dl).\n4. Donors should have eaten a light meal and stayed well hydrated.\n5. Government blood bank donor card and certificate issued on the spot.",
+    eligibility: 'Healthy individuals aged 18+ (Students, Faculty, Staff & Visitors).',
+    coordinator: { name: 'Awwaz Head', email: 'manzarsecretary.ta@ictmumbai.edu.in', phone: '8788375120 / 7666319300' }
   },
   {
     id: 'evt-dance-21',

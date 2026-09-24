@@ -14,6 +14,7 @@ export interface MobileMenuProps {
 
 const navLinks = [
   { name: 'Events', href: '/events' },
+  { name: 'Awwaz', href: '/awwaz', badge: 'CSR' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },
@@ -73,9 +74,14 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
                 <Link
                   href={link.href}
                   onClick={onClose}
-                  className="text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-[var(--manzar-primary)] transition-colors"
+                  className="flex items-center justify-between text-3xl sm:text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-amber-400 transition-colors py-1"
                 >
-                  {link.name}
+                  <span>{link.name}</span>
+                  {link.badge && (
+                    <span className="px-2.5 py-0.5 text-xs font-black uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                      {link.badge}
+                    </span>
+                  )}
                 </Link>
               </motion.div>
             ))}
