@@ -119,7 +119,35 @@ export async function EventsPreview() {
           </div>
         )}
 
-        {/* 2. Previous Years' Legacy Archive */}
+        {/* 2. Active 21.0 Lineup Grid */}
+        {currentTenureEvents.length > 1 && (
+          <div className="mb-20 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-amber-400/20 pb-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-amber-400 font-bold">
+                    Official 21.0 Editions &amp; CSR
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
+                  MANZAR 21.0 ACTIVE LINEUP
+                </h3>
+              </div>
+              <p className="text-xs text-slate-400 max-w-md sm:text-right">
+                Awaaz CSR drives, CAMP workshops, and upcoming main stage spectacles.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {currentTenureEvents.slice(1, 4).map((event: any) => (
+                <EventPreviewCard key={event.id} event={event} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Previous Years' Legacy Archive */}
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
             <div>
