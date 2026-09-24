@@ -61,6 +61,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
   };
 
   const isFree = Number(event.registrationFee) === 0;
+  const isPastArchive = (event as any).isCurrentTenure === false || (event as any).status === 'COMPLETED';
 
   // Form State
   const [formData, setFormData] = useState({
@@ -148,8 +149,37 @@ export default function GuestRegisterPage({ params }: PageProps) {
           <span className="text-amber-400 font-bold">Fast Registration</span>
         </div>
 
+        {/* Past Archive Notice */}
+        {isPastArchive && (
+          <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl text-center space-y-6">
+            <div className="w-16 h-16 rounded-full bg-slate-800/80 border border-slate-700 mx-auto flex items-center justify-center text-3xl">
+              🏛️
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Past Edition Archive Event</h1>
+              <p className="text-sm text-slate-400 max-w-lg mx-auto">
+                <span className="text-white font-semibold">{event.title}</span> is preserved in the festival archives from previous editions. Registrations for past editions are concluded.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+              <Link
+                href="/awaaz"
+                className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-600/30"
+              >
+                Join AWAAZ 21.0 Drives
+              </Link>
+              <Link
+                href="/events"
+                className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all"
+              >
+                View Full Lineup
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Step 1: Guest Registration Form */}
-        {step === 'form' && (
+        {!isPastArchive && step === 'form' && (
           <div className="space-y-8">
             {/* Event Summary Card */}
             <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl shadow-2xl relative overflow-hidden">
@@ -225,7 +255,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Aarav Sharma"
+                    placeholder="e.g. Full Name"
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-400/80 transition-colors"
                   />
                 </div>
@@ -240,7 +270,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="e.g. name@ictmumbai.edu.in or gmail"
+                    placeholder="e.g. name@ictmumbai.edu.in or gmail.com"
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-400/80 transition-colors"
                   />
                 </div>
@@ -261,7 +291,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
                       pattern="[0-9]{10}"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="9876543210"
+                      placeholder="98XXXXXXXX"
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-14 pr-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-400/80 transition-colors font-mono"
                     />
                   </div>
@@ -578,7 +608,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
 
                     {/* Test Gate Verification Link */}
                     <a
-                      href={`/verify/${ticketCode}`}
+                      href={verificationUrl || `/verify/${ticketCode}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[11px] font-mono text-amber-300 hover:text-white flex items-center gap-1 underline underline-offset-4"

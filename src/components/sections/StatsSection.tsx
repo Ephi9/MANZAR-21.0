@@ -1,9 +1,6 @@
-import { getEventStats } from '@/features/events/repository';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 
 export async function StatsSection() {
-  const stats = await getEventStats();
-  
   const statItems = [
     { label: 'Events', value: 25, suffix: '+' },
     { label: 'Registrations', value: 50000, suffix: '+' },

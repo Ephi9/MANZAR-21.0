@@ -44,20 +44,20 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
   return (
     <div className="space-y-12">
       {/* Tenure Segregation Switcher */}
-      <div className="flex flex-wrap items-center gap-3 p-1.5 bg-zinc-950 border border-zinc-800/80 rounded-2xl w-fit">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-1.5 bg-zinc-950 border border-zinc-800/80 rounded-2xl w-full sm:w-fit">
         <button
           onClick={() => setTenureTab('all')}
-          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all ${
+          className={`flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-center ${
             tenureTab === 'all'
               ? 'bg-white text-black shadow-lg'
               : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
           }`}
         >
-          All Lineup ({initialEvents.length})
+          All ({initialEvents.length})
         </button>
         <button
           onClick={() => setTenureTab('current')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-wider uppercase transition-all ${
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-wider uppercase transition-all text-center ${
             tenureTab === 'current'
               ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_20px_rgba(251,191,36,0.5)]'
               : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
@@ -67,13 +67,13 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
         </button>
         <button
           onClick={() => setTenureTab('legacy')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all ${
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-center ${
             tenureTab === 'legacy'
               ? 'bg-zinc-800 text-white shadow-lg border border-zinc-700'
               : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
           }`}
         >
-          <span>🏛️</span> Past Editions Archive ({initialEvents.filter(e => !e.isCurrentTenure).length})
+          <span>🏛️</span> Archive ({initialEvents.filter(e => !e.isCurrentTenure).length})
         </button>
       </div>
 

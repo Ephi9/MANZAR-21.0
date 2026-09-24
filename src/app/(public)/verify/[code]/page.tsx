@@ -5,15 +5,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Calendar,
-  MapPin,
-  Clock,
-  User,
-  Phone,
-  Mail,
-  Building,
-  ShieldCheck,
-  ArrowRight,
   ScanLine,
 } from 'lucide-react';
 

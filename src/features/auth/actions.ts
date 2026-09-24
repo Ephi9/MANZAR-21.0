@@ -70,7 +70,7 @@ export const loginAction = actionClient
               name: 'Admin Coordinator',
               username: 'admin',
               email: 'admin@manzar.ictmumbai.edu.in',
-              phone: '9876543210',
+              phone: null,
               college: 'Institute of Chemical Technology, Mumbai',
               role: 'ADMIN',
               passwordHash,

@@ -96,30 +96,46 @@ export function EventPreviewCard({ event }: EventProps) {
 
             <span
               className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full border shrink-0 ${
-                isSoldOut
+                !isCurrentTenure || status === 'COMPLETED'
+                  ? 'bg-slate-800/80 text-slate-400 border-slate-700/60'
+                  : isSoldOut
                   ? 'bg-red-500/20 text-red-400 border-red-500/30'
                   : status === 'PUBLISHED'
                   ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                   : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
               }`}
             >
-              {isSoldOut ? 'Sold Out' : status === 'PUBLISHED' ? 'Open' : status}
+              {!isCurrentTenure || status === 'COMPLETED'
+                ? 'Concluded'
+                : isSoldOut
+                ? 'Sold Out'
+                : status === 'PUBLISHED'
+                ? 'Open'
+                : status}
             </span>
           </div>
 
           {/* Flexible Middle Spacer */}
-          <div className="flex-1 min-h-[40px]" />
+          <div className="flex-1 min-h-[30px]" />
 
           {/* Content Info */}
-          <div className="flex flex-col gap-2.5 pt-4 bg-gradient-to-t from-black/80 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[2px]">
-            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-indigo-300 transition-colors font-heading leading-snug line-clamp-2">
+          <div className="flex flex-col gap-2.5 pt-4 bg-gradient-to-t from-black/85 via-black/60 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[2px]">
+            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-300 transition-colors font-heading leading-snug line-clamp-2">
               {title}
             </h3>
 
             <div className="text-xs text-slate-300 flex flex-col gap-1.5 font-medium">
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span>{startDate ? new Date(startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBA'}</span>
+                <span>
+                  {startDate
+                    ? new Date(startDate).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
+                    : 'Date TBA'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-pink-400 shrink-0" />
@@ -134,11 +150,20 @@ export function EventPreviewCard({ event }: EventProps) {
                     <Users className="w-3 h-3 text-slate-400" /> Team Event
                   </span>
                 )}
+                {!isCurrentTenure && (
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">
+                    Past Edition
+                  </span>
+                )}
               </div>
 
               <div className="text-right">
-                <span className="text-sm font-bold text-white font-mono">
-                  {Number(registrationFee) === 0 ? 'FREE' : formatCurrency(Number(registrationFee))}
+                <span className="text-xs sm:text-sm font-bold text-white font-mono">
+                  {!isCurrentTenure
+                    ? 'ARCHIVED'
+                    : Number(registrationFee) === 0
+                    ? 'FREE ENTRY'
+                    : formatCurrency(Number(registrationFee))}
                 </span>
               </div>
             </div>

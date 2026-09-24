@@ -60,13 +60,18 @@ export function EventDetailPage({ event }: Props) {
     tenureBadge,
   } = event;
 
+  const isPastEdition = !isCurrentTenure || status === 'COMPLETED';
   const spotsLeft = Math.max(0, capacity - soldCount);
-  const isRegistrationOpen = status === 'PUBLISHED' && spotsLeft > 0 && (!registrationDeadline || new Date() <= new Date(registrationDeadline));
+  const isRegistrationOpen =
+    !isPastEdition &&
+    status === 'PUBLISHED' &&
+    spotsLeft > 0 &&
+    (!registrationDeadline || new Date() <= new Date(registrationDeadline));
 
   return (
-    <div className="min-h-screen bg-black text-white pb-24">
-      {/* Hero Header */}
-      <div className="relative h-[65vh] min-h-[480px] w-full bg-slate-950 overflow-hidden">
+    <div className="min-h-screen bg-black text-white pb-24 selection:bg-amber-400 selection:text-black">
+      {/* Hero Header - Mobile Responsive */}
+      <div className="relative h-[48vh] min-h-[360px] md:h-[65vh] md:min-h-[480px] w-full bg-slate-950 overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ 
@@ -77,7 +82,7 @@ export function EventDetailPage({ event }: Props) {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
         
         {/* Navigation Back */}
-        <div className="absolute top-28 left-4 md:left-12 z-20">
+        <div className="absolute top-24 left-4 md:left-12 z-20">
           <Link
             href="/events"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 hover:bg-black/90 border border-white/10 text-xs font-semibold tracking-wider uppercase text-slate-300 hover:text-white backdrop-blur-md transition-all"
@@ -186,9 +191,15 @@ export function EventDetailPage({ event }: Props) {
         <div className="space-y-6">
           <div className="sticky top-28 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 backdrop-blur-xl shadow-2xl">
             <div>
-              <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">Registration Fee</span>
-              <div className="text-4xl font-black text-white font-mono mt-1">
-                {Number(registrationFee) === 0 ? 'FREE / OPEN' : formatCurrency(Number(registrationFee))}
+              <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
+                {isPastEdition ? 'Admission Mode' : 'Registration Fee'}
+              </span>
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono mt-1">
+                {isPastEdition
+                  ? 'FREE / COLLEGE PASS'
+                  : Number(registrationFee) === 0
+                  ? 'FREE / OPEN'
+                  : formatCurrency(Number(registrationFee))}
               </div>
             </div>
 
@@ -203,7 +214,7 @@ export function EventDetailPage({ event }: Props) {
                     {(!endDate || new Date(startDate).toDateString() === new Date(endDate).toDateString()) && startDate && ` (${new Date(startDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric' })})`}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    10:30 AM – 5:30 PM IST
+                    {isPastEdition ? 'Past Edition Showcase' : '10:30 AM – 5:30 PM IST'}
                   </p>
                 </div>
               </div>
@@ -221,21 +232,37 @@ export function EventDetailPage({ event }: Props) {
                 <div>
                   <p className="text-xs text-slate-400">Format &amp; Team Size</p>
                   <p className="font-semibold text-white">
-                    {isTeamEvent ? `Team (${minTeamSize || 2} - ${maxTeamSize || 8} Members)` : 'Individual Solo Entry'}
+                    {isTeamEvent ? `Team (${minTeamSize || 2} - ${maxTeamSize || 8} Members)` : 'Individual Entry'}
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="pt-4 border-t border-slate-800">
-              {isRegistrationOpen ? (
+              {isPastEdition ? (
+                <div className="space-y-3">
+                  <div className="w-full py-4 bg-slate-800/80 border border-slate-700/60 text-slate-300 text-center font-bold rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <span>🏛️</span>
+                    <span>Past Edition Archive • Concluded</span>
+                  </div>
+                  <p className="text-[11px] text-center text-slate-400 font-mono leading-relaxed">
+                    Preserved from past MANZAR festival archives. Explore active 21.0 initiatives below.
+                  </p>
+                  <Link
+                    href="/awaaz"
+                    className="block w-full py-3 bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 text-center font-bold rounded-xl transition-all text-xs uppercase tracking-wider"
+                  >
+                    View Active AWAAZ Drives &rarr;
+                  </Link>
+                </div>
+              ) : isRegistrationOpen ? (
                 <MagneticWrapper className="w-full">
                   <Link
                     href={`/register/${slug}`}
                     className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
                     data-cursor="REGISTER"
                   >
-                    {slug === 'joy-of-giving' || slug === 'blood-donation-camp' ? 'JOIN INITIATIVE / DONATE' : 'REGISTER NOW'}
+                    {slug === 'joy-of-giving' || slug === 'blood-donation-camp' ? 'JOIN INITIATIVE / DONATE (FREE)' : 'REGISTER NOW (FREE)'}
                   </Link>
                 </MagneticWrapper>
               ) : (
@@ -243,7 +270,7 @@ export function EventDetailPage({ event }: Props) {
                   disabled
                   className="block w-full py-4 bg-slate-800 text-slate-500 text-center font-bold rounded-2xl cursor-not-allowed text-sm uppercase"
                 >
-                  {spotsLeft <= 0 ? 'EVENT SOLD OUT' : 'REGISTRATION CLOSED'}
+                  {spotsLeft <= 0 ? 'EVENT FULL' : 'REGISTRATION CLOSED'}
                 </button>
               )}
             </div>

@@ -6,7 +6,9 @@ export function isRegistrationOpen(event: {
   registrationDeadline?: Date | null;
   capacity: number;
   soldCount: number;
+  isCurrentTenure?: boolean;
 }) {
+  if (event.isCurrentTenure === false) return false;
   if (event.status !== EventStatus.PUBLISHED) return false;
   if (event.registrationDeadline && new Date() > new Date(event.registrationDeadline)) return false;
   if (event.soldCount >= event.capacity) return false;

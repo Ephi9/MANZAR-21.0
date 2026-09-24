@@ -1,31 +1,67 @@
 import React from 'react';
 import { TicketPass } from '@/features/tickets/components/TicketPass';
+import { prisma } from '@/lib/db';
+import QRCode from 'qrcode';
 
 export default async function TicketViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
+  let dbTicket = null;
+  try {
+    dbTicket = await prisma.ticket.findFirst({
+      where: {
+        OR: [
+          { id },
+          { ticketCode: id.toUpperCase() },
+        ],
+      },
+      include: {
+        registration: {
+          include: {
+            event: true,
+            user: true,
+          },
+        },
+      },
+    });
+  } catch (err) {
+    console.warn('Error fetching ticket from database:', err);
+  }
+
   const ticketData = {
-    id,
-    ticketCode: `MNZ-${id.substring(0, 6).toUpperCase()}`,
-    status: 'VALID',
-    event: { 
-      title: 'Symphony of Strings & Beats', 
-      date: new Date('2026-10-15T18:00:00Z'), 
-      time: '18:00 IST', 
-      venue: 'ICT Main Amphitheatre, Mumbai' 
+    id: dbTicket?.id || id,
+    ticketCode: dbTicket?.ticketCode || `MNZ21-${id.substring(0, 6).toUpperCase()}`,
+    status: dbTicket?.status || 'VALID',
+    event: {
+      title: dbTicket?.registration?.event?.title || 'MANZAR 21.0 Festival Entry Pass',
+      date: dbTicket?.registration?.event?.startDate || new Date('2026-10-15T10:00:00Z'),
+      time: '10:30 AM IST',
+      venue: dbTicket?.registration?.event?.venue || 'ICT Campus, Matunga, Mumbai',
     },
-    user: { name: 'Aarav Sharma' },
+    user: {
+      name: dbTicket?.registration?.user?.name || 'Festival Delegate',
+    },
   };
-  
-  const mockQrDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  const verificationUrl = `https://manzar21.me/verify/${ticketData.ticketCode}`;
+  let qrDataUrl = '';
+  try {
+    qrDataUrl = await QRCode.toDataURL(verificationUrl, {
+      errorCorrectionLevel: 'H',
+      width: 400,
+      margin: 2,
+    });
+  } catch {
+    qrDataUrl = '';
+  }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] py-8">
+    <div className="flex flex-col items-center justify-center min-h-[70vh] py-8 px-4">
       <div className="mb-8 text-center print:hidden">
-        <h1 className="text-3xl font-extrabold text-white">Your Official Festival Pass</h1>
-        <p className="text-slate-400 mt-2 text-sm">Present this secure digital ticket or QR at the gate.</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Your Official Festival Pass</h1>
+        <p className="text-slate-400 mt-2 text-xs sm:text-sm">Present this secure digital ticket or QR code at the entrance gates.</p>
       </div>
-      <TicketPass ticket={ticketData} qrDataUrl={mockQrDataUrl} />
+      <TicketPass ticket={ticketData} qrDataUrl={qrDataUrl} />
     </div>
   );
 }

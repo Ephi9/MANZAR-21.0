@@ -30,16 +30,21 @@ export function Footer() {
             <p className="text-slate-400 text-sm max-w-md leading-relaxed">
               The premier annual cultural festival of ICT Mumbai. Where moments become memories through sound, motion, fashion, and social action.
             </p>
-            <div className="flex gap-4 text-xs font-mono pt-2">
-              {['Instagram', 'YouTube', 'LinkedIn', 'Reels'].map((social) => (
-                <a
-                  key={social}
-                  href="#"
-                  className="text-slate-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
-                >
-                  {social}
-                </a>
-              ))}
+            <div className="flex flex-wrap gap-4 text-xs font-mono pt-2">
+              <a
+                href="https://www.instagram.com/ictmanzar/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
+              >
+                Instagram (@ictmanzar)
+              </a>
+              <a
+                href="mailto:manzarsecretary.ta@ictmumbai.edu.in"
+                className="text-slate-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
+              >
+                Email Contact
+              </a>
             </div>
           </div>
           
@@ -81,7 +86,7 @@ export function Footer() {
         </div>
         
         <div className="border-t border-slate-900 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© 2026 MANZAR 21.0 • Cultural Club, Institute of Chemical Technology Mumbai.</p>
+          <p>© 2026 MANZAR 21.0 • Technological Association (TA), Institute of Chemical Technology Mumbai.</p>
           <p className="font-mono text-[11px] text-slate-600">
             Crafted for an immersive festival experience.
           </p>
