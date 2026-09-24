@@ -10,16 +10,16 @@ import {
   ShieldCheck,
   Building,
   User,
-  Mail,
-  Phone,
   GraduationCap,
   Sparkles,
-  QrCode,
   Download,
   ArrowLeft,
   CreditCard,
+  ExternalLink,
+  AlertCircle,
 } from 'lucide-react';
 import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
+import { registerGuestAction } from '@/features/registration/guest-action';
 
 const ICT_DEPARTMENTS = [
   'Department of Chemical Engineering',
@@ -34,7 +34,14 @@ const ICT_DEPARTMENTS = [
   'General / Humanities / Other',
 ];
 
-const STUDY_YEARS = ['First Year (FE)', 'Second Year (SE)', 'Third Year (TE)', 'Final Year (BE/BTech)', 'Postgraduate (Masters)', 'Doctoral (PhD)'];
+const STUDY_YEARS = [
+  'First Year (FE)',
+  'Second Year (SE)',
+  'Third Year (TE)',
+  'Final Year (BE/BTech)',
+  'Postgraduate (Masters)',
+  'Doctoral (PhD)',
+];
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -71,23 +78,48 @@ export default function GuestRegisterPage({ params }: PageProps) {
 
   const [step, setStep] = useState<'form' | 'success'>('form');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [ticketCode, setTicketCode] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [verificationUrl, setVerificationUrl] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrorMessage('');
 
-    setTimeout(() => {
-      const generatedCode = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
-      setTicketCode(generatedCode);
+    try {
+      const res = await registerGuestAction({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        isIctStudent: formData.isIctStudent,
+        department: formData.department,
+        studyYear: formData.studyYear,
+        rollNumber: formData.rollNumber,
+        collegeName: formData.collegeName,
+        city: formData.city,
+        eventSlug: slug,
+      });
+
+      if (res.success && res.ticketCode) {
+        setTicketCode(res.ticketCode);
+        setQrDataUrl(res.qrDataUrl || '');
+        setVerificationUrl(res.verificationUrl || `/verify/${res.ticketCode}`);
+        setStep('success');
+      } else {
+        setErrorMessage(res.error || 'Registration failed. Please verify details and try again.');
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Network error occurred. Please try again.');
+    } finally {
       setIsSubmitting(false);
-      setStep('success');
-    }, 900);
+    }
   };
 
   const handlePrint = () => {
@@ -142,7 +174,13 @@ export default function GuestRegisterPage({ params }: PageProps) {
                 <div className="flex items-center gap-2.5">
                   <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>
-                    {event.startDate ? new Date(event.startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'October 2026'}
+                    {event.startDate
+                      ? new Date(event.startDate).toLocaleDateString(undefined, {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
+                      : 'October 2026'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -152,15 +190,26 @@ export default function GuestRegisterPage({ params }: PageProps) {
               </div>
             </div>
 
+            {/* Error Banner */}
+            {errorMessage && (
+              <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
             {/* Quick Guest Form (Zero Login Needed) */}
-            <form onSubmit={handleSubmit} className="p-6 sm:p-10 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-xl shadow-2xl space-y-8">
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 sm:p-10 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-xl shadow-2xl space-y-8"
+            >
               <div>
                 <h2 className="text-xl font-bold font-heading text-white flex items-center gap-2">
                   <User className="w-5 h-5 text-amber-400" />
                   <span>Basic Participant Details</span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Fast registration without prior account login. Your official digital pass will be generated immediately.
+                  Fast registration without prior account login. Your official digital pass will be saved to database and issued immediately.
                 </p>
               </div>
 
@@ -201,7 +250,9 @@ export default function GuestRegisterPage({ params }: PageProps) {
                     Phone / WhatsApp Number <span className="text-amber-400">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono text-slate-500">+91</span>
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono text-slate-500">
+                      +91
+                    </span>
                     <input
                       type="tel"
                       name="phone"
@@ -359,7 +410,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
                     <div>
                       <p className="font-bold text-white text-sm">Free Community Pass Sponsored by MANZAR 21.0</p>
                       <p className="mt-0.5 leading-relaxed text-emerald-200/80">
-                        No payment or payment gateway required. Clicking submit immediately generates your digital entry voucher.
+                        No payment or payment gateway required. Clicking submit saves your entry to the database and generates your live scannable pass.
                       </p>
                     </div>
                   </div>
@@ -375,7 +426,9 @@ export default function GuestRegisterPage({ params }: PageProps) {
                     </div>
                     <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-sm font-bold text-white">
                       <span>Total Amount</span>
-                      <span className="font-mono text-emerald-400 text-lg">₹{Number(event.registrationFee).toFixed(0)}</span>
+                      <span className="font-mono text-emerald-400 text-lg">
+                        ₹{Number(event.registrationFee).toFixed(0)}
+                      </span>
                     </div>
 
                     <div className="pt-2">
@@ -383,9 +436,15 @@ export default function GuestRegisterPage({ params }: PageProps) {
                         Supported Payment Modes
                       </span>
                       <div className="flex flex-wrap gap-2 text-xs text-slate-300">
-                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">UPI / QR Code</span>
-                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">Google Pay / PhonePe / Paytm</span>
-                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">Debit / Credit Card</span>
+                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                          UPI / QR Code
+                        </span>
+                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                          Google Pay / PhonePe / Paytm
+                        </span>
+                        <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                          Debit / Credit Card
+                        </span>
                         <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">NetBanking</span>
                       </div>
                     </div>
@@ -400,10 +459,14 @@ export default function GuestRegisterPage({ params }: PageProps) {
                 className="w-full py-4 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-black font-extrabold rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] hover:scale-[1.01] transition-all text-sm uppercase tracking-widest flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
-                  <span>Generating Official Pass...</span>
+                  <span>Saving &amp; Generating Pass...</span>
                 ) : (
                   <>
-                    <span>{isFree ? 'Confirm & Generate Free Pass' : `Proceed to Pay ₹${Number(event.registrationFee).toFixed(0)} & Generate Pass`}</span>
+                    <span>
+                      {isFree
+                        ? 'Confirm & Generate Free Pass'
+                        : `Proceed to Pay ₹${Number(event.registrationFee).toFixed(0)} & Generate Pass`}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -412,7 +475,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
           </div>
         )}
 
-        {/* Step 2: Instant Ticket & Pass Screen */}
+        {/* Step 2: Instant Ticket & Real Scannable Pass Screen */}
         {step === 'success' && (
           <div className="p-8 sm:p-12 rounded-3xl bg-slate-900/90 border border-emerald-500/40 backdrop-blur-2xl shadow-[0_0_80px_rgba(16,185,129,0.15)] space-y-8 animate-in fade-in zoom-in-95 duration-500">
             <div className="text-center space-y-2">
@@ -420,17 +483,17 @@ export default function GuestRegisterPage({ params }: PageProps) {
                 ✓
               </div>
               <span className="text-xs font-mono font-bold uppercase tracking-[0.25em] text-emerald-400 block pt-2">
-                Registration Confirmed
+                Registration Confirmed &amp; Saved
               </span>
               <h2 className="text-3xl sm:text-4xl font-black font-heading text-white">
                 YOU&apos;RE ALL SET FOR MANZAR 21.0!
               </h2>
               <p className="text-sm text-slate-300 max-w-lg mx-auto">
-                Your entry pass has been issued. Show this digital pass or save it to your phone for seamless venue entry.
+                Your entry pass is registered in our database. Scan with any phone camera at gate entry to automatically verify and mark attendance!
               </p>
             </div>
 
-            {/* Official Digital Pass Card */}
+            {/* Official Digital Pass Card with REAL Scannable QR Code */}
             <div className="p-6 sm:p-8 rounded-2xl bg-black border border-white/15 relative overflow-hidden shadow-2xl print:bg-white print:text-black">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
                 <div>
@@ -448,44 +511,81 @@ export default function GuestRegisterPage({ params }: PageProps) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-6 items-center">
-                {/* QR Section */}
-                <div className="sm:col-span-4 flex flex-col items-center justify-center p-4 bg-white rounded-2xl shadow-inner text-black text-center">
-                  <div className="w-36 h-36 border-2 border-black p-1 flex items-center justify-center bg-white">
-                    <QrCode className="w-32 h-32 text-black" />
+                {/* Real Scannable QR Section */}
+                <div className="sm:col-span-5 flex flex-col items-center justify-center p-4 bg-white rounded-2xl shadow-inner text-black text-center">
+                  <div className="w-44 h-44 flex items-center justify-center bg-white p-1">
+                    {qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt={`Entry QR Code for ${ticketCode}`}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <div className="w-40 h-40 bg-slate-100 flex items-center justify-center font-mono text-xs">
+                        Generating QR...
+                      </div>
+                    )}
                   </div>
-                  <span className="text-[10px] font-mono font-black tracking-widest mt-2">{ticketCode}</span>
-                  <span className="text-[9px] text-slate-600 uppercase font-mono">Scan at Gates</span>
+                  <span className="text-[11px] font-mono font-black tracking-widest mt-1 text-black">
+                    {ticketCode}
+                  </span>
+                  <span className="text-[9px] text-slate-600 uppercase font-mono tracking-wider">
+                    Scan with any phone camera
+                  </span>
                 </div>
 
                 {/* Attendee Details */}
-                <div className="sm:col-span-8 space-y-3 text-xs sm:text-sm">
+                <div className="sm:col-span-7 space-y-3 text-xs sm:text-sm">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">Participant</span>
+                      <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">
+                        Participant
+                      </span>
                       <span className="font-bold text-white text-base">{formData.name}</span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">Contact Phone</span>
+                      <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">
+                        Contact Phone
+                      </span>
                       <span className="font-mono text-slate-200">+91 {formData.phone}</span>
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">Institution / Dept</span>
+                    <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">
+                      Institution / Dept
+                    </span>
                     <span className="font-semibold text-slate-200">
-                      {formData.isIctStudent ? `ICT Mumbai (${formData.department})` : `${formData.collegeName || 'Visitor'} (${formData.city})`}
+                      {formData.isIctStudent
+                        ? `ICT Mumbai (${formData.department})`
+                        : `${formData.collegeName || 'Visitor'} (${formData.city})`}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">Registered Email</span>
+                    <span className="text-[10px] uppercase tracking-wider font-mono text-slate-500 block">
+                      Registered Email
+                    </span>
                     <span className="font-mono text-slate-300 break-all">{formData.email}</span>
                   </div>
 
-                  <div className="pt-2 flex items-center gap-2 text-emerald-400 text-xs font-mono font-bold">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Pass Verified &amp; Active</span>
+                  <div className="pt-2 flex items-center justify-between border-t border-white/10">
+                    <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-mono font-bold">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Database Verified &amp; Active</span>
+                    </div>
+
+                    {/* Test Gate Verification Link */}
+                    <a
+                      href={`/verify/${ticketCode}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-mono text-amber-300 hover:text-white flex items-center gap-1 underline underline-offset-4"
+                    >
+                      <span>Simulate Volunteer Scan</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -495,7 +595,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <button
                 onClick={handlePrint}
-                className="px-6 py-3 bg-white hover:bg-slate-200 text-black font-extrabold rounded-xl transition-all text-xs uppercase tracking-wider flex items-center gap-2"
+                className="px-6 py-3.5 bg-white hover:bg-slate-200 text-black font-extrabold rounded-xl transition-all text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg"
               >
                 <Download className="w-4 h-4" />
                 <span>Save / Print Ticket Pass</span>
@@ -503,14 +603,14 @@ export default function GuestRegisterPage({ params }: PageProps) {
 
               <Link
                 href="/events"
-                className="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all text-xs uppercase tracking-wider"
+                className="px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all text-xs uppercase tracking-wider"
               >
                 Explore Other Events
               </Link>
 
               <Link
                 href="/awaaz"
-                className="px-6 py-3 bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 rounded-xl transition-all text-xs uppercase tracking-wider"
+                className="px-6 py-3.5 bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 rounded-xl transition-all text-xs uppercase tracking-wider"
               >
                 View AWAAZ CSR Drives
               </Link>
