@@ -10,9 +10,11 @@ const PUBLIC_ROUTES = [
   '/schedule',
   '/gallery',
   '/about',
+  '/awaaz',
+  '/awwaz',
 ];
 
-const PUBLIC_PREFIXES = ['/events/', '/api/webhooks/'];
+const PUBLIC_PREFIXES = ['/events/', '/register/', '/api/webhooks/'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

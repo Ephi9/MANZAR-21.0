@@ -38,8 +38,8 @@ async function main() {
 
   const coordinator = await prisma.user.create({
     data: {
-      name: 'Awwaz Head',
-      username: 'awwaz',
+      name: 'Awaaz Head',
+      username: 'awaaz',
       email: 'manzarsecretary.ta@ictmumbai.edu.in',
       phone: '8788375120 / 7666319300',
       college: 'Institute of Chemical Technology, Mumbai',
@@ -121,9 +121,9 @@ async function main() {
       accentColor: '#10b981',
     },
     {
-      title: 'Blood Donation Camp (AWWAZ Initiative)',
+      title: 'Blood Donation Camp (AWAAZ Initiative)',
       slug: 'blood-donation-camp',
-      description: "🩸 AWWAZ × MANZAR 21.0 PRESENTS: ANNUAL BLOOD DONATION DRIVE 🩸\n\nEvery drop counts, every donation saves a life. Join hands with AWWAZ, the CSR initiative of MANZAR 21.0, and authorized medical blood banks to support critical healthcare emergencies across Mumbai.\n\n📅 Date: Upcoming / October 2026\n⏰ Time: 09:30 AM – 04:30 PM\n📍 Venue: Health Center & Old Quad, ICT Mumbai\n\n✨ Certified medical practitioners & doctors on site. Donor certificate, refreshments & blood donor card provided to all generous contributors! ✨",
+      description: "🩸 AWAAZ × MANZAR 21.0 PRESENTS: ANNUAL BLOOD DONATION DRIVE 🩸\n\nEvery drop counts, every donation saves a life. Join hands with AWAAZ, the CSR initiative of MANZAR 21.0, and authorized medical blood banks to support critical healthcare emergencies across Mumbai.\n\n📅 Date: Upcoming / October 2026\n⏰ Time: 09:30 AM – 04:30 PM\n📍 Venue: Health Center & Old Quad, ICT Mumbai\n\n✨ Certified medical practitioners & doctors on site. Donor certificate, refreshments & blood donor card provided to all generous contributors! ✨",
       status: EventStatus.PUBLISHED,
       venue: 'Health Center & Old Quad, ICT Mumbai',
       startDate: new Date('2026-10-15T09:30:00+05:30'),

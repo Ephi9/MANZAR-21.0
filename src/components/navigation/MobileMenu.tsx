@@ -14,7 +14,7 @@ export interface MobileMenuProps {
 
 const navLinks = [
   { name: 'Events', href: '/events' },
-  { name: 'Awwaz', href: '/awwaz', badge: 'CSR' },
+  { name: 'Awaaz', href: '/awaaz', badge: 'CSR' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },

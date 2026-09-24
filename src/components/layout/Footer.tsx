@@ -48,13 +48,13 @@ export function Footer() {
               Navigation
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              {['Events', 'Awwaz', 'Schedule', 'Gallery', 'About'].map((link) => (
+              {['Events', 'Awaaz', 'Schedule', 'Gallery', 'About'].map((link) => (
                 <li key={link}>
                   <Link
                     href={`/${link.toLowerCase()}`}
                     className="hover:text-white transition-colors"
                   >
-                    {link === 'Awwaz' ? 'Awwaz (CSR)' : link}
+                    {link === 'Awaaz' ? 'Awaaz (CSR)' : link}
                   </Link>
                 </li>
               ))}

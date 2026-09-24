@@ -7,7 +7,7 @@ export async function StatsSection() {
   const statItems = [
     { label: 'Events', value: 25, suffix: '+' },
     { label: 'Registrations', value: 50000, suffix: '+' },
-    { label: 'Participants', value: 10000, suffix: '+' },
+    { label: 'Participants', value: 10, suffix: 'k+' },
     { label: 'Memories', value: 1000000, suffix: '+' }
   ];
 
