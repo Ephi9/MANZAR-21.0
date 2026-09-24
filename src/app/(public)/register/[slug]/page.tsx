@@ -204,13 +204,17 @@ export default function GuestRegisterPage({ params }: PageProps) {
                 <div className="flex items-center gap-2.5">
                   <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>
-                    {event.startDate
+                    {event.slug === 'joy-of-giving'
+                      ? '28th September – 1st October 2026'
+                      : (event as any).isCurrentTenure
+                      ? 'Dates To Be Announced (TBA)'
+                      : event.startDate
                       ? new Date(event.startDate).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
                           year: 'numeric',
                         })
-                      : 'October 2026'}
+                      : 'Dates TBA'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5">

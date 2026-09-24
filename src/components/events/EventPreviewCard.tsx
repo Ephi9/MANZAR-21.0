@@ -128,13 +128,17 @@ export function EventPreviewCard({ event }: EventProps) {
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <span>
-                  {startDate
+                  {slug === 'joy-of-giving'
+                    ? '28 Sep – 01 Oct 2026'
+                    : isCurrentTenure
+                    ? 'Dates To Be Announced'
+                    : startDate
                     ? new Date(startDate).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
                       })
-                    : 'Date TBA'}
+                    : 'Dates TBA'}
                 </span>
               </div>
               <div className="flex items-center gap-2">

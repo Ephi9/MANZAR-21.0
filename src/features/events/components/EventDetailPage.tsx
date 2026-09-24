@@ -209,12 +209,20 @@ export function EventDetailPage({ event }: Props) {
                 <div>
                   <p className="text-xs text-slate-400">Date &amp; Schedule</p>
                   <p className="font-semibold text-white">
-                    {startDate ? new Date(startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'TBA'}
-                    {endDate && new Date(startDate).toDateString() !== new Date(endDate).toDateString() && ` – ${new Date(endDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`}
-                    {(!endDate || new Date(startDate).toDateString() === new Date(endDate).toDateString()) && startDate && ` (${new Date(startDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric' })})`}
+                    {slug === 'joy-of-giving'
+                      ? '28th September – 1st October 2026'
+                      : isCurrentTenure
+                      ? 'Dates To Be Announced (TBA)'
+                      : startDate
+                      ? new Date(startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+                      : 'Dates TBA'}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    {isPastEdition ? 'Past Edition Showcase' : '10:30 AM – 5:30 PM IST'}
+                    {slug === 'joy-of-giving'
+                      ? '10:30 AM – 5:30 PM IST Daily'
+                      : isCurrentTenure
+                      ? 'Official schedule to be announced'
+                      : 'Past Edition Archive'}
                   </p>
                 </div>
               </div>
