@@ -3,30 +3,146 @@ import { UserRole, TicketStatus } from '@prisma/client';
 
 export async function getAdminStats() {
   try {
-    const [totalStudents, totalEvents, totalRegistrations, successfulPayments, checkInsCount] = await Promise.all([
-      prisma.user.count({ where: { role: UserRole.STUDENT } }),
-      prisma.event.count(),
-      prisma.registration.count(),
-      prisma.payment.aggregate({ _sum: { amount: true }, where: { status: 'SUCCEEDED' } }),
-      prisma.ticket.count({ where: { status: TicketStatus.CHECKED_IN } }),
+    const [totalStudents, totalEvents, totalRegistrations, successfulPayments, checkInsCount, ticketsIssued, pendingPayments, confirmedRegistrations] = await Promise.all([
+      prisma.user.count(), // totalUsers
+      prisma.event.count(), // totalEvents
+      prisma.registration.count(), // totalRegistrations
+      prisma.payment.aggregate({ _sum: { amount: true }, where: { status: 'SUCCEEDED' } }), // revenue
+      prisma.ticket.count({ where: { status: TicketStatus.CHECKED_IN } }), // checkInsCount
+      prisma.ticket.count(), // ticketsIssued
+      prisma.payment.count({ where: { status: 'PENDING' } }), // pendingPayments
+      prisma.registration.count({ where: { status: 'CONFIRMED' } }) // confirmedRegistrations
     ]);
     
     return {
-      totalStudents: totalStudents || 0,
+      totalUsers: totalStudents || 0,
       totalEvents: totalEvents || 0,
       totalRegistrations: totalRegistrations || 0,
       revenue: Number(successfulPayments._sum.amount || 0),
       checkInsCount: checkInsCount || 0,
+      ticketsIssued: ticketsIssued || 0,
+      pendingPayments: pendingPayments || 0,
+      confirmedRegistrations: confirmedRegistrations || 0
     };
   } catch (err) {
     console.warn('DB not connected during prerender:', err);
-    return {
-      totalStudents: 0,
-      totalEvents: 0,
-      totalRegistrations: 0,
-      revenue: 0,
-      checkInsCount: 0,
-    };
+    return { totalUsers: 0, totalEvents: 0, totalRegistrations: 0, revenue: 0, checkInsCount: 0, ticketsIssued: 0, pendingPayments: 0, confirmedRegistrations: 0 };
+  }
+}
+
+export async function getRecentRegistrations(limit: number = 5) {
+  try {
+    return await prisma.registration.findMany({
+      take: limit,
+      include: {
+        user: { select: { name: true, email: true } },
+        event: { select: { title: true } }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+  } catch (err) {
+    return [];
+  }
+}
+
+export async function getRecentCheckIns(limit: number = 5) {
+  try {
+    return await prisma.ticket.findMany({
+      take: limit,
+      where: { status: TicketStatus.CHECKED_IN },
+      include: {
+        registration: {
+          include: {
+            user: { select: { name: true, email: true } },
+            event: { select: { title: true } }
+          }
+        },
+        checkedInBy: { select: { name: true } }
+      },
+      orderBy: { checkedInAt: 'desc' }
+    });
+  } catch (err) {
+    return [];
+  }
+}
+
+export async function getRegistrationsAdmin(filters?: { eventId?: string, status?: any, search?: string }) {
+  try {
+    const where: any = {};
+    if (filters?.eventId) where.eventId = filters.eventId;
+    if (filters?.status) where.status = filters.status;
+    if (filters?.search) {
+      where.OR = [
+        { user: { name: { contains: filters.search, mode: 'insensitive' } } },
+        { user: { email: { contains: filters.search, mode: 'insensitive' } } }
+      ];
+    }
+
+    return await prisma.registration.findMany({
+      where,
+      include: {
+        user: { select: { name: true, email: true, phone: true, college: true } },
+        event: { select: { title: true, slug: true, registrationFee: true } },
+        team: { select: { name: true, code: true } },
+        tickets: true,
+        payments: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.warn('DB not connected during prerender:', err);
+    return [];
+  }
+}
+
+export async function getPaymentsAdmin() {
+  try {
+    return await prisma.payment.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+        registration: { include: { event: { select: { title: true } } } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.warn('DB not connected during prerender:', err);
+    return [];
+  }
+}
+
+export async function getAuditLogsAdmin(limit: number = 100) {
+  try {
+    return await prisma.auditLog.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+  } catch (err) {
+    console.warn('DB not connected during prerender:', err);
+    return [];
+  }
+}
+
+export async function getUsersAdmin() {
+  try {
+    return await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        college: true,
+        role: true,
+        createdAt: true,
+        _count: { select: { registrations: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.warn('DB not connected during prerender:', err);
+    return [];
   }
 }
 
@@ -128,72 +244,57 @@ export async function deleteEventAdmin(id: string) {
   return prisma.event.delete({ where: { id } });
 }
 
-export async function getRegistrationsAdmin(filters: any = {}) {
+export async function exportRegistrationsCSV(eventId?: string) {
+  const registrations = await getRegistrationsAdmin(eventId ? { eventId } : {});
+  
+  if (!registrations || registrations.length === 0) {
+    return "ID,Name,Email,Phone,College,Event,Status,Amount,Date\n";
+  }
+
+  const header = "ID,Name,Email,Phone,College,Event,Status,Amount,Date\n";
+  const rows = registrations.map(r => {
+    const name = `"${(r.user?.name || '').replace(/"/g, '""')}"`;
+    const email = `"${(r.user?.email || '').replace(/"/g, '""')}"`;
+    const phone = `"${(r.user?.phone || '').replace(/"/g, '""')}"`;
+    const college = `"${(r.user?.college || '').replace(/"/g, '""')}"`;
+    const eventName = `"${(r.event?.title || '').replace(/"/g, '""')}"`;
+    const amount = r.payments?.[0]?.amount?.toString() || "0";
+    
+    return `${r.id},${name},${email},${phone},${college},${eventName},${r.status},${amount},${r.createdAt.toISOString()}`;
+  }).join("\n");
+
+  return header + rows;
+}
+
+export async function getDashboardChartData() {
   try {
-    return await prisma.registration.findMany({
-      where: filters,
-      include: {
-        user: { select: { name: true, email: true, phone: true, college: true } },
-        event: { select: { title: true, slug: true, registrationFee: true } },
-        team: { select: { name: true, code: true } },
-        tickets: true,
-        payments: true,
-      },
-      orderBy: { createdAt: 'desc' },
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    
+    const registrations = await prisma.registration.findMany({
+      where: { createdAt: { gte: sevenDaysAgo } },
+      select: { createdAt: true }
     });
+    
+    // Aggregate by day
+    const countsByDay = registrations.reduce((acc: any, reg) => {
+      const date = reg.createdAt.toISOString().split('T')[0];
+      acc[date] = (acc[date] || 0) + 1;
+      return acc;
+    }, {});
+    
+    return Object.keys(countsByDay).sort().map(date => ({
+      date,
+      count: countsByDay[date]
+    }));
   } catch (err) {
-    console.warn('DB not connected during prerender:', err);
     return [];
   }
 }
 
-export async function getPaymentsAdmin() {
-  try {
-    return await prisma.payment.findMany({
-      include: {
-        user: { select: { name: true, email: true } },
-        registration: { include: { event: { select: { title: true } } } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-  } catch (err) {
-    console.warn('DB not connected during prerender:', err);
-    return [];
-  }
-}
-
-export async function getAuditLogsAdmin() {
-  try {
-    return await prisma.auditLog.findMany({
-      include: {
-        user: { select: { name: true, email: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-  } catch (err) {
-    console.warn('DB not connected during prerender:', err);
-    return [];
-  }
-}
-
-export async function getUsersAdmin() {
-  try {
-    return await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        college: true,
-        role: true,
-        createdAt: true,
-        _count: { select: { registrations: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-  } catch (err) {
-    console.warn('DB not connected during prerender:', err);
-    return [];
-  }
+export async function updateUserRole(userId: string, newRole: UserRole) {
+  return await prisma.user.update({
+    where: { id: userId },
+    data: { role: newRole }
+  });
 }

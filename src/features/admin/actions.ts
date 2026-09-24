@@ -2,8 +2,8 @@
 import { actionClient } from "@/lib/safe-action";
 import { z } from "zod";
 import * as adminService from "./service";
-
 import { revalidatePath } from "next/cache";
+import { UserRole } from "@prisma/client";
 
 export const createEventAction = actionClient
   .schema(z.any())
@@ -38,13 +38,16 @@ export const deleteEventAction = actionClient
   });
   
 export const updateUserRoleAction = actionClient
-  .schema(z.object({ userId: z.string(), role: z.enum(["STUDENT", "COORDINATOR", "ADMIN"]) }))
+  .schema(z.object({ userId: z.string(), role: z.nativeEnum(UserRole) }))
   .action(async ({ parsedInput }) => {
-    return { success: true };
+    const user = await adminService.updateUserRole(parsedInput.userId, parsedInput.role);
+    revalidatePath('/admin/users');
+    return { success: true, user };
   });
 
-export const checkInTicketAction = actionClient
-  .schema(z.object({ ticketId: z.string() }))
+export const exportCSVAction = actionClient
+  .schema(z.object({ eventId: z.string().optional() }))
   .action(async ({ parsedInput }) => {
-    return { success: true };
+    const csv = await adminService.exportRegistrationsCSV(parsedInput.eventId);
+    return { success: true, csv };
   });
