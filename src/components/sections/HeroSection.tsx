@@ -9,7 +9,6 @@ import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
 import { WireframePerformer } from '@/components/animations/WireframePerformer';
 import { WireframeDrums } from '@/components/animations/WireframeDrums';
 import { WireframeSaxophone } from '@/components/animations/WireframeSaxophone';
-import { ThreeDManzarLogo } from '@/components/animations/ThreeDManzarLogo';
 import dynamic from 'next/dynamic';
 
 const DynamicHeroScene = dynamic(() => import('@/components/three/HeroScene'), { ssr: false });
@@ -37,7 +36,7 @@ export function HeroSection() {
     <section 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16 selection:bg-amber-400 selection:text-black"
+      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16"
     >
       {/* 3D View Portal Layer */}
       <div 
@@ -89,29 +88,35 @@ export function HeroSection() {
         <WireframePerformer springX={springX} springY={springY} />
       </div>
 
-      {/* Main Hero Centerpiece */}
-      <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-8 sm:pt-10">
+      <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-6 sm:mb-8 backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.2)]"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-8 backdrop-blur-md"
         >
           <span className="w-2 h-2 rounded-full bg-indigo-400 animate-ping" />
           The Annual Cultural Festival
         </motion.div>
 
-        {/* 3D MANZAR 21.0 LOGO CENTERPIECE */}
+        {/* First Design Layout with Official Stencil Typography */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="w-full flex flex-col items-center justify-center mb-6 select-none"
         >
-          <ThreeDManzarLogo springX={springX} springY={springY} />
+          <h1 className="font-stencil tracking-wider text-center">
+            <span className="block text-5xl sm:text-7xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none bg-gradient-to-b from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent drop-shadow-[0_15px_50px_rgba(255,255,255,0.25)]">
+              MANZAR
+            </span>
+            <span className="inline-block text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-normal tracking-widest bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent drop-shadow-[0_10px_30px_rgba(99,102,241,0.5)] mt-2">
+              21.0
+            </span>
+          </h1>
         </motion.div>
         
-        <div className="text-xl sm:text-2xl md:text-3xl text-slate-200 mb-3 font-light tracking-wide max-w-2xl mt-2">
+        <div className="text-xl sm:text-2xl md:text-3xl text-slate-200 mb-3 font-light tracking-wide max-w-2xl">
           <MaskedTextReveal text="Where moments become memories." />
         </div>
         
@@ -146,7 +151,7 @@ export function HeroSection() {
         </motion.div>
       </div>
 
-      <div className="absolute bottom-8 flex flex-col items-center gap-2 text-slate-500 animate-bounce pointer-events-none z-10">
+      <div className="absolute bottom-8 flex flex-col items-center gap-2 text-slate-500 animate-bounce">
         <span className="text-[10px] uppercase tracking-widest font-mono">Scroll Down</span>
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
