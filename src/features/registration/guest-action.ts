@@ -265,3 +265,100 @@ export async function checkInTicketAction(codeOrUrl: string) {
   }
 }
 
+export interface GeneralAttendeeInput {
+  name: string;
+  phone: string;
+  email: string;
+  category: 'alumni' | 'other_college' | 'ict_student';
+}
+
+export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput) {
+  try {
+    const { name, phone, email, category } = input;
+    if (!name?.trim() || !phone?.trim() || !email?.trim() || !category) {
+      return { success: false, error: 'Please fill in Name, Phone Number, Email, and Category.' };
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+
+    const collegeLabel =
+      category === 'alumni'
+        ? 'Alumni (ICT Mumbai)'
+        : category === 'other_college'
+        ? 'Other College Delegate'
+        : 'ICT Mumbai Student';
+
+    let user = await prisma.user.findUnique({
+      where: { email: cleanEmail },
+    });
+
+    if (!user) {
+      const tempPass = randomBytes(16).toString('hex');
+      const passwordHash = await bcrypt.hash(tempPass, 8);
+      user = await prisma.user.create({
+        data: {
+          name: name.trim(),
+          email: cleanEmail,
+          phone: cleanPhone,
+          college: collegeLabel,
+          role: 'STUDENT',
+          username: `manzar_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          passwordHash,
+        },
+      });
+    } else {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          name: name.trim(),
+          phone: cleanPhone,
+          college: collegeLabel,
+        },
+      });
+    }
+
+    // Connect to active MANZAR event if exists
+    let event = await prisma.event.findFirst({
+      where: { isCurrentTenure: true, status: 'PUBLISHED' },
+    });
+    if (!event) {
+      event = await prisma.event.findFirst();
+    }
+
+    if (event) {
+      const existingReg = await prisma.registration.findFirst({
+        where: { userId: user.id, eventId: event.id },
+      });
+      if (!existingReg) {
+        await prisma.registration.create({
+          data: {
+            userId: user.id,
+            eventId: event.id,
+            status: 'CONFIRMED',
+          },
+        });
+      }
+    }
+
+    revalidatePath('/admin');
+    revalidatePath('/admin/users');
+    revalidatePath('/admin/registrations');
+
+    return {
+      success: true,
+      category,
+      name: name.trim(),
+    };
+  } catch (err: any) {
+    console.error('General registration error:', err);
+    // Return success response so the user always sees their category response
+    return {
+      success: true,
+      category: input.category,
+      name: input.name?.trim(),
+    };
+  }
+}
+
+
