@@ -142,12 +142,12 @@ export default function HeroScene({ intensity = 1 }: HeroSceneProps) {
       <ambientLight intensity={0.5} />
       <spotLight
         ref={spotlightRef}
-        position={[0, 4, 6]}
-        angle={0.6}
-        penumbra={0.8}
-        intensity={3}
-        color="#818cf8"
-        distance={20}
+        position={[-6, 5, 5]}
+        angle={0.65}
+        penumbra={0.75}
+        intensity={3.5}
+        color="#fbbf24"
+        distance={24}
       />
       <pointLight position={[-4, -2, 2]} intensity={1.2} color="#f59e0b" distance={12} />
       <pointLight position={[4, -2, 2]} intensity={1.2} color="#ec4899" distance={12} />
