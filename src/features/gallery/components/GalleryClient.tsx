@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+
+  const [displayCount, setDisplayCount] = useState<number>(30);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+// Infinite scroll effect will be applied after filteredItems definition
 import { GALLERY_ITEMS, GalleryItem } from '../data';
 import {
   LucideIcon,
@@ -265,11 +271,7 @@ export function GalleryClient() {
                 className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800/90 shadow-2xl shadow-indigo-500/10 cursor-grab active:cursor-grabbing touch-pan-y"
               >
                 {/* Photo Image */}
-                <img
-                  src={currentMobileCard.src}
-                  alt={currentMobileCard.alt}
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                />
+                <Image src={currentMobileCard.src} alt={currentMobileCard.alt} fill className="w-full h-full object-cover select-none pointer-events-none" />
 
                 {/* Dark Gradient Overlay for readability */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30 pointer-events-none" />
@@ -344,13 +346,13 @@ export function GalleryClient() {
       )}
 
       {/* GRID VIEW (Always shown on desktop `sm:grid`, and on mobile when mobileView === 'grid') */}
-      <div
+      <div ref={containerRef}
         className={`${
           mobileView === 'grid' ? 'grid' : 'hidden sm:grid'
         } grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6`}
       >
         <AnimatePresence mode="popLayout">
-          {filteredItems.map((item, idx) => (
+          {filteredItems.slice(0, displayCount).map((item, idx) => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, scale: 0.96 }}
