@@ -63,7 +63,7 @@ export function Navbar({ user }: NavbarProps) {
               priority
             />
           </div>
-          <div className="flex flex-col">
+          <div className="hidden sm:flex flex-col">
             <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
               MANZAR
             </span>
