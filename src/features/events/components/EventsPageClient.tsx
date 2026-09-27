@@ -1,24 +1,19 @@
 'use client';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Search } from 'lucide-react';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 
 interface Props {
   initialEvents: any[];
-  categories: any[];
 }
 
-export function EventsPageClient({ initialEvents, categories }: Props) {
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+export function EventsPageClient({ initialEvents }: Props) {
   const [tenureTab, setTenureTab] = useState<'all' | 'current' | 'legacy'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredEvents = useMemo(() => {
     return initialEvents.filter((event) => {
-      const matchesCategory =
-        activeCategory === 'all' ||
-        event.categoryId === activeCategory ||
-        event.category?.slug === activeCategory;
       const matchesTenure =
         tenureTab === 'all'
           ? true
@@ -28,9 +23,9 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
       const matchesSearch =
         event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         event.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesTenure && matchesSearch;
+      return matchesTenure && matchesSearch;
     });
-  }, [initialEvents, activeCategory, tenureTab, searchQuery]);
+  }, [initialEvents, tenureTab, searchQuery]);
 
   const currentTenureEvents = useMemo(
     () => filteredEvents.filter((e) => e.isCurrentTenure),
@@ -42,82 +37,58 @@ export function EventsPageClient({ initialEvents, categories }: Props) {
   );
 
   return (
-    <div className="space-y-12">
-      {/* Tenure Segregation Switcher */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-1.5 bg-zinc-950 border border-zinc-800/80 rounded-2xl w-full sm:w-fit">
-        <button
-          onClick={() => setTenureTab('all')}
-          className={`flex-1 sm:flex-none px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-center ${
-            tenureTab === 'all'
-              ? 'bg-white text-black shadow-lg'
-              : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
-          }`}
-        >
-          All ({initialEvents.length})
-        </button>
-        <button
-          onClick={() => setTenureTab('current')}
-          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black tracking-wider uppercase transition-all text-center ${
-            tenureTab === 'current'
-              ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_20px_rgba(251,191,36,0.5)]'
-              : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
-          }`}
-        >
-          <span>✨</span> MANZAR 21.0 ({initialEvents.filter(e => e.isCurrentTenure).length})
-        </button>
-        <button
-          onClick={() => setTenureTab('legacy')}
-          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-center ${
-            tenureTab === 'legacy'
-              ? 'bg-zinc-800 text-white shadow-lg border border-zinc-700'
-              : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
-          }`}
-        >
-          <span>🏛️</span> Archive ({initialEvents.filter(e => !e.isCurrentTenure).length})
-        </button>
-      </div>
-
-      {/* Category Pills & Search */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="flex flex-wrap gap-2.5">
+    <div className="space-y-10">
+      {/* Sleek unified toolbar: Tabs on left, Search on right */}
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+        {/* Tenure Switcher */}
+        <div className="flex items-center gap-1.5 p-1.5 bg-zinc-950/80 border border-zinc-800/80 rounded-2xl w-full sm:w-fit backdrop-blur-md">
           <button
-            onClick={() => setActiveCategory('all')}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-              activeCategory === 'all'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-white'
+            onClick={() => setTenureTab('all')}
+            className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all text-center ${
+              tenureTab === 'all'
+                ? 'bg-white text-black shadow-md'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
             }`}
           >
-            All Categories
+            All ({initialEvents.length})
           </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.slug || cat.id)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-                activeCategory === (cat.slug || cat.id)
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-white'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+          <button
+            onClick={() => setTenureTab('current')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black tracking-wider uppercase transition-all text-center ${
+              tenureTab === 'current'
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.4)]'
+                : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
+            }`}
+          >
+            <span>✨</span> MANZAR 21.0 ({initialEvents.filter(e => e.isCurrentTenure).length})
+          </button>
+          <button
+            onClick={() => setTenureTab('legacy')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all text-center ${
+              tenureTab === 'legacy'
+                ? 'bg-zinc-800 text-white shadow-md border border-zinc-700'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
+            }`}
+          >
+            <span>🏛️</span> Archive ({initialEvents.filter(e => !e.isCurrentTenure).length})
+          </button>
         </div>
 
-        <div className="w-full md:w-auto relative">
+        {/* Clean Search Input */}
+        <div className="relative w-full sm:w-72">
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search events, venues..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full md:w-64 bg-zinc-900 border border-zinc-800 rounded-full px-5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 transition-colors"
+            className="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400/60 transition-colors backdrop-blur-md"
           />
         </div>
       </div>
 
       {/* Segregated Content View */}
-      {tenureTab === 'all' && !searchQuery && activeCategory === 'all' ? (
+      {tenureTab === 'all' && !searchQuery ? (
         <div className="space-y-16">
           {/* 1. MANZAR 21.0 Section */}
           <div className="space-y-6">

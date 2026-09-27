@@ -1,4 +1,4 @@
-import { getPublishedEvents, getEventCategories } from '@/features/events/repository';
+import { getPublishedEvents } from '@/features/events/repository';
 import { EventsPageClient } from '@/features/events/components/EventsPageClient';
 
 export const metadata = {
@@ -7,22 +7,12 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const [events, categories] = await Promise.all([
-    getPublishedEvents(),
-    getEventCategories()
-  ]);
+  const events = await getPublishedEvents();
 
   return (
-    <div className="min-h-screen bg-black text-white pt-24 pb-20">
+    <div className="min-h-screen bg-black text-white pt-20 sm:pt-24 pb-20">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <h1 className="text-6xl md:text-8xl font-bold tracking-tighter mb-12">
-          EVENTS
-        </h1>
-        
-        <EventsPageClient 
-          initialEvents={events} 
-          categories={categories} 
-        />
+        <EventsPageClient initialEvents={events} />
       </div>
     </div>
   );
