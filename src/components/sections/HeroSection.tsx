@@ -3,7 +3,6 @@
 import React, { useRef } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
-import Image from 'next/image';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
@@ -169,34 +168,6 @@ export function HeroSection() {
               21.0 LINEUP
             </Link>
           </MagneticWrapper>
-
-          {/* Direct Awaaz access on main page for phone */}
-          <div className="w-full block md:hidden mt-2">
-            <Link 
-              href="/awaaz"
-              className="w-full px-5 py-3 border border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/60 active:bg-emerald-900/70 text-white rounded-2xl font-bold tracking-wider transition-all text-sm uppercase flex items-center justify-between gap-3 backdrop-blur-md shadow-lg shadow-emerald-950/60 group"
-              data-cursor="AWAAZ"
-            >
-              <div className="flex items-center gap-3">
-                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-black/90 p-0.5 shrink-0 border border-emerald-400/80 shadow-sm">
-                  <Image
-                    src="/awaaz-logo.png"
-                    alt="Awaaz Logo"
-                    width={36}
-                    height={36}
-                    className="object-contain p-0.5 invert"
-                  />
-                </div>
-                <div className="text-left">
-                  <div className="flex items-center gap-2">
-                    <span className="text-emerald-300 font-extrabold text-xs tracking-wider leading-none">AWAAZ</span>
-                  </div>
-                  <span className="block text-[10px] text-zinc-400 font-mono tracking-tight mt-1">Social Initiative &rarr;</span>
-                </div>
-              </div>
-              <span className="text-emerald-400 font-bold text-base pr-1">&rsaquo;</span>
-            </Link>
-          </div>
         </motion.div>
       </div>
 

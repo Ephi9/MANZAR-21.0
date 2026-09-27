@@ -56,8 +56,13 @@ export function Navbar({ user }: NavbarProps) {
         }}
         animate={hidden ? 'hidden' : 'visible'}
         transition={{ duration: 0.35, ease: 'easeInOut' }}
-        className="fixed inset-x-0 top-0 z-40 flex h-20 items-center justify-between px-6 md:px-12 bg-black/70 backdrop-blur-xl border-b border-white/10"
+        className="fixed inset-x-0 top-0 z-40 flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 md:px-12 bg-gradient-to-b from-black/95 via-black/85 to-black/75 backdrop-blur-xl border-b border-white/10"
       >
+        {/* Luminous interface gradient line between status bar and page */}
+        <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 via-emerald-400/35 to-transparent pointer-events-none" />
+
+        {/* Downward ambient interface gradient into pages */}
+        <div className="absolute inset-x-0 top-full h-5 sm:h-7 bg-gradient-to-b from-black/80 via-black/25 to-transparent pointer-events-none" />
         <Link href="/" className="flex items-center gap-3 group" data-cursor="Home">
           <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
             <Image

@@ -218,7 +218,7 @@ export function RevealingChronologyMap() {
     CHRONOLOGY_STAGES.find((s) => s.id === activeStageId) || CHRONOLOGY_STAGES[3];
 
   return (
-    <div className="w-full h-[calc(100dvh-5rem)] max-h-[calc(100dvh-5rem)] flex flex-col justify-between overflow-hidden relative select-none px-3 sm:px-6 py-1 md:py-2">
+    <div className="w-full h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] max-h-[calc(100dvh-3.5rem)] sm:max-h-[calc(100dvh-4rem)] flex flex-col justify-between overflow-hidden relative select-none px-3 sm:px-6 py-1 md:py-2">
       {/* Background ambient speed glow */}
       <div className="absolute top-1/3 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] bg-fuchsia-600/6 blur-[140px] rounded-full pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[500px] h-[350px] bg-amber-500/6 blur-[140px] rounded-full pointer-events-none" />

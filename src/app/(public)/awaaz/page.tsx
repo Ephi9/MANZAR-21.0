@@ -163,8 +163,8 @@ export default function AwaazPage() {
         </Link>
       </div>
 
-      {/* ===================== BRIGHT DAYTIME NATURE FOREST THEME ===================== */}
-      <div className="fixed inset-0 pointer-events-none z-0">
+      {/* ===================== DESKTOP: BRIGHT DAYTIME NATURE FOREST THEME ===================== */}
+      <div className="hidden md:block fixed inset-0 pointer-events-none z-0">
         {/* High-res bright sunny daytime forest with golden sunbeams through green leaves */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-fixed scale-105"
@@ -180,6 +180,17 @@ export default function AwaazPage() {
         <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[850px] h-[550px] bg-amber-400/22 blur-[140px] rounded-full" />
         <div className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-emerald-400/18 blur-[150px] rounded-full" />
         <div className="absolute top-1/2 -right-20 w-[650px] h-[650px] bg-lime-400/15 blur-[160px] rounded-full" />
+      </div>
+
+      {/* ===================== PHONE UI: NON-PHOTO PREVIOUS EMERALD ATMOSPHERE ===================== */}
+      <div className="block md:hidden fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#06110d]">
+        {/* Organic deep emerald and teal auroras */}
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[550px] h-[420px] bg-gradient-to-b from-emerald-600/25 via-emerald-800/15 to-transparent blur-[120px] rounded-full" />
+        <div className="absolute top-1/3 -left-32 w-[350px] h-[350px] bg-teal-500/15 blur-[110px] rounded-full" />
+        <div className="absolute top-2/3 -right-32 w-[400px] h-[400px] bg-emerald-600/15 blur-[130px] rounded-full" />
+
+        {/* Subtle geometric nature grid pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0d241a25_1px,transparent_1px),linear-gradient(to_bottom,#0d241a25_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_70%,transparent_100%)]" />
       </div>
 
       <div className="relative z-10 pt-16 sm:pt-20 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-24">
