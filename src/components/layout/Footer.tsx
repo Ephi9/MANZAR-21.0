@@ -42,7 +42,7 @@ export function Footer() {
                 <Instagram className="w-5 h-5 transition-transform group-hover:scale-110" />
               </a>
               <a
-                href="https://www.linkedin.com/company/manzar-ict/"
+                href="https://www.linkedin.com/company/manzarict/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn (MANZAR ICT)"
