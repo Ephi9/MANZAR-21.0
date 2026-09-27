@@ -247,9 +247,6 @@ export function GalleryClient() {
                   <h3 className="text-lg font-extrabold text-white line-clamp-1 leading-tight drop-shadow-md">
                     {currentMobileCard.title}
                   </h3>
-                  <p className="text-xs text-zinc-300 line-clamp-2 mt-1 font-light leading-relaxed drop-shadow">
-                    {currentMobileCard.description}
-                  </p>
 
                   <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-zinc-400 text-xs">
                     <span className="inline-flex items-center gap-1 font-medium text-amber-300">
@@ -331,9 +328,6 @@ export function GalleryClient() {
                 <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 group-hover:text-indigo-300 transition-colors">
                   {item.title}
                 </h3>
-                <p className="text-xs text-zinc-400 line-clamp-2 mt-1 font-light">
-                  {item.description}
-                </p>
               </div>
             </motion.div>
           ))}
@@ -429,7 +423,6 @@ export function GalleryClient() {
                     </span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-white">{selectedItem.title}</h2>
-                  <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">{selectedItem.description}</p>
                 </div>
 
                 <a
