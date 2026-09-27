@@ -13,10 +13,19 @@ export function GalleryClient() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [mobileCardIndex, setMobileCardIndex] = useState<number>(0);
   const [swipeDirection, setSwipeDirection] = useState<number>(0);
-  const [displayCount, setDisplayCount] = useState<number>(30);
+  const [displayCount, setDisplayCount] = useState<number>(16);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  // Filtered gallery items
+  // Screen size detection to avoid rendering duplicate DOM/images
+  useEffect(() => {
+    const updateSize = () => setIsMobile(window.innerWidth < 640);
+    updateSize();
+    window.addEventListener('resize', updateSize, { passive: true });
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
+
+  // Filtered gallery items memoized for zero recalculation lag
   const filteredItems = useMemo(() => {
     if (activeFilter === 'all') return GALLERY_ITEMS;
     if (activeFilter === 'ehsaas') {
@@ -31,27 +40,31 @@ export function GalleryClient() {
   // Reset mobile card index when filter changes
   useEffect(() => {
     setMobileCardIndex(0);
-    setDisplayCount(30);
+    setDisplayCount(16);
   }, [activeFilter]);
 
-  // IntersectionObserver for infinite scroll sentinel
+  // IntersectionObserver for lazy loading next batch (delayed to prevent mount freeze)
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setDisplayCount((prev) => Math.min(prev + 30, filteredItems.length));
-        }
-      },
-      {
-        root: null,
-        rootMargin: '300px',
-        threshold: 0,
-      }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
+
+    let observer: IntersectionObserver | null = null;
+    const timer = setTimeout(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            setDisplayCount((prev) => Math.min(prev + 16, filteredItems.length));
+          }
+        },
+        { root: null, rootMargin: '200px', threshold: 0 }
+      );
+      observer.observe(sentinel);
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      if (observer) observer.disconnect();
+    };
   }, [filteredItems.length]);
 
   const safeMobileIndex = Math.min(mobileCardIndex, Math.max(0, filteredItems.length - 1));
@@ -105,6 +118,15 @@ export function GalleryClient() {
       };
     }
   }, [selectedPhotoIndex]);
+
+  // Defensive unmount cleanup on navigation away from page
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+      const lenis = typeof window !== 'undefined' ? (window as any).__lenis : null;
+      if (lenis) lenis.start();
+    };
+  }, []);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -162,8 +184,8 @@ export function GalleryClient() {
         </select>
       </div>
 
-      {/* MOBILE SWIPE DECK (Phone UI: smooth, no freeze, hardware accelerated) */}
-      {currentMobileCard && (
+      {/* MOBILE SWIPE DECK (Rendered only on mobile screens for zero desktop overhead) */}
+      {(isMobile === true || isMobile === null) && currentMobileCard && (
         <div className="block sm:hidden w-full max-w-sm mx-auto px-2">
           {/* 3D Stacked Card Container */}
           <div className="relative h-[480px] w-full flex items-center justify-center">
@@ -201,14 +223,14 @@ export function GalleryClient() {
                     opacity: 1,
                     scale: 1,
                     rotate: 0,
-                    transition: { duration: 0.25, ease: 'easeOut' },
+                    transition: { duration: 0.22, ease: 'easeOut' },
                   },
                   exit: (dir: number) => ({
                     x: dir > 0 ? -180 : 180,
                     opacity: 0,
                     scale: 0.94,
                     rotate: dir > 0 ? -6 : 6,
-                    transition: { duration: 0.2, ease: 'easeIn' },
+                    transition: { duration: 0.18, ease: 'easeIn' },
                   }),
                 }}
                 initial="enter"
@@ -227,7 +249,7 @@ export function GalleryClient() {
                   }
                 }}
                 onClick={() => setSelectedPhotoIndex(safeMobileIndex)}
-                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800 shadow-xl cursor-grab active:cursor-grabbing touch-pan-y"
+                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800 shadow-xl cursor-grab active:cursor-grabbing touch-pan-y transform-gpu"
               >
                 {/* Photo Image */}
                 <Image
@@ -256,7 +278,7 @@ export function GalleryClient() {
             </AnimatePresence>
           </div>
 
-          {/* Progress bar intact, no arrows or counter text */}
+          {/* Progress bar intact */}
           <div className="mt-4 px-2">
             <div className="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
               <div
@@ -270,16 +292,12 @@ export function GalleryClient() {
         </div>
       )}
 
-      {/* DESKTOP GRID VIEW */}
-      <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-        <AnimatePresence mode="popLayout">
+      {/* DESKTOP GRID VIEW (High-performance GPU-accelerated CSS Grid without popLayout freeze) */}
+      {(isMobile === false || isMobile === null) && (
+        <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {filteredItems.slice(0, displayCount).map((item, idx) => (
-            <motion.div
+            <div
               key={item.id}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
               onClick={() => setSelectedPhotoIndex(idx)}
               data-cursor="View"
               role="button"
@@ -290,18 +308,21 @@ export function GalleryClient() {
                   setSelectedPhotoIndex(idx);
                 }
               }}
-              className="group relative h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer bg-zinc-900/60 border border-zinc-800/70 hover:border-indigo-500/60 shadow-xl transition-[border-color,box-shadow] duration-300 hover:shadow-indigo-500/25 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="group relative h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer bg-zinc-900/60 border border-zinc-800/70 hover:border-indigo-500/60 shadow-xl transition-all duration-300 hover:shadow-indigo-500/25 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transform-gpu will-change-transform"
             >
-              {/* Photo Image - Smooth zoom effect inside card boundaries */}
-              <img
+              {/* Photo Image via Next.js Image with responsive sizes & automatic optimization */}
+              <Image
                 src={item.src}
                 alt={item.alt}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none"
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                priority={idx < 4}
+                loading={idx < 4 ? 'eager' : 'lazy'}
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none"
               />
 
               {/* Subtle hover vignette overlay */}
-              <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors pointer-events-none" />
+              <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors pointer-events-none" />
 
               {/* Category Pill Tag */}
               <div className="absolute top-3 left-3 z-10 pointer-events-none">
@@ -316,13 +337,13 @@ export function GalleryClient() {
                   <Maximize2 className="w-3.5 h-3.5" />
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
 
-        {/* Sentinel element for infinite scroll */}
-        <div ref={sentinelRef} className="h-4 w-full col-span-full pointer-events-none" />
-      </div>
+          {/* Sentinel element for infinite scroll */}
+          <div ref={sentinelRef} className="h-4 w-full col-span-full pointer-events-none" />
+        </div>
+      )}
 
       {/* Lightbox Fullscreen Modal with Touch Swipe Support */}
       <AnimatePresence>
@@ -331,6 +352,7 @@ export function GalleryClient() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             data-cursor="Close"
             className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/95 backdrop-blur-xl p-3 sm:p-6"
             onClick={handleClose}
@@ -385,30 +407,31 @@ export function GalleryClient() {
                     handlePrev();
                   }
                 }}
-                className="relative w-full max-h-[72vh] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950 touch-pan-y cursor-grab active:cursor-grabbing"
+                className="relative w-full h-[65vh] sm:h-[72vh] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950 touch-pan-y cursor-grab active:cursor-grabbing"
                 data-cursor=""
               >
-                <img
+                <Image
                   src={selectedItem.src}
                   alt={selectedItem.alt}
-                  className="max-h-[72vh] w-auto max-w-full object-contain rounded-xl select-none pointer-events-none"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 1200px"
+                  className="object-contain rounded-xl select-none pointer-events-none"
                 />
               </motion.div>
 
-              {/* Caption Bar */}
-              <div className="w-full mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                      {selectedItem.categoryLabel}
-                    </span>
-                    <span className="text-xs text-zinc-500 font-mono">
-                      {selectedPhotoIndex + 1} of {filteredItems.length}
-                    </span>
-                    <span className="sm:hidden text-[11px] text-zinc-500 font-mono">
-                      (Swipe ⇄)
-                    </span>
-                  </div>
+              {/* Info Bar */}
+              <div className="w-full mt-4 flex items-center justify-between gap-3 px-3">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    {selectedItem.categoryLabel}
+                  </span>
+                  <span className="text-xs text-zinc-500 font-mono">
+                    {selectedPhotoIndex + 1} of {filteredItems.length}
+                  </span>
+                  <span className="sm:hidden text-[11px] text-zinc-500 font-mono">
+                    (Swipe ⇄)
+                  </span>
                 </div>
 
                 <a
