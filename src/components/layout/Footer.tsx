@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Instagram, Linkedin } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -30,20 +31,24 @@ export function Footer() {
             <p className="text-slate-400 text-sm max-w-md leading-relaxed">
               The premier annual cultural festival of ICT Mumbai. Where moments become memories through sound, motion, fashion, and social action.
             </p>
-            <div className="flex flex-wrap gap-4 text-xs font-mono pt-2">
+            <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://www.instagram.com/ictmanzar/"
+                href="https://www.instagram.com/manzarict/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
+                aria-label="Instagram (@manzarict)"
+                className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 hover:border-pink-500/50 hover:bg-pink-500/10 text-slate-400 hover:text-pink-400 flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg group cursor-pointer"
               >
-                Instagram (@ictmanzar)
+                <Instagram className="w-5 h-5 transition-transform group-hover:scale-110" />
               </a>
               <a
-                href="mailto:manzarsecretary.ta@ictmumbai.edu.in"
-                className="text-slate-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
+                href="https://www.linkedin.com/company/manzar-ict/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn (MANZAR ICT)"
+                className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 hover:border-sky-500/50 hover:bg-sky-500/10 text-slate-400 hover:text-sky-400 flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg group cursor-pointer"
               >
-                Email Contact
+                <Linkedin className="w-5 h-5 transition-transform group-hover:scale-110" />
               </a>
             </div>
           </div>
@@ -78,9 +83,9 @@ export function Footer() {
             <p className="text-sm text-slate-400 leading-relaxed">
               Institute of Chemical Technology, Nathalal Parekh Marg, Matunga East, Mumbai, Maharashtra 400019
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Festival Dates: Oct 2026
+            <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-mono">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+              Dates: TBA (Schedule Coming Soon)
             </div>
           </div>
         </div>
