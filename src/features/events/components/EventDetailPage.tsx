@@ -263,6 +263,11 @@ export function EventDetailPage({ event }: Props) {
                     View Active AWAAZ Drives &rarr;
                   </Link>
                 </div>
+              ) : (category?.name === 'CSR' || slug === 'joy-of-giving' || slug === 'blood-donation-camp' || slug === 'mangrove-cleanup' || slug === 'beach-cleanup-21') ? (
+                <div className="w-full py-4 bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-center font-bold rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                  <span>🌿</span>
+                  <span>Open For All • Walk-in Participation</span>
+                </div>
               ) : isRegistrationOpen ? (
                 <MagneticWrapper className="w-full">
                   <Link
@@ -270,7 +275,7 @@ export function EventDetailPage({ event }: Props) {
                     className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
                     data-cursor="REGISTER"
                   >
-                    {slug === 'joy-of-giving' || slug === 'blood-donation-camp' ? 'JOIN INITIATIVE / DONATE (FREE)' : 'REGISTER NOW (FREE)'}
+                    REGISTER NOW (FREE)
                   </Link>
                 </MagneticWrapper>
               ) : (

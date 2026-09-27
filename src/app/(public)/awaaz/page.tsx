@@ -49,7 +49,6 @@ export default function AwaazPage() {
         'Stationery Kits (Notebooks, pens, geometry boxes)',
       ],
       ctaText: 'View Joy of Giving Details',
-      registerText: 'Donate / Register',
     },
     {
       id: 'mangrove-cleanup',
@@ -73,7 +72,6 @@ export default function AwaazPage() {
         'Nutritious breakfast and hydration drinks',
       ],
       ctaText: 'View Mangrove Drive Details',
-      registerText: 'Join Volunteer Crew',
     },
     {
       id: 'beach-cleanup',
@@ -97,7 +95,6 @@ export default function AwaazPage() {
         'Post-cleanup campus breakfast and refreshment pack',
       ],
       ctaText: 'View Beach Drive Details',
-      registerText: 'Register as Volunteer',
     },
     {
       id: 'blood-donation-camp',
@@ -121,7 +118,6 @@ export default function AwaazPage() {
         'Nutritional snacks, fruit juices, and refreshments',
       ],
       ctaText: 'View Blood Drive Details',
-      registerText: 'Pre-Register as Donor',
     },
   ];
 
@@ -243,113 +239,101 @@ export default function AwaazPage() {
             </p>
           </div>
 
-          <div className="space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {initiatives.map((item) => (
               <div
                 key={item.id}
-                className="group relative rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-zinc-950/75 via-[#042216]/70 to-zinc-950/85 p-6 sm:p-10 shadow-[0_0_45px_rgba(16,185,129,0.15)] hover:border-emerald-400/70 transition-all duration-300 backdrop-blur-xl"
+                className="group relative flex flex-col justify-between rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-zinc-950/80 via-[#042216]/75 to-zinc-950/90 p-6 sm:p-7 shadow-[0_0_45px_rgba(16,185,129,0.15)] hover:border-emerald-400/70 transition-all duration-300 backdrop-blur-xl"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div>
                   {/* Media / Flyer preview */}
-                  <div className="lg:col-span-5 flex justify-center">
-                    <div className="relative w-full max-w-[340px] rounded-2xl overflow-hidden shadow-2xl border border-emerald-500/30 group-hover:scale-[1.02] transition-transform duration-500 bg-emerald-950/40">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-full h-auto object-cover max-h-[440px]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none" />
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/80 text-emerald-300 border border-emerald-500/40 backdrop-blur-md">
-                          Official MANZAR 21.0 Drive
+                  <div className="relative w-full h-60 sm:h-72 rounded-2xl overflow-hidden shadow-xl border border-emerald-500/30 group-hover:scale-[1.01] transition-transform duration-500 bg-emerald-950/40 mb-6">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                      <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-black/80 text-emerald-300 border border-emerald-500/40 backdrop-blur-md">
+                        Official MANZAR 21.0 Drive
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Header & Badges */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${item.badgeColor}`}
+                      >
+                        {item.badge}
+                      </span>
+                      <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        Open
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-extrabold font-heading text-white tracking-tight leading-tight">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-emerald-100/80 text-xs sm:text-sm leading-relaxed">
+                      {item.tagline}
+                    </p>
+                  </div>
+
+                  {/* Logistics Info */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-4 my-4 border-y border-emerald-500/20 text-xs">
+                    <div className="flex items-start gap-2.5">
+                      <Calendar className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-emerald-200/60 font-mono block">
+                          Date &amp; Schedule
                         </span>
+                        <span className="font-bold text-white text-xs">{item.date}</span>
+                        <span className="text-[11px] text-emerald-200/70 block mt-0.5">{item.time}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-emerald-200/60 font-mono block">
+                          Location
+                        </span>
+                        <span className="font-bold text-white text-xs">{item.venue}</span>
+                        <span className="text-[11px] text-emerald-200/70 block mt-0.5">Matunga, Mumbai</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Content Details */}
-                  <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border ${item.badgeColor}`}
-                        >
-                          {item.badge}
-                        </span>
-                        <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                          100% Free / Open
-                        </span>
-                      </div>
-
-                      <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-heading text-white tracking-tight">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-emerald-100/80 text-sm sm:text-base leading-relaxed">
-                        {item.tagline}
-                      </p>
+                  {/* Items / Guidelines checklist */}
+                  <div className="space-y-2 mb-6">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                      <Sparkles className="w-3 h-3" />
+                      <span>{item.itemsTitle}</span>
                     </div>
-
-                    {/* Logistics Info */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-emerald-500/25 text-sm">
-                      <div className="flex items-start gap-3">
-                        <Calendar className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-emerald-200/60 font-mono block">
-                            Date &amp; Schedule
-                          </span>
-                          <span className="font-bold text-white">{item.date}</span>
-                          <span className="text-xs text-emerald-200/70 block mt-0.5">{item.time}</span>
+                    <div className="grid grid-cols-1 gap-1.5 text-xs text-emerald-100/90">
+                      {item.items.slice(0, 4).map((line, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span className="truncate">{line}</span>
                         </div>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-emerald-200/60 font-mono block">
-                            Location
-                          </span>
-                          <span className="font-bold text-white">{item.venue}</span>
-                          <span className="text-xs text-emerald-200/70 block mt-0.5">Matunga, Mumbai</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Items / Guidelines checklist */}
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-mono font-bold tracking-wider text-emerald-400 uppercase">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>{item.itemsTitle}</span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-emerald-100/90">
-                        {item.items.map((line, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                            <span>{line}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* CTAs */}
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <Link
-                        href={`/events/${item.slug}`}
-                        className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.35)] hover:shadow-[0_0_35px_rgba(16,185,129,0.5)] transition-all text-xs uppercase tracking-wider"
-                      >
-                        <span>{item.ctaText}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-
-                      <Link
-                        href={`/register/${item.slug}`}
-                        className="inline-flex items-center gap-2 px-6 py-3.5 bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-200 font-bold rounded-xl border border-emerald-500/40 hover:border-emerald-500/70 transition-all text-xs uppercase tracking-wider backdrop-blur-md"
-                      >
-                        <span>{item.registerText}</span>
-                        <Heart className="w-3.5 h-3.5 text-emerald-400" />
-                      </Link>
+                      ))}
                     </div>
                   </div>
+                </div>
+
+                {/* Only Details CTA - No registrations */}
+                <div className="pt-2 border-t border-emerald-500/15">
+                  <Link
+                    href={`/events/${item.slug}`}
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:shadow-[0_0_35px_rgba(16,185,129,0.45)] transition-all text-xs uppercase tracking-wider group"
+                  >
+                    <span>{item.ctaText}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
                 </div>
               </div>
             ))}
