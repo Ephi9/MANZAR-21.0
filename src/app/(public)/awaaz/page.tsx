@@ -154,23 +154,23 @@ export default function AwaazPage() {
 
   return (
     <div className="relative min-h-screen text-white selection:bg-emerald-500 selection:text-black overflow-hidden">
-      {/* ===================== NATURE FOREST BACKGROUND THEME ===================== */}
+      {/* ===================== BRIGHT DAYTIME NATURE FOREST THEME ===================== */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        {/* High-res sunlit green forest & misty pine canopy wallpaper */}
+        {/* High-res bright sunny daytime forest with golden sunbeams through green leaves */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-fixed scale-105"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2560&q=85')`,
+            backgroundImage: `url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2560&q=85')`,
           }}
         />
 
-        {/* Deep organic emerald & woodland atmospheric overlay for high contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-[#02130b]/82 to-black/92 backdrop-blur-[1px]" />
+        {/* Warm daylight sun-dappled tint for high readability without scary dark shadows */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-[#041a10]/55 to-black/75 backdrop-blur-[1px]" />
 
-        {/* Floating natural forest sunbeam glows */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-emerald-500/15 blur-[140px] rounded-full" />
-        <div className="absolute top-1/3 -left-32 w-[500px] h-[500px] bg-teal-600/12 blur-[150px] rounded-full" />
-        <div className="absolute top-2/3 -right-32 w-[600px] h-[600px] bg-green-600/10 blur-[160px] rounded-full" />
+        {/* Golden sunbeam & vibrant warm emerald daylight glows */}
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[850px] h-[550px] bg-amber-400/22 blur-[140px] rounded-full" />
+        <div className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-emerald-400/18 blur-[150px] rounded-full" />
+        <div className="absolute top-1/2 -right-20 w-[650px] h-[650px] bg-lime-400/15 blur-[160px] rounded-full" />
       </div>
 
       <div className="relative z-10 pt-28 sm:pt-32 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-24">
@@ -247,7 +247,7 @@ export default function AwaazPage() {
             {initiatives.map((item) => (
               <div
                 key={item.id}
-                className="group relative rounded-3xl border border-emerald-500/35 bg-gradient-to-br from-[#041910]/90 via-[#02110a]/92 to-black/95 p-6 sm:p-10 shadow-[0_0_50px_rgba(16,185,129,0.12)] hover:border-emerald-400/60 transition-all duration-300 backdrop-blur-xl"
+                className="group relative rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-zinc-950/75 via-[#042216]/70 to-zinc-950/85 p-6 sm:p-10 shadow-[0_0_45px_rgba(16,185,129,0.15)] hover:border-emerald-400/70 transition-all duration-300 backdrop-blur-xl"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                   {/* Media / Flyer preview */}
@@ -376,7 +376,7 @@ export default function AwaazPage() {
               return (
                 <div
                   key={i}
-                  className="p-8 rounded-3xl bg-gradient-to-b from-[#041a10]/85 to-black/90 border border-emerald-500/25 hover:border-emerald-400/50 transition-all space-y-4 group hover:-translate-y-1 backdrop-blur-xl shadow-xl"
+                  className="p-8 rounded-3xl bg-gradient-to-b from-zinc-950/75 via-[#042216]/70 to-zinc-950/85 border border-emerald-500/30 hover:border-emerald-400/60 transition-all space-y-4 group hover:-translate-y-1 backdrop-blur-xl shadow-xl"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 group-hover:scale-110 transition-all">
                     <PIcon className="w-6 h-6" />
@@ -392,7 +392,7 @@ export default function AwaazPage() {
         </section>
 
         {/* ===================== CSR COORDINATION DESK ===================== */}
-        <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/35 bg-gradient-to-r from-[#041c12]/90 via-[#02130c]/95 to-black/95 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.15)] backdrop-blur-xl">
+        <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/40 bg-gradient-to-r from-zinc-950/80 via-[#042015]/75 to-zinc-950/85 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.18)] backdrop-blur-xl">
           <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
