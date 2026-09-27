@@ -94,13 +94,13 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3">
                 <Sparkles className="w-3 h-3 text-amber-400" />
-                <span>MANZAR 21.0 Official Registration</span>
+                <span>MANZAR 21.0 Official Pre-Registration</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white tracking-tight">
-                Register for MANZAR 21.0
+                Pre-Register for MANZAR 21.0
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-                Fill in your details below to join the fest and stay updated.
+                Fill in your details below to pre-register and stay updated.
               </p>
             </div>
 
@@ -211,10 +211,10 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
                   className="w-full py-4 bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black font-extrabold rounded-2xl hover:opacity-95 transition-all text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.35)] disabled:opacity-50"
                 >
                   {isSubmitting ? (
-                    <span>Registering...</span>
+                    <span>Pre-Registering...</span>
                   ) : (
                     <>
-                      <span>Submit Registration</span>
+                      <span>Submit Pre-Registration</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

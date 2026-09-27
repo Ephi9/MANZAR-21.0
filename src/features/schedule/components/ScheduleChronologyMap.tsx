@@ -659,7 +659,7 @@ export function ScheduleChronologyMap() {
                         }}
                       >
                         <Bell className="w-3.5 h-3.5" />
-                        <span>Register / Get Alerts</span>
+                        <span>Pre-Register / Get Alerts</span>
                       </button>
                     </div>
                   </div>
@@ -702,7 +702,7 @@ export function ScheduleChronologyMap() {
               className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-500 text-black font-extrabold text-sm uppercase tracking-wider transition-all duration-200 shadow-xl shadow-amber-500/25 hover:scale-105 cursor-pointer flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Register Now For Updates</span>
+              <span>Pre-Register For Updates</span>
             </button>
 
             <Link
