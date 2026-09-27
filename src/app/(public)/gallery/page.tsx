@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { GalleryClient } from '@/features/gallery/components/GalleryClient';
-import { Camera, Sparkles } from 'lucide-react';
+import { Camera } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Gallery & Past Memories | MANZAR 21.0 (ICT Mumbai)',
@@ -23,15 +23,7 @@ export default function GalleryPage() {
             MOMENTS IN <span className="bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent">MOTION</span>
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-2xl mt-4 font-light leading-relaxed">
-            Where moments become memories. Explore real glimpses of electric stadium concerts, EHSAAS stage showcases, coastal cleanups, and the vibrant campus spirit of ICT Mumbai.
-          </p>
 
-          <div className="mt-6 flex items-center gap-6 text-xs text-zinc-500 font-mono">
-            <span>• 33 Official Photographs</span>
-            <span>• Verified ICT Archive</span>
-            <span>• 4 Festival Pillars</span>
-          </div>
         </div>
 
         {/* Interactive Gallery Component */}
