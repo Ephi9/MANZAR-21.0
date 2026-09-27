@@ -239,24 +239,18 @@ export function GalleryClient() {
                   className="object-cover select-none pointer-events-none"
                 />
 
-                {/* Dark Gradient Overlay for readability */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30 pointer-events-none" />
+                {/* Subtle Bottom Gradient for hint readability */}
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
 
-                {/* Bottom Card Details & Expand Hint */}
-                <div className="absolute bottom-0 inset-x-0 p-5 pointer-events-none flex flex-col justify-end">
-                  <h3 className="text-lg font-extrabold text-white line-clamp-1 leading-tight drop-shadow-md">
-                    {currentMobileCard.title}
-                  </h3>
-
-                  <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-zinc-400 text-xs">
-                    <span className="inline-flex items-center gap-1 font-medium text-amber-300">
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      Tap to view fullscreen
-                    </span>
-                    <span className="text-[11px] text-zinc-400 font-mono">
-                      Swipe ⇄
-                    </span>
-                  </div>
+                {/* Bottom Card Expand Hint */}
+                <div className="absolute bottom-0 inset-x-0 p-4 pointer-events-none flex items-center justify-between text-zinc-400 text-xs">
+                  <span className="inline-flex items-center gap-1 font-medium text-amber-300">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    Tap to view fullscreen
+                  </span>
+                  <span className="text-[11px] text-zinc-400 font-mono">
+                    Swipe ⇄
+                  </span>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -306,8 +300,8 @@ export function GalleryClient() {
                 className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 pointer-events-none"
               />
 
-              {/* Gradient Vignette Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity pointer-events-none" />
+              {/* Subtle hover vignette overlay */}
+              <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors pointer-events-none" />
 
               {/* Category Pill Tag */}
               <div className="absolute top-3 left-3 z-10 pointer-events-none">
@@ -321,13 +315,6 @@ export function GalleryClient() {
                 <div className="p-2 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/40">
                   <Maximize2 className="w-3.5 h-3.5" />
                 </div>
-              </div>
-
-              {/* Bottom Caption */}
-              <div className="absolute bottom-0 inset-x-0 p-4 z-10 flex flex-col justify-end pointer-events-none">
-                <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 group-hover:text-indigo-300 transition-colors">
-                  {item.title}
-                </h3>
               </div>
             </motion.div>
           ))}
@@ -422,7 +409,6 @@ export function GalleryClient() {
                       (Swipe ⇄)
                     </span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-bold text-white">{selectedItem.title}</h2>
                 </div>
 
                 <a
