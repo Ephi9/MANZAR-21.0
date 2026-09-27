@@ -20,7 +20,7 @@ export async function EventsPreview() {
             Official 21.0 Lineup
           </span>
           <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-4 font-heading">
-            EVENT UNIVERSE
+            EVENTS
           </h2>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
             Explore our active initiatives alongside the legendary legacy of MANZAR.

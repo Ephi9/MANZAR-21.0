@@ -16,7 +16,7 @@ export default async function EventsPage() {
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <h1 className="text-6xl md:text-8xl font-bold tracking-tighter mb-12">
-          EVENT <span className="text-zinc-500">UNIVERSE</span>
+          EVENTS
         </h1>
         
         <EventsPageClient 

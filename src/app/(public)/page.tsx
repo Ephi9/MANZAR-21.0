@@ -14,7 +14,7 @@ export default function HomePage() {
     <div className="flex flex-col w-full overflow-hidden relative">
       <HeroSection />
       
-      <Suspense fallback={<div className="h-96 flex items-center justify-center text-slate-500">Loading Event Universe...</div>}>
+      <Suspense fallback={<div className="h-96 flex items-center justify-center text-slate-500">Loading Events...</div>}>
         <EventsPreview />
       </Suspense>
 
