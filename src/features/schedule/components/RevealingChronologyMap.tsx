@@ -27,14 +27,15 @@ export interface ChronologyStage {
   glow: string;
   icon: LucideIcon;
   slug: string;
-  // Desktop M-path coordinates (viewBox 0 0 1100 520)
+  // Desktop M-path coordinates (viewBox 0 0 1100 530)
   deskX: number;
   deskY: number;
   cardX: number;
   cardY: number;
-  // Mobile vertical M-path coordinates (viewBox 0 0 400 720)
+  // Mobile vertical M-path coordinates (viewBox 0 0 390 690)
   mobX: number;
   mobY: number;
+  mobCardY: number;
 }
 
 export const CHRONOLOGY_STAGES: ChronologyStage[] = [
@@ -55,8 +56,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 330,
     cardX: 25,
     cardY: 415,
-    mobX: 85,
-    mobY: 85,
+    mobX: 52,
+    mobY: 65,
+    mobCardY: 32,
   },
   {
     id: 2,
@@ -74,8 +76,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 170,
     cardX: 205,
     cardY: 30,
-    mobX: 305,
-    mobY: 185,
+    mobX: 78,
+    mobY: 171,
+    mobCardY: 138,
   },
   {
     id: 3,
@@ -93,8 +96,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 360,
     cardX: 395,
     cardY: 420,
-    mobX: 85,
-    mobY: 305,
+    mobX: 46,
+    mobY: 277,
+    mobCardY: 244,
   },
   {
     id: 4,
@@ -112,8 +116,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 140,
     cardX: 595,
     cardY: 15,
-    mobX: 305,
-    mobY: 425,
+    mobX: 82,
+    mobY: 385,
+    mobCardY: 348,
   },
   {
     id: 5,
@@ -131,8 +136,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 330,
     cardX: 780,
     cardY: 415,
-    mobX: 85,
-    mobY: 535,
+    mobX: 48,
+    mobY: 493,
+    mobCardY: 460,
   },
   {
     id: 6,
@@ -150,8 +156,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     deskY: 210,
     cardX: 915,
     cardY: 40,
-    mobX: 290,
-    mobY: 645,
+    mobX: 74,
+    mobY: 599,
+    mobCardY: 566,
   },
 ];
 
@@ -159,9 +166,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
 const DESKTOP_M_PATH =
   'M 45 310 C 65 330, 85 335, 110 330 C 160 250, 240 175, 300 170 C 360 165, 430 310, 490 360 C 550 410, 640 170, 700 140 C 760 110, 820 270, 870 330 C 915 345, 960 315, 990 260 C 1005 230, 1010 195, 1010 210 C 1010 230, 1035 255, 1065 260';
 
-// MOBILE CALLIGRAPHIC "M" CHRONOLOGY PATH (Vertical flowing letter M down screen)
+// MOBILE CALLIGRAPHIC "M" CHRONOLOGY PATH (Vertical flowing letter M down left spine)
 const MOBILE_M_PATH =
-  'M 45 45 C 60 65, 75 75, 85 85 C 130 125, 260 145, 305 185 C 345 220, 210 270, 85 305 C 15 325, 170 385, 305 425 C 385 450, 225 500, 85 535 C 20 550, 175 615, 290 645 C 325 655, 345 675, 355 695';
+  'M 32 28 C 38 42, 45 52, 52 65 C 62 82, 78 125, 78 171 C 78 215, 46 235, 46 277 C 46 320, 82 340, 82 385 C 82 430, 48 450, 48 493 C 48 535, 70 560, 74 599 C 76 625, 55 650, 42 642 C 30 635, 34 610, 48 605 C 60 600, 72 615, 80 635';
 
 export function RevealingChronologyMap() {
   const [revealedCount, setRevealedCount] = useState(0);
@@ -411,12 +418,12 @@ export function RevealingChronologyMap() {
       </div>
 
       {/* ========================================================================= */}
-      {/* MOBILE VIEW: VERTICAL CALLIGRAPHIC "M" TIMELINE (Clean, No bottom card)   */}
+      {/* MOBILE VIEW: VERTICAL CALLIGRAPHIC "M" TIMELINE (Guaranteed Zero Overlap) */}
       {/* ========================================================================= */}
       <div className="flex md:hidden flex-1 relative items-center justify-center min-h-0 w-full py-1">
         <svg
-          viewBox="0 0 400 720"
-          className="w-full h-full max-h-[calc(100dvh-6.5rem)] drop-shadow-[0_0_20px_rgba(245,158,11,0.12)]"
+          viewBox="0 0 390 690"
+          className="w-full h-full max-h-[calc(100dvh-5.5rem)] drop-shadow-[0_0_20px_rgba(245,158,11,0.12)]"
           preserveAspectRatio="xMidYMid meet"
         >
           <defs>
@@ -472,24 +479,26 @@ export function RevealingChronologyMap() {
             transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
           />
 
-          {/* Mobile Milestones & Labels (Self-contained, no bottom card) */}
+          {/* Mobile Milestones, Tethers & Sleek Cards */}
           {CHRONOLOGY_STAGES.map((stage) => {
             const isRevealed = stage.id <= revealedCount;
             const isSelected = stage.id === activeStageId;
             const isMainEvent = stage.id === 4;
-            const isOnRight = stage.mobX > 200;
+            const Icon = stage.icon;
 
             return (
               <g
                 key={stage.id}
-                className="cursor-pointer"
+                className="cursor-pointer group"
                 onClick={() => setActiveStageId(stage.id)}
               >
+                {/* Station Node Orb */}
                 <motion.g
-                  initial={{ scale: 0 }}
-                  animate={isRevealed ? { scale: 1 } : { scale: 0 }}
-                  transition={{ type: 'spring', damping: 14 }}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={isRevealed ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+                  transition={{ type: 'spring', damping: 14, stiffness: 220 }}
                 >
+                  {/* Ping shockwave on reveal */}
                   {isRevealed && (
                     <circle
                       cx={stage.mobX}
@@ -504,6 +513,7 @@ export function RevealingChronologyMap() {
                     />
                   )}
 
+                  {/* Outer glow ring */}
                   <circle
                     cx={stage.mobX}
                     cy={stage.mobY}
@@ -523,32 +533,74 @@ export function RevealingChronologyMap() {
                     r={isSelected ? (isMainEvent ? 6 : 4.5) : (isMainEvent ? 4.5 : 3.5)}
                     fill={stage.color}
                   />
-
-                  {/* Stage Title Beside Node */}
-                  <text
-                    x={isOnRight ? stage.mobX - 22 : stage.mobX + 22}
-                    y={stage.mobY - 4}
-                    textAnchor={isOnRight ? 'end' : 'start'}
-                    fill={isSelected ? '#ffffff' : '#e4e4e7'}
-                    fontSize="10"
-                    fontWeight="bold"
-                    fontFamily="sans-serif"
-                  >
-                    {stage.title}
-                  </text>
-
-                  {/* Dates Subtitle Beside Node */}
-                  <text
-                    x={isOnRight ? stage.mobX - 22 : stage.mobX + 22}
-                    y={stage.mobY + 9}
-                    textAnchor={isOnRight ? 'end' : 'start'}
-                    fill={isSelected ? stage.color : '#a1a1aa'}
-                    fontSize="8.5"
-                    fontFamily="monospace"
-                  >
-                    {stage.dates}
-                  </text>
                 </motion.g>
+
+                {/* Horizontal Lead Tether from Node to Card */}
+                {isRevealed && (
+                  <line
+                    x1={stage.mobX + (isMainEvent ? 18 : 14)}
+                    y1={stage.mobY}
+                    x2={118}
+                    y2={stage.mobY}
+                    stroke={stage.color}
+                    strokeWidth="1.2"
+                    strokeDasharray="2 3"
+                    opacity={isSelected ? '0.75' : '0.4'}
+                  />
+                )}
+
+                {/* Floating Milestone Card for Mobile */}
+                <foreignObject
+                  x={118}
+                  y={stage.mobCardY}
+                  width="256"
+                  height={isMainEvent ? '74' : '66'}
+                >
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                    className={`h-full p-2 rounded-xl border backdrop-blur-md transition-all text-left flex flex-col justify-between ${
+                      isSelected
+                        ? isMainEvent
+                          ? 'bg-amber-950/90 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
+                          : 'bg-zinc-950/95 border-amber-400/80 shadow-[0_0_18px_rgba(245,158,11,0.25)]'
+                        : 'bg-zinc-950/80 border-white/10 hover:border-white/30'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: stage.color }} />
+                          <span
+                            className="text-[8px] font-mono font-bold uppercase tracking-wider truncate"
+                            style={{ color: stage.color }}
+                          >
+                            {stage.category}
+                          </span>
+                        </div>
+                        {isMainEvent ? (
+                          <span className="px-1.5 py-0.5 text-[7px] font-mono font-black uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-400/40 shrink-0">
+                            FLAGSHIP
+                          </span>
+                        ) : stage.isActive ? (
+                          <span className="px-1.5 py-0.5 text-[7px] font-mono font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0">
+                            ACTIVE
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <h4 className="text-[11px] font-extrabold text-white truncate font-heading tracking-tight leading-tight">
+                        {stage.title}
+                      </h4>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[8.5px] text-zinc-400 font-mono pt-1 border-t border-white/5">
+                      <span className="truncate max-w-[130px]">{stage.venue}</span>
+                      <span className="text-zinc-200 font-bold shrink-0">{stage.dates}</span>
+                    </div>
+                  </motion.div>
+                </foreignObject>
               </g>
             );
           })}
