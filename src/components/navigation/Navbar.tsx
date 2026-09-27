@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Menu, Search } from 'lucide-react';
+import { MoreVertical, Search } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { Button } from '@/components/ui/button';
 import { SearchModal } from '@/components/shared/SearchModal';
@@ -172,11 +172,11 @@ export function Navbar({ user }: NavbarProps) {
             <Search className="w-4 h-4 text-amber-400" />
           </button>
           <button
-            className="text-slate-300 hover:text-white p-2"
+            className="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open Menu"
           >
-            <Menu className="h-6 w-6" />
+            <MoreVertical className="h-6 w-6 text-slate-200 hover:text-white" />
           </button>
         </div>
       </motion.header>
