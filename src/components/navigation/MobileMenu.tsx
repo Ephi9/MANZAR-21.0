@@ -12,9 +12,14 @@ export interface MobileMenuProps {
   user?: { name: string; role: string } | null;
 }
 
-const navLinks = [
+interface NavLink {
+  name: string;
+  href: string;
+  badge?: string;
+}
+
+const navLinks: NavLink[] = [
   { name: 'Events', href: '/events' },
-  { name: 'Awaaz', href: '/awaaz', badge: 'CSR' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },

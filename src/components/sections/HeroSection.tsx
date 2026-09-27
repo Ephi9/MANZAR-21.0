@@ -169,26 +169,35 @@ export function HeroSection() {
               21.0 LINEUP
             </Link>
           </MagneticWrapper>
-          <MagneticWrapper>
+
+          {/* Direct Awaaz access on main page for phone */}
+          <div className="w-full block md:hidden mt-2">
             <Link 
               href="/awaaz"
-              className="w-full sm:w-auto px-6 py-3.5 border border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/50 text-white rounded-full font-bold tracking-wider transition-all text-sm uppercase flex items-center justify-center gap-3 backdrop-blur-md shadow-lg shadow-emerald-950/60 hover:shadow-emerald-500/25 hover:scale-105 group"
+              className="w-full px-5 py-3 border border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/60 active:bg-emerald-900/70 text-white rounded-2xl font-bold tracking-wider transition-all text-sm uppercase flex items-center justify-between gap-3 backdrop-blur-md shadow-lg shadow-emerald-950/60 group"
               data-cursor="AWAAZ"
             >
-              <div className="relative w-8 h-8 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-emerald-400/50 shadow-sm group-hover:scale-110 transition-transform">
-                <Image
-                  src="/awaaz-logo.png"
-                  alt="Awaaz Logo"
-                  fill
-                  className="object-contain p-0.5"
-                />
+              <div className="flex items-center gap-3">
+                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-emerald-400/80 shadow-sm">
+                  <Image
+                    src="/awaaz-logo.png"
+                    alt="Awaaz Logo"
+                    width={36}
+                    height={36}
+                    className="object-contain p-0.5"
+                  />
+                </div>
+                <div className="text-left">
+                  <div className="flex items-center gap-2">
+                    <span className="text-emerald-300 font-extrabold text-xs tracking-wider leading-none">AWAAZ</span>
+                    <span className="px-1.5 py-0.5 text-[8px] font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CSR</span>
+                  </div>
+                  <span className="block text-[10px] text-zinc-400 font-mono tracking-tight mt-1">Social Initiative &rarr;</span>
+                </div>
               </div>
-              <div className="text-left">
-                <span className="block text-emerald-300 font-extrabold tracking-wider text-xs leading-none">AWAAZ CSR</span>
-                <span className="block text-[9px] text-zinc-400 font-mono tracking-tight mt-0.5">Direct Access &rarr;</span>
-              </div>
+              <span className="text-emerald-400 font-bold text-base pr-1">&rsaquo;</span>
             </Link>
-          </MagneticWrapper>
+          </div>
         </motion.div>
       </div>
 

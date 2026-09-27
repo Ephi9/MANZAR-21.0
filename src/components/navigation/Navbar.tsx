@@ -74,22 +74,42 @@ export function Navbar({ user }: NavbarProps) {
         </Link>
 
         <nav className="hidden md:flex items-center gap-7">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              data-cursor={`Go to ${link.name}`}
-              className="group relative flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-            >
-              <span>{link.name}</span>
-              {link.badge && (
-                <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
-                  {link.badge}
-                </span>
-              )}
-              <span className={`absolute -bottom-1 left-0 h-0.5 w-0 ${link.badge ? 'bg-emerald-400' : 'bg-amber-400'} transition-all group-hover:w-full`} />
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isAwaaz = link.name === 'Awaaz';
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                data-cursor={`Go to ${link.name}`}
+                className={`group relative flex items-center gap-2 text-sm font-medium transition-all ${
+                  isAwaaz
+                    ? 'px-3 py-1.5 rounded-full bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white shadow-[0_0_12px_rgba(16,185,129,0.15)]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {isAwaaz && (
+                  <div className="relative w-5 h-5 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-emerald-400/60 shadow-sm group-hover:scale-110 transition-transform">
+                    <Image
+                      src="/awaaz-logo.png"
+                      alt="Awaaz Logo"
+                      width={20}
+                      height={20}
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+                <span>{link.name}</span>
+                {link.badge && (
+                  <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
+                    {link.badge}
+                  </span>
+                )}
+                {!isAwaaz && (
+                  <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-amber-400 transition-all group-hover:w-full" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
