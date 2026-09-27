@@ -178,19 +178,18 @@ export function HeroSection() {
               data-cursor="AWAAZ"
             >
               <div className="flex items-center gap-3">
-                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-emerald-400/80 shadow-sm">
+                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-black/90 p-0.5 shrink-0 border border-emerald-400/80 shadow-sm">
                   <Image
                     src="/awaaz-logo.png"
                     alt="Awaaz Logo"
                     width={36}
                     height={36}
-                    className="object-contain p-0.5"
+                    className="object-contain p-0.5 invert"
                   />
                 </div>
                 <div className="text-left">
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-300 font-extrabold text-xs tracking-wider leading-none">AWAAZ</span>
-                    <span className="px-1.5 py-0.5 text-[8px] font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CSR</span>
                   </div>
                   <span className="block text-[10px] text-zinc-400 font-mono tracking-tight mt-1">Social Initiative &rarr;</span>
                 </div>
