@@ -17,6 +17,7 @@ import {
   Leaf,
   Trees,
   Waves,
+  Home,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -150,6 +151,20 @@ export default function AwaazPage() {
 
   return (
     <div className="relative min-h-screen text-white selection:bg-emerald-500 selection:text-black overflow-hidden">
+      {/* ===================== TOP-RIGHT HOME NAVIGATION TO MANZAR ===================== */}
+      <div className="fixed top-5 right-5 sm:top-6 sm:right-8 z-50">
+        <Link
+          href="/"
+          aria-label="Return to MANZAR Home"
+          className="flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-black/85 hover:bg-black border border-emerald-500/50 hover:border-emerald-400 text-white shadow-xl shadow-black/60 hover:scale-105 active:scale-95 transition-all backdrop-blur-xl group"
+        >
+          <Home className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+          <span className="text-xs font-mono font-bold tracking-wider text-emerald-300 group-hover:text-white uppercase">
+            MANZAR
+          </span>
+        </Link>
+      </div>
+
       {/* ===================== BRIGHT DAYTIME NATURE FOREST THEME ===================== */}
       <div className="fixed inset-0 pointer-events-none z-0">
         {/* High-res bright sunny daytime forest with golden sunbeams through green leaves */}
@@ -169,7 +184,7 @@ export default function AwaazPage() {
         <div className="absolute top-1/2 -right-20 w-[650px] h-[650px] bg-lime-400/15 blur-[160px] rounded-full" />
       </div>
 
-      <div className="relative z-10 pt-28 sm:pt-32 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-24">
+      <div className="relative z-10 pt-16 sm:pt-20 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-24">
         {/* ===================== HERO SECTION WITH INVERTED LOGO AT TOP ===================== */}
         <section className="text-center space-y-6 max-w-4xl mx-auto">
           {/* Inverted Awaaz Logo at Top */}
