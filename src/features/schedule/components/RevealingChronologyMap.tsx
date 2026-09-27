@@ -199,18 +199,7 @@ export function RevealingChronologyMap() {
       <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[450px] h-[350px] bg-purple-600/8 blur-[150px] rounded-full pointer-events-none" />
 
       {/* Top Header Bar */}
-      <div className="shrink-0 flex items-center justify-between z-20 pb-2 border-b border-white/5">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span className="text-xs font-mono font-bold tracking-wider text-amber-400 uppercase">
-            CHRONOLOGY TIMELINE
-          </span>
-          <span className="text-zinc-600 font-mono hidden sm:inline">|</span>
-          <span className="text-[11px] font-mono text-zinc-400 hidden sm:inline uppercase">
-            MANZAR 21.0 EVENT PATH
-          </span>
-        </div>
-
+      <div className="shrink-0 flex items-center justify-end z-20 pb-2 border-b border-white/5">
         <Link
           href="/events"
           className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-300 transition-colors px-2.5 py-1 rounded-lg hover:bg-white/5"
@@ -340,18 +329,13 @@ export function RevealingChronologyMap() {
                     }}
                   />
 
-                  {/* Node Milestone Number */}
-                  <text
-                    x={stage.deskX}
-                    y={stage.deskY + 3.5}
-                    textAnchor="middle"
+                  {/* Glowing Node Inner Core */}
+                  <circle
+                    cx={stage.deskX}
+                    cy={stage.deskY}
+                    r={isSelected ? (isMainEvent ? 7 : 5) : (isMainEvent ? 5 : 4)}
                     fill={stage.color}
-                    fontSize={isMainEvent ? '11' : '9.5'}
-                    fontFamily="monospace"
-                    fontWeight="bold"
-                  >
-                    0{stage.id}
-                  </text>
+                  />
                 </motion.g>
 
                 {/* Connecting lead line to card */}
@@ -395,7 +379,7 @@ export function RevealingChronologyMap() {
                             className="text-[8.5px] font-mono font-bold uppercase tracking-wider truncate"
                             style={{ color: stage.color }}
                           >
-                            {stage.stage}
+                            {stage.category}
                           </span>
                         </div>
                         {isMainEvent ? (
@@ -532,17 +516,13 @@ export function RevealingChronologyMap() {
                     }}
                   />
 
-                  <text
-                    x={stage.mobX}
-                    y={stage.mobY + 3.5}
-                    textAnchor="middle"
+                  {/* Glowing Node Inner Core */}
+                  <circle
+                    cx={stage.mobX}
+                    cy={stage.mobY}
+                    r={isSelected ? (isMainEvent ? 6 : 4.5) : (isMainEvent ? 4.5 : 3.5)}
                     fill={stage.color}
-                    fontSize="9"
-                    fontFamily="monospace"
-                    fontWeight="bold"
-                  >
-                    0{stage.id}
-                  </text>
+                  />
 
                   {/* Stage Title Beside Node */}
                   <text
@@ -557,16 +537,16 @@ export function RevealingChronologyMap() {
                     {stage.title}
                   </text>
 
-                  {/* Dates / Category Subtitle Beside Node */}
+                  {/* Dates Subtitle Beside Node */}
                   <text
                     x={isOnRight ? stage.mobX - 22 : stage.mobX + 22}
                     y={stage.mobY + 9}
                     textAnchor={isOnRight ? 'end' : 'start'}
                     fill={isSelected ? stage.color : '#a1a1aa'}
-                    fontSize="8"
+                    fontSize="8.5"
                     fontFamily="monospace"
                   >
-                    {stage.dates} • {stage.stage}
+                    {stage.dates}
                   </text>
                 </motion.g>
               </g>
