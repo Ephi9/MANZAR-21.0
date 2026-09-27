@@ -51,10 +51,10 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     glow: 'rgba(16, 185, 129, 0.5)',
     icon: HeartHandshake,
     slug: 'joy-of-giving',
-    deskX: 100,
-    deskY: 370,
-    cardX: 30,
-    cardY: 405,
+    deskX: 110,
+    deskY: 330,
+    cardX: 25,
+    cardY: 415,
     mobX: 85,
     mobY: 85,
   },
@@ -70,10 +70,10 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     glow: 'rgba(245, 158, 11, 0.5)',
     icon: Compass,
     slug: 'events',
-    deskX: 290,
-    deskY: 130,
+    deskX: 300,
+    deskY: 170,
     cardX: 205,
-    cardY: 40,
+    cardY: 30,
     mobX: 305,
     mobY: 185,
   },
@@ -90,9 +90,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     icon: Trees,
     slug: 'mangrove-cleanup',
     deskX: 490,
-    deskY: 350,
-    cardX: 405,
-    cardY: 385,
+    deskY: 360,
+    cardX: 395,
+    cardY: 420,
     mobX: 85,
     mobY: 305,
   },
@@ -108,10 +108,10 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     glow: 'rgba(251, 191, 36, 0.7)',
     icon: Flame,
     slug: 'events',
-    deskX: 690,
-    deskY: 85,
+    deskX: 700,
+    deskY: 140,
     cardX: 595,
-    cardY: 20,
+    cardY: 15,
     mobX: 305,
     mobY: 425,
   },
@@ -128,9 +128,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     icon: Palette,
     slug: 'events',
     deskX: 870,
-    deskY: 295,
-    cardX: 785,
-    cardY: 330,
+    deskY: 330,
+    cardX: 780,
+    cardY: 415,
     mobX: 85,
     mobY: 535,
   },
@@ -147,9 +147,9 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     icon: Waves,
     slug: 'beach-cleanup-21',
     deskX: 1010,
-    deskY: 180,
+    deskY: 210,
     cardX: 915,
-    cardY: 90,
+    cardY: 40,
     mobX: 290,
     mobY: 645,
   },
@@ -157,7 +157,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
 
 // DESKTOP CALLIGRAPHIC "M" CHRONOLOGY PATH (Continuous flowing letter M inspired by Manzar Logo)
 const DESKTOP_M_PATH =
-  'M 40 430 C 65 410, 80 390, 100 370 C 150 280, 230 145, 290 130 C 350 115, 430 285, 490 350 C 550 415, 630 115, 690 85 C 750 60, 820 230, 870 295 C 915 350, 965 320, 995 260 C 1015 220, 1015 170, 1010 180 C 1000 205, 1030 230, 1070 240';
+  'M 45 310 C 65 330, 85 335, 110 330 C 160 250, 240 175, 300 170 C 360 165, 430 310, 490 360 C 550 410, 640 170, 700 140 C 760 110, 820 270, 870 330 C 915 345, 960 315, 990 260 C 1005 230, 1010 195, 1010 210 C 1010 230, 1035 255, 1065 260';
 
 // MOBILE CALLIGRAPHIC "M" CHRONOLOGY PATH (Vertical flowing letter M down screen)
 const MOBILE_M_PATH =
@@ -214,7 +214,7 @@ export function RevealingChronologyMap() {
       {/* ========================================================================= */}
       <div className="hidden md:flex flex-1 relative items-center justify-center min-h-0 w-full max-w-7xl mx-auto my-auto">
         <svg
-          viewBox="0 0 1100 520"
+          viewBox="0 0 1100 530"
           className="w-full h-full max-h-[calc(100dvh-8rem)] drop-shadow-[0_0_35px_rgba(245,158,11,0.12)]"
           preserveAspectRatio="xMidYMid meet"
         >
@@ -342,13 +342,13 @@ export function RevealingChronologyMap() {
                 {isRevealed && (
                   <line
                     x1={stage.deskX}
-                    y1={stage.deskY}
-                    x2={stage.cardX + 90}
-                    y2={stage.cardY + (stage.cardY > stage.deskY ? 0 : 75)}
+                    y1={stage.cardY > stage.deskY ? stage.deskY + (isMainEvent ? 20 : 16) : stage.deskY - (isMainEvent ? 20 : 16)}
+                    x2={stage.deskX}
+                    y2={stage.cardY > stage.deskY ? stage.cardY : stage.cardY + (isMainEvent ? 86 : 76)}
                     stroke={stage.color}
-                    strokeWidth="1"
-                    strokeDasharray="2 2"
-                    opacity="0.45"
+                    strokeWidth="1.2"
+                    strokeDasharray="2 3"
+                    opacity={isSelected ? '0.75' : '0.4'}
                   />
                 )}
 
@@ -356,7 +356,7 @@ export function RevealingChronologyMap() {
                 <foreignObject
                   x={stage.cardX}
                   y={stage.cardY}
-                  width={isMainEvent ? '210' : '185'}
+                  width={isMainEvent ? '215' : '185'}
                   height={isMainEvent ? '86' : '76'}
                 >
                   <motion.div
