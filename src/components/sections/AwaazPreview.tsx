@@ -3,8 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { ArrowRight, Leaf, HeartHandshake, Trees, Droplet, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Leaf, HeartHandshake, Trees, Sparkles } from 'lucide-react';
 
 export function AwaazPreview() {
   return (

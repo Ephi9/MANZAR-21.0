@@ -45,7 +45,7 @@ export interface ChronologyStage {
 export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   {
     id: 1,
-    stage: 'TURN 01',
+    stage: 'STAGE 01',
     title: 'Joy of Giving',
     category: 'AWAAZ CSR DRIVE',
     dates: '28 Sep – 1 Oct',
@@ -65,7 +65,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   },
   {
     id: 2,
-    stage: 'SECTOR 01',
+    stage: 'STAGE 02',
     title: 'Orientation',
     category: 'INAUGURAL CEREMONY',
     dates: 'Dates TBA',
@@ -84,7 +84,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   },
   {
     id: 3,
-    stage: 'CHICANE 02',
+    stage: 'STAGE 03',
     title: 'Mangrove Cleanup',
     category: 'AWAAZ CSR RESTORATION',
     dates: 'Dates TBA',
@@ -103,7 +103,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   },
   {
     id: 4,
-    stage: 'GRAND PRIX BRANCH',
+    stage: 'FLAGSHIP ARENA',
     title: 'MANZAR 21.0 MAIN EVENT',
     category: 'ARENA FLAGSHIP & PRONITES',
     dates: 'Dates TBA',
@@ -123,7 +123,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   },
   {
     id: 5,
-    stage: 'HAIRPIN 03',
+    stage: 'STAGE 04',
     title: 'Camp',
     category: 'CREATIVE WORKSHOPS & ARTS',
     dates: 'Dates TBA',
@@ -142,7 +142,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   },
   {
     id: 6,
-    stage: 'FINISH SECTOR',
+    stage: 'STAGE 05',
     title: 'Beach Cleanup',
     category: 'AWAAZ CSR OUTREACH',
     dates: 'Dates TBA',
@@ -228,11 +228,11 @@ export function RevealingChronologyMap() {
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
-            F1 SPRINT TIMELINE
+            SCHEDULE TIMELINE
           </span>
           <span className="text-zinc-600 font-mono hidden sm:inline">|</span>
           <span className="text-[10px] font-mono text-zinc-400 hidden sm:inline uppercase">
-            POINT-TO-POINT CIRCUIT • MANZAR 21.0
+            MANZAR 21.0 EVENT SEQUENCE
           </span>
         </div>
 
@@ -240,10 +240,10 @@ export function RevealingChronologyMap() {
           <button
             onClick={handleReplay}
             className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-zinc-300 hover:text-white bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/60 shadow-sm transition-all hover:scale-105 active:scale-95"
-            title="Replay circuit telemetry"
+            title="Replay timeline"
           >
             <RotateCcw className={`w-3 h-3 text-amber-400 ${isAnimating ? 'animate-spin' : ''}`} />
-            <span>{isAnimating ? 'Racing...' : 'Replay'}</span>
+            <span>{isAnimating ? 'Tracing...' : 'Replay'}</span>
           </button>
           <Link
             href="/events"
@@ -256,7 +256,7 @@ export function RevealingChronologyMap() {
       </div>
 
       {/* ========================================================================= */}
-      {/* DESKTOP VIEW: HORIZONTAL F1 RACETRACK WITH DEDICATED MANZAR EVENT BRANCH */}
+      {/* DESKTOP VIEW: HORIZONTAL TIMELINE MAP WITH DEDICATED MAIN ARENA BRANCH    */}
       {/* ========================================================================= */}
       <div className="hidden md:flex flex-1 relative items-center justify-center min-h-0 w-full max-w-7xl mx-auto my-auto">
         <svg
@@ -289,12 +289,12 @@ export function RevealingChronologyMap() {
             </filter>
           </defs>
 
-          {/* F1 Asphalt Track Bed (Dark Wide Base) */}
+          {/* Timeline Track Conduit Base */}
           <path
             d={DESKTOP_CIRCUIT_PATH}
             fill="none"
-            stroke="rgba(255, 255, 255, 0.05)"
-            strokeWidth="14"
+            stroke="rgba(255, 255, 255, 0.06)"
+            strokeWidth="10"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -302,51 +302,9 @@ export function RevealingChronologyMap() {
             d={DESKTOP_MANZAR_BRANCH}
             fill="none"
             stroke="rgba(217, 70, 239, 0.08)"
-            strokeWidth="12"
+            strokeWidth="8"
             strokeLinecap="round"
             strokeLinejoin="round"
-          />
-
-          {/* F1 Apex Curb Accents (Red & White Striped Curves) */}
-          <path
-            d="M 150 130 C 180 120, 210 130, 230 160"
-            fill="none"
-            stroke="#ef4444"
-            strokeWidth="3.5"
-            strokeDasharray="5 5"
-            opacity="0.8"
-          />
-          <path
-            d="M 330 395 C 360 395, 390 380, 420 350"
-            fill="none"
-            stroke="#f59e0b"
-            strokeWidth="3.5"
-            strokeDasharray="5 5"
-            opacity="0.8"
-          />
-          <path
-            d="M 500 150 C 520 150, 540 160, 560 180"
-            fill="none"
-            stroke="#10b981"
-            strokeWidth="3.5"
-            strokeDasharray="5 5"
-            opacity="0.8"
-          />
-          <path
-            d="M 680 90 C 710 85, 740 90, 760 110"
-            fill="none"
-            stroke="#d946ef"
-            strokeWidth="3.5"
-            strokeDasharray="5 5"
-            opacity="0.9"
-          />
-          <path
-            d="M 780 405 C 810 405, 840 390, 870 350"
-            fill="none"
-            stroke="#8b5cf6"
-            strokeWidth="3.5"
-            strokeDasharray="5 5"
-            opacity="0.8"
           />
 
           {/* Ghost dashed circuit line */}
@@ -420,26 +378,7 @@ export function RevealingChronologyMap() {
             </>
           )}
 
-          {/* Start Grid & Finish Line Markers */}
-          <g transform="translate(20, 240)">
-            <rect x="0" y="0" width="16" height="40" rx="3" fill="#18181b" stroke="#10b981" strokeWidth="1.5" />
-            <text x="8" y="24" textAnchor="middle" fill="#10b981" fontSize="9" fontWeight="bold" fontFamily="monospace">
-              🏁
-            </text>
-            <text x="8" y="52" textAnchor="middle" fill="#a1a1aa" fontSize="8" fontWeight="bold" fontFamily="monospace">
-              START
-            </text>
-          </g>
 
-          <g transform="translate(1060, 240)">
-            <rect x="0" y="0" width="16" height="40" rx="3" fill="#18181b" stroke="#06b6d4" strokeWidth="1.5" />
-            <text x="8" y="24" textAnchor="middle" fill="#06b6d4" fontSize="9" fontWeight="bold" fontFamily="monospace">
-              🏁
-            </text>
-            <text x="8" y="52" textAnchor="middle" fill="#a1a1aa" fontSize="8" fontWeight="bold" fontFamily="monospace">
-              FINISH
-            </text>
-          </g>
 
           {/* Branch Fork Junction Indicator */}
           <g transform="translate(600, 280)">
@@ -697,13 +636,7 @@ export function RevealingChronologyMap() {
               </>
             )}
 
-            {/* Start & Finish Labels */}
-            <text x="200" y="20" textAnchor="middle" fill="#10b981" fontSize="9" fontWeight="bold" fontFamily="monospace">
-              🏁 START
-            </text>
-            <text x="200" y="760" textAnchor="middle" fill="#06b6d4" fontSize="9" fontWeight="bold" fontFamily="monospace">
-              🏁 FINISH
-            </text>
+
 
             {/* Branch Fork Indicator on Mobile */}
             <g transform="translate(195, 385)">
