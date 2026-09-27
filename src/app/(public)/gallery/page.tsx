@@ -8,6 +8,8 @@ export const metadata: Metadata = {
     'Experience the raw energy, unforgettable concerts, theatrical triumphs, and impactful Awaaz drives through authentic visual archives of MANZAR at ICT Mumbai.',
 };
 
+export const revalidate = 60;
+
 export default function GalleryPage() {
   return (
     <div className="min-h-screen bg-black text-white pt-24 sm:pt-28 pb-24 px-4 sm:px-6 lg:px-8">

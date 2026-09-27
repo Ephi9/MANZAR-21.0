@@ -1,11 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-
-
-// Infinite scroll effect will be applied after filteredItems definition
 import { GALLERY_ITEMS, GalleryItem } from '../data';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
@@ -14,32 +11,48 @@ type FilterCategory = 'all' | 'events' | 'ehsaas' | 'awaaz' | 'camp';
 export function GalleryClient() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
-
-
   const [mobileCardIndex, setMobileCardIndex] = useState<number>(0);
   const [swipeDirection, setSwipeDirection] = useState<number>(0);
-
-  // Filter items
   const [displayCount, setDisplayCount] = useState<number>(30);
-  const containerRef = React.useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  // Infinite scroll for grid view
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const onScroll = () => {
-      if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
-        setDisplayCount((prev) => Math.min(prev + 30, filteredItems.length));
-      }
-    };
-    el.addEventListener('scroll', onScroll);
-    return () => el.removeEventListener('scroll', onScroll);
-  }, [filteredItems.length]);
+  // Filtered gallery items
+  const filteredItems = useMemo(() => {
+    if (activeFilter === 'all') return GALLERY_ITEMS;
+    if (activeFilter === 'ehsaas') {
+      return GALLERY_ITEMS.filter((item) => item.id.startsWith('ehsaas'));
+    }
+    if (activeFilter === 'events') {
+      return GALLERY_ITEMS.filter((item) => item.category === 'events' && !item.id.startsWith('ehsaas'));
+    }
+    return GALLERY_ITEMS.filter((item) => item.category === activeFilter);
+  }, [activeFilter]);
 
   // Reset mobile card index when filter changes
   useEffect(() => {
     setMobileCardIndex(0);
+    setDisplayCount(30);
   }, [activeFilter]);
+
+  // IntersectionObserver for infinite scroll sentinel
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setDisplayCount((prev) => Math.min(prev + 30, filteredItems.length));
+        }
+      },
+      {
+        root: null,
+        rootMargin: '300px',
+        threshold: 0,
+      }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [filteredItems.length]);
 
   const safeMobileIndex = Math.min(mobileCardIndex, Math.max(0, filteredItems.length - 1));
   const currentMobileCard = filteredItems[safeMobileIndex] || filteredItems[0];
@@ -131,41 +144,41 @@ export function GalleryClient() {
 
   return (
     <div className="w-full">
-            {/* Category Filter Dropdown */}
-            <div className="flex items-center justify-center mb-6">
-              <select
-                value={activeFilter}
-                onChange={(e) => {
-                  setActiveFilter(e.target.value as FilterCategory);
-                  setSelectedPhotoIndex(null);
-                }}
-                className="bg-zinc-900/80 text-white rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {filters.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label} ({f.count})
-                  </option>
-                ))}
-              </select>
-            </div>
+      {/* Category Filter Dropdown */}
+      <div className="flex items-center justify-center mb-8">
+        <select
+          value={activeFilter}
+          onChange={(e) => {
+            setActiveFilter(e.target.value as FilterCategory);
+            setSelectedPhotoIndex(null);
+          }}
+          className="bg-zinc-900 border border-zinc-700/80 text-white rounded-full px-5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-lg cursor-pointer"
+        >
+          {filters.map((f) => (
+            <option key={f.id} value={f.id} className="bg-zinc-900 text-white py-1">
+              {f.label} ({f.count})
+            </option>
+          ))}
+        </select>
+      </div>
 
-
-
-      {/* MOBILE SWIPE CARDS DECK (Only rendered on mobile when mobileView === 'cards') */}
-      {mobileView === 'cards' && currentMobileCard && (
+      {/* MOBILE SWIPE DECK (Phone UI: smooth, no freeze, hardware accelerated) */}
+      {currentMobileCard && (
         <div className="block sm:hidden w-full max-w-sm mx-auto px-2">
           {/* 3D Stacked Card Container */}
           <div className="relative h-[480px] w-full flex items-center justify-center">
             {/* Background Peek Card */}
             {nextMobileCard && (
               <div
-                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800/80 shadow-2xl scale-[0.92] translate-y-3 opacity-40 pointer-events-none rotate-2 transition-transform duration-300"
+                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800/80 shadow-xl scale-[0.93] translate-y-3 opacity-40 pointer-events-none rotate-2 transition-transform duration-300"
                 aria-hidden="true"
               >
-                <img
+                <Image
                   src={nextMobileCard.src}
                   alt={nextMobileCard.alt}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="384px"
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-black/60" />
               </div>
@@ -188,14 +201,14 @@ export function GalleryClient() {
                     opacity: 1,
                     scale: 1,
                     rotate: 0,
-                    transition: { duration: 0.3, ease: 'easeOut' },
+                    transition: { duration: 0.25, ease: 'easeOut' },
                   },
                   exit: (dir: number) => ({
                     x: dir > 0 ? -180 : 180,
                     opacity: 0,
                     scale: 0.94,
                     rotate: dir > 0 ? -6 : 6,
-                    transition: { duration: 0.25, ease: 'easeIn' },
+                    transition: { duration: 0.2, ease: 'easeIn' },
                   }),
                 }}
                 initial="enter"
@@ -203,27 +216,31 @@ export function GalleryClient() {
                 exit="exit"
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.65}
+                dragElastic={0.2}
+                dragMomentum={false}
+                style={{ willChange: 'transform' }}
                 onDragEnd={(_, info) => {
-                  if (info.offset.x < -45 || info.velocity.x < -250) {
+                  if (info.offset.x < -40 || info.velocity.x < -200) {
                     handleMobileSwipe('next');
-                  } else if (info.offset.x > 45 || info.velocity.x > 250) {
+                  } else if (info.offset.x > 40 || info.velocity.x > 200) {
                     handleMobileSwipe('prev');
                   }
                 }}
                 onClick={() => setSelectedPhotoIndex(safeMobileIndex)}
-                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800/90 shadow-2xl shadow-indigo-500/10 cursor-grab active:cursor-grabbing touch-pan-y"
+                className="absolute inset-0 rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-800 shadow-xl cursor-grab active:cursor-grabbing touch-pan-y"
               >
                 {/* Photo Image */}
-                <Image src={currentMobileCard.src} alt={currentMobileCard.alt} fill className="w-full h-full object-cover select-none pointer-events-none" />
+                <Image
+                  src={currentMobileCard.src}
+                  alt={currentMobileCard.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 384px"
+                  priority
+                  className="object-cover select-none pointer-events-none"
+                />
 
                 {/* Dark Gradient Overlay for readability */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/30 pointer-events-none" />
-
-                {/* Top Badge Info */}
-                <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
-
-                </div>
 
                 {/* Bottom Card Details & Expand Hint */}
                 <div className="absolute bottom-0 inset-x-0 p-5 pointer-events-none flex flex-col justify-end">
@@ -248,42 +265,22 @@ export function GalleryClient() {
             </AnimatePresence>
           </div>
 
-          {/* Swipe Card Bottom Navigation Controls */}
-          <div className="mt-4 flex items-center justify-between gap-3 px-2">
-
-
-            {/* Progress dots / bar */}
-            <div className="flex-1 flex flex-col items-center gap-1.5">
-              <div className="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 h-full transition-all duration-300 rounded-full"
-                  style={{
-                    width: `${((safeMobileIndex + 1) / filteredItems.length) * 100}%`,
-                  }}
-                />
-              </div>
-              <span className="text-[11px] text-zinc-400 font-mono">
-                {safeMobileIndex + 1} of {filteredItems.length} Moments
-              </span>
+          {/* Progress bar intact, no arrows or counter text */}
+          <div className="mt-4 px-2">
+            <div className="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
+              <div
+                className="bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 h-full transition-all duration-300 rounded-full"
+                style={{
+                  width: `${((safeMobileIndex + 1) / (filteredItems.length || 1)) * 100}%`,
+                }}
+              />
             </div>
-
-            <button
-              onClick={() => handleMobileSwipe('next')}
-              className="p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all shadow-md"
-              aria-label="Next card"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
           </div>
         </div>
       )}
 
-      {/* GRID VIEW (Always shown on desktop `sm:grid`, and on mobile when mobileView === 'grid') */}
-      <div ref={containerRef}
-        className={`${
-          mobileView === 'grid' ? 'grid' : 'hidden sm:grid'
-        } grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6`}
-      >
+      {/* DESKTOP GRID VIEW */}
+      <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         <AnimatePresence mode="popLayout">
           {filteredItems.slice(0, displayCount).map((item, idx) => (
             <motion.div
@@ -304,7 +301,7 @@ export function GalleryClient() {
               }}
               className="group relative h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer bg-zinc-900/60 border border-zinc-800/70 hover:border-indigo-500/60 shadow-xl transition-[border-color,box-shadow] duration-300 hover:shadow-indigo-500/25 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             >
-              {/* Photo Image - Smooth zoom effect inside static card boundaries */}
+              {/* Photo Image - Smooth zoom effect inside card boundaries */}
               <img
                 src={item.src}
                 alt={item.alt}
@@ -341,6 +338,9 @@ export function GalleryClient() {
             </motion.div>
           ))}
         </AnimatePresence>
+
+        {/* Sentinel element for infinite scroll */}
+        <div ref={sentinelRef} className="h-4 w-full col-span-full pointer-events-none" />
       </div>
 
       {/* Lightbox Fullscreen Modal with Touch Swipe Support */}
@@ -394,7 +394,9 @@ export function GalleryClient() {
               <motion.div
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.65}
+                dragElastic={0.2}
+                dragMomentum={false}
+                style={{ willChange: 'transform' }}
                 onDragEnd={(_, info) => {
                   if (info.offset.x < -50 || info.velocity.x < -200) {
                     handleNext();
