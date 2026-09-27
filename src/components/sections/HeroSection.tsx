@@ -3,6 +3,7 @@
 import React, { useRef } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
@@ -166,6 +167,26 @@ export function HeroSection() {
               data-cursor="LINEUP"
             >
               21.0 LINEUP
+            </Link>
+          </MagneticWrapper>
+          <MagneticWrapper>
+            <Link 
+              href="/awaaz"
+              className="w-full sm:w-auto px-6 py-3.5 border border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/50 text-white rounded-full font-bold tracking-wider transition-all text-sm uppercase flex items-center justify-center gap-3 backdrop-blur-md shadow-lg shadow-emerald-950/60 hover:shadow-emerald-500/25 hover:scale-105 group"
+              data-cursor="AWAAZ"
+            >
+              <div className="relative w-8 h-8 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-emerald-400/50 shadow-sm group-hover:scale-110 transition-transform">
+                <Image
+                  src="/awaaz-logo.png"
+                  alt="Awaaz Logo"
+                  fill
+                  className="object-contain p-0.5"
+                />
+              </div>
+              <div className="text-left">
+                <span className="block text-emerald-300 font-extrabold tracking-wider text-xs leading-none">AWAAZ CSR</span>
+                <span className="block text-[9px] text-zinc-400 font-mono tracking-tight mt-0.5">Direct Access &rarr;</span>
+              </div>
             </Link>
           </MagneticWrapper>
         </motion.div>

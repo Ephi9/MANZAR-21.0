@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Heart,
   Droplet,
@@ -177,6 +178,17 @@ export default function AwaazPage() {
       <div className="relative z-10 pt-32 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-28">
         {/* ===================== HERO SECTION ===================== */}
         <section className="text-center space-y-8 max-w-4xl mx-auto pt-4">
+          {/* Official Awaaz Logo Emblem */}
+          <div className="mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white p-3 border-4 border-emerald-400/80 shadow-[0_0_50px_rgba(16,185,129,0.45)] relative overflow-hidden mb-6 flex items-center justify-center">
+            <Image
+              src="/awaaz-logo.png"
+              alt="Awaaz Logo - Together we are heard...!"
+              fill
+              className="object-contain p-2"
+              priority
+            />
+          </div>
+
           <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold tracking-widest uppercase shadow-[0_0_25px_rgba(16,185,129,0.25)] backdrop-blur-md">
             <Leaf className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
             <span>AWAAZ • CSR INITIATIVE OF MANZAR 21.0</span>
