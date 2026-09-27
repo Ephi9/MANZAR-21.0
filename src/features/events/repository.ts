@@ -52,9 +52,9 @@ export const OFFICIAL_MANZAR_EVENTS = [
     maxTeamSize: 1,
     coverImage: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
-    isCurrentTenure: true,
+    isCurrentTenure: false,
     edition: '21.0',
-    tenureBadge: 'MANZAR 21.0',
+    tenureBadge: 'FUTURE INITIATIVE (DATES TBA)',
     rules: "Donor Guidelines:\n1. Age must be between 18 and 60 years.\n2. Weight should be at least 45 kg.\n3. Hemoglobin levels checked on-spot (min 12.5 g/dl).\n4. Donors should have eaten a light meal and stayed well hydrated.\n5. Government blood bank donor card and certificate issued on the spot.",
     eligibility: 'Healthy individuals aged 18+ (Students, Faculty, Staff & Visitors).',
     coordinator: {

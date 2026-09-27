@@ -11,7 +11,6 @@ import {
   HeartHandshake,
   Compass,
   Trees,
-  Droplets,
   Flame,
   Palette,
   Waves,
@@ -71,18 +70,6 @@ export const CHRONOLOGY_LINEUP: ChronologyStation[] = [
   },
   {
     step: '04',
-    title: 'Blood Donation / Stem Cell Donation',
-    slug: 'blood-donation-camp',
-    category: 'AWAAZ CSR',
-    isCSR: true,
-    dateBadge: 'Dates TBA',
-    isAnnounced: false,
-    venue: 'Health Center & Old Quad',
-    color: '#f43f5e',
-    icon: Droplets,
-  },
-  {
-    step: '05',
     title: 'Manzar Main Event',
     slug: 'manzar-main-event',
     category: 'ARENA FLAGSHIP',
@@ -94,7 +81,7 @@ export const CHRONOLOGY_LINEUP: ChronologyStation[] = [
     icon: Flame,
   },
   {
-    step: '06',
+    step: '05',
     title: 'Camp',
     slug: 'camp-21',
     category: 'CREATIVE WORKSHOPS',
@@ -106,7 +93,7 @@ export const CHRONOLOGY_LINEUP: ChronologyStation[] = [
     icon: Palette,
   },
   {
-    step: '07',
+    step: '06',
     title: 'Beach Cleanup',
     slug: 'beach-cleanup-21',
     category: 'AWAAZ CSR',
@@ -137,7 +124,7 @@ export function ScheduleChronologyMap() {
         </h1>
 
         <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto font-light">
-          Official chronological lineup of the 7 stages. Calendar dates are to be announced.
+          Official chronological lineup of the confirmed stages. Calendar dates are to be announced.
         </p>
       </div>
 

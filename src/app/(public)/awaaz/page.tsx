@@ -52,8 +52,8 @@ export default function AwaazPage() {
     },
     {
       id: 'blood-donation-camp',
-      badge: 'ANNUAL HEALTHCARE & STEM CELL DRIVE',
-      badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
+      badge: 'FUTURE INITIATIVE (DATES TBA)',
+      badgeColor: 'bg-zinc-800/80 text-zinc-300 border-zinc-700/60',
       title: 'Blood & Stem Cell Donation Drive (AWAAZ Initiative)',
       slug: 'blood-donation-camp',
       image: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80',

@@ -4,7 +4,7 @@ import { ScheduleChronologyMap } from '@/features/schedule/components/ScheduleCh
 export const metadata: Metadata = {
   title: 'Festival Schedule & Lineup | MANZAR 21.0 ICT Mumbai',
   description:
-    'Chronological event lineup path map for MANZAR 21.0. Discover Joy of Giving, Orientation, Mangrove Cleanup, Blood Donation, Main Event, CAMP, and Beach Cleanup. Dates TBA.',
+    'Chronological event lineup path map for MANZAR 21.0. Discover Joy of Giving, Orientation, Mangrove Cleanup, Main Event, CAMP, and Beach Cleanup. Dates TBA.',
   openGraph: {
     title: 'Festival Schedule & Lineup | MANZAR 21.0',
     description:

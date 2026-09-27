@@ -67,11 +67,11 @@ export function AwaazPreview() {
               </p>
             </div>
 
-            {/* 4 Initiative Badges */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {/* 3 Active Initiative Badges */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <Link
                 href="/awaaz#joy-of-giving"
-                className="p-3 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-emerald-500/50 hover:bg-emerald-950/20 transition-all text-left group/card"
+                className="p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-emerald-500/50 hover:bg-emerald-950/20 transition-all text-left group/card"
               >
                 <HeartHandshake className="w-5 h-5 text-emerald-400 mb-1.5" />
                 <div className="text-xs font-bold text-white group-hover/card:text-emerald-300">Joy of Giving</div>
@@ -80,7 +80,7 @@ export function AwaazPreview() {
 
               <Link
                 href="/awaaz#mangrove-cleanup"
-                className="p-3 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-teal-500/50 hover:bg-teal-950/20 transition-all text-left group/card"
+                className="p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-teal-500/50 hover:bg-teal-950/20 transition-all text-left group/card"
               >
                 <Trees className="w-5 h-5 text-teal-400 mb-1.5" />
                 <div className="text-xs font-bold text-white group-hover/card:text-teal-300">Mangrove Cleanup</div>
@@ -88,17 +88,8 @@ export function AwaazPreview() {
               </Link>
 
               <Link
-                href="/awaaz#blood-donation-camp"
-                className="p-3 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-rose-500/50 hover:bg-rose-950/20 transition-all text-left group/card"
-              >
-                <Droplet className="w-5 h-5 text-rose-400 mb-1.5" />
-                <div className="text-xs font-bold text-white group-hover/card:text-rose-300">Blood Donation</div>
-                <div className="text-[10px] text-zinc-400">Life-Saving Drive</div>
-              </Link>
-
-              <Link
                 href="/awaaz#beach-cleanup"
-                className="p-3 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-sky-500/50 hover:bg-sky-950/20 transition-all text-left group/card"
+                className="p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 hover:border-sky-500/50 hover:bg-sky-950/20 transition-all text-left group/card"
               >
                 <Sparkles className="w-5 h-5 text-sky-400 mb-1.5" />
                 <div className="text-xs font-bold text-white group-hover/card:text-sky-300">Beach Cleanup</div>
