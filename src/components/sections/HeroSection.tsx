@@ -5,10 +5,6 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
-import { WireframeGuitar } from '@/components/animations/WireframeGuitar';
-import { WireframePerformer } from '@/components/animations/WireframePerformer';
-import { WireframeDrums } from '@/components/animations/WireframeDrums';
-import { WireframeSaxophone } from '@/components/animations/WireframeSaxophone';
 import dynamic from 'next/dynamic';
 
 const DynamicHeroScene = dynamic(() => import('@/components/three/HeroScene'), { ssr: false });
@@ -88,25 +84,7 @@ export function HeroSection() {
         }}
       />
 
-      {/* Upper-Left Perspective Object: Electric Guitar */}
-      <div className="absolute left-2 xl:left-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
-        <WireframeGuitar springX={springX} springY={springY} />
-      </div>
 
-      {/* Lower-Left Perspective Object: 3D Wireframe Drum Kit */}
-      <div className="absolute left-2 xl:left-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
-        <WireframeDrums springX={springX} springY={springY} />
-      </div>
-
-      {/* Upper-Right Perspective Object: 3D Wireframe Jazz Saxophone */}
-      <div className="absolute right-3 xl:right-8 top-16 xl:top-20 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
-        <WireframeSaxophone springX={springX} springY={springY} />
-      </div>
-
-      {/* Lower-Right Perspective Object: Michael Jackson Performer */}
-      <div className="absolute right-2 xl:right-8 bottom-8 xl:bottom-12 z-10 hidden md:block pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
-        <WireframePerformer springX={springX} springY={springY} />
-      </div>
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
         <motion.div
