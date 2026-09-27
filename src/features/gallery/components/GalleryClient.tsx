@@ -4,25 +4,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 
-  const [displayCount, setDisplayCount] = useState<number>(30);
-  const containerRef = React.useRef<HTMLDivElement>(null);
 
 // Infinite scroll effect will be applied after filteredItems definition
 import { GALLERY_ITEMS, GalleryItem } from '../data';
-import {
-  LucideIcon,
-  Sparkles,
-  HeartHandshake,
-  Palette,
-  Layers,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  Flame,
-  LayoutGrid,
-  GalleryHorizontal,
-} from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
 type FilterCategory = 'all' | 'events' | 'ehsaas' | 'awaaz' | 'camp';
 
@@ -30,22 +15,26 @@ export function GalleryClient() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
-  // Mobile Swipe Cards state
-  const [mobileView, setMobileView] = useState<'cards' | 'grid'>('cards');
+
   const [mobileCardIndex, setMobileCardIndex] = useState<number>(0);
   const [swipeDirection, setSwipeDirection] = useState<number>(0);
 
   // Filter items
-  const filteredItems = React.useMemo(() => {
-    if (activeFilter === 'all') return GALLERY_ITEMS;
-    if (activeFilter === 'ehsaas') {
-      return GALLERY_ITEMS.filter((item) => item.id.startsWith('ehsaas'));
-    }
-    if (activeFilter === 'events') {
-      return GALLERY_ITEMS.filter((item) => item.category === 'events' && !item.id.startsWith('ehsaas'));
-    }
-    return GALLERY_ITEMS.filter((item) => item.category === activeFilter);
-  }, [activeFilter]);
+  const [displayCount, setDisplayCount] = useState<number>(30);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  // Infinite scroll for grid view
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
+        setDisplayCount((prev) => Math.min(prev + 30, filteredItems.length));
+      }
+    };
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [filteredItems.length]);
 
   // Reset mobile card index when filter changes
   useEffect(() => {
@@ -116,96 +105,51 @@ export function GalleryClient() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPhotoIndex, handleNext, handlePrev, handleClose]);
 
-  const filters: { id: FilterCategory; label: string; icon: LucideIcon; count: number }[] = [
-    { id: 'all', label: 'All Moments', icon: Layers, count: GALLERY_ITEMS.length },
+  const filters: { id: FilterCategory; label: string; count: number }[] = [
+    { id: 'all', label: 'All Moments', count: GALLERY_ITEMS.length },
     {
       id: 'events',
       label: 'Manzar Arena & Stage',
-      icon: Sparkles,
       count: GALLERY_ITEMS.filter((i) => i.category === 'events' && !i.id.startsWith('ehsaas')).length,
     },
     {
       id: 'ehsaas',
       label: 'EHSAAS Drama',
-      icon: Flame,
       count: GALLERY_ITEMS.filter((i) => i.id.startsWith('ehsaas')).length,
     },
     {
       id: 'awaaz',
       label: 'Awaaz & Cleanups',
-      icon: HeartHandshake,
       count: GALLERY_ITEMS.filter((i) => i.category === 'awaaz').length,
     },
     {
       id: 'camp',
       label: 'CAMP & Creative Retreat',
-      icon: Palette,
       count: GALLERY_ITEMS.filter((i) => i.category === 'camp').length,
     },
   ];
 
   return (
     <div className="w-full">
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-12">
-        {filters.map((f) => {
-          const Icon = f.icon;
-          const isActive = activeFilter === f.id;
-          return (
-            <button
-              key={f.id}
-              onClick={() => {
-                setActiveFilter(f.id);
-                setSelectedPhotoIndex(null);
-              }}
-              data-cursor={`Filter ${f.label}`}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25'
-                  : 'bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-zinc-800/80'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>{f.label}</span>
-              <span
-                className={`ml-1 text-[11px] px-1.5 py-0.5 rounded-full ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-zinc-800 text-zinc-400'
-                }`}
+            {/* Category Filter Dropdown */}
+            <div className="flex items-center justify-center mb-6">
+              <select
+                value={activeFilter}
+                onChange={(e) => {
+                  setActiveFilter(e.target.value as FilterCategory);
+                  setSelectedPhotoIndex(null);
+                }}
+                className="bg-zinc-900/80 text-white rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                {f.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                {filters.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label} ({f.count})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      {/* Mobile View Mode Switcher (Visible only on mobile screens) */}
-      <div className="flex sm:hidden items-center justify-center mb-6">
-        <div className="inline-flex p-1 bg-zinc-900/90 border border-zinc-800 rounded-full backdrop-blur-md shadow-lg">
-          <button
-            onClick={() => setMobileView('cards')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              mobileView === 'cards'
-                ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black shadow-md'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <GalleryHorizontal className="w-3.5 h-3.5" />
-            <span>Swipe Deck</span>
-          </button>
-          <button
-            onClick={() => setMobileView('grid')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              mobileView === 'grid'
-                ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black shadow-md'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Grid</span>
-          </button>
-        </div>
-      </div>
+
 
       {/* MOBILE SWIPE CARDS DECK (Only rendered on mobile when mobileView === 'cards') */}
       {mobileView === 'cards' && currentMobileCard && (
@@ -278,12 +222,7 @@ export function GalleryClient() {
 
                 {/* Top Badge Info */}
                 <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] uppercase tracking-wider font-bold bg-black/70 backdrop-blur-md border border-white/15 text-indigo-300">
-                    {currentMobileCard.categoryLabel}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-black/70 backdrop-blur-md border border-white/15 text-zinc-300">
-                    {safeMobileIndex + 1} / {filteredItems.length}
-                  </span>
+
                 </div>
 
                 {/* Bottom Card Details & Expand Hint */}
@@ -311,13 +250,7 @@ export function GalleryClient() {
 
           {/* Swipe Card Bottom Navigation Controls */}
           <div className="mt-4 flex items-center justify-between gap-3 px-2">
-            <button
-              onClick={() => handleMobileSwipe('prev')}
-              className="p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all shadow-md"
-              aria-label="Previous card"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
+
 
             {/* Progress dots / bar */}
             <div className="flex-1 flex flex-col items-center gap-1.5">
