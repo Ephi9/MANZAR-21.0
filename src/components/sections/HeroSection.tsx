@@ -7,12 +7,13 @@ import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 import dynamic from 'next/dynamic';
 
-const DynamicHeroScene = dynamic(() => import('@/components/three/HeroScene'), { ssr: false });
-const View = dynamic(() => import('@react-three/drei').then((mod) => mod.View), { ssr: false });
+const ShaderDemo_ATC = dynamic(() => import('@/components/ui/atc-shader'), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 bg-black" />,
+});
 
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -54,20 +55,14 @@ export function HeroSection() {
       onMouseMove={handleMouseMove}
       className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16"
     >
-      {/* 3D View Portal Layer */}
-      <div 
-        ref={viewRef} 
-        className="absolute inset-0 pointer-events-none z-0 opacity-80"
-        aria-hidden="true"
-      >
-        <View track={viewRef as any}>
-          <DynamicHeroScene intensity={1} />
-        </View>
+      {/* Real-time WebGL2 ATC Shader Canvas Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <ShaderDemo_ATC className="w-full h-full" height="100%" />
       </div>
 
-      {/* Dynamic Background Glow */}
+      {/* Dynamic Background Glow Layer */}
       <motion.div 
-        className="absolute inset-0 z-0 opacity-30 blur-[120px] pointer-events-none"
+        className="absolute inset-0 z-0 opacity-25 blur-[120px] pointer-events-none"
         style={{
           background: 'radial-gradient(circle at center, var(--manzar-primary, #6366f1) 0%, var(--manzar-secondary, #ec4899) 40%, transparent 70%)',
           x: springX,
@@ -76,15 +71,13 @@ export function HeroSection() {
         }}
       />
 
-      {/* Central Text Contrast Shield */}
+      {/* Central Text Contrast Shield & Vignette */}
       <div 
-        className="absolute inset-0 z-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 55%, transparent 85%)',
-        }}
+        className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.2)_45%,rgba(0,0,0,0.9)_100%)]"
       />
-
-
+      <div 
+        className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-black/80 via-transparent to-black"
+      />
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
         <motion.div
@@ -97,7 +90,7 @@ export function HeroSection() {
           The Annual Cultural Festival
         </motion.div>
 
-        {/* First Design Layout with Official Stencil Typography */}
+        {/* Official Stencil Typography */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

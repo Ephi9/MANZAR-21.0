@@ -59,7 +59,7 @@ interface ShaderDemoATCProps {
 export default function ShaderDemo_ATC({
   className,
   style,
-  height = "100vh",
+  height,
 }: ShaderDemoATCProps = {}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const preRef = useRef<HTMLPreElement>(null)
@@ -117,16 +117,19 @@ export default function ShaderDemo_ATC({
     const uTime = gl.getUniformLocation(prog, "u_time")
 
     const resize = () => {
+      if (!canvas) return
       const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1))
-      const w = Math.floor((canvas.clientWidth || window.innerWidth) * dpr)
-      const h = Math.floor((canvas.clientHeight || window.innerHeight) * dpr)
-      if (canvas.width !== w || canvas.height !== h) {
+      const rect = canvas.getBoundingClientRect()
+      const w = Math.floor((rect.width || canvas.clientWidth || window.innerWidth) * dpr)
+      const h = Math.floor((rect.height || canvas.clientHeight || window.innerHeight) * dpr)
+      if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
         canvas.width = w
         canvas.height = h
       }
-      gl.viewport(0, 0, w, h)
-      gl.uniform2f(uRes, w, h)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform2f(uRes, canvas.width, canvas.height)
     }
+
     const onResize = () => {
       resize()
     }
@@ -154,13 +157,22 @@ export default function ShaderDemo_ATC({
     }
   }, [])
 
+  const isAbsolute = className?.includes("absolute")
+  const defaultHeight = height ?? (isAbsolute ? "100%" : "100vh")
+
   return (
-    <div className={className} style={{ position: "relative", ...style }}>
+    <div
+      className={className}
+      style={{
+        position: isAbsolute ? undefined : "relative",
+        ...style,
+      }}
+    >
       <canvas
         ref={ref}
         style={{
           width: "100%",
-          height: typeof height === "number" ? `${height}px` : height,
+          height: typeof defaultHeight === "number" ? `${defaultHeight}px` : defaultHeight,
           display: "block",
           background: "#000",
         }}
