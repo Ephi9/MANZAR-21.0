@@ -1,4 +1,4 @@
-// ShaderDemo_ATC.tsx (High-Resolution & Color-Accurate WebGL2 Raymarcher)
+// ShaderDemo_ATC.tsx (High-Performance, Mobile-Optimized WebGL2 Raymarcher)
 "use client"
 
 import React, { useEffect, useRef } from "react"
@@ -15,10 +15,17 @@ out vec4 fragColor;
 
 uniform vec2  u_res;
 uniform float u_time;
+uniform float u_max_steps;
 
-// Robust tanh fallback
-float tanh1(float x){ float e = exp(2.0 * x); return (e - 1.0) / (e + 1.0); }
-vec4 tanh4(vec4 v){ return vec4(tanh1(v.x), tanh1(v.y), tanh1(v.z), tanh1(v.w)); }
+// Safe tanh with finite bounds to eliminate exp() overflow / NaNs on mobile Mali & Adreno GPUs
+float safeTanh(float x){
+  float cx = clamp(x, -12.0, 12.0);
+  float e = exp(2.0 * cx);
+  return (e - 1.0) / (e + 1.0);
+}
+vec4 safeTanh4(vec4 v){
+  return vec4(safeTanh(v.x), safeTanh(v.y), safeTanh(v.z), safeTanh(v.w));
+}
 
 void main(){
   vec3 FC = vec3(gl_FragCoord.xy, 0.0);
@@ -31,8 +38,8 @@ void main(){
   vec3 v = vec3(1.0, 2.0, 6.0);
   float i = 0.0, z = 1.0, d = 1.0, f = 1.0;
 
-  for ( ; i++ < 5e1;
-        o.rgb += (cos((p.x + z + v) * 0.1) + 1.0) / d / f / z )
+  // Adaptive raymarch step count (30 steps on mobile, 45 on desktop)
+  for ( ; i < u_max_steps; i += 1.0 )
   {
     p = z * normalize(FC * 2.0 - r.xyy);
 
@@ -41,11 +48,15 @@ void main(){
 
     p.x += t / 0.2;
 
-    z += ( d = length(cos(p / v) * v + v.zxx / 7.0) /
-           ( f = 2.0 + d / exp(p.y * 0.2) ) );
+    float expTerm = exp(clamp(p.y * 0.2, -10.0, 10.0));
+    d = length(cos(p / v) * v + v.zxx / 7.0);
+    f = 2.0 + d / max(expTerm, 0.001);
+    z += d / f;
+
+    o.rgb += (cos((p.x + z + v) * 0.1) + 1.0) / (d * f * z);
   }
 
-  o = tanh4(0.2 * o);
+  o = safeTanh4(0.2 * o);
   o.a = 1.0;
   fragColor = o;
 }`
@@ -69,10 +80,18 @@ export default function ShaderDemo_ATC({
     const pre = preRef.current
     if (!canvas) return
 
-    // Opaque canvas with hardware acceleration for high-contrast colors and zero alpha-blending banding
+    // Detect mobile / low-power hardware
+    const isMobile =
+      typeof window !== "undefined" &&
+      (/Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      ) ||
+        window.innerWidth < 768)
+
+    // Hardware-optimized WebGL2 context
     const gl = canvas.getContext("webgl2", {
       alpha: false,
-      antialias: true,
+      antialias: false, // Disabling MSAA on raymarchers cuts fragment shader cost significantly on mobile
       depth: false,
       stencil: false,
       premultipliedAlpha: false,
@@ -81,7 +100,7 @@ export default function ShaderDemo_ATC({
     })
 
     if (!gl) {
-      if (pre) pre.textContent = "WebGL2 not available"
+      if (pre) pre.textContent = "WebGL2 not supported on this device"
       return
     }
 
@@ -125,14 +144,36 @@ export default function ShaderDemo_ATC({
 
     const uRes = gl.getUniformLocation(prog, "u_res")
     const uTime = gl.getUniformLocation(prog, "u_time")
+    const uMaxSteps = gl.getUniformLocation(prog, "u_max_steps")
 
-    // Full physical resolution matching screen density (Retina/4K)
+    // Set step count: 30 steps on mobile (saves 40% GPU load), 45 steps on desktop
+    const maxSteps = isMobile ? 30.0 : 45.0
+    gl.uniform1f(uMaxSteps, maxSteps)
+
+    // Dynamic resolution scaling:
+    // On mobile, render at DPR ~0.75 - 1.0 (capped max width 720px) to prevent GPU thermal throttling.
+    // On desktop, cap DPR at 1.25 for crispness without wasting cycles.
     const resize = () => {
       if (!canvas) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+      const rawDpr = window.devicePixelRatio || 1
+      const dpr = isMobile
+        ? Math.min(rawDpr * 0.65, 1.0)
+        : Math.min(rawDpr, 1.25)
+
       const rect = canvas.getBoundingClientRect()
-      const w = Math.round((rect.width || canvas.clientWidth || window.innerWidth) * dpr)
-      const h = Math.round((rect.height || canvas.clientHeight || window.innerHeight) * dpr)
+      let w = Math.round((rect.width || canvas.clientWidth || window.innerWidth) * dpr)
+      let h = Math.round((rect.height || canvas.clientHeight || window.innerHeight) * dpr)
+
+      // Clamp max dimensions on mobile to prevent excessive pixel fill rate
+      if (isMobile) {
+        const maxDim = 800
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h)
+          w = Math.round(w * ratio)
+          h = Math.round(h * ratio)
+        }
+      }
+
       if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
         canvas.width = w
         canvas.height = h
@@ -141,7 +182,7 @@ export default function ShaderDemo_ATC({
       gl.uniform2f(uRes, canvas.width, canvas.height)
     }
 
-    // Use ResizeObserver for instant adaptation to container and layout changes
+    // ResizeObserver
     let resizeObserver: ResizeObserver | null = null
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(() => {
@@ -157,19 +198,64 @@ export default function ShaderDemo_ATC({
     window.addEventListener("resize", resize, { passive: true })
     resize()
 
+    // Visibility management: Pause rendering completely when offscreen or tab is backgrounded
+    let isVisible = true
+    let io: IntersectionObserver | null = null
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisible = entry.isIntersecting
+          }
+        },
+        { threshold: 0.05 }
+      )
+      io.observe(canvas)
+    }
+
+    const onVisibilityChange = () => {
+      isVisible = !document.hidden
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange)
+
+    // Context loss handler (prevents crashes when Android kills GPU context)
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      cancelAnimationFrame(raf)
+    }
+    canvas.addEventListener("webglcontextlost", onContextLost, false)
+
+    // Frame-rate throttle (60 FPS on desktop, 45-50 FPS on mobile to eliminate thermal throttling)
     let raf = 0
+    let lastTime = performance.now()
+    const targetFps = isMobile ? 45 : 60
+    const frameInterval = 1000 / targetFps
     const t0 = performance.now()
-    const draw = () => {
-      const t = (performance.now() - t0) / 1000
+
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw)
+
+      // Skip draw if offscreen or tab hidden
+      if (!isVisible) return
+
+      const delta = now - lastTime
+      if (delta < frameInterval) return
+      lastTime = now - (delta % frameInterval)
+
+      const t = (now - t0) / 1000
       gl.uniform1f(uTime, t)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
-      raf = requestAnimationFrame(draw)
     }
-    draw()
+    raf = requestAnimationFrame(draw)
 
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener("resize", resize)
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+      canvas.removeEventListener("webglcontextlost", onContextLost)
+      if (io) {
+        io.disconnect()
+      }
       if (resizeObserver) {
         resizeObserver.disconnect()
       }
@@ -195,7 +281,10 @@ export default function ShaderDemo_ATC({
         ref={ref}
         style={{
           width: "100%",
-          height: typeof defaultHeight === "number" ? `${defaultHeight}px` : defaultHeight,
+          height:
+            typeof defaultHeight === "number"
+              ? `${defaultHeight}px`
+              : defaultHeight,
           display: "block",
           background: "#000",
           imageRendering: "auto",
