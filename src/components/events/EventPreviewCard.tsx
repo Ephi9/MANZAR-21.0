@@ -3,20 +3,20 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
-import { Calendar } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
+import { Calendar, ArrowUpRight } from 'lucide-react';
 
 interface EventProps {
   event: {
     id: string;
     title: string;
     slug: string;
+    description?: string | null;
     category?: { name: string; color?: string | null } | null;
     startDate: string | Date;
     venue?: string | null;
     status: string;
     coverImage?: string | null;
-    registrationFee: number | string;
+    registrationFee?: number | string;
     isTeamEvent?: boolean;
     soldCount?: number;
     capacity?: number;
@@ -30,28 +30,30 @@ export function EventPreviewCard({ event }: EventProps) {
   const {
     title,
     slug,
+    description,
     category,
     startDate,
-    venue,
-    status,
     coverImage,
-    registrationFee,
-    isTeamEvent,
-    soldCount = 0,
-    capacity = 100,
     isCurrentTenure,
-    tenureBadge,
   } = event;
 
-  const spotsLeft = Math.max(0, capacity - soldCount);
-  const isSoldOut = spotsLeft <= 0;
+  // Format clean brochure description for the card preview
+  const cleanDescription = description
+    ? description
+        .replace(/^[🪩✨🩸🌱🌊🎪🎨\s]+/, '')
+        .replace(/^[A-Z0-9\s:×!]+(PRESENTS|INITIATIVE|CEREMONY|SPECTACLE)[^\n]*\n+/i, '')
+        .split('\n')
+        .filter((l) => l.trim() && !l.startsWith('📅') && !l.startsWith('⏰') && !l.startsWith('📍') && !l.startsWith('✨'))
+        .join(' ')
+        .trim() || description
+    : '';
 
   return (
     <Link href={`/events/${slug}`} className="block group h-full">
       <Card
         tilt={true}
         variant="glass"
-        className="relative h-[430px] border-white/10 group-hover:border-indigo-500/50 transition-colors"
+        className="relative h-[460px] border-white/10 group-hover:border-amber-400/50 transition-all duration-500 overflow-hidden shadow-xl"
       >
         {/* Background Image Layer */}
         <div
@@ -62,7 +64,7 @@ export function EventPreviewCard({ event }: EventProps) {
               : 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
           }}
         />
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-black via-black/75 to-black/30" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-t from-black via-black/80 to-black/35" />
 
         {/* Card Body with strict flex spacing */}
         <div className="relative z-10 flex flex-col justify-between h-full p-6">
@@ -100,45 +102,51 @@ export function EventPreviewCard({ event }: EventProps) {
           </div>
 
           {/* Flexible Middle Spacer */}
-          <div className="flex-1 min-h-[30px]" />
+          <div className="flex-1 min-h-[20px]" />
 
           {/* Content Info */}
-          <div className="flex flex-col gap-2.5 pt-4 bg-gradient-to-t from-black/85 via-black/60 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[2px]">
+          <div className="flex flex-col gap-3 pt-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[4px]">
             <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-300 transition-colors font-heading leading-snug line-clamp-2">
               {title}
             </h3>
 
-            <div className="text-xs text-slate-300 flex flex-col gap-1.5 font-medium">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span>
-                  {slug === 'joy-of-giving'
-                    ? '28 Sep – 01 Oct 2026'
-                    : isCurrentTenure
-                    ? 'Dates To Be Announced'
-                    : startDate
-                    ? new Date(startDate).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                    : 'Dates TBA'}
-                </span>
-              </div>
+            {/* Authentic Brochure Excerpt / Description directly inside the Card */}
+            {cleanDescription && (
+              <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed font-normal">
+                {cleanDescription}
+              </p>
+            )}
+
+            {/* Schedule Date */}
+            <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
+              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="truncate">
+                {slug === 'joy-of-giving'
+                  ? '28 Sep – 01 Oct 2026'
+                  : isCurrentTenure
+                  ? 'Dates To Be Announced (TBA)'
+                  : startDate
+                  ? new Date(startDate).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                  : 'Dates TBA'}
+              </span>
             </div>
 
+            {/* Bottom Row Action */}
             <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1">
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                {!isCurrentTenure && (
-                  <span className="text-[10px] font-mono text-slate-400 uppercase">
-                    Past Edition
-                  </span>
-                )}
+                <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                  {isCurrentTenure ? 'Official 21.0' : 'Brochure Archive'}
+                </span>
               </div>
 
               <div className="text-right">
                 <span className="text-xs font-bold text-amber-400 group-hover:text-amber-300 transition-colors uppercase tracking-wider inline-flex items-center gap-1">
-                  Details &rarr;
+                  Explore Details
+                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </span>
               </div>
             </div>
