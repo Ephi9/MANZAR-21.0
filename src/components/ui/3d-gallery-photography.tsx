@@ -3,7 +3,7 @@
 import type React from 'react';
 import { useRef, useMemo, useCallback, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useTexture, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
 export type ImageItem = string | { src: string; alt?: string };
@@ -561,7 +561,18 @@ export default function InfiniteGallery({
 				camera={{ position: [0, 0, 0], fov: 55 }}
 				gl={{ antialias: true, alpha: true }}
 			>
-				<Suspense fallback={null}>
+				<Suspense
+					fallback={
+						<Html center>
+							<div className="flex flex-col items-center gap-2 text-zinc-400">
+								<div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+								<span className="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-400">
+									Loading 3D Visuals...
+								</span>
+							</div>
+						</Html>
+					}
+				>
 					<GalleryScene
 						images={images}
 						speed={speed}
