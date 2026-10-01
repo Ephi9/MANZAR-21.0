@@ -82,28 +82,28 @@ export const OFFICIAL_MANZAR_EVENTS = [
     coordinators: MANZAR_SECRETARIES,
   },
   {
-    id: 'evt-blood-donation-21',
-    title: 'Blood & Stem Cell Donation Drive (AWAAZ Initiative)',
-    slug: 'blood-donation-camp',
-    description: "🩸 AWAAZ × MANZAR 21.0 PRESENTS: ANNUAL BLOOD & STEM CELL DONATION DRIVE 🩸\n\nEvery drop counts, every donation saves a life. Join hands with AWAAZ, the CSR initiative of MANZAR 21.0, and authorized medical blood banks to support critical healthcare emergencies across Mumbai.\n\n📅 Date: To Be Announced (Dates TBA)\n⏰ Time: Schedule Coming Soon\n📍 Venue: Health Center & Old Quad, ICT Mumbai\n\n✨ Certified medical practitioners & doctors on site. Donor certificate, refreshments & blood donor card provided to all generous contributors! ✨",
+    id: 'evt-camp-21',
+    title: 'Camp',
+    slug: 'camp-21',
+    description: "🎨 IMMERSIVE CREATIVE WORKSHOPS & LIVE CANVAS RETREAT 🎨\n\nUnleash your creativity at Camp! Features live mural painting, digital illustration masterclasses, clay sculpting, photography walkabouts, and open art installations led by renowned industry mentors.\n\n📅 Date: To Be Announced (Dates TBA)\n⏰ Time: Schedule Coming Soon\n📍 Venue: ICT Central Courtyard & Fine Arts Arena\n\n✨ All art supplies, canvases, and mentor guidance provided! ✨",
     status: EventStatus.PUBLISHED,
-    venue: 'Health Center & Old Quad, ICT Mumbai',
-    startDate: new Date('2026-11-15T09:30:00+05:30'),
-    endDate: new Date('2026-11-15T16:30:00+05:30'),
-    registrationDeadline: new Date('2026-11-15T16:00:00+05:30'),
-    capacity: 500,
+    venue: 'ICT Central Courtyard & Fine Arts Arena',
+    startDate: new Date('2026-11-01T11:00:00+05:30'),
+    endDate: new Date('2026-11-02T17:00:00+05:30'),
+    registrationDeadline: new Date('2026-10-31T20:00:00+05:30'),
+    capacity: 200,
     registrationFee: 0.00 as any,
     soldCount: 0,
     isTeamEvent: false,
     minTeamSize: 1,
     maxTeamSize: 1,
-    coverImage: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80',
-    category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
-    isCurrentTenure: false,
+    coverImage: '/images/camp-night.jpg',
+    category: { name: 'Workshops & Manzar Camp', slug: 'camp', color: '#f59e0b' },
+    isCurrentTenure: true,
     edition: '21.0',
-    tenureBadge: 'AWAAZ INITIATIVE',
-    rules: "Donor Guidelines:\n1. Age must be between 18 and 60 years.\n2. Weight should be at least 45 kg.\n3. Hemoglobin levels checked on-spot (min 12.5 g/dl).\n4. Donors should have eaten a light meal and stayed well hydrated.\n5. Government blood bank donor card and certificate issued on the spot.",
-    eligibility: 'Healthy individuals aged 18+ (Students, Faculty, Staff & Visitors).',
+    tenureBadge: 'MANZAR 21.0',
+    rules: "Workshop Rules:\n1. Open to beginners and advanced artists alike.\n2. Standard art supplies provided at the venue.\n3. Take home your own artwork and receive a Masterclass Certificate.",
+    eligibility: 'Open to all registered college students.',
     coordinator: DEFAULT_EVENT_COORDINATOR,
     coordinators: MANZAR_SECRETARIES,
   },
@@ -186,28 +186,28 @@ export const OFFICIAL_MANZAR_EVENTS = [
     coordinators: MANZAR_SECRETARIES,
   },
   {
-    id: 'evt-camp-21',
-    title: 'Camp',
-    slug: 'camp-21',
-    description: "🎨 IMMERSIVE CREATIVE WORKSHOPS & LIVE CANVAS RETREAT 🎨\n\nUnleash your creativity at Camp! Features live mural painting, digital illustration masterclasses, clay sculpting, photography walkabouts, and open art installations led by renowned industry mentors.\n\n📅 Date: To Be Announced (Dates TBA)\n⏰ Time: Schedule Coming Soon\n📍 Venue: ICT Central Courtyard & Fine Arts Arena\n\n✨ All art supplies, canvases, and mentor guidance provided! ✨",
+    id: 'evt-blood-donation-21',
+    title: 'Blood & Stem Cell Donation Drive (AWAAZ Initiative)',
+    slug: 'blood-donation-camp',
+    description: "🩸 AWAAZ × MANZAR 21.0 PRESENTS: ANNUAL BLOOD & STEM CELL DONATION DRIVE 🩸\n\nEvery drop counts, every donation saves a life. Join hands with AWAAZ, the CSR initiative of MANZAR 21.0, and authorized medical blood banks to support critical healthcare emergencies across Mumbai.\n\n📅 Date: To Be Announced (Dates TBA)\n⏰ Time: Schedule Coming Soon\n📍 Venue: Health Center & Old Quad, ICT Mumbai\n\n✨ Certified medical practitioners & doctors on site. Donor certificate, refreshments & blood donor card provided to all generous contributors! ✨",
     status: EventStatus.PUBLISHED,
-    venue: 'ICT Central Courtyard & Fine Arts Arena',
-    startDate: new Date('2026-11-01T11:00:00+05:30'),
-    endDate: new Date('2026-11-02T17:00:00+05:30'),
-    registrationDeadline: new Date('2026-10-31T20:00:00+05:30'),
-    capacity: 200,
+    venue: 'Health Center & Old Quad, ICT Mumbai',
+    startDate: new Date('2026-11-15T09:30:00+05:30'),
+    endDate: new Date('2026-11-15T16:30:00+05:30'),
+    registrationDeadline: new Date('2026-11-15T16:00:00+05:30'),
+    capacity: 500,
     registrationFee: 0.00 as any,
     soldCount: 0,
     isTeamEvent: false,
     minTeamSize: 1,
     maxTeamSize: 1,
-    coverImage: '/images/camp-night.jpg',
-    category: { name: 'Workshops & Manzar Camp', slug: 'camp', color: '#f59e0b' },
-    isCurrentTenure: true,
+    coverImage: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80',
+    category: { name: 'Social Initiatives', slug: 'social', color: '#10b981' },
+    isCurrentTenure: false,
     edition: '21.0',
-    tenureBadge: 'MANZAR 21.0',
-    rules: "Workshop Rules:\n1. Open to beginners and advanced artists alike.\n2. Standard art supplies provided at the venue.\n3. Take home your own artwork and receive a Masterclass Certificate.",
-    eligibility: 'Open to all registered college students.',
+    tenureBadge: 'AWAAZ INITIATIVE',
+    rules: "Donor Guidelines:\n1. Age must be between 18 and 60 years.\n2. Weight should be at least 45 kg.\n3. Hemoglobin levels checked on-spot (min 12.5 g/dl).\n4. Donors should have eaten a light meal and stayed well hydrated.\n5. Government blood bank donor card and certificate issued on the spot.",
+    eligibility: 'Healthy individuals aged 18+ (Students, Faculty, Staff & Visitors).',
     coordinator: DEFAULT_EVENT_COORDINATOR,
     coordinators: MANZAR_SECRETARIES,
   },
@@ -467,7 +467,7 @@ export const OFFICIAL_MANZAR_EVENTS = [
     isTeamEvent: true,
     minTeamSize: 3,
     maxTeamSize: 5,
-    coverImage: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80',
+    coverImage: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=80',
     category: { name: 'Workshops & Manzar Camp', slug: 'camp', color: '#f59e0b' },
     isCurrentTenure: false,
     edition: 'Archive',
@@ -557,12 +557,102 @@ export const OFFICIAL_MANZAR_EVENTS = [
   },
 ];
 
+export const ACTIVE_LINEUP_SLUG_ORDER = [
+  'joy-of-giving',
+  'mangrove-cleanup',
+  'camp-21',
+  'beach-cleanup-21',
+  'orientation-21',
+  'manzar-main-event',
+];
+
+export function sanitizeEvents(rawEvents: any[]): any[] {
+  const officialMap = new Map(OFFICIAL_MANZAR_EVENTS.map((e) => [e.slug, e]));
+  const processed: any[] = [];
+  const seenSlugs = new Set<string>();
+
+  for (const item of rawEvents) {
+    let slug = item.slug;
+
+    // Map old 'camp' slug or legacy title to official 'camp-21'
+    if (slug === 'camp' || item.title?.toLowerCase().includes('creative arts & masterclass')) {
+      slug = 'camp-21';
+    }
+
+    if (seenSlugs.has(slug)) continue;
+
+    const official = officialMap.get(slug);
+
+    if (official) {
+      processed.push({
+        ...item,
+        id: item.id || official.id,
+        title: official.title,
+        slug: official.slug,
+        coverImage: official.coverImage,
+        description: official.description,
+        isCurrentTenure: official.isCurrentTenure,
+        tenureBadge: official.tenureBadge,
+        edition: official.edition,
+        category: official.category || item.category,
+        rules: official.rules || item.rules,
+        eligibility: official.eligibility || item.eligibility,
+        status: official.status || item.status,
+        coordinators: MANZAR_SECRETARIES,
+      });
+      seenSlugs.add(slug);
+    } else {
+      const isBloodDonation =
+        slug === 'blood-donation-camp' ||
+        item.title?.toLowerCase().includes('blood donation');
+      processed.push({
+        ...item,
+        isCurrentTenure: isBloodDonation ? false : Boolean(item.isCurrentTenure),
+        tenureBadge: isBloodDonation ? 'AWAAZ INITIATIVE' : item.tenureBadge,
+        coordinators: MANZAR_SECRETARIES,
+      });
+      seenSlugs.add(slug);
+    }
+  }
+
+  // Ensure all core OFFICIAL_MANZAR_EVENTS are present
+  for (const official of OFFICIAL_MANZAR_EVENTS) {
+    if (!seenSlugs.has(official.slug)) {
+      processed.push({ ...official, coordinators: MANZAR_SECRETARIES });
+      seenSlugs.add(official.slug);
+    }
+  }
+
+  // Current tenure events sorted by ACTIVE_LINEUP_SLUG_ORDER
+  const currentTenure = processed
+    .filter((e) => e.isCurrentTenure)
+    .sort((a, b) => {
+      const idxA = ACTIVE_LINEUP_SLUG_ORDER.indexOf(a.slug);
+      const idxB = ACTIVE_LINEUP_SLUG_ORDER.indexOf(b.slug);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return 0;
+    });
+
+  // Archive events:
+  // Strictly filter out any old 'camp' or paintbrush records
+  const legacyEvents = processed
+    .filter((e) => !e.isCurrentTenure)
+    .filter((e) => e.slug !== 'camp')
+    .filter((e) => !e.title?.toLowerCase().includes('creative arts & masterclass'));
+
+  return [...currentTenure, ...legacyEvents];
+}
+
 export async function getPublishedEvents(options?: {
   categorySlug?: string;
   categoryId?: string;
   search?: string;
   limit?: number;
 }) {
+  let allCleanEvents: any[] = [];
+
   try {
     const where: any = {
       status: { in: [EventStatus.PUBLISHED, EventStatus.COMPLETED] },
@@ -586,59 +676,88 @@ export async function getPublishedEvents(options?: {
         theme: true,
         coordinator: { select: { name: true, email: true, phone: true } },
       },
-      take: options?.limit,
       orderBy: [{ isCurrentTenure: 'desc' }, { startDate: 'asc' }],
     });
 
-    if (!events || events.length === 0) {
-      let filtered = OFFICIAL_MANZAR_EVENTS;
-      if (options?.categorySlug) {
-        filtered = filtered.filter((e) => e.category.slug === options.categorySlug);
-      }
-      if (options?.search) {
-        const q = options.search.toLowerCase();
-        filtered = filtered.filter(
-          (e) => e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q)
-        );
-      }
-      return filtered.slice(0, options?.limit || filtered.length) as any;
+    if (events && events.length > 0) {
+      allCleanEvents = sanitizeEvents(events);
+    } else {
+      allCleanEvents = sanitizeEvents(OFFICIAL_MANZAR_EVENTS);
     }
-
-    return events;
   } catch {
-    let filtered = OFFICIAL_MANZAR_EVENTS;
-    if (options?.categorySlug) {
-      filtered = filtered.filter((e) => e.category.slug === options.categorySlug);
-    }
-    if (options?.search) {
-      const q = options.search.toLowerCase();
-      filtered = filtered.filter(
-        (e) => e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q)
-      );
-    }
-    return filtered.slice(0, options?.limit || filtered.length) as any;
+    allCleanEvents = sanitizeEvents(OFFICIAL_MANZAR_EVENTS);
   }
+
+  let filtered = allCleanEvents;
+  if (options?.categorySlug) {
+    filtered = filtered.filter((e) => e.category?.slug === options.categorySlug);
+  }
+  if (options?.search) {
+    const q = options.search.toLowerCase();
+    filtered = filtered.filter(
+      (e) => e.title.toLowerCase().includes(q) || e.description?.toLowerCase().includes(q)
+    );
+  }
+
+  return filtered.slice(0, options?.limit || filtered.length);
 }
 
 export async function getEventBySlug(slug: string) {
+  const targetSlug = slug === 'camp' ? 'camp-21' : slug;
+  const official = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === targetSlug);
+
   try {
-    const event = await prisma.event.findUnique({
-      where: { slug },
+    const event = await prisma.event.findFirst({
+      where: {
+        OR: [
+          { slug: targetSlug },
+          ...(targetSlug === 'camp-21' ? [{ slug: 'camp' }] : []),
+        ],
+      },
       include: {
         category: true,
         theme: true,
         coordinator: { select: { name: true, email: true, phone: true } },
       },
     });
+
     if (event) {
-      return {
+      const merged = {
         ...event,
+        ...(official
+          ? {
+              title: official.title,
+              coverImage: official.coverImage,
+              isCurrentTenure: official.isCurrentTenure,
+              tenureBadge: official.tenureBadge,
+              description: official.description,
+              rules: official.rules,
+              eligibility: official.eligibility,
+              category: official.category,
+            }
+          : {}),
+        slug: targetSlug,
         coordinators: MANZAR_SECRETARIES,
       };
+      if (merged.slug === 'blood-donation-camp') merged.isCurrentTenure = false;
+      return merged as any;
     }
-    return (OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) as any) || null;
+
+    if (official) {
+      return {
+        ...official,
+        coordinators: MANZAR_SECRETARIES,
+      } as any;
+    }
+    return null;
   } catch {
-    return (OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) as any) || null;
+    if (official) {
+      return {
+        ...official,
+        coordinators: MANZAR_SECRETARIES,
+      } as any;
+    }
+    return null;
   }
 }
 

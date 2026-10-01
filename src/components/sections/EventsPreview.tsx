@@ -6,7 +6,7 @@ import { Calendar, HeartHandshake, ArrowRight } from 'lucide-react';
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
-  const legacyEvents = allEvents.filter((e: any) => !e.isCurrentTenure).slice(0, 3);
+  const legacyEvents = allEvents.filter((e: any) => !e.isCurrentTenure && e.slug !== 'blood-donation-camp').slice(0, 3);
   const joyOfGiving = currentTenureEvents[0];
 
   return (

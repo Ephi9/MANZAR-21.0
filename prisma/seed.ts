@@ -502,7 +502,7 @@ async function main() {
       isTeamEvent: true,
       minTeamSize: 3,
       maxTeamSize: 5,
-      coverImage: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80',
+      coverImage: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=80',
       categorySlug: 'camp',
       isCurrentTenure: false,
       edition: 'Archive',
