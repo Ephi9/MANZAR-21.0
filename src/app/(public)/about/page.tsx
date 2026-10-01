@@ -19,15 +19,6 @@ export const metadata = {
 };
 
 export default function AboutPage() {
-  const stats = [
-    { value: '20,000+', label: 'Annual Footfall', sub: 'Across 3 electrifying festival days' },
-    { value: '150+', label: 'Colleges', sub: 'Delegates from Mumbai & all over India' },
-    { value: '21.0', label: 'Festival Editions', sub: 'Over two decades of cultural excellence' },
-    { value: '400+', label: 'AWAAZ Volunteers', sub: 'Dedicated student leaders in social impact' },
-    { value: '2+ Tons', label: 'Marine Waste Cleared', sub: 'Elephanta Island conservation drive' },
-    { value: '40+', label: 'Competitions & Arenas', sub: 'Music, Dance, Drama, Fashion & Lit' },
-  ];
-
   const alumni = [
     {
       name: 'Mr. Mukesh Ambani',
@@ -109,46 +100,10 @@ export default function AboutPage() {
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-heading bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
             ABOUT MANZAR
           </h1>
-
           <p className="text-lg sm:text-2xl text-slate-300 font-light leading-relaxed max-w-3xl mx-auto">
             Where moments become memories. The flagship annual inter-collegiate cultural festival of the{' '}
             <span className="text-white font-semibold">Institute of Chemical Technology (ICT), Mumbai</span>.
           </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-            <Link
-              href="/events"
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(251,191,36,0.3)] hover:scale-105"
-            >
-              Explore 21.0 Events &rarr;
-            </Link>
-            <Link
-              href="/awaaz"
-              className="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all hover:scale-105"
-            >
-              AWAAZ Social Wing &rarr;
-            </Link>
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* FESTIVAL KEY METRICS */}
-        {/* ========================================================= */}
-        <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {stats.map((stat, i) => (
-            <div
-              key={i}
-              className="p-5 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 backdrop-blur-md text-center hover:border-amber-400/40 transition-colors group"
-            >
-              <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight group-hover:scale-105 transition-transform">
-                {stat.value}
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-white mt-1">
-                {stat.label}
-              </div>
-              <p className="text-[11px] text-zinc-500 mt-1 leading-snug">{stat.sub}</p>
-            </div>
-          ))}
         </section>
 
         {/* ========================================================= */}
