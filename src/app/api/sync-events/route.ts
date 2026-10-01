@@ -14,11 +14,13 @@ export async function GET() {
     });
     log.push(`Updated blood-donation-camp isCurrentTenure: false (count: ${bdUpdate.count})`);
 
-    // 2. Delete legacy 'camp' slug if present to avoid any confusion with camp-21
-    const delCamp = await prisma.event.deleteMany({
-      where: { slug: 'camp' },
-    });
-    log.push(`Deleted legacy 'camp' records (count: ${delCamp.count})`);
+    // 2. Clear foreign key references and delete legacy 'camp' slug if present
+    const legacyCamps = await prisma.event.findMany({ where: { slug: 'camp' } });
+    for (const legacyCamp of legacyCamps) {
+      await prisma.eventTheme.deleteMany({ where: { eventId: legacyCamp.id } });
+      await prisma.event.delete({ where: { id: legacyCamp.id } });
+      log.push(`Cleaned up and deleted legacy 'camp' record: ${legacyCamp.id}`);
+    }
 
     // 3. Ensure categories exist
     const defaultCategories = [
