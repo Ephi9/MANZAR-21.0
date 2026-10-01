@@ -359,6 +359,7 @@ QR_HMAC_SECRET="your-hmac-qr-signing-secret"
    - **Arnav Gupta:** `+91 60060 14704`
    - **Email:** `manzarsecretary.ta@ictmumbai.edu.in`
 5. **Gallery Cleanliness:** Do not add badges, search inputs, or headers over the `/gallery` 3D canvas without explicit user consent.
+6. **Footer Layout & Data Preservation:** The footer (`src/components/layout/Footer.tsx`) uses a decluttered, minimal luxury aesthetic (monochrome tones, subdued monospace typography, ambient gold top highlight, unobtrusive ghost social buttons) while strictly preserving all navigation links, secretariat phone numbers/emails, venue addresses, and copyright credits.
 
 ---
 
