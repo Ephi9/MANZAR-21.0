@@ -248,6 +248,63 @@ export default function AwaazPage() {
           </div>
         </section>
 
+        {/* ===================== CSR & COMMUNITY DRIVES (OFFICIAL BROCHURE) ===================== */}
+        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono uppercase tracking-widest font-bold">
+                <HeartHandshake className="w-4 h-4" />
+                <span>The Social Conscience of MANZAR Since 2007</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
+                AWAAZ: CSR &amp; Community Drives
+              </h2>
+              <p className="text-sm text-emerald-100/70 font-medium">
+                400–500 dedicated student volunteers making real impact every year
+              </p>
+            </div>
+
+            <a
+              href="#active-initiatives"
+              className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold uppercase tracking-wider transition-all shrink-0 hover:scale-105 inline-flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+            >
+              <span>Explore Campaigns &rarr;</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            <div className="p-6 rounded-2xl bg-black/60 border border-emerald-500/30 space-y-3 hover:border-emerald-400/60 transition-colors">
+              <div className="text-emerald-400 font-mono font-bold text-sm flex items-center gap-1.5">
+                <span>🌿</span>
+                <span>Environmental Conservation</span>
+              </div>
+              <p className="leading-relaxed text-zinc-300">
+                Pioneered the landmark <strong className="text-white">Elephanta Island Cleanup Drive</strong>, where student volunteers collected and safely segregated over <strong className="text-emerald-300 font-semibold">2 tons of marine debris and plastic waste</strong>. Regular drives continue across Sewri, Mahim, and Dadar coastlines.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-black/60 border border-emerald-500/30 space-y-3 hover:border-emerald-400/60 transition-colors">
+              <div className="text-emerald-400 font-mono font-bold text-sm flex items-center gap-1.5">
+                <span>🩸</span>
+                <span>Health &amp; Stem Cell Camps</span>
+              </div>
+              <p className="leading-relaxed text-zinc-300">
+                Organizes annual Blood and Stem Cell Donation Drives in collaboration with <strong className="text-white">JJ Hospital Blood Bank</strong>, MDACS, and registered medical trusts, collecting hundreds of units for emergency care across Mumbai.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-black/60 border border-emerald-500/30 space-y-3 hover:border-emerald-400/60 transition-colors">
+              <div className="text-emerald-400 font-mono font-bold text-sm flex items-center gap-1.5">
+                <span>💛</span>
+                <span>Joy of Giving &amp; Partner NGOs</span>
+              </div>
+              <p className="leading-relaxed text-zinc-300">
+                Mobilizes thousands of clothes, blankets, stationery, and books through campus drives. Proud collaborations include <strong className="text-white">Me2Green NGO, Manav Sena Sangh, Aashansh, and Smile Foundation</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* ===================== ACTIVE INITIATIVES ===================== */}
         <section id="active-initiatives" className="space-y-10">
           <div className="text-center space-y-2 max-w-2xl mx-auto">

@@ -99,24 +99,6 @@ export function Navbar({ user }: NavbarProps) {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          {/* Top Status Bar: Dedicated AWAAZ Access */}
-          <Link
-            href="/awaaz"
-            data-cursor="AWAAZ"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white shadow-[0_0_12px_rgba(16,185,129,0.2)] transition-all hover:scale-105 group"
-          >
-            <div className="relative w-5 h-5 rounded-full overflow-hidden bg-black/90 p-0.5 shrink-0 border border-emerald-400/60 shadow-sm group-hover:scale-110 transition-transform">
-              <Image
-                src="/awaaz-logo.png"
-                alt="Awaaz Logo"
-                width={20}
-                height={20}
-                className="object-contain invert"
-              />
-            </div>
-            <span className="text-xs font-bold tracking-wider">Awaaz</span>
-          </Link>
-
           {/* Small search icon button */}
           <button
             onClick={() => setIsSearchOpen(true)}
@@ -152,17 +134,6 @@ export function Navbar({ user }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          {/* Mobile Awaaz access on top right */}
-          <Link
-            href="/awaaz"
-            aria-label="Awaaz"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-bold"
-          >
-            <div className="relative w-4 h-4 rounded-full overflow-hidden bg-black/90 p-0.5 shrink-0 border border-emerald-400/50">
-              <Image src="/awaaz-logo.png" alt="Awaaz" width={16} height={16} className="object-contain invert" />
-            </div>
-            <span className="text-[11px] font-bold tracking-wider">Awaaz</span>
-          </Link>
           <button
             onClick={() => setIsSearchOpen(true)}
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-white bg-slate-900/80 border border-slate-700/80"
