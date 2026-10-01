@@ -3,8 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Calendar, MapPin, Users, ArrowLeft, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
+import { Calendar, ArrowLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 
 interface Props {
@@ -221,24 +220,6 @@ export function EventDetailPage({ event }: Props) {
                       : isCurrentTenure
                       ? 'Official schedule to be announced'
                       : 'Past Edition Archive'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-pink-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs text-slate-400">Venue</p>
-                  <p className="font-semibold text-white">{venue || 'Institute of Chemical Technology, Mumbai'}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Users className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs text-slate-400">Format &amp; Team Size</p>
-                  <p className="font-semibold text-white">
-                    {isTeamEvent ? `Team (${minTeamSize || 2} - ${maxTeamSize || 8} Members)` : 'Individual Entry'}
                   </p>
                 </div>
               </div>

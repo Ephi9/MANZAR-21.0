@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
-import { Calendar, MapPin, Users } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 
 interface EventProps {
@@ -125,19 +125,10 @@ export function EventPreviewCard({ event }: EventProps) {
                     : 'Dates TBA'}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-pink-400 shrink-0" />
-                <span className="truncate">{venue || 'ICT Campus, Mumbai'}</span>
-              </div>
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1">
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                {isTeamEvent && (
-                  <span className="inline-flex items-center gap-1 bg-slate-800/80 px-2 py-0.5 rounded text-[11px] text-slate-300">
-                    <Users className="w-3 h-3 text-slate-400" /> Team Event
-                  </span>
-                )}
                 {!isCurrentTenure && (
                   <span className="text-[10px] font-mono text-slate-400 uppercase">
                     Past Edition

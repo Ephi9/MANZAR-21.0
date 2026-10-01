@@ -2,7 +2,7 @@
 
 import React, { use } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Sparkles, Calendar, MapPin } from 'lucide-react';
+import { ArrowLeft, Sparkles, Calendar } from 'lucide-react';
 import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
 import { GeneralRegistrationForm } from '@/components/registration/GeneralRegistrationForm';
 
@@ -17,7 +17,6 @@ export default function GuestRegisterPage({ params }: PageProps) {
   const event = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) || {
     title: slug.replace(/-/g, ' ').toUpperCase(),
     slug,
-    venue: 'Institute of Chemical Technology, Mumbai',
     startDate: new Date('2026-10-16T10:00:00Z'),
     category: { name: 'MANZAR Event', color: '#10b981' },
   };
@@ -56,11 +55,6 @@ export default function GuestRegisterPage({ params }: PageProps) {
             <span className="flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-indigo-400" />
               <span>MANZAR 21.0</span>
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-pink-400" />
-              <span>{event.venue || 'ICT Campus, Mumbai'}</span>
             </span>
           </div>
         </div>
