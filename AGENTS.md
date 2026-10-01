@@ -1,0 +1,23 @@
+# MANZAR 21.0 — Engineering & Agentic Standards
+
+## 1. Code Discipline & Architecture (YAGNI & Zero Bloat)
+- **Zero-Dependency Bias**: Never install new external libraries unless strictly required by core features and approved. Prefer standard Web APIs, React 19 hooks, and existing utilities (`clsx`, `tailwind-merge`, `date-fns`).
+- **Minimal Code Footprint**: The best code is code you never wrote. Avoid speculative generalization, dead code, or placeholder abstractions.
+- **Dead Code Cleanup**: Remove unused imports, variables, and legacy commented code immediately.
+
+## 2. Verification & Safety Pipeline
+Before proposing changes or committing:
+1. **Type Safety**: Execute `npx tsc --noEmit` and ensure 0 TypeScript errors.
+2. **Lint Cleanliness**: Execute `npm run lint` and address any newly introduced warnings or errors.
+3. **Regression Tests**: Execute `npm run test:e2e` or automated smoke tests on critical paths.
+4. **Build Verification**: Run `npm run build` whenever route structures or configs are modified.
+
+## 3. Security & Secret Hygiene
+- **Never Commit Secrets**: Never expose API keys, database URLs, JWT tokens, or `.env` files in git or logs.
+- **No Hardcoded Credentials**: Strictly prohibit fallback backdoor passwords (e.g., hardcoded admin bypasses) in authentication actions.
+- **Strict Input Validation**: All Server Actions and API route payloads must pass strict Zod schema validation before database queries.
+
+## 4. Performance, SEO & Accessibility
+- **Images**: Use Next.js `<Image />` component with descriptive `alt` tags instead of raw `<img>` to protect Core Web Vitals (LCP/CLS).
+- **Semantic HTML**: Use proper `<header>`, `<main>`, `<section>`, `<footer>`, `<nav>`, and `<button>` elements with keyboard focus and ARIA attributes.
+- **Bundle Efficiency**: Keep bundle impact in check, especially on dynamic 3D (`three`, `@react-three`) routes like `/gallery`.

@@ -584,12 +584,12 @@ export const OFFICIAL_MANZAR_EVENTS = [
 ];
 
 export const ACTIVE_LINEUP_SLUG_ORDER = [
-  'joy-of-giving',
-  'mangrove-cleanup',
-  'camp-21',
-  'beach-cleanup-21',
   'orientation-21',
   'manzar-main-event',
+  'camp-21',
+  'beach-cleanup-21',
+  'joy-of-giving',
+  'mangrove-cleanup',
 ];
 
 export function sanitizeEvents(rawEvents: any[]): any[] {

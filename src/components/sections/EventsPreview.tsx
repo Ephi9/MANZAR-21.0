@@ -6,7 +6,15 @@ import { Calendar, HeartHandshake, ArrowRight } from 'lucide-react';
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
-  const joyOfGiving = currentTenureEvents[0];
+  const joyOfGiving = allEvents.find((e: any) => e.slug === 'joy-of-giving');
+
+  // Active lineup events in exact order: Orientation > Main Event > Camp > Beach cleanup
+  const activeLineupEvents = [
+    allEvents.find((e: any) => e.slug === 'orientation-21'),
+    allEvents.find((e: any) => e.slug === 'manzar-main-event'),
+    allEvents.find((e: any) => e.slug === 'camp-21'),
+    allEvents.find((e: any) => e.slug === 'beach-cleanup-21'),
+  ].filter(Boolean);
 
   // Specific 3 archive events requested: Bollywood Night, Camp, and Belladonna
   const archiveEvents = [
@@ -126,14 +134,14 @@ export async function EventsPreview() {
         )}
 
         {/* 2. Active 21.0 Lineup Grid */}
-        {currentTenureEvents.length > 1 && (
+        {activeLineupEvents.length > 0 && (
           <div className="mb-20 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-amber-400/20 pb-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                   <span className="text-xs uppercase tracking-[0.25em] font-mono text-amber-400 font-bold">
-                    Official 21.0 Editions &amp; CSR
+                    Active Edition Highlights
                   </span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
@@ -141,12 +149,12 @@ export async function EventsPreview() {
                 </h3>
               </div>
               <p className="text-xs text-slate-400 max-w-md sm:text-right">
-                Mangrove eco-restoration, Camp workshops, and upcoming main stage spectacles.
+                Orientation ceremony, main stage spectacles, Camp workshops, and beach cleanup.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {currentTenureEvents.slice(1, 4).map((event: any) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {activeLineupEvents.map((event: any) => (
                 <EventPreviewCard key={event.id} event={event} />
               ))}
             </div>

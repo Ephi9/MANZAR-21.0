@@ -30,23 +30,10 @@ export function EventPreviewCard({ event }: EventProps) {
   const {
     title,
     slug,
-    description,
     category,
-    startDate,
     coverImage,
     isCurrentTenure,
   } = event;
-
-  // Format clean brochure description for the card preview
-  const cleanDescription = description
-    ? description
-        .replace(/^[🪩✨🩸🌱🌊🎪🎨\s]+/, '')
-        .replace(/^[A-Z0-9\s:×!]+(PRESENTS|INITIATIVE|CEREMONY|SPECTACLE)[^\n]*\n+/i, '')
-        .split('\n')
-        .filter((l) => l.trim() && !l.startsWith('📅') && !l.startsWith('⏰') && !l.startsWith('📍') && !l.startsWith('✨'))
-        .join(' ')
-        .trim() || description
-    : '';
 
   return (
     <Link href={`/events/${slug}`} className="block group h-full">
@@ -106,12 +93,6 @@ export function EventPreviewCard({ event }: EventProps) {
               {title}
             </h3>
 
-            {/* Authentic Brochure Excerpt / Description directly inside the Card */}
-            {cleanDescription && (
-              <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed font-normal">
-                {cleanDescription}
-              </p>
-            )}
 
             {/* Schedule Date */}
             {isCurrentTenure && (
