@@ -4,11 +4,13 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GALLERY_ITEMS, GalleryItem } from '../data';
-import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Maximize2, Sparkles, LayoutGrid } from 'lucide-react';
+import InfiniteGallery from '@/components/ui/3d-gallery-photography';
 
 type FilterCategory = 'all' | 'events' | 'ehsaas' | 'awaaz' | 'camp';
 
 export function GalleryClient() {
+  const [viewMode, setViewMode] = useState<'3d' | 'grid'>('3d');
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [mobileCardIndex, setMobileCardIndex] = useState<number>(0);
@@ -36,6 +38,13 @@ export function GalleryClient() {
     }
     return GALLERY_ITEMS.filter((item) => item.category === activeFilter);
   }, [activeFilter]);
+
+  const gallery3dImages = useMemo(() => {
+    return filteredItems.map((item) => ({
+      src: item.src,
+      alt: item.title,
+    }));
+  }, [filteredItems]);
 
   // Reset mobile card index when filter changes
   useEffect(() => {
@@ -166,26 +175,102 @@ export function GalleryClient() {
 
   return (
     <div className="w-full">
-      {/* Category Filter Dropdown */}
-      <div className="flex items-center justify-center mb-8">
-        <select
-          value={activeFilter}
-          onChange={(e) => {
-            setActiveFilter(e.target.value as FilterCategory);
-            setSelectedPhotoIndex(null);
-          }}
-          className="bg-zinc-900 border border-zinc-700/80 text-white rounded-full px-5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-lg cursor-pointer"
-        >
-          {filters.map((f) => (
-            <option key={f.id} value={f.id} className="bg-zinc-900 text-white py-1">
-              {f.label} ({f.count})
-            </option>
-          ))}
-        </select>
+      {/* Experience Mode Toggle & Category Filter Controls */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+        {/* Experience Mode Toggle */}
+        <div className="flex items-center gap-1.5 p-1 bg-zinc-950/90 border border-zinc-800 rounded-2xl backdrop-blur-md shadow-lg">
+          <button
+            onClick={() => setViewMode('3d')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all ${
+              viewMode === '3d'
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.4)]'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>3D Infinite Cinema</span>
+          </button>
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all ${
+              viewMode === 'grid'
+                ? 'bg-white text-black shadow-md'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>Archive Grid</span>
+          </button>
+        </div>
+
+        {/* Category Filter Dropdown */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider hidden sm:inline">
+            Category:
+          </span>
+          <select
+            value={activeFilter}
+            onChange={(e) => {
+              setActiveFilter(e.target.value as FilterCategory);
+              setSelectedPhotoIndex(null);
+            }}
+            className="bg-zinc-900 border border-zinc-700/80 text-white rounded-xl px-4 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-lg cursor-pointer"
+          >
+            {filters.map((f) => (
+              <option key={f.id} value={f.id} className="bg-zinc-900 text-white py-1">
+                {f.label} ({f.count})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* MOBILE SWIPE DECK (Rendered only on mobile screens for zero desktop overhead) */}
-      {(isMobile === true || isMobile === null) && currentMobileCard && (
+      {/* 3D INFINITE GALLERY EXPERIENCE */}
+      {viewMode === '3d' && (
+        <div className="space-y-6 mb-12">
+          <div className="relative w-full h-[520px] sm:h-[640px] md:h-[720px] rounded-3xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-[0_0_50px_rgba(0,0,0,0.85)]">
+            <InfiniteGallery
+              images={gallery3dImages}
+              speed={1.2}
+              zSpacing={3}
+              visibleCount={Math.min(10, Math.max(4, gallery3dImages.length))}
+              falloff={{ near: 0.8, far: 14 }}
+              className="w-full h-full"
+            />
+
+            {/* Top HUD info */}
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-black/70 border border-white/10 text-amber-400 backdrop-blur-md">
+                <Sparkles className="w-3.5 h-3.5" /> 3D WebGL Cloth Canvas
+              </span>
+              <span className="text-[11px] font-mono text-zinc-400 bg-black/70 px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+                {gallery3dImages.length} Photographs
+              </span>
+            </div>
+
+            {/* Bottom HUD Hint */}
+            <div className="absolute bottom-5 left-4 right-4 flex justify-center pointer-events-none z-10">
+              <div className="text-center font-mono uppercase text-[11px] font-semibold text-zinc-300 bg-black/75 border border-white/10 py-2.5 px-5 rounded-2xl backdrop-blur-md space-y-0.5 shadow-xl max-w-lg">
+                <p className="text-amber-300 font-bold">Use scroll wheel, arrow keys, or drag to navigate in 3D</p>
+                <p className="text-zinc-500 text-[10px]">Auto-play resumes after 3s • Hover on cards for wave dynamics</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => setViewMode('grid')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/60 text-xs font-mono text-zinc-300 hover:text-white transition-all shadow-md"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-amber-400" />
+              <span>Switch to Detailed Photo Archive Grid &rarr;</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE SWIPE DECK (Rendered in grid mode on mobile) */}
+      {viewMode === 'grid' && (isMobile === true || isMobile === null) && currentMobileCard && (
         <div className="block sm:hidden w-full max-w-sm mx-auto px-2">
           {/* 3D Stacked Card Container */}
           <div className="relative h-[480px] w-full flex items-center justify-center">
@@ -292,8 +377,8 @@ export function GalleryClient() {
         </div>
       )}
 
-      {/* DESKTOP GRID VIEW (High-performance GPU-accelerated CSS Grid without popLayout freeze) */}
-      {(isMobile === false || isMobile === null) && (
+      {/* DESKTOP GRID VIEW (High-performance GPU-accelerated CSS Grid) */}
+      {viewMode === 'grid' && (isMobile === false || isMobile === null) && (
         <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {filteredItems.slice(0, displayCount).map((item, idx) => (
             <div
