@@ -117,17 +117,9 @@ export function EventPreviewCard({ event }: EventProps) {
             <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
               <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span className="truncate">
-                {slug === 'joy-of-giving'
-                  ? '28 Sep – 01 Oct 2026'
-                  : isCurrentTenure
+                {isCurrentTenure
                   ? 'Dates To Be Announced (TBA)'
-                  : startDate
-                  ? new Date(startDate).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })
-                  : 'Dates TBA'}
+                  : 'Concluded Edition Archive'}
               </span>
             </div>
 

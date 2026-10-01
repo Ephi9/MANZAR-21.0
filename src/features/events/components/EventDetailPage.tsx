@@ -300,18 +300,12 @@ export function EventDetailPage({ event }: Props) {
                 <div>
                   <p className="text-xs text-slate-400">Date &amp; Schedule</p>
                   <p className="font-semibold text-white">
-                    {slug === 'joy-of-giving'
-                      ? '28th September – 1st October 2026'
-                      : isCurrentTenure
+                    {isCurrentTenure
                       ? 'Dates To Be Announced (TBA)'
-                      : startDate
-                      ? new Date(startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-                      : 'Dates TBA'}
+                      : 'Concluded Past Edition'}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    {slug === 'joy-of-giving'
-                      ? '10:30 AM – 5:30 PM IST Daily'
-                      : isCurrentTenure
+                    {isCurrentTenure
                       ? 'Official schedule to be announced'
                       : 'Past Edition Archive'}
                   </p>
