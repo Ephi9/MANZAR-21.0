@@ -23,6 +23,7 @@ const navLinks: NavLink[] = [
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },
+  { name: 'AWAAZ', href: '/awaaz', badge: 'CSR' },
 ];
 
 export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {

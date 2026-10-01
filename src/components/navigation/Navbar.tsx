@@ -99,6 +99,15 @@ export function Navbar({ user }: NavbarProps) {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
+          {/* Top Status Bar: Dedicated AWAAZ Access */}
+          <Link
+            href="/awaaz"
+            data-cursor="AWAAZ"
+            className="flex items-center px-3.5 py-1.5 rounded-full bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/50 hover:border-emerald-400 text-emerald-300 hover:text-white shadow-[0_0_12px_rgba(16,185,129,0.2)] transition-all hover:scale-105 group font-mono text-xs font-bold tracking-wider uppercase"
+          >
+            <span>AWAAZ</span>
+          </Link>
+
           {/* Small search icon button */}
           <button
             onClick={() => setIsSearchOpen(true)}
@@ -134,6 +143,15 @@ export function Navbar({ user }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile Awaaz access on top right without logo */}
+          <Link
+            href="/awaaz"
+            aria-label="AWAAZ"
+            className="flex items-center px-2.5 py-1 rounded-full bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-colors"
+          >
+            <span>AWAAZ</span>
+          </Link>
+
           <button
             onClick={() => setIsSearchOpen(true)}
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-white bg-slate-900/80 border border-slate-700/80"
