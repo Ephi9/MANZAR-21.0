@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Calendar, ArrowLeft, ShieldCheck, CheckCircle2, Phone, Mail, MessageSquare, Users } from 'lucide-react';
+import { Calendar, ArrowLeft, ShieldCheck, Phone, Mail, MessageSquare, Users } from 'lucide-react';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 
 interface Props {
@@ -68,7 +68,6 @@ export function EventDetailPage({ event }: Props) {
     status,
     coverImage,
     rules,
-    eligibility,
     isTeamEvent,
     minTeamSize,
     maxTeamSize,
@@ -188,15 +187,6 @@ export function EventDetailPage({ event }: Props) {
             </section>
           )}
 
-          {eligibility && (
-            <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
-              <h2 className="text-xl font-bold mb-3 font-heading text-white flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Eligibility
-              </h2>
-              <p className="text-slate-300 text-sm md:text-base">{eligibility}</p>
-            </section>
-          )}
-
           <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/70">
               <div>
@@ -283,18 +273,7 @@ export function EventDetailPage({ event }: Props) {
         {/* Right Col: Sticky Action Box */}
         <div className="space-y-6">
           <div className="sticky top-28 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 backdrop-blur-xl shadow-2xl">
-            <div>
-              <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
-                {isPastEdition ? 'Admission Mode' : 'Event Edition'}
-              </span>
-              <div className="text-3xl sm:text-4xl font-black text-white font-mono mt-1">
-                {isPastEdition
-                  ? 'PAST ARCHIVE'
-                  : 'MANZAR 21.0'}
-              </div>
-            </div>
-
-            <div className="space-y-4 pt-4 border-t border-slate-800 text-sm">
+            <div className="space-y-4 text-sm">
               <div className="flex items-start gap-3">
                 <Calendar className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
                 <div>
