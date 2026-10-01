@@ -23,7 +23,7 @@ export function CTASection() {
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="px-12 py-5 bg-white text-black text-lg font-bold rounded-full hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:scale-105 cursor-pointer inline-block"
+              className="px-12 py-5 bg-white text-black text-lg font-bold rounded-xl hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:-translate-y-0.5 cursor-pointer inline-block"
             >
               PRE-REGISTER
             </button>

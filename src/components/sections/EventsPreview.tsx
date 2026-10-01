@@ -194,7 +194,7 @@ export async function EventsPreview() {
         <div className="mt-16 text-center">
           <Link 
             href="/events"
-            className="inline-block px-10 py-4 bg-slate-900 border border-white/20 hover:border-amber-400 hover:bg-slate-800 text-white rounded-full transition-all font-bold tracking-widest text-xs uppercase shadow-[0_0_25px_rgba(245,158,11,0.1)]"
+            className="inline-block px-10 py-4 bg-slate-900 border border-white/20 hover:border-amber-400 hover:bg-slate-800 text-white rounded-xl transition-all font-bold tracking-widest text-xs uppercase shadow-[0_0_25px_rgba(245,158,11,0.1)] hover:-translate-y-0.5"
           >
             Explore Complete Event Universe &rarr;
           </Link>

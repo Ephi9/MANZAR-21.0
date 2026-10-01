@@ -57,12 +57,23 @@ export function HeroSection() {
       <div className="absolute inset-x-0 bottom-0 h-36 z-0 pointer-events-none bg-gradient-to-t from-black via-black/70 to-transparent" />
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-16 sm:pt-20">
+        {/* Campus & Festival Tag */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 mb-6 rounded-lg border border-amber-400/30 bg-black/60 backdrop-blur-md text-amber-300 text-xs font-mono font-bold tracking-[0.22em] uppercase shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+        >
+          <span className="w-2 h-2 rounded-sm bg-amber-400 animate-pulse" />
+          <span>Institute of Chemical Technology, Mumbai</span>
+        </motion.div>
+
         {/* Official Stencil Typography */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full flex flex-col items-center justify-center mb-6 select-none"
+          className="w-full flex flex-col items-center justify-center mb-5 select-none"
         >
           <h1 className="font-stencil tracking-wider text-center">
             <span className="block text-5xl sm:text-7xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent drop-shadow-[0_15px_40px_rgba(0,0,0,0.9)]">
@@ -74,12 +85,14 @@ export function HeroSection() {
           </h1>
         </motion.div>
         
-        <div className="text-xl sm:text-2xl md:text-3xl text-slate-100 mb-3 font-light tracking-wide max-w-2xl drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
-          <MaskedTextReveal text="Where moments become memories." />
+        {/* Concrete Hero Headline */}
+        <div className="text-xl sm:text-2xl md:text-3xl text-slate-100 mb-3.5 font-semibold tracking-tight max-w-3xl drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]">
+          <MaskedTextReveal text="ICT Mumbai's Flagship Annual Cultural Arena" />
         </div>
         
-        <p className="text-xs sm:text-sm text-slate-300 uppercase tracking-[0.3em] mb-12 font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-          Institute of Chemical Technology, Mumbai
+        {/* Concrete Hero Subtext */}
+        <p className="text-sm sm:text-base text-zinc-300 max-w-2xl mb-10 font-normal leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          Three days of headline concerts, high-octane inter-collegiate battles, and electrifying creative spectacles across Matunga campus.
         </p>
 
         <motion.div 
@@ -91,7 +104,7 @@ export function HeroSection() {
           <MagneticWrapper>
             <Link 
               href="/events"
-              className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-full font-bold tracking-wider shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-105 transition-all text-sm uppercase inline-block text-center"
+              className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 text-white rounded-xl font-bold tracking-wider shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all text-xs sm:text-sm uppercase inline-flex items-center justify-center border border-indigo-400/40 hover:border-indigo-300"
               data-cursor="EXPLORE"
             >
               EXPLORE EVENTS
@@ -100,7 +113,7 @@ export function HeroSection() {
           <MagneticWrapper>
             <Link 
               href="#events-section"
-              className="w-full sm:w-auto px-9 py-4 border border-white/30 hover:border-white/60 bg-black/40 text-white rounded-full font-bold tracking-wider hover:bg-black/60 transition-all text-sm uppercase inline-block text-center backdrop-blur-md"
+              className="w-full sm:w-auto px-9 py-4 border border-white/20 hover:border-amber-400/70 bg-black/60 hover:bg-black/85 text-white rounded-xl font-bold tracking-wider hover:-translate-y-0.5 transition-all text-xs sm:text-sm uppercase inline-flex items-center justify-center backdrop-blur-md shadow-lg shadow-black/50 hover:shadow-[0_0_20px_rgba(251,191,36,0.2)]"
               data-cursor="LINEUP"
             >
               21.0 LINEUP
