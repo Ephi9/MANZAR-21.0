@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { GALLERY_ITEMS } from '../data';
+import React, { useMemo } from 'react';
 import {
   DraggableCardBody,
   DraggableCardContainer,
 } from '@/components/ui/draggable-card';
-import InfiniteGallery from '@/components/ui/3d-gallery-photography';
 import { cn } from '@/lib/utils';
-import { Sparkles, Layers } from 'lucide-react';
 
 interface DisplayCard {
   id: string;
@@ -20,8 +17,6 @@ interface DisplayCard {
 }
 
 export function GalleryClient() {
-  const [viewMode, setViewMode] = useState<'cards' | '3d'>('cards');
-
   // Curated showcase cards positioned across the canvas
   const cards: DisplayCard[] = useMemo(() => [
     {
@@ -90,101 +85,55 @@ export function GalleryClient() {
     },
   ], []);
 
-  // 3D Cylinder images for toggle
-  const gallery3dImages = useMemo(() => {
-    return GALLERY_ITEMS.map((item) => ({
-      src: item.src,
-      alt: item.title,
-    }));
-  }, []);
-
   return (
     <div className="relative w-full min-h-screen h-screen bg-black overflow-hidden select-none">
-      {/* View Switcher Controls */}
-      <div className="fixed top-20 right-6 z-50 flex items-center gap-1.5 p-1 rounded-full bg-zinc-950/80 border border-white/10 backdrop-blur-md shadow-2xl">
-        <button
-          onClick={() => setViewMode('cards')}
-          className={cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer',
-            viewMode === 'cards'
-              ? 'bg-amber-400 text-black font-semibold shadow-[0_0_15px_rgba(245,158,11,0.3)]'
-              : 'text-zinc-400 hover:text-white'
-          )}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Interactive Cards</span>
-        </button>
-        <button
-          onClick={() => setViewMode('3d')}
-          className={cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer',
-            viewMode === '3d'
-              ? 'bg-amber-400 text-black font-semibold shadow-[0_0_15px_rgba(245,158,11,0.3)]'
-              : 'text-zinc-400 hover:text-white'
-          )}
-        >
-          <Layers className="w-3.5 h-3.5" />
-          <span>3D Cylinder</span>
-        </button>
-      </div>
-
-      {viewMode === 'cards' ? (
-        <DraggableCardContainer className="relative flex h-full min-h-screen w-full items-center justify-center overflow-hidden">
-          {/* Ambient center branding typography */}
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4 z-0">
-            <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.35em] text-amber-400/80 mb-3">
-              ✦ MANZAR 21.0 Photographic Archives ✦
-            </span>
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-white/[0.12] uppercase font-heading max-w-3xl select-none leading-none">
-              Where Moments Become Memories
-            </h1>
-            <p className="mt-4 text-xs font-mono text-zinc-500 uppercase tracking-widest select-none">
-              Drag, fling & explore cards across the canvas
-            </p>
-          </div>
-
-          {/* Draggable Photographic Cards */}
-          {cards.map((card) => (
-            <DraggableCardBody
-              key={card.id}
-              className={cn(
-                'rounded-2xl border border-white/10 bg-neutral-900/90 p-3.5 shadow-[0_25px_50px_rgba(0,0,0,0.85)] backdrop-blur-md cursor-grab active:cursor-grabbing w-72 sm:w-80 min-h-[22rem]',
-                card.className
-              )}
-            >
-              <div className="relative h-60 sm:h-64 w-full overflow-hidden rounded-xl bg-black/60 border border-white/5">
-                <img
-                  src={card.src}
-                  alt={card.title}
-                  className="pointer-events-none relative z-10 h-full w-full object-cover select-none"
-                  loading="lazy"
-                />
-              </div>
-              <div className="mt-3 flex items-center justify-between text-left">
-                <div className="min-w-0 pr-2">
-                  <h3 className="text-sm font-bold text-white tracking-tight truncate">
-                    {card.title}
-                  </h3>
-                  <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider mt-0.5 truncate">
-                    {card.categoryLabel}
-                  </p>
-                </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20 shrink-0">
-                  {card.edition}
-                </span>
-              </div>
-            </DraggableCardBody>
-          ))}
-        </DraggableCardContainer>
-      ) : (
-        <div className="w-full h-full">
-          <InfiniteGallery
-            images={gallery3dImages}
-            speed={1.2}
-            className="w-full h-full overflow-hidden"
-          />
+      <DraggableCardContainer className="relative flex h-full min-h-screen w-full items-center justify-center overflow-hidden">
+        {/* Ambient center branding typography */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4 z-0">
+          <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.35em] text-amber-400/80 mb-3">
+            ✦ MANZAR 21.0 Photographic Archives ✦
+          </span>
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-white/[0.12] uppercase font-heading max-w-3xl select-none leading-none">
+            Where Moments Become Memories
+          </h1>
+          <p className="mt-4 text-xs font-mono text-zinc-500 uppercase tracking-widest select-none">
+            Drag, fling &amp; explore cards across the canvas
+          </p>
         </div>
-      )}
+
+        {/* Draggable Photographic Cards */}
+        {cards.map((card) => (
+          <DraggableCardBody
+            key={card.id}
+            className={cn(
+              'rounded-2xl border border-white/10 bg-neutral-900/90 p-3.5 shadow-[0_25px_50px_rgba(0,0,0,0.85)] backdrop-blur-md cursor-grab active:cursor-grabbing w-72 sm:w-80 min-h-[22rem]',
+              card.className
+            )}
+          >
+            <div className="relative h-60 sm:h-64 w-full overflow-hidden rounded-xl bg-black/60 border border-white/5">
+              <img
+                src={card.src}
+                alt={card.title}
+                className="pointer-events-none relative z-10 h-full w-full object-cover select-none"
+                loading="lazy"
+              />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-left">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-sm font-bold text-white tracking-tight truncate">
+                  {card.title}
+                </h3>
+                <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider mt-0.5 truncate">
+                  {card.categoryLabel}
+                </p>
+              </div>
+              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20 shrink-0">
+                {card.edition}
+              </span>
+            </div>
+          </DraggableCardBody>
+        ))}
+      </DraggableCardContainer>
     </div>
   );
 }
