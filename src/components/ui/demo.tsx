@@ -1,72 +1,73 @@
-"use client";
+'use client';
 
 import React from "react";
-import InfiniteGallery from "@/components/ui/3d-gallery-photography";
+import {
+  DraggableCardBody,
+  DraggableCardContainer,
+} from "@/components/ui/draggable-card";
 
-export default function DemoOne() {
-  const sampleImages = [
+export default function DraggableCardDemo() {
+  const items = [
     {
-      src: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
-      alt: "Festival Lights & Arena Spectacle",
+      title: "Tyler Durden",
+      image:
+        "https://cdn.21st.dev/assets/mirror/5b/5bd047accda6563413c453afc2e6539276979d17ab03681fa8ccd9d28c718329.jpg",
+      className: "absolute top-10 left-[20%] rotate-[-5deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80",
-      alt: "Concert Euphoria",
+      title: "The Narrator",
+      image:
+        "https://cdn.21st.dev/assets/mirror/f8/f8794d304174ce2e25dc108cfa2e9218bafd42b19f75095cf05c097f83de17d1.jpg",
+      className: "absolute top-40 left-[25%] rotate-[-7deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
-      alt: "Live Acoustic & Band Showcase",
+      title: "Iceland",
+      image:
+        "https://cdn.21st.dev/assets/mirror/b9/b9758631c2f432150c01acd330ff34a3815498008365d0b7d543eae06f572e7a.jpg",
+      className: "absolute top-5 left-[40%] rotate-[8deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80",
-      alt: "Dynamic Choreography",
+      title: "Japan",
+      image:
+        "https://cdn.21st.dev/assets/mirror/7a/7a5853bb64a6358d781cc3ab06ec45fd7be42d583aa9a164b4d457afc3adebff.jpg",
+      className: "absolute top-32 left-[55%] rotate-[10deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80",
-      alt: "Vogue & Fashion Runway",
+      title: "Norway",
+      image:
+        "https://cdn.21st.dev/assets/mirror/7a/7a5ea12125f49c170585725135e2d1f1a816c71a29f149feb0469396ed7cddef.jpg",
+      className: "absolute top-20 right-[35%] rotate-[2deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80",
-      alt: "Creative Art & Canvas Retreat",
+      title: "New Zealand",
+      image:
+        "https://cdn.21st.dev/assets/mirror/77/773e007a928155eaec093cec79f4cd2adb718b6fb50b5b5469623d8b1492b076.jpg",
+      className: "absolute top-24 left-[45%] rotate-[-7deg]",
     },
     {
-      src: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80",
-      alt: "Open Mic & Spoken Word",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1200&q=80",
-      alt: "Ceremonial Stage Illuminations",
+      title: "Canada",
+      image:
+        "https://cdn.21st.dev/assets/mirror/2b/2bd4aa1d9cb47e18df5b4a03427b142910fa911259a7ec729227c0f656e27e0c.jpg",
+      className: "absolute top-8 left-[30%] rotate-[4deg]",
     },
   ];
-
   return (
-    <main className="min-h-screen h-full w-full bg-black relative overflow-hidden">
-      <InfiniteGallery
-        images={sampleImages}
-        speed={1.2}
-        zSpacing={3}
-        visibleCount={8}
-        falloff={{ near: 0.8, far: 14 }}
-        className="h-screen w-full rounded-lg overflow-hidden"
-      />
-      <div className="h-screen inset-0 pointer-events-none fixed flex flex-col items-center justify-center text-center px-4 mix-blend-exclusion text-white z-10">
-        <span className="text-xs uppercase tracking-[0.3em] font-mono text-zinc-300 mb-2">
-          MANZAR 21.0 Visual Archive
-        </span>
-        <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl tracking-tight font-black">
-          <span className="italic">KALEIDOSCOPE</span>
-        </h1>
-        <p className="text-xs sm:text-sm tracking-widest uppercase font-mono mt-3 text-zinc-400">
-          3D Infinite Photographic Experience
-        </p>
-      </div>
-
-      <div className="text-center fixed bottom-8 left-0 right-0 font-mono uppercase text-[11px] font-semibold text-zinc-400 z-10 pointer-events-none space-y-1">
-        <p>Use mouse wheel, arrow keys, or touch to navigate</p>
-        <p className="opacity-60 text-[10px]">
-          Auto-play resumes after 3 seconds of inactivity • Hover on images for cloth wave effect
-        </p>
-      </div>
-    </main>
+    <DraggableCardContainer className="relative flex min-h-screen w-full items-center justify-center overflow-clip">
+      <p className="absolute top-1/2 mx-auto max-w-sm -translate-y-3/4 text-center text-2xl font-black text-neutral-400 md:text-4xl dark:text-neutral-800">
+        If its your first day at Fight Club, you have to fight.
+      </p>
+      {items.map((item) => (
+        <DraggableCardBody key={item.title} className={item.className}>
+          <img
+            src={item.image}
+            alt={item.title}
+            className="pointer-events-none relative z-10 h-80 w-80 object-cover"
+          />
+          <h3 className="mt-4 text-center text-2xl font-bold text-neutral-700 dark:text-neutral-300">
+            {item.title}
+          </h3>
+        </DraggableCardBody>
+      ))}
+    </DraggableCardContainer>
   );
 }
