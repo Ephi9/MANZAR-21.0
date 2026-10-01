@@ -353,7 +353,7 @@ QR_HMAC_SECRET="your-hmac-qr-signing-secret"
 
 1. **Preserve the `sanitizeEvents` Logic:** Never remove or bypass `sanitizeEvents` in `src/features/events/repository.ts`. It protects the application against database desynchronization.
 2. **Active Lineup Integrity:** The active lineup must consistently feature Mangrove Cleanup, Camp (with `/images/camp-night.jpg`), and Beach Cleanup. Blood Donation Camp must remain `isCurrentTenure: false`.
-3. **No Raw Historical Dates on Cards:** All cards rendered via `EventPreviewCard` must use `Dates To Be Announced (TBA)` for active initiatives and `Concluded Edition Archive` for archive events.
+3. **No Raw Historical Dates on Cards:** All cards rendered via `EventPreviewCard` use `Dates To Be Announced (TBA)` for active initiatives; archive cards omit the concluded date caption per user instruction.
 4. **Secretariat Contact Information:** Any changes to contact sections must preserve the official MANZAR Secretaries:
    - **Shreeya Giripunje:** `+91 96992 70554`
    - **Arnav Gupta:** `+91 60060 14704`

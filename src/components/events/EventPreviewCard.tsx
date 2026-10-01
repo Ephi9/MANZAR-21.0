@@ -114,14 +114,12 @@ export function EventPreviewCard({ event }: EventProps) {
             )}
 
             {/* Schedule Date */}
-            <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
-              <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="truncate">
-                {isCurrentTenure
-                  ? 'Dates To Be Announced (TBA)'
-                  : 'Concluded Edition Archive'}
-              </span>
-            </div>
+            {isCurrentTenure && (
+              <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
+                <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="truncate">Dates To Be Announced (TBA)</span>
+              </div>
+            )}
 
             {/* Bottom Row Action */}
             <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1">
