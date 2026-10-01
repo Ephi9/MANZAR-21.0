@@ -8,6 +8,23 @@ export async function EventsPreview() {
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
   const joyOfGiving = currentTenureEvents[0];
 
+  // Specific 3 archive events requested: Bollywood Night, Camp, and Belladonna
+  const archiveEvents = [
+    allEvents.find((e: any) => e.slug === 'asees-kaur-live'),
+    allEvents.find((e: any) => e.slug === 'camp-archive') || {
+      id: 'evt-camp-archive-card',
+      title: 'Camp',
+      slug: 'camp-21',
+      coverImage: '/images/camp-night.jpg',
+      category: { name: 'Workshops & Camp', slug: 'camp', color: '#f59e0b' },
+      description: 'An iconic annual tradition of MANZAR featuring creative arts workshops, midnight stage craft, and collaborative retreats under the stars.',
+      isCurrentTenure: false,
+      edition: 'Archive',
+      tenureBadge: 'PREVIOUS YEARS ARCHIVE',
+    },
+    allEvents.find((e: any) => e.slug === 'belladonna-pageant'),
+  ].filter(Boolean);
+
   return (
     <section id="events-section" className="py-24 px-4 md:px-12 bg-black text-white relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_50%_at_50%_20%,rgba(245,158,11,0.06),transparent)]" />
@@ -19,7 +36,7 @@ export async function EventsPreview() {
             EVENTS
           </h2>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
-            Explore our official MANZAR 21.0 active initiatives and upcoming festival lineup.
+            Explore our official MANZAR 21.0 active initiatives alongside iconic traditions from past editions.
           </p>
         </div>
 
@@ -78,8 +95,8 @@ export async function EventsPreview() {
                       <Calendar className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
                         <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">Date &amp; Schedule</span>
-                        <span className="font-bold text-white">Dates To Be Announced (TBA)</span>
-                        <span className="text-xs text-slate-400 block">Schedule Coming Soon</span>
+                        <span className="font-bold text-white">28 Sept – 2 Oct 2026</span>
+                        <span className="text-xs text-slate-400 block">10:30 AM – 5:30 PM • Godrej Canteen</span>
                       </div>
                     </div>
 
@@ -130,6 +147,34 @@ export async function EventsPreview() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {currentTenureEvents.slice(1, 4).map((event: any) => (
+                <EventPreviewCard key={event.id} event={event} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Previous Events Archive Section */}
+        {archiveEvents.length > 0 && (
+          <div className="mb-20 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-slate-500" />
+                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-400 font-bold">
+                    Past Editions Highlights
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
+                  PREVIOUS EVENTS ARCHIVE
+                </h3>
+              </div>
+              <p className="text-xs text-slate-400 max-w-md sm:text-right">
+                Explore iconic spectacles and landmark traditions of MANZAR.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {archiveEvents.map((event: any) => (
                 <EventPreviewCard key={event.id} event={event} />
               ))}
             </div>

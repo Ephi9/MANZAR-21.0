@@ -119,7 +119,7 @@ export function EventPreviewCard({ event }: EventProps) {
                 <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span className="truncate">
                   {slug === 'joy-of-giving'
-                    ? '28 Sep – 1 Oct 2026'
+                    ? '28 Sept – 2 Oct 2026'
                     : 'Dates To Be Announced (TBA)'}
                 </span>
               </div>

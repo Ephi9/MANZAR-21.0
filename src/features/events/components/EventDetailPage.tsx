@@ -280,14 +280,14 @@ export function EventDetailPage({ event }: Props) {
                   <p className="text-xs text-slate-400">Date &amp; Schedule</p>
                   <p className="font-semibold text-white">
                     {slug === 'joy-of-giving'
-                      ? '28 Sep – 1 Oct 2026'
+                      ? '28 Sept – 2 Oct 2026'
                       : isCurrentTenure
                       ? 'Dates To Be Announced (TBA)'
                       : 'Concluded Past Edition'}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
                     {slug === 'joy-of-giving'
-                      ? 'Daily collection drive at Godrej Canteen'
+                      ? '10:30 AM – 5:30 PM • Godrej Canteen'
                       : isCurrentTenure
                       ? 'Official schedule to be announced'
                       : 'Past Edition Archive'}
