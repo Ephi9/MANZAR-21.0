@@ -4,7 +4,7 @@ import { RevealingChronologyMap } from '@/features/schedule/components/Revealing
 export const metadata: Metadata = {
   title: 'Festival Schedule | MANZAR 21.0 ICT Mumbai',
   description:
-    'Interactive festival schedule map for MANZAR 21.0. Discover Joy of Giving, Orientation, Mangrove Cleanup, Main Event, Manzar Camp, and Beach Cleanup.',
+    'Interactive festival schedule map for MANZAR 21.0. Discover Joy of Giving, Orientation, Mangrove Cleanup, Main Event, Camp, and Beach Cleanup.',
 };
 
 export default function SchedulePage() {

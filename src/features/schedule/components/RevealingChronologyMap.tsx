@@ -123,7 +123,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   {
     id: 5,
     stage: 'STAGE 04',
-    title: 'Manzar Camp',
+    title: 'Camp',
     category: 'CREATIVE WORKSHOPS & ARTS',
     dates: 'Dates TBA',
     venue: 'ICT Central Courtyard',

@@ -17,48 +17,55 @@ uniform vec2  u_res;
 uniform float u_time;
 uniform float u_max_steps;
 
-// Safe tanh with finite bounds to eliminate exp() overflow / NaNs on mobile Mali & Adreno GPUs
-float safeTanh(float x){
-  float cx = clamp(x, -12.0, 12.0);
-  float e = exp(2.0 * cx);
-  return (e - 1.0) / (e + 1.0);
-}
-vec4 safeTanh4(vec4 v){
-  return vec4(safeTanh(v.x), safeTanh(v.y), safeTanh(v.z), safeTanh(v.w));
-}
-
 void main(){
-  vec3 FC = vec3(gl_FragCoord.xy, 0.0);
-  vec3 r  = vec3(u_res, max(u_res.x, u_res.y));
-  float t = u_time;
+  // Aspect-ratio independent normalized coordinates (centered at 0,0)
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+  float t = u_time * 0.35;
 
-  vec4 o = vec4(0.0);
+  vec3 rayDir = normalize(vec3(uv, -1.2));
+  vec3 o = vec3(0.0);
 
   vec3 p = vec3(0.0);
   vec3 v = vec3(1.0, 2.0, 6.0);
-  float i = 0.0, z = 1.0, d = 1.0, f = 1.0;
+  float z = 1.0;
+  float d = 1.0;
+  float f = 1.0;
 
-  // Adaptive raymarch step count (30 steps on mobile, 45 on desktop)
-  for ( ; i < u_max_steps; i += 1.0 )
+  // Adaptive raymarch step count
+  for ( float i = 0.0; i < u_max_steps; i += 1.0 )
   {
-    p = z * normalize(FC * 2.0 - r.xyy);
+    p = z * rayDir;
 
     vec4 m = cos((p + sin(p)).y * 0.4 + vec4(0.0, 33.0, 11.0, 0.0));
-    p.xz = mat2(m) * p.xz;
+    p.xz = mat2(m.x, -m.y, m.y, m.x) * p.xz;
 
-    p.x += t / 0.2;
+    p.x += t * 1.5;
 
-    float expTerm = exp(clamp(p.y * 0.2, -10.0, 10.0));
+    float expTerm = exp(clamp(p.y * 0.2, -8.0, 8.0));
     d = length(cos(p / v) * v + v.zxx / 7.0);
-    f = 2.0 + d / max(expTerm, 0.001);
-    z += d / f;
+    f = 2.0 + d / max(expTerm, 0.05);
+    z += d / max(f, 0.1);
 
-    o.rgb += (cos((p.x + z + v) * 0.1) + 1.0) / (d * f * z);
+    // Deep cosmic violet, indigo, and warm gold ray coloration
+    vec3 rayColor = vec3(0.38, 0.22, 0.90) * (cos(p.x * 0.1 + v) * 0.5 + 0.5)
+                  + vec3(0.92, 0.58, 0.15) * (sin(p.z * 0.15 + t) * 0.5 + 0.5);
+
+    // Bounded intensity accumulation that NEVER blows up to white
+    float intensity = 0.055 / max(d * f * z, 0.4);
+    o += rayColor * intensity;
   }
 
-  o = safeTanh4(0.2 * o);
-  o.a = 1.0;
-  fragColor = o;
+  // Soft filmic compression - highlights smoothly curve, NEVER saturate to solid white
+  vec3 col = o;
+  col = col / (1.0 + col);
+  col = pow(col, vec3(1.4)); // Deepens shadows for rich velvet blacks
+
+  // Smooth edge vignette to frame the scene
+  vec2 uvVignette = gl_FragCoord.xy / u_res - 0.5;
+  float vignette = smoothstep(0.9, 0.25, length(uvVignette));
+  col *= vignette * 0.85;
+
+  fragColor = vec4(col, 1.0);
 }`
 
 interface ShaderDemoATCProps {

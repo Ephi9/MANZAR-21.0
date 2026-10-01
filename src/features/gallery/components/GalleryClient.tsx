@@ -47,7 +47,7 @@ export function GalleryClient() {
     },
     {
       id: 'camp',
-      label: 'Manzar Camp',
+      label: 'Camp',
       count: GALLERY_ITEMS.filter((i) => i.category === 'camp').length,
     },
   ];
