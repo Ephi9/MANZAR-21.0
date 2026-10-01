@@ -6,14 +6,13 @@ import { Calendar, HeartHandshake, ArrowRight } from 'lucide-react';
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
-  const joyOfGiving = allEvents.find((e: any) => e.slug === 'joy-of-giving');
+  const joyOfGiving = allEvents.find((e: any) => e.slug === 'joy-of-giving') || currentTenureEvents[0];
 
-  // Active lineup events in exact order: Orientation > Main Event > Camp > Beach cleanup
+  // Active Lineup cards explicitly ordered: Orientation > Main Event > Camp
   const activeLineupEvents = [
     allEvents.find((e: any) => e.slug === 'orientation-21'),
     allEvents.find((e: any) => e.slug === 'manzar-main-event'),
     allEvents.find((e: any) => e.slug === 'camp-21'),
-    allEvents.find((e: any) => e.slug === 'beach-cleanup-21'),
   ].filter(Boolean);
 
   // Specific 3 archive events requested: Bollywood Night, Camp, and Belladonna
@@ -141,7 +140,7 @@ export async function EventsPreview() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                   <span className="text-xs uppercase tracking-[0.25em] font-mono text-amber-400 font-bold">
-                    Active Edition Highlights
+                    Official 21.0 Editions &amp; Highlights
                   </span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
@@ -149,11 +148,11 @@ export async function EventsPreview() {
                 </h3>
               </div>
               <p className="text-xs text-slate-400 max-w-md sm:text-right">
-                Orientation ceremony, main stage spectacles, Camp workshops, and beach cleanup.
+                Inaugural orientation, flagship cultural arena spectacle, and creative Camp retreat.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {activeLineupEvents.map((event: any) => (
                 <EventPreviewCard key={event.id} event={event} />
               ))}
