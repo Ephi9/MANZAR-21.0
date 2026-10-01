@@ -353,7 +353,7 @@ QR_HMAC_SECRET="your-hmac-qr-signing-secret"
 
 1. **Preserve the `sanitizeEvents` Logic:** Never remove or bypass `sanitizeEvents` in `src/features/events/repository.ts`. It protects the application against database desynchronization.
 2. **Active Lineup Integrity:** The active lineup must consistently feature Mangrove Cleanup, Camp (with `/images/camp-night.jpg`), and Beach Cleanup. Blood Donation Camp must remain `isCurrentTenure: false`.
-3. **Event Schedule Dates:** Joy of Giving is officially scheduled for `28 Sep – 1 Oct 2026` (`Daily Collection Drive at Godrej Canteen`). Other active 21.0 initiatives use `Dates To Be Announced (TBA)`; archive cards omit the concluded date caption per user instruction.
+3. **Event Schedule Dates & Previous Events Section:** Joy of Giving is officially scheduled for `28 Sept – 2 Oct 2026` (`10:30 AM – 5:30 PM • Godrej Canteen`). The homepage (`src/components/sections/EventsPreview.tsx`) presents an active lineup alongside a dedicated Previous Events Archive section displaying 3 curated archive cards: Bollywood Night (`asees-kaur-live`), Camp (`/images/camp-night.jpg`), and Belladonna (`belladonna-pageant`). Archive cards omit concluded captions per user design requirements.
 4. **Secretariat Contact Information:** Any changes to contact sections must preserve the official MANZAR Secretaries:
    - **Shreeya Giripunje:** `+91 96992 70554`
    - **Arnav Gupta:** `+91 60060 14704`
