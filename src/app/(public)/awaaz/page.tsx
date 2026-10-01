@@ -436,14 +436,16 @@ export default function AwaazPage() {
                   </a>
                 </div>
 
-                <div className="pt-2 border-t border-emerald-500/25">
-                  <span className="text-xs text-emerald-200/70 block">Coordinator Helpline</span>
-                  <a
-                    href="tel:8788375120"
-                    className="font-mono text-emerald-300 hover:text-white transition-colors font-bold block"
-                  >
-                    +91 87883 75120 / +91 76663 19300
-                  </a>
+                <div className="pt-2 border-t border-emerald-500/25 space-y-1">
+                  <span className="text-xs text-emerald-200/70 block">MANZAR Secretaries / Helpline</span>
+                  <div className="flex flex-col gap-1 text-xs sm:text-sm font-mono text-emerald-300">
+                    <a href="tel:9699270554" className="hover:text-white transition-colors">
+                      Shreeya Giripunje: +91 96992 70554
+                    </a>
+                    <a href="tel:6006014704" className="hover:text-white transition-colors">
+                      Arnav Gupta: +91 60060 14704
+                    </a>
+                  </div>
                 </div>
               </div>
 

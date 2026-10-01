@@ -1,6 +1,30 @@
 import { prisma } from '@/lib/db';
 import { EventStatus } from '@prisma/client';
 
+export const MANZAR_SECRETARIES = [
+  {
+    name: 'Shreeya Giripunje',
+    role: 'MANZAR Secretary',
+    phone: '9699270554',
+    displayPhone: '+91 96992 70554',
+    email: 'manzarsecretary.ta@ictmumbai.edu.in',
+  },
+  {
+    name: 'Arnav Gupta',
+    role: 'MANZAR Secretary',
+    phone: '6006014704',
+    displayPhone: '+91 60060 14704',
+    email: 'manzarsecretary.ta@ictmumbai.edu.in',
+  },
+];
+
+export const DEFAULT_EVENT_COORDINATOR = {
+  name: 'Shreeya Giripunje & Arnav Gupta',
+  role: 'MANZAR Secretary',
+  email: 'manzarsecretary.ta@ictmumbai.edu.in',
+  phone: '9699270554 / 6006014704',
+};
+
 export const OFFICIAL_MANZAR_EVENTS = [
   // ==========================================
   // MANZAR 21.0 ACTIVE INITIATIVES (Current Edition)
@@ -28,11 +52,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "You can donate:\n• Clothes\n• Shoes\n• Blankets\n• Books\n• Stationery\n\nGuidelines:\n1. Collection desk is open daily from 10:30 AM to 5:30 PM at Godrej Canteen.\n2. All clothes, shoes, and blankets should be clean and gently used or new.\n3. Books and stationery must be in usable condition.\n4. Every small act of giving can light up someone's world! 💛",
     eligibility: 'Open to everyone — students, faculty, staff, and visitors.',
-    coordinator: {
-      name: 'Awaaz Head',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-blood-donation-21',
@@ -57,11 +78,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'FUTURE INITIATIVE (DATES TBA)',
     rules: "Donor Guidelines:\n1. Age must be between 18 and 60 years.\n2. Weight should be at least 45 kg.\n3. Hemoglobin levels checked on-spot (min 12.5 g/dl).\n4. Donors should have eaten a light meal and stayed well hydrated.\n5. Government blood bank donor card and certificate issued on the spot.",
     eligibility: 'Healthy individuals aged 18+ (Students, Faculty, Staff & Visitors).',
-    coordinator: {
-      name: 'Awaaz Head',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-mangrove-cleanup-21',
@@ -86,11 +104,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "Drive Guidelines:\n1. Wear comfortable full-length clothing and sports shoes.\n2. Protective gloves and cleanup kits provided on-spot.\n3. Guided safety briefing before wetland entry.\n4. Certificate of Environmental Action awarded upon completion.",
     eligibility: 'Open to all students, faculty, and nature enthusiasts.',
-    coordinator: {
-      name: 'Awaaz Head',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-beach-cleanup-21',
@@ -115,11 +130,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "Guidelines:\n1. Report to ICT Main Gate at 6:15 AM for transport/walk.\n2. Segregation into dry recyclables vs micro-plastics.\n3. Breakfast and energy drinks served post-cleanup.\n4. Certificate of Community Service awarded.",
     eligibility: 'Open to all students, faculty, and volunteers.',
-    coordinator: {
-      name: 'Awaaz Head',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-orientation-21',
@@ -144,11 +156,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "Entry Guidelines:\n1. Open to all students with valid college ID card.\n2. Seating is on a first-come, first-served basis.\n3. Theme reveal and committee announcements begin sharply at 5:00 PM.",
     eligibility: 'Open to all students of ICT Mumbai and affiliate colleges.',
-    coordinator: {
-      name: 'Cultural Secretary',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-main-event-21',
@@ -173,11 +182,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "Festival Passes & Rules:\n1. Festival delegate pass required for arena entry.\n2. Security and wristband verification at all entrance gates.\n3. Enjoy responsibly across all performance stages.",
     eligibility: 'All collegiate delegates and festival pass holders.',
-    coordinator: {
-      name: 'Cultural Secretary',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-camp-21',
@@ -202,11 +208,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'MANZAR 21.0',
     rules: "Workshop Rules:\n1. Open to beginners and advanced artists alike.\n2. Standard art supplies provided at the venue.\n3. Take home your own artwork and receive a Masterclass Certificate.",
     eligibility: 'Open to all registered college students.',
-    coordinator: {
-      name: 'Fine Arts Head',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
-    },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
 
   // ==========================================
@@ -236,7 +239,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Entry was permitted with valid student ID card and festival delegate wristband.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Cultural Committee', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-bandwars-legacy',
@@ -261,7 +265,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Original compositions and rock/fusion covers performed live on stage.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Music Club ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-dance-legacy',
@@ -286,7 +291,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Time limit: 6 to 10 minutes per crew with theatrical lighting.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Dance Society ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-fashion-legacy',
@@ -311,7 +317,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Theme adherence, styling, runway choreography, and poise.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Fashion Club ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-openmic-legacy',
@@ -336,7 +343,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Original poetry, acoustic jam, and clean humor sets.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Literary Club ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-camp-legacy',
@@ -361,7 +369,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Fine arts masterclasses and open canvas workshops.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Fine Arts Club ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-beach-cleanup-legacy',
@@ -386,7 +395,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Community plastic collection and coastal awareness drive.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Awaaz CSR Team', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-letters-legacy',
@@ -411,7 +421,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Oxford Parliamentary debate format.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Debating Society ICT', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
   {
     id: 'evt-theme-release-legacy',
@@ -436,7 +447,8 @@ export const OFFICIAL_MANZAR_EVENTS = [
     tenureBadge: 'PREVIOUS YEARS ARCHIVE',
     rules: 'Inaugural ceremony and theme teaser release.',
     eligibility: 'Archived event from previous MANZAR edition.',
-    coordinator: { name: 'Technological Association', email: 'manzarsecretary.ta@ictmumbai.edu.in' },
+    coordinator: DEFAULT_EVENT_COORDINATOR,
+    coordinators: MANZAR_SECRETARIES,
   },
 ];
 
@@ -513,7 +525,12 @@ export async function getEventBySlug(slug: string) {
         coordinator: { select: { name: true, email: true, phone: true } },
       },
     });
-    if (event) return event;
+    if (event) {
+      return {
+        ...event,
+        coordinators: MANZAR_SECRETARIES,
+      };
+    }
     return (OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) as any) || null;
   } catch {
     return (OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) as any) || null;

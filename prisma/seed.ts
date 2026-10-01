@@ -36,19 +36,31 @@ async function main() {
     },
   });
 
-  const coordinator = await prisma.user.create({
+  const shreeya = await prisma.user.create({
     data: {
-      name: 'Awaaz Head',
-      username: 'awaaz',
+      name: 'Shreeya Giripunje',
+      username: 'shreeya',
       email: 'manzarsecretary.ta@ictmumbai.edu.in',
-      phone: '8788375120 / 7666319300',
+      phone: '9699270554',
       college: 'Institute of Chemical Technology, Mumbai',
       role: UserRole.COORDINATOR,
       passwordHash,
     },
   });
 
-  console.log('✅ Created administrative users (Admin & Awaaz Head)');
+  const arnav = await prisma.user.create({
+    data: {
+      name: 'Arnav Gupta',
+      username: 'arnav',
+      email: 'arnav.manzar@ictmumbai.edu.in',
+      phone: '6006014704',
+      college: 'Institute of Chemical Technology, Mumbai',
+      role: UserRole.COORDINATOR,
+      passwordHash,
+    },
+  });
+
+  console.log('✅ Created administrative users (Admin & MANZAR Secretaries: Shreeya Giripunje, Arnav Gupta)');
 
   // 3. Create Event Categories
   const categories = [
@@ -308,7 +320,7 @@ async function main() {
         edition: evt.edition,
         tenureBadge: evt.tenureBadge,
         categoryId,
-        coordinatorId: coordinator.id,
+        coordinatorId: shreeya.id,
       },
     });
 
