@@ -126,7 +126,7 @@ export async function EventsPreview() {
                 </h3>
               </div>
               <p className="text-xs text-slate-400 max-w-md sm:text-right">
-                Awaaz CSR drives, CAMP workshops, and upcoming main stage spectacles.
+                Awaaz CSR drives, Manzar Camp workshops, and upcoming main stage spectacles.
               </p>
             </div>
 

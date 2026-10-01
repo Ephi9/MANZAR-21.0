@@ -123,7 +123,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
   {
     id: 5,
     stage: 'STAGE 04',
-    title: 'Camp',
+    title: 'Manzar Camp',
     category: 'CREATIVE WORKSHOPS & ARTS',
     dates: 'Dates TBA',
     venue: 'ICT Central Courtyard',
@@ -131,7 +131,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     color: '#8b5cf6',
     glow: 'rgba(139, 92, 246, 0.5)',
     icon: Palette,
-    slug: 'events',
+    slug: 'camp-21',
     deskX: 870,
     deskY: 330,
     cardX: 780,
