@@ -222,10 +222,10 @@ manzar/
   - Clears stale `camp` rows.
   - Upserts all official 21.0 categories and event records directly into PostgreSQL.
 
-### 6.3 3D Photography Gallery
-- Multi-photo 3D infinite cylinder powered by `@react-three/fiber`.
+### 6.3 Photographic Archives & Interactive Gallery (`/gallery`)
+- **Interactive Draggable Cards:** Powered by `motion/react` physics (`src/components/ui/draggable-card.tsx`), featuring authentic MANZAR moments that can be dragged, tossed, and flung across the screen with real-time inertia, spring damping, dynamic 3D tilt, and specular glare.
+- **3D Infinite Cylinder Canvas:** Powered by `@react-three/fiber` (`src/components/ui/3d-gallery-photography.tsx`), accessible via a floating mode toggle.
 - Optimized image bundle in `public/images/gallery/` compressed from 104MB down to 6.55MB (94% file size reduction).
-- Clean, focused interface with zero distracting UI elements on the canvas.
 
 ### 6.4 Authentication & Access Control
 - JWT cookie-based session management (`jose`) with role-based routing (`STUDENT`, `COORDINATOR`, `ADMIN`).
