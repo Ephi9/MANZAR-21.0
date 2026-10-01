@@ -95,8 +95,8 @@ export function EventsPageClient({ initialEvents }: Props) {
             <div className="flex items-center gap-3 border-b border-amber-400/20 pb-4">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
               <div>
-                <h2 className="text-xl sm:text-2xl font-black font-heading text-white flex items-center gap-2">
-                  MANZAR 21.0 <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-400 border border-amber-400/30">Active &amp; Upcoming</span>
+                <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
+                  MANZAR 21.0
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                   Official events for MANZAR 21.0. More events releasing soon!
@@ -118,8 +118,8 @@ export function EventsPageClient({ initialEvents }: Props) {
             <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
               <div>
-                <h2 className="text-xl sm:text-2xl font-black font-heading text-slate-200 flex items-center gap-2">
-                  PREVIOUS YEARS&apos; ARCHIVE <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Past Edition Highlights</span>
+                <h2 className="text-xl sm:text-2xl font-black font-heading text-slate-200">
+                  PREVIOUS YEARS&apos; ARCHIVE
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                   Explore legendary flagship concerts, rock battles, and cultural showcases from past editions.

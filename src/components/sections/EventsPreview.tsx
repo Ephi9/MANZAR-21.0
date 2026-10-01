@@ -16,9 +16,6 @@ export async function EventsPreview() {
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
         <div className="flex flex-col items-center text-center mb-16">
-          <span className="text-xs uppercase tracking-[0.3em] font-mono text-amber-400 font-bold mb-3 px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10">
-            Official 21.0 Lineup
-          </span>
           <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-4 font-heading">
             EVENTS
           </h2>

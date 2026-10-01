@@ -5,7 +5,6 @@ import {
   Award,
   Building2,
   HeartHandshake,
-  Sparkles,
   Music,
   Trophy,
   Flame,
@@ -92,11 +91,6 @@ export default function AboutPage() {
         {/* HERO SECTION */}
         {/* ========================================================= */}
         <section className="text-center space-y-6 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300 text-xs font-mono uppercase tracking-widest backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>21 Editions of Cultural Brilliance • ICT Mumbai</span>
-          </div>
-
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-heading bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
             ABOUT MANZAR
           </h1>
@@ -335,49 +329,26 @@ export default function AboutPage() {
         {/* ========================================================= */}
         {/* AWAAZ — SOCIAL INITIATIVES & CSR */}
         {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl space-y-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono uppercase tracking-widest">
-                <HeartHandshake className="w-4 h-4" />
-                <span>The Social Conscience of MANZAR Since 2007</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-                AWAAZ: CSR &amp; Community Drives
-              </h2>
-              <p className="text-sm text-zinc-400">400–500 dedicated student volunteers making real impact every year</p>
+        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono uppercase tracking-widest font-semibold">
+              <HeartHandshake className="w-4 h-4" />
+              <span>The Social Conscience of MANZAR Since 2007</span>
             </div>
-
-            <Link
-              href="/awaaz"
-              className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all shrink-0 hover:scale-105"
-            >
-              Explore AWAAZ Portal &rarr;
-            </Link>
+            <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
+              AWAAZ: CSR &amp; Community Drives
+            </h2>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              400–500 dedicated student volunteers making real impact every year across coastal mangrove cleanups, health and stem cell camps with JJ Hospital, and the Joy of Giving donation drives.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-zinc-300">
-            <div className="p-6 rounded-2xl bg-black/60 border border-zinc-800 space-y-3">
-              <div className="text-emerald-400 font-mono font-bold text-sm">🌿 Environmental Conservation</div>
-              <p className="leading-relaxed text-zinc-400">
-                Pioneered the landmark <strong className="text-white">Elephanta Island Cleanup Drive</strong>, where student volunteers collected and safely segregated over <strong className="text-emerald-300">2 tons of marine debris and plastic waste</strong>. Regular drives continue across Sewri, Mahim, and Dadar coastlines.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-black/60 border border-zinc-800 space-y-3">
-              <div className="text-emerald-400 font-mono font-bold text-sm">🩸 Health &amp; Stem Cell Camps</div>
-              <p className="leading-relaxed text-zinc-400">
-                Organizes annual Blood and Stem Cell Donation Drives in collaboration with <strong className="text-white">JJ Hospital Blood Bank</strong>, MDACS, and registered medical trusts, collecting hundreds of units for emergency care across Mumbai.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-black/60 border border-zinc-800 space-y-3">
-              <div className="text-emerald-400 font-mono font-bold text-sm">💛 Joy of Giving &amp; Partner NGOs</div>
-              <p className="leading-relaxed text-zinc-400">
-                Mobilizes thousands of clothes, blankets, stationery, and books through campus drives. Proud collaborations include <strong className="text-white">Me2Green NGO, Manav Sena Sangh, Aashansh, and Smile Foundation</strong>.
-              </p>
-            </div>
-          </div>
+          <Link
+            href="/awaaz"
+            className="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all shrink-0 hover:scale-105 inline-flex items-center gap-2 self-start md:self-center shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+          >
+            Explore AWAAZ Portal &rarr;
+          </Link>
         </section>
       </div>
     </div>

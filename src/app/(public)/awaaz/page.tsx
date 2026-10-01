@@ -12,7 +12,6 @@ import {
   Mail,
   Gift,
   Users,
-  Leaf,
   Trees,
   Waves,
   Home,
@@ -208,11 +207,6 @@ export default function AwaazPage() {
               />
             </div>
             <div className="absolute inset-0 rounded-full border border-emerald-400/30 pointer-events-none animate-pulse" />
-          </div>
-
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold tracking-widest uppercase shadow-[0_0_25px_rgba(16,185,129,0.2)] backdrop-blur-md">
-            <Leaf className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>AWAAZ • CSR INITIATIVE OF MANZAR 21.0</span>
           </div>
 
           <div className="space-y-4">

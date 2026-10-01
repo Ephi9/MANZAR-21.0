@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { GalleryClient } from '@/features/gallery/components/GalleryClient';
-import { Camera } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Gallery & Past Memories | MANZAR 21.0 (ICT Mumbai)',
@@ -16,11 +15,6 @@ export default function GalleryPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex flex-col items-center text-center mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-950/30 text-xs font-semibold uppercase tracking-widest text-amber-300 mb-4 backdrop-blur-md">
-            <Camera className="w-3.5 h-3.5 text-amber-400" />
-            3D Photographic Archives &amp; Moments
-          </div>
-
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter uppercase font-heading">
             MOMENTS IN <span className="bg-gradient-to-r from-amber-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent">MOTION</span>
           </h1>

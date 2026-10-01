@@ -27,17 +27,7 @@ export function HeroSection() {
         className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-black/40 via-transparent to-black/80"
       />
 
-      <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-black/60 text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-8 backdrop-blur-md shadow-lg shadow-black/50"
-        >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-          The Annual Cultural Festival
-        </motion.div>
-
+      <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-16 sm:pt-20">
         {/* Official Stencil Typography */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}

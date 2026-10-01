@@ -95,10 +95,6 @@ export function EventPreviewCard({ event }: EventProps) {
                 </span>
               )}
             </div>
-
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-300 backdrop-blur-md shrink-0">
-              {isCurrentTenure ? 'Featured' : 'Archive'}
-            </span>
           </div>
 
           {/* Flexible Middle Spacer */}
