@@ -121,21 +121,23 @@ export function EventPreviewCard({ event }: EventProps) {
               </div>
             )}
 
-            {/* Bottom Row Action */}
-            <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1">
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase">
-                  {isCurrentTenure ? 'Official 21.0' : 'Brochure Archive'}
-                </span>
-              </div>
+            {/* Bottom Row Action - only for active 21.0 initiatives */}
+            {isCurrentTenure && (
+              <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1">
+                <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                    Official 21.0
+                  </span>
+                </div>
 
-              <div className="text-right">
-                <span className="text-xs font-bold text-amber-400 group-hover:text-amber-300 transition-colors uppercase tracking-wider inline-flex items-center gap-1">
-                  Explore Details
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </span>
+                <div className="text-right">
+                  <span className="text-xs font-bold text-amber-400 group-hover:text-amber-300 transition-colors uppercase tracking-wider inline-flex items-center gap-1">
+                    Explore Details
+                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </Card>
