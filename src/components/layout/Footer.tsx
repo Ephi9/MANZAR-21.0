@@ -1,9 +1,19 @@
+'use client';
+
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { Instagram, Linkedin, Phone, Mail, MapPin } from 'lucide-react';
 
 export function Footer() {
+  const pathname = usePathname();
+
+  // Hide footer on full-screen canvas experiences
+  if (pathname === '/gallery' || pathname === '/schedule' || pathname === '/awaaz' || pathname === '/awwaz') {
+    return null;
+  }
+
   return (
     <footer className="relative border-t border-white/10 bg-black pt-16 pb-8 overflow-hidden text-white">
       <div className="container mx-auto px-6 md:px-12">

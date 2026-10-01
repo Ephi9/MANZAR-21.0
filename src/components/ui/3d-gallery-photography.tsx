@@ -1,589 +1,482 @@
 "use client";
 
-import type React from 'react';
-import { useRef, useMemo, useCallback, useState, useEffect, Suspense } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { useTexture, Html } from '@react-three/drei';
+import React, { useRef, useMemo, useState, useEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 export type ImageItem = string | { src: string; alt?: string };
 
-export interface FadeSettings {
-	fadeIn: {
-		start: number;
-		end: number;
-	};
-	fadeOut: {
-		start: number;
-		end: number;
-	};
-}
-
-export interface BlurSettings {
-	blurIn: {
-		start: number;
-		end: number;
-	};
-	blurOut: {
-		start: number;
-		end: number;
-	};
-	maxBlur: number;
-}
-
 export interface InfiniteGalleryProps {
-	images: ImageItem[];
-	speed?: number;
-	zSpacing?: number;
-	visibleCount?: number;
-	falloff?: { near: number; far: number };
-	fadeSettings?: FadeSettings;
-	blurSettings?: BlurSettings;
-	className?: string;
-	style?: React.CSSProperties;
+  images: ImageItem[];
+  speed?: number;
+  zSpacing?: number;
+  visibleCount?: number;
+  falloff?: { near?: number; far?: number };
+  fadeSettings?: any;
+  blurSettings?: any;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
-interface PlaneData {
-	index: number;
-	z: number;
-	imageIndex: number;
-	x: number;
-	y: number; 
+// 1x1 obsidian dark placeholder texture while actual photos stream in
+function createPlaceholderTexture(): THREE.Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 4;
+  canvas.height = 4;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#06050c';
+    ctx.fillRect(0, 0, 4, 4);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
-const DEFAULT_DEPTH_RANGE = 50;
-const MAX_HORIZONTAL_OFFSET = 8;
-const MAX_VERTICAL_OFFSET = 8;
-
+// Highly optimized WebGL cloth shader with wave ripples and scroll bending
 const createClothMaterial = () => {
-	return new THREE.ShaderMaterial({
-		transparent: true,
-		uniforms: {
-			map: { value: null },
-			opacity: { value: 1.0 },
-			blurAmount: { value: 0.0 },
-			scrollForce: { value: 0.0 },
-			time: { value: 0.0 },
-			isHovered: { value: 0.0 },
-		},
-		vertexShader: `
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    uniforms: {
+      map: { value: null },
+      opacity: { value: 1.0 },
+      scrollForce: { value: 0.0 },
+      time: { value: 0.0 },
+      isHovered: { value: 0.0 },
+    },
+    vertexShader: `
       uniform float scrollForce;
       uniform float time;
       uniform float isHovered;
       varying vec2 vUv;
-      varying vec3 vNormal;
       
       void main() {
         vUv = uv;
-        vNormal = normal;
-        
         vec3 pos = position;
         
-        // Create smooth curving based on scroll force
-        float curveIntensity = scrollForce * 0.3;
+        // Parabolic curvature based on scroll momentum
+        float curveIntensity = scrollForce * 0.06;
+        float distSq = dot(pos.xy, pos.xy);
+        float curve = distSq * curveIntensity;
         
-        // Base curve across the plane based on distance from center
-        float distanceFromCenter = length(pos.xy);
-        float curve = distanceFromCenter * distanceFromCenter * curveIntensity;
+        // Organic cloth wave ripple
+        float ripple1 = sin(pos.x * 2.6 + time * 3.2 + scrollForce * 1.2) * 0.025;
+        float ripple2 = cos(pos.y * 3.0 + time * 2.6) * 0.018;
         
-        // Add gentle cloth-like ripples
-        float ripple1 = sin(pos.x * 2.0 + scrollForce * 3.0) * 0.02;
-        float ripple2 = sin(pos.y * 2.5 + scrollForce * 2.0) * 0.015;
-        float clothEffect = (ripple1 + ripple2) * abs(curveIntensity) * 2.0;
-        
-        // Flag waving effect when hovered
-        float flagWave = 0.0;
+        // Interactive hover wave
+        float hoverWave = 0.0;
         if (isHovered > 0.5) {
-          // Create flag-like wave from left to right
-          float wavePhase = pos.x * 3.0 + time * 8.0;
-          float waveAmplitude = sin(wavePhase) * 0.1;
-          // Damping effect - stronger wave on the right side (free edge)
-          float dampening = smoothstep(-0.5, 0.5, pos.x);
-          flagWave = waveAmplitude * dampening;
-          
-          // Add secondary smaller waves for more realistic flag motion
-          float secondaryWave = sin(pos.x * 5.0 + time * 12.0) * 0.03 * dampening;
-          flagWave += secondaryWave;
+          float phase = pos.x * 3.8 + time * 6.5;
+          float damp = smoothstep(-0.5, 0.5, pos.x);
+          hoverWave = sin(phase) * 0.06 * damp;
         }
         
-        // Apply Z displacement for curving effect (inverted) with cloth ripples and flag wave
-        pos.z -= (curve + clothEffect + flagWave);
-        
+        pos.z -= (curve + ripple1 + ripple2 + hoverWave);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
     `,
-		fragmentShader: `
+    fragmentShader: `
       uniform sampler2D map;
       uniform float opacity;
-      uniform float blurAmount;
       uniform float scrollForce;
       varying vec2 vUv;
-      varying vec3 vNormal;
       
       void main() {
         vec4 color = texture2D(map, vUv);
         
-        // Simple blur approximation
-        if (blurAmount > 0.0) {
-          vec2 texelSize = vec2(0.0015, 0.0015);
-          vec4 blurred = vec4(0.0);
-          float total = 0.0;
-          
-          for (float x = -2.0; x <= 2.0; x += 1.0) {
-            for (float y = -2.0; y <= 2.0; y += 1.0) {
-              vec2 offset = vec2(x, y) * texelSize * blurAmount;
-              float weight = 1.0 / (1.0 + length(vec2(x, y)));
-              blurred += texture2D(map, vUv + offset) * weight;
-              total += weight;
-            }
-          }
-          color = blurred / total;
-        }
-        
-        // Add subtle lighting effect based on curving
-        float curveHighlight = abs(scrollForce) * 0.05;
-        color.rgb += vec3(curveHighlight * 0.1);
+        // Subtle edge luminescence under fast glide
+        float edgeGlow = abs(scrollForce) * 0.035;
+        color.rgb += vec3(edgeGlow);
         
         gl_FragColor = vec4(color.rgb, color.a * opacity);
       }
     `,
-	});
+  });
 };
 
-function ImagePlane({
-	texture,
-	position,
-	scale,
-	material,
-}: {
-	texture: THREE.Texture;
-	position: [number, number, number];
-	scale: [number, number, number];
-	material: THREE.ShaderMaterial;
-}) {
-	const meshRef = useRef<THREE.Mesh>(null);
-	const [isHovered, setIsHovered] = useState(false);
-
-	useEffect(() => {
-		if (material && texture) {
-			material.uniforms.map.value = texture;
-		}
-	}, [material, texture]);
-
-	useEffect(() => {
-		if (material && material.uniforms) {
-			material.uniforms.isHovered.value = isHovered ? 1.0 : 0.0;
-		}
-	}, [material, isHovered]);
-
-	return (
-		<mesh
-			ref={meshRef}
-			position={position}
-			scale={scale}
-			material={material}
-			onPointerEnter={() => setIsHovered(true)}
-			onPointerLeave={() => setIsHovered(false)}
-		>
-			<planeGeometry args={[1, 1, 32, 32]} />
-		</mesh>
-	);
-}
-
 function GalleryScene({
-	images,
-	speed = 1,
-	visibleCount = 8,
-	fadeSettings = {
-		fadeIn: { start: 0.05, end: 0.15 },
-		fadeOut: { start: 0.85, end: 0.95 },
-	},
-	blurSettings = {
-		blurIn: { start: 0.0, end: 0.1 },
-		blurOut: { start: 0.9, end: 1.0 },
-		maxBlur: 3.0,
-	},
-}: Omit<InfiniteGalleryProps, 'className' | 'style'>) {
-	const [scrollVelocity, setScrollVelocity] = useState(0);
-	const [autoPlay, setAutoPlay] = useState(true);
-	const lastInteraction = useRef(Date.now());
+  images,
+  speed = 1.0,
+}: {
+  images: ImageItem[];
+  speed?: number;
+}) {
+  const { gl, size } = useThree();
+  const isMobile = size.width < 768 || size.width < size.height;
 
-	const normalizedImages = useMemo(
-		() =>
-			images.map((img) =>
-				typeof img === 'string' ? { src: img, alt: '' } : img
-			),
-		[images]
-	);
+  // Number of active 3D planes in the circular depth buffer
+  const visibleCount = isMobile ? 8 : 12;
+  const depthRange = 40.0;
+  const spacing = depthRange / visibleCount;
 
-	const textures = useTexture(normalizedImages.map((img) => img.src));
+  // Normalize image data
+  const normalizedImages = useMemo(() => {
+    return images.map((img) =>
+      typeof img === 'string' ? { src: img, alt: '' } : img
+    );
+  }, [images]);
 
-	// Create materials pool
-	const materials = useMemo(
-		() => Array.from({ length: visibleCount }, () => createClothMaterial()),
-		[visibleCount]
-	);
+  const totalImages = normalizedImages.length;
 
-	const spatialPositions = useMemo(() => {
-		const positions: { x: number; y: number }[] = [];
-		const maxHorizontalOffset = MAX_HORIZONTAL_OFFSET;
-		const maxVerticalOffset = MAX_VERTICAL_OFFSET;
+  // High-performance physics state kept in useRef (ZERO React re-renders in animation loop)
+  const scrollZ = useRef(0);
+  const velocity = useRef(1.2 * speed);
+  const autoPlay = useRef(true);
+  const lastInteraction = useRef(Date.now());
+  const isDragging = useRef(false);
+  const lastTouchY = useRef(0);
+  const lastTouchTime = useRef(0);
 
-		for (let i = 0; i < visibleCount; i++) {
-			// Create varied distribution patterns for both axes
-			const horizontalAngle = (i * 2.618) % (Math.PI * 2); // Golden angle for natural distribution
-			const verticalAngle = (i * 1.618 + Math.PI / 3) % (Math.PI * 2); // Offset angle for vertical
+  // Mesh and Material pools
+  const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const materials = useMemo(() => {
+    return Array.from({ length: visibleCount }, () => createClothMaterial());
+  }, [visibleCount]);
 
-			const horizontalRadius = (i % 3) * 1.2; // Vary the distance from center
-			const verticalRadius = ((i + 1) % 4) * 0.8; // Different pattern for vertical
+  // Texture Cache & Asynchronous Progressive Loader
+  const texturesRef = useRef<(THREE.Texture | null)[]>([]);
 
-			const x =
-				(Math.sin(horizontalAngle) * horizontalRadius * maxHorizontalOffset) /
-				3;
-			const y =
-				(Math.cos(verticalAngle) * verticalRadius * maxVerticalOffset) / 4;
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
 
-			positions.push({ x, y });
-		}
+    const loader = new THREE.TextureLoader();
+    const placeholder = createPlaceholderTexture();
+    texturesRef.current = new Array(totalImages).fill(placeholder);
 
-		return positions;
-	}, [visibleCount]);
+    let isCancelled = false;
 
-	const totalImages = normalizedImages.length;
-	const depthRange = DEFAULT_DEPTH_RANGE;
+    // Load textures progressively
+    normalizedImages.forEach((item, idx) => {
+      loader.load(
+        item.src,
+        (tex) => {
+          if (isCancelled) {
+            tex.dispose();
+            return;
+          }
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.generateMipmaps = true;
+          texturesRef.current[idx] = tex;
+        },
+        undefined,
+        () => {
+          // Keep placeholder on network error
+        }
+      );
+    });
 
-	// Initialize plane data
-	const planesData = useRef<PlaneData[]>(
-		Array.from({ length: visibleCount }, (_, i) => ({
-			index: i,
-			z: visibleCount > 0 ? ((depthRange / visibleCount) * i) % depthRange : 0,
-			imageIndex: totalImages > 0 ? i % totalImages : 0,
-			x: spatialPositions[i]?.x ?? 0, // Use spatial positions for x
-			y: spatialPositions[i]?.y ?? 0, // Use spatial positions for y
-		}))
-	);
+    return () => {
+      isCancelled = true;
+      placeholder.dispose();
+    };
+  }, [normalizedImages, totalImages]);
 
-	useEffect(() => {
-		planesData.current = Array.from({ length: visibleCount }, (_, i) => ({
-			index: i,
-			z:
-				visibleCount > 0
-					? ((depthRange / Math.max(visibleCount, 1)) * i) % depthRange
-					: 0,
-			imageIndex: totalImages > 0 ? i % totalImages : 0,
-			x: spatialPositions[i]?.x ?? 0,
-			y: spatialPositions[i]?.y ?? 0,
-		}));
-	}, [depthRange, spatialPositions, totalImages, visibleCount]);
+  // Dynamic responsive spatial coordinates
+  const spatialPositions = useMemo(() => {
+    const positions: { x: number; y: number }[] = [];
+    for (let i = 0; i < visibleCount; i++) {
+      if (isMobile) {
+        // Phone Portrait: Centered squarely with subtle alternate offset
+        const alternate = i % 2 === 0 ? 0.22 : -0.22;
+        const verticalWobble = i % 3 === 0 ? 0.2 : (i % 3 === 1 ? -0.2 : 0.0);
+        positions.push({ x: alternate, y: verticalWobble });
+      } else {
+        // Desktop: Dramatic 3D sweeping distribution
+        const angle = (i * 2.399) % (Math.PI * 2);
+        const radius = (i % 3) * 0.85 + 1.25;
+        const x = Math.sin(angle) * radius * 1.55;
+        const y = Math.cos(angle * 1.25) * 0.95;
+        positions.push({ x, y });
+      }
+    }
+    return positions;
+  }, [isMobile, visibleCount]);
 
-	// Handle scroll input
-	const handleWheel = useCallback(
-		(event: WheelEvent) => {
-			event.preventDefault();
-			setScrollVelocity((prev) => prev + event.deltaY * 0.01 * speed);
-			setAutoPlay(false);
-			lastInteraction.current = Date.now();
-		},
-		[speed]
-	);
+  // Multi-Input Listeners: Touch (Phone), Mouse Drag & Wheel (Desktop), Keyboard
+  useEffect(() => {
+    const dom = gl.domElement;
+    if (!dom) return;
 
-	// Handle keyboard input
-	const handleKeyDown = useCallback(
-		(event: KeyboardEvent) => {
-			if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-				setScrollVelocity((prev) => prev - 2 * speed);
-				setAutoPlay(false);
-				lastInteraction.current = Date.now();
-			} else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-				setScrollVelocity((prev) => prev + 2 * speed);
-				setAutoPlay(false);
-				lastInteraction.current = Date.now();
-			}
-		},
-		[speed]
-	);
+    // --- Phone Touch Gestures ---
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        lastTouchY.current = e.touches[0].clientY;
+        lastTouchTime.current = performance.now();
+        autoPlay.current = false;
+        lastInteraction.current = Date.now();
+      }
+    };
 
-	useEffect(() => {
-		const canvas = document.querySelector('canvas');
-		if (canvas) {
-			canvas.addEventListener('wheel', handleWheel, { passive: false });
-			document.addEventListener('keydown', handleKeyDown);
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        const currentY = e.touches[0].clientY;
+        const deltaY = lastTouchY.current - currentY; // Swipe up moves forward
+        const now = performance.now();
+        const dt = Math.max(now - lastTouchTime.current, 1);
 
-			return () => {
-				canvas.removeEventListener('wheel', handleWheel);
-				document.removeEventListener('keydown', handleKeyDown);
-			};
-		}
-	}, [handleWheel, handleKeyDown]);
+        velocity.current += (deltaY / dt) * 0.75 * speed;
+        velocity.current = Math.max(Math.min(velocity.current, 14.0), -14.0);
 
-	// Auto-play logic
-	useEffect(() => {
-		const interval = setInterval(() => {
-			if (Date.now() - lastInteraction.current > 3000) {
-				setAutoPlay(true);
-			}
-		}, 1000);
-		return () => clearInterval(interval);
-	}, []);
+        lastTouchY.current = currentY;
+        lastTouchTime.current = now;
+        autoPlay.current = false;
+        lastInteraction.current = Date.now();
 
-	useFrame((state, delta) => {
-		// Apply auto-play
-		if (autoPlay) {
-			setScrollVelocity((prev) => prev + 0.3 * delta);
-		}
+        if (e.cancelable) e.preventDefault();
+      }
+    };
 
-		// Damping
-		setScrollVelocity((prev) => prev * 0.95);
+    const onTouchEnd = () => {
+      lastInteraction.current = Date.now();
+    };
 
-		// Update time uniform for all materials
-		const time = state.clock.getElapsedTime();
-		materials.forEach((material) => {
-			if (material && material.uniforms) {
-				material.uniforms.time.value = time;
-				material.uniforms.scrollForce.value = scrollVelocity;
-			}
-		});
+    // --- Desktop Mouse Click & Drag ---
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      isDragging.current = true;
+      lastTouchY.current = e.clientY;
+      lastTouchTime.current = performance.now();
+      autoPlay.current = false;
+      lastInteraction.current = Date.now();
+      dom.style.cursor = 'grabbing';
+    };
 
-		// Update plane positions
-		const imageAdvance =
-			totalImages > 0 ? visibleCount % totalImages || totalImages : 0;
-		const totalRange = depthRange;
-		const halfRange = totalRange / 2;
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDragging.current || e.pointerType === 'touch') return;
+      const deltaY = lastTouchY.current - e.clientY;
+      const now = performance.now();
+      const dt = Math.max(now - lastTouchTime.current, 1);
 
-		planesData.current.forEach((plane, i) => {
-			let newZ = plane.z + scrollVelocity * delta * 10;
-			let wrapsForward = 0;
-			let wrapsBackward = 0;
+      velocity.current += (deltaY / dt) * 0.65 * speed;
+      velocity.current = Math.max(Math.min(velocity.current, 12.0), -12.0);
 
-			if (newZ >= totalRange) {
-				wrapsForward = Math.floor(newZ / totalRange);
-				newZ -= totalRange * wrapsForward;
-			} else if (newZ < 0) {
-				wrapsBackward = Math.ceil(-newZ / totalRange);
-				newZ += totalRange * wrapsBackward;
-			}
+      lastTouchY.current = e.clientY;
+      lastTouchTime.current = now;
+      lastInteraction.current = Date.now();
+    };
 
-			if (wrapsForward > 0 && imageAdvance > 0 && totalImages > 0) {
-				plane.imageIndex =
-					(plane.imageIndex + wrapsForward * imageAdvance) % totalImages;
-			}
+    const onPointerUp = () => {
+      isDragging.current = false;
+      lastInteraction.current = Date.now();
+      dom.style.cursor = 'grab';
+    };
 
-			if (wrapsBackward > 0 && imageAdvance > 0 && totalImages > 0) {
-				const step = plane.imageIndex - wrapsBackward * imageAdvance;
-				plane.imageIndex = ((step % totalImages) + totalImages) % totalImages;
-			}
+    // --- Desktop Mouse Wheel & Trackpad ---
+    const onWheel = (e: WheelEvent) => {
+      const rawDelta = e.deltaY;
+      const delta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta), 60);
+      velocity.current += delta * 0.028 * speed;
+      velocity.current = Math.max(Math.min(velocity.current, 14.0), -14.0);
+      autoPlay.current = false;
+      lastInteraction.current = Date.now();
+      if (e.cancelable) e.preventDefault();
+    };
 
-			plane.z = ((newZ % totalRange) + totalRange) % totalRange;
-			plane.x = spatialPositions[i]?.x ?? 0;
-			plane.y = spatialPositions[i]?.y ?? 0;
+    // --- Keyboard Navigation ---
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        velocity.current += 3.2 * speed;
+        autoPlay.current = false;
+        lastInteraction.current = Date.now();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        velocity.current -= 3.2 * speed;
+        autoPlay.current = false;
+        lastInteraction.current = Date.now();
+      }
+    };
 
-			const worldZ = plane.z - halfRange;
+    dom.addEventListener('touchstart', onTouchStart, { passive: false });
+    dom.addEventListener('touchmove', onTouchMove, { passive: false });
+    dom.addEventListener('touchend', onTouchEnd, { passive: true });
+    dom.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-			// Calculate opacity based on fade settings
-			const normalizedPosition = plane.z / totalRange; // 0 to 1
-			let opacity = 1;
+    dom.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
-			if (
-				normalizedPosition >= fadeSettings.fadeIn.start &&
-				normalizedPosition <= fadeSettings.fadeIn.end
-			) {
-				// Fade in: opacity goes from 0 to 1 within the fade in range
-				const fadeInProgress =
-					(normalizedPosition - fadeSettings.fadeIn.start) /
-					(fadeSettings.fadeIn.end - fadeSettings.fadeIn.start);
-				opacity = fadeInProgress;
-			} else if (normalizedPosition < fadeSettings.fadeIn.start) {
-				// Before fade in starts: fully transparent
-				opacity = 0;
-			} else if (
-				normalizedPosition >= fadeSettings.fadeOut.start &&
-				normalizedPosition <= fadeSettings.fadeOut.end
-			) {
-				// Fade out: opacity goes from 1 to 0 within the fade out range
-				const fadeOutProgress =
-					(normalizedPosition - fadeSettings.fadeOut.start) /
-					(fadeSettings.fadeOut.end - fadeSettings.fadeOut.start);
-				opacity = 1 - fadeOutProgress;
-			} else if (normalizedPosition > fadeSettings.fadeOut.end) {
-				// After fade out ends: fully transparent
-				opacity = 0;
-			}
+    dom.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKeyDown);
 
-			// Clamp opacity between 0 and 1
-			opacity = Math.max(0, Math.min(1, opacity));
+    dom.style.cursor = 'grab';
 
-			// Calculate blur based on blur settings
-			let blur = 0;
+    return () => {
+      dom.removeEventListener('touchstart', onTouchStart);
+      dom.removeEventListener('touchmove', onTouchMove);
+      dom.removeEventListener('touchend', onTouchEnd);
+      dom.removeEventListener('touchcancel', onTouchEnd);
 
-			if (
-				normalizedPosition >= blurSettings.blurIn.start &&
-				normalizedPosition <= blurSettings.blurIn.end
-			) {
-				// Blur in: blur goes from maxBlur to 0 within the blur in range
-				const blurInProgress =
-					(normalizedPosition - blurSettings.blurIn.start) /
-					(blurSettings.blurIn.end - blurSettings.blurIn.start);
-				blur = blurSettings.maxBlur * (1 - blurInProgress);
-			} else if (normalizedPosition < blurSettings.blurIn.start) {
-				// Before blur in starts: full blur
-				blur = blurSettings.maxBlur;
-			} else if (
-				normalizedPosition >= blurSettings.blurOut.start &&
-				normalizedPosition <= blurSettings.blurOut.end
-			) {
-				// Blur out: blur goes from 0 to maxBlur within the blur out range
-				const blurOutProgress =
-					(normalizedPosition - blurSettings.blurOut.start) /
-					(blurSettings.blurOut.end - blurSettings.blurOut.start);
-				blur = blurSettings.maxBlur * blurOutProgress;
-			} else if (normalizedPosition > blurSettings.blurOut.end) {
-				// After blur out ends: full blur
-				blur = blurSettings.maxBlur;
-			}
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
 
-			// Clamp blur to reasonable values
-			blur = Math.max(0, Math.min(blurSettings.maxBlur, blur));
+      dom.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [gl, speed]);
 
-			// Update material uniforms
-			const material = materials[i];
-			if (material && material.uniforms) {
-				material.uniforms.opacity.value = opacity;
-				material.uniforms.blurAmount.value = blur;
-			}
-		});
-	});
+  // Buttery-smooth animation loop (60-120 FPS on all devices)
+  useFrame((state, delta) => {
+    // Resume auto-play after 2.2 seconds of user inactivity
+    if (!isDragging.current && Date.now() - lastInteraction.current > 2200) {
+      autoPlay.current = true;
+    }
 
-	if (normalizedImages.length === 0) return null;
+    // Smooth continuous auto-cruise
+    if (autoPlay.current) {
+      const targetCruise = 1.35 * speed;
+      velocity.current += (targetCruise - velocity.current) * Math.min(delta * 2.2, 0.1);
+    }
 
-	return (
-		<>
-			{planesData.current.map((plane, i) => {
-				const texture = textures[plane.imageIndex];
-				const material = materials[i];
+    // Damping friction
+    velocity.current *= Math.pow(0.92, delta * 60);
 
-				if (!texture || !material) return null;
+    // Advance global depth scroll
+    scrollZ.current += velocity.current * delta * 5.0;
 
-				const worldZ = plane.z - depthRange / 2;
+    const time = state.clock.getElapsedTime();
+    const scrollForce = Math.min(Math.max(velocity.current * 0.35, -2.0), 2.0);
 
-				// Calculate scale to maintain aspect ratio
-				const aspect = texture.image
-					? texture.image.width / texture.image.height
-					: 1;
-				const scale: [number, number, number] =
-					aspect > 1 ? [2 * aspect, 2, 1] : [2, 2 / aspect, 1];
+    // Update each plane along the infinite loop
+    for (let i = 0; i < visibleCount; i++) {
+      const baseZ = i * spacing;
+      const wrappedZ = ((baseZ + scrollZ.current) % depthRange + depthRange) % depthRange;
+      const cycle = Math.floor((baseZ + scrollZ.current) / depthRange);
+      const imgIdx = totalImages > 0
+        ? ((i + cycle * visibleCount) % totalImages + totalImages) % totalImages
+        : 0;
 
-				return (
-					<ImagePlane
-						key={plane.index}
-						texture={texture}
-						position={[plane.x, plane.y, worldZ]} // Position planes relative to camera center
-						scale={scale}
-						material={material}
-					/>
-				);
-			})}
-		</>
-	);
-}
+      const texture = texturesRef.current[imgIdx];
+      const mat = materials[i];
 
-// Fallback component for when WebGL is not available
-function FallbackGallery({ images }: { images: ImageItem[] }) {
-	const normalizedImages = useMemo(
-		() =>
-			images.map((img) =>
-				typeof img === 'string' ? { src: img, alt: '' } : img
-			),
-		[images]
-	);
+      // Update material uniforms
+      if (mat) {
+        if (texture && mat.uniforms.map.value !== texture) {
+          mat.uniforms.map.value = texture;
+        }
+        mat.uniforms.time.value = time;
+        mat.uniforms.scrollForce.value = scrollForce;
 
-	return (
-		<div className="flex flex-col items-center justify-center h-full bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-			<p className="text-zinc-400 text-sm mb-4 font-mono">
-				WebGL acceleration disabled. Showing visual archive:
-			</p>
-			<div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-h-96 overflow-y-auto w-full">
-				{normalizedImages.map((img, i) => (
-					<img
-						key={i}
-						src={img.src || '/placeholder.svg'}
-						alt={img.alt || `Gallery Image ${i + 1}`}
-						className="w-full h-36 object-cover rounded-xl border border-zinc-800"
-					/>
-				))}
-			</div>
-		</div>
-	);
+        // Opacity fade curve (crisp and visible for >80% of travel)
+        let opacity = 1.0;
+        if (wrappedZ < 5.0) {
+          opacity = Math.max(0.0, wrappedZ / 5.0);
+        } else if (wrappedZ > 35.0 && wrappedZ <= 40.5) {
+          opacity = Math.max(0.0, 1.0 - (wrappedZ - 35.0) / 5.5);
+        } else if (wrappedZ > 40.5) {
+          opacity = 0.0;
+        }
+        mat.uniforms.opacity.value = opacity;
+      }
+
+      // Update 3D mesh position and aspect ratio
+      const mesh = meshRefs.current[i];
+      if (mesh) {
+        const worldZ = wrappedZ - depthRange + 2.5;
+        const pos = spatialPositions[i] || { x: 0, y: 0 };
+        mesh.position.set(pos.x, pos.y, worldZ);
+
+        // Responsive card dimensions preserving photo aspect ratio
+        if (texture && texture.image && texture.image.width && texture.image.height) {
+          const imgAspect = texture.image.width / texture.image.height;
+          if (isMobile) {
+            const baseW = imgAspect > 1.2 ? 3.3 : (imgAspect < 0.85 ? 2.3 : 2.7);
+            mesh.scale.set(baseW, baseW / imgAspect, 1);
+          } else {
+            const baseW = imgAspect > 1.2 ? 4.5 : (imgAspect < 0.85 ? 2.9 : 3.7);
+            mesh.scale.set(baseW, baseW / imgAspect, 1);
+          }
+        }
+      }
+    }
+  });
+
+  return (
+    <group>
+      {Array.from({ length: visibleCount }).map((_, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            meshRefs.current[i] = el;
+          }}
+          material={materials[i]}
+          onPointerEnter={() => {
+            if (materials[i]?.uniforms?.isHovered) {
+              materials[i].uniforms.isHovered.value = 1.0;
+            }
+          }}
+          onPointerLeave={() => {
+            if (materials[i]?.uniforms?.isHovered) {
+              materials[i].uniforms.isHovered.value = 0.0;
+            }
+          }}
+        >
+          <planeGeometry args={[1, 1, 24, 24]} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 export default function InfiniteGallery({
-	images,
-	speed = 1,
-	visibleCount = 8,
-	className = 'h-96 w-full',
-	style,
-	fadeSettings = {
-		fadeIn: { start: 0.05, end: 0.25 },
-		fadeOut: { start: 0.4, end: 0.43 },
-	},
-	blurSettings = {
-		blurIn: { start: 0.0, end: 0.1 },
-		blurOut: { start: 0.4, end: 0.43 },
-		maxBlur: 8.0,
-	},
+  images,
+  speed = 1.0,
+  className = 'w-full h-full',
+  style,
 }: InfiniteGalleryProps) {
-	const [webglSupported, setWebglSupported] = useState(true);
+  const [webglSupported, setWebglSupported] = useState(true);
 
-	useEffect(() => {
-		// Check WebGL support
-		try {
-			const canvas = document.createElement('canvas');
-			const gl =
-				canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-			if (!gl) {
-				setWebglSupported(false);
-			}
-		} catch (e) {
-			setWebglSupported(false);
-		}
-	}, []);
+  useEffect(() => {
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      if (!gl) setWebglSupported(false);
+    } catch {
+      setWebglSupported(false);
+    }
+  }, []);
 
-	if (!webglSupported) {
-		return (
-			<div className={className} style={style}>
-				<FallbackGallery images={images} />
-			</div>
-		);
-	}
+  if (!webglSupported) {
+    return (
+      <div className={`${className} bg-black flex items-center justify-center p-4`} style={style}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-h-screen overflow-y-auto w-full">
+          {images.map((img, i) => {
+            const src = typeof img === 'string' ? img : img.src;
+            const alt = typeof img === 'string' ? '' : img.alt || '';
+            return (
+              <img
+                key={i}
+                src={src}
+                alt={alt}
+                className="w-full h-44 object-cover rounded-xl border border-white/10"
+                loading="lazy"
+              />
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
-	return (
-		<div className={className} style={style}>
-			<Canvas
-				camera={{ position: [0, 0, 0], fov: 55 }}
-				gl={{ antialias: true, alpha: true }}
-			>
-				<Suspense
-					fallback={
-						<Html center>
-							<div className="flex flex-col items-center gap-2 text-zinc-400">
-								<div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-								<span className="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-400">
-									Loading 3D Visuals...
-								</span>
-							</div>
-						</Html>
-					}
-				>
-					<GalleryScene
-						images={images}
-						speed={speed}
-						visibleCount={Math.min(visibleCount, Math.max(1, images.length))}
-						fadeSettings={fadeSettings}
-						blurSettings={blurSettings}
-					/>
-				</Suspense>
-			</Canvas>
-		</div>
-	);
+  return (
+    <div className={`${className} bg-black relative select-none touch-none`} style={style}>
+      <Canvas
+        camera={{ position: [0, 0, 0], fov: 52 }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        }}
+        dpr={[1, 1.5]}
+      >
+        <GalleryScene images={images} speed={speed} />
+      </Canvas>
+    </div>
+  );
 }
 
 export { InfiniteGallery };
