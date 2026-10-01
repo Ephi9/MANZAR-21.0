@@ -6,26 +6,16 @@ import {
   Building2,
   HeartHandshake,
   Sparkles,
-  Mic,
   Music,
-  Calendar,
-  Phone,
-  Mail,
-  MapPin,
   Trophy,
-  Users,
-  ShieldCheck,
   Flame,
-  Globe,
-  ExternalLink,
   Smile,
-  Compass,
 } from 'lucide-react';
 
 export const metadata = {
   title: 'About | MANZAR 21.0 - ICT Mumbai',
   description:
-    'Discover the legacy of MANZAR, the annual cultural festival of the Institute of Chemical Technology (ICT), Mumbai. Learn about our history, distinguished alumni, star pronites, and AWAAZ CSR initiatives.',
+    'Discover the legacy of MANZAR, the annual cultural festival of the Institute of Chemical Technology (ICT), Mumbai. Learn about our history, distinguished alumni, and AWAAZ CSR initiatives.',
 };
 
 export default function AboutPage() {
@@ -86,58 +76,6 @@ export default function AboutPage() {
     },
   ];
 
-  const starConcerts = [
-    {
-      artist: 'Arijit Singh',
-      event: 'Live in Concert (13th Feb 2014)',
-      description:
-        'Enthralled thousands of students at ICT with his soulful voice, emotional renditions, and timeless ballads that left an unforgettable mark on MANZAR history.',
-      tag: 'Soulful Legend',
-    },
-    {
-      artist: 'Armaan Malik',
-      event: 'Live Headline Arena',
-      description:
-        'Delivered an unforgettable high-energy pop and Bollywood performance, captivating the stadium crowd with his chart-topping hits and charismatic stage presence.',
-      tag: 'Pop & Bollywood',
-    },
-    {
-      artist: 'Kailash Kher',
-      event: 'Sufi Night Headline',
-      description:
-        'Mesmerized the campus with raw vocal power, spiritual ecstasy, and folk fusion—leading thousands in singing timeless anthems like "Teri Deewani".',
-      tag: 'Sufi Maestro',
-    },
-    {
-      artist: 'Lost Stories',
-      event: 'EDM Arena (Prayag Mehta & Rishab Joshi)',
-      description:
-        'One of India’s top international dance exports (Tomorrowland, Sunburn, Mysteryland), setting the night ablaze with "Bombay Dreams", "Mahi", and the Alan Walker "Faded" remix.',
-      tag: 'Global EDM Exports',
-    },
-    {
-      artist: 'Gully Gang & Divine',
-      event: 'Gully Boy Concert (Phoenix Marketcity, Kurla)',
-      description:
-        'Pre-release promotional concert for Ranveer Singh & Alia Bhatt’s movie "Gully Boy" on Feb 2, 2019, attended by over 3,500 hip-hop fans with Divine and 7 Bantaiz.',
-      tag: 'Hip-Hop Spectacle',
-    },
-    {
-      artist: 'Asees Kaur',
-      event: 'Bollywood Night (Phoenix Marketcity, Kurla)',
-      description:
-        'Spellbinding Bollywood evening on March 8, 2026, delivering chartbusters including "Raataan Lambiyan", "Makhna", and "Ve Maahi".',
-      tag: 'Bollywood Hits',
-    },
-    {
-      artist: 'Prajakta Koli (MostlySane)',
-      event: 'Celebrity Spotlight & Interactive Session',
-      description:
-        'Youth icon and digital superstar (7M+ subscribers, Netflix "Mismatched") performed live and held an engaging personal interaction with the ICT student body.',
-      tag: 'Digital Superstar',
-    },
-  ];
-
   const comedyLegends = [
     { name: 'All India Bakchod (AIB)', edition: 'Manzar 10' },
     { name: 'Kenny Sebastian & Rahul Subramanian', edition: 'Manzar 11' },
@@ -148,44 +86,6 @@ export default function AboutPage() {
     { name: 'Jaspreet Singh', edition: 'Manzar 17' },
     { name: 'Rohan Gujral', edition: 'Manzar 18' },
     { name: 'Gurleen Pannu', edition: 'Manzar 19' },
-  ];
-
-  const pastSponsors = [
-    'Reliance Industries',
-    'State Bank of India',
-    'redBus',
-    'INOX Cinemas',
-    'Thermo Fisher Scientific',
-    'HP',
-    'Hell Energy Drink',
-    'MTV',
-    'IndiKarting',
-    'The Souled Store',
-    'Kirloskar',
-    'Red Bull',
-    'Pidilite',
-    'Bank of India',
-    'Camlin Fine Sciences',
-    'Whistling Woods International',
-    'Kellogg’s',
-    'Dominos',
-  ];
-
-  const secretaries = [
-    {
-      name: 'Shreeya Giripunje',
-      role: 'MANZAR Secretary',
-      phone: '9699270554',
-      displayPhone: '+91 96992 70554',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-    },
-    {
-      name: 'Arnav Gupta',
-      role: 'MANZAR Secretary',
-      phone: '6006014704',
-      displayPhone: '+91 60060 14704',
-      email: 'manzarsecretary.ta@ictmumbai.edu.in',
-    },
   ];
 
   return (
@@ -443,64 +343,6 @@ export default function AboutPage() {
         </section>
 
         {/* ========================================================= */}
-        {/* STAR PERFORMERS ARCHIVE */}
-        {/* ========================================================= */}
-        <section className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-pink-400 text-xs font-mono uppercase tracking-widest">
-                <Music className="w-4 h-4" />
-                <span>Historic Festival Moments</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-                Celebrity Concerts &amp; Pronite Archive
-              </h2>
-              <p className="text-sm text-zinc-400">
-                Landmark performances documented directly from the official MANZAR archives.
-              </p>
-            </div>
-            <Link
-              href="/events"
-              className="text-xs font-mono text-amber-400 hover:text-white uppercase tracking-wider flex items-center gap-1 shrink-0"
-            >
-              Browse Event Archives &rarr;
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {starConcerts.map((concert, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 hover:border-pink-500/40 transition-all flex flex-col justify-between space-y-4 group"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/30 font-semibold">
-                      {concert.tag}
-                    </span>
-                    <span className="text-xs text-zinc-500 font-mono">Archived Pronite</span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-white group-hover:text-pink-400 transition-colors">
-                      {concert.artist}
-                    </h3>
-                    <p className="text-xs font-semibold text-zinc-400 mt-0.5">{concert.event}</p>
-                  </div>
-
-                  <p className="text-xs text-zinc-400 leading-relaxed">{concert.description}</p>
-                </div>
-
-                <div className="pt-3 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-                  <span>MANZAR Stage</span>
-                  <span className="text-zinc-400">Historical Highlight</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ========================================================= */}
         {/* COMEDY NIGHT ARENA */}
         {/* ========================================================= */}
         <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-purple-950/40 via-zinc-950 to-black border border-purple-500/20 backdrop-blur-xl space-y-8">
@@ -580,133 +422,6 @@ export default function AboutPage() {
                 Mobilizes thousands of clothes, blankets, stationery, and books through campus drives. Proud collaborations include <strong className="text-white">Me2Green NGO, Manav Sena Sangh, Aashansh, and Smile Foundation</strong>.
               </p>
             </div>
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* PAST SPONSORS & PARTNERS */}
-        {/* ========================================================= */}
-        <section className="space-y-6">
-          <div className="text-center space-y-2 max-w-xl mx-auto">
-            <div className="text-xs font-mono uppercase tracking-widest text-zinc-500">Corporate &amp; Media Support</div>
-            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-heading">
-              Past Sponsors &amp; Partners
-            </h2>
-            <p className="text-xs text-zinc-400">
-              Honoring the esteemed brands, corporations, and media houses who have supported MANZAR.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 max-w-4xl mx-auto">
-            {pastSponsors.map((sponsor, i) => (
-              <span
-                key={i}
-                className="px-4 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-zinc-300 text-xs font-medium hover:border-amber-400/40 hover:text-white transition-colors"
-              >
-                {sponsor}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECRETARIAT CONTACT DETAILS */}
-        {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-zinc-950/90 border border-zinc-800/80 backdrop-blur-xl space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-amber-400 text-xs font-mono uppercase tracking-widest">
-                <Compass className="w-4 h-4" />
-                <span>Festival Leadership &amp; Inquiries</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-heading">
-                MANZAR Secretariat Contacts
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Official contact desk for all festival registrations, campus events, and sponsorship queries.
-              </p>
-            </div>
-
-            <div className="text-right text-xs font-mono text-zinc-400 hidden sm:block">
-              Technological Association • ICT Mumbai
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {secretaries.map((sec, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-black/60 border border-zinc-800 space-y-4 hover:border-amber-400/40 transition-colors"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/30 font-semibold">
-                      {sec.role}
-                    </span>
-                    <span className="text-xs text-zinc-500 font-mono">MANZAR 21.0</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mt-2">{sec.name}</h3>
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-center gap-2 text-zinc-300">
-                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                    <a
-                      href={`tel:${sec.phone}`}
-                      className="font-mono text-white hover:text-amber-400 transition-colors font-semibold"
-                    >
-                      {sec.displayPhone}
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-zinc-300">
-                    <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                    <a
-                      href={`mailto:${sec.email}`}
-                      className="font-mono text-zinc-400 hover:text-white transition-colors break-all"
-                    >
-                      {sec.email}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-zinc-800/80 flex items-center gap-2">
-                  <a
-                    href={`tel:${sec.phone}`}
-                    className="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-center text-xs font-semibold text-white border border-zinc-700 transition-colors"
-                  >
-                    Call {sec.name.split(' ')[0]}
-                  </a>
-                  <a
-                    href={`https://wa.me/91${sec.phone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-center text-xs font-semibold text-emerald-400 border border-emerald-500/30 transition-colors"
-                  >
-                    WhatsApp &rarr;
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Location Bar */}
-          <div className="p-4 rounded-xl bg-black/40 border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
-            <div className="flex items-center gap-2 text-zinc-300">
-              <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>
-                Institute of Chemical Technology, Nathalal Parekh Marg, Matunga, Mumbai, Maharashtra 400019
-              </span>
-            </div>
-            <a
-              href="https://goo.gl/maps/ICTMumbai"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-amber-400 hover:text-white font-mono flex items-center gap-1 shrink-0 transition-colors"
-            >
-              <span>Google Maps</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
           </div>
         </section>
       </div>
