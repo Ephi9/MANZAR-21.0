@@ -14,12 +14,24 @@ export async function GET() {
     });
     log.push(`Updated blood-donation-camp isCurrentTenure: false (count: ${bdUpdate.count})`);
 
-    // 2. Clear foreign key references and delete legacy 'camp' slug if present
-    const legacyCamps = await prisma.event.findMany({ where: { slug: 'camp' } });
-    for (const legacyCamp of legacyCamps) {
-      await prisma.eventTheme.deleteMany({ where: { eventId: legacyCamp.id } });
-      await prisma.event.delete({ where: { id: legacyCamp.id } });
-      log.push(`Cleaned up and deleted legacy 'camp' record: ${legacyCamp.id}`);
+    // 2. Clear foreign key references and delete legacy 'camp', 'nritya', and 'vogue' rows if present
+    const legacyStaleEvents = await prisma.event.findMany({
+      where: {
+        OR: [
+          { slug: 'camp' },
+          { slug: { contains: 'nritya', mode: 'insensitive' } },
+          { title: { contains: 'nritya', mode: 'insensitive' } },
+          { slug: { contains: 'vogue', mode: 'insensitive' } },
+          { title: { contains: 'vogue', mode: 'insensitive' } },
+        ],
+      },
+    });
+    for (const stale of legacyStaleEvents) {
+      await prisma.eventTheme.deleteMany({ where: { eventId: stale.id } });
+      await prisma.ticket.deleteMany({ where: { registration: { eventId: stale.id } } });
+      await prisma.registration.deleteMany({ where: { eventId: stale.id } });
+      await prisma.event.delete({ where: { id: stale.id } });
+      log.push(`Cleaned up and deleted unapproved event record: ${stale.slug} (${stale.title})`);
     }
 
     // 3. Ensure categories exist

@@ -574,6 +574,18 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
   for (const item of rawEvents) {
     let slug = item.slug;
 
+    // Filter out unapproved legacy prototype cards (Nritya, Vogue, etc.)
+    const titleLower = item.title?.toLowerCase() || '';
+    const slugLower = slug?.toLowerCase() || '';
+    if (
+      slugLower.includes('nritya') ||
+      titleLower.includes('nritya') ||
+      slugLower.includes('vogue') ||
+      titleLower.includes('vogue')
+    ) {
+      continue;
+    }
+
     // Map old 'camp' slug or legacy title to official 'camp-21'
     if (slug === 'camp' || item.title?.toLowerCase().includes('creative arts & masterclass')) {
       slug = 'camp-21';
@@ -636,11 +648,13 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
     });
 
   // Archive events:
-  // Strictly filter out any old 'camp' or paintbrush records
+  // Strictly filter out any old 'camp', paintbrush, nritya, or vogue records
   const legacyEvents = processed
     .filter((e) => !e.isCurrentTenure)
     .filter((e) => e.slug !== 'camp')
-    .filter((e) => !e.title?.toLowerCase().includes('creative arts & masterclass'));
+    .filter((e) => !e.title?.toLowerCase().includes('creative arts & masterclass'))
+    .filter((e) => !e.slug?.toLowerCase().includes('nritya') && !e.title?.toLowerCase().includes('nritya'))
+    .filter((e) => !e.slug?.toLowerCase().includes('vogue') && !e.title?.toLowerCase().includes('vogue'));
 
   return [...currentTenure, ...legacyEvents];
 }

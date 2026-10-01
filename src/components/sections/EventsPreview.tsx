@@ -6,7 +6,6 @@ import { Calendar, HeartHandshake, ArrowRight } from 'lucide-react';
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
   const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
-  const legacyEvents = allEvents.filter((e: any) => !e.isCurrentTenure && e.slug !== 'blood-donation-camp').slice(0, 3);
   const joyOfGiving = currentTenureEvents[0];
 
   return (
@@ -20,7 +19,7 @@ export async function EventsPreview() {
             EVENTS
           </h2>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
-            Explore our active initiatives alongside the legendary legacy of MANZAR.
+            Explore our official MANZAR 21.0 active initiatives and upcoming festival lineup.
           </p>
         </div>
 
@@ -137,31 +136,7 @@ export async function EventsPreview() {
           </div>
         )}
 
-        {/* 3. Previous Years' Legacy Archive */}
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-slate-500" />
-                <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-400">
-                  Past Editions Highlights
-                </span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
-                PREVIOUS YEARS&apos; LEGACY ARCHIVE
-              </h3>
-            </div>
-            <p className="text-xs text-slate-400 max-w-md sm:text-right">
-              Explore past iconic spectacles while more official 21.0 events are scheduled.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {legacyEvents.map((event: any) => (
-              <EventPreviewCard key={event.id} event={event} />
-            ))}
-          </div>
-        </div>
 
         {/* Bottom CTA */}
         <div className="mt-16 text-center">
