@@ -192,14 +192,12 @@ export function EventDetailPage({ event }: Props) {
           <div className="sticky top-28 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 backdrop-blur-xl shadow-2xl">
             <div>
               <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
-                {isPastEdition ? 'Admission Mode' : 'Registration Fee'}
+                {isPastEdition ? 'Admission Mode' : 'Event Edition'}
               </span>
               <div className="text-3xl sm:text-4xl font-black text-white font-mono mt-1">
                 {isPastEdition
-                  ? 'FREE / COLLEGE PASS'
-                  : Number(registrationFee) === 0
-                  ? 'FREE / OPEN'
-                  : formatCurrency(Number(registrationFee))}
+                  ? 'PAST ARCHIVE'
+                  : 'MANZAR 21.0'}
               </div>
             </div>
 
@@ -268,23 +266,22 @@ export function EventDetailPage({ event }: Props) {
                   <span>🌿</span>
                   <span>Open For All • Walk-in Participation</span>
                 </div>
-              ) : isRegistrationOpen ? (
-                <MagneticWrapper className="w-full">
-                  <Link
-                    href={`/register/${slug}`}
-                    className="block w-full py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white text-center font-extrabold rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all tracking-wider text-sm uppercase"
-                    data-cursor="REGISTER"
-                  >
-                    REGISTER NOW (FREE)
-                  </Link>
-                </MagneticWrapper>
               ) : (
-                <button
-                  disabled
-                  className="block w-full py-4 bg-slate-800 text-slate-500 text-center font-bold rounded-2xl cursor-not-allowed text-sm uppercase"
-                >
-                  {spotsLeft <= 0 ? 'EVENT FULL' : 'REGISTRATION CLOSED'}
-                </button>
+                <div className="space-y-3">
+                  <div className="w-full py-3.5 bg-zinc-900/90 border border-amber-400/30 text-amber-300 text-center font-bold rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <span>✨</span>
+                    <span>Registrations Starting Soon</span>
+                  </div>
+                  <p className="text-[11px] text-center text-slate-400 leading-relaxed font-mono">
+                    Individual event registrations open shortly. Pre-register for MANZAR 21.0 on the home page for official festival updates.
+                  </p>
+                  <Link
+                    href="/#pre-register"
+                    className="block w-full py-3.5 bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black text-center font-extrabold rounded-2xl shadow-lg hover:opacity-95 transition-all text-xs uppercase tracking-widest"
+                  >
+                    General Pre-Registration &rarr;
+                  </Link>
+                </div>
               )}
             </div>
           </div>

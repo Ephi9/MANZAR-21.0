@@ -16,13 +16,13 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
     name: '',
     phone: '',
     email: '',
-    category: 'alumni' as 'alumni' | 'other_college' | 'ict_student',
+    category: 'alumni' as 'alumni' | 'other_college',
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
-  const [submittedCategory, setSubmittedCategory] = useState<'alumni' | 'other_college' | 'ict_student'>('alumni');
+  const [submittedCategory, setSubmittedCategory] = useState<'alumni' | 'other_college'>('alumni');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -111,16 +111,15 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Category Selection */}
+              {/* Category Selection: Only Alumni and Other College Student */}
               <div className="space-y-2">
                 <label className="text-xs uppercase font-mono font-bold tracking-wider text-zinc-300 block">
                   Select Your Category <span className="text-amber-400">*</span>
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     { id: 'alumni', label: 'Alumni', desc: 'Graduated from ICT' },
-                    { id: 'other_college', label: 'Other College', desc: 'Visiting delegate' },
-                    { id: 'ict_student', label: 'ICT Student', desc: 'Current student' },
+                    { id: 'other_college', label: 'Other College Student', desc: 'Visiting delegate / student' },
                   ].map((cat) => {
                     const isSelected = formData.category === cat.id;
                     return (
@@ -128,7 +127,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
                         key={cat.id}
                         type="button"
                         onClick={() => setFormData((p) => ({ ...p, category: cat.id as any }))}
-                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-indigo-600/25 border-indigo-400/80 text-white shadow-[0_0_15px_rgba(99,102,241,0.25)]'
                             : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
@@ -136,9 +135,9 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
                       >
                         <div className="font-bold text-xs sm:text-sm text-white flex items-center justify-between">
                           <span>{cat.label}</span>
-                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
+                          {isSelected && <span className="w-2 h-2 rounded-full bg-amber-400" />}
                         </div>
-                        <div className="text-[10px] text-zinc-500 mt-0.5">{cat.desc}</div>
+                        <div className="text-[11px] text-zinc-400 mt-1">{cat.desc}</div>
                       </button>
                     );
                   })}
@@ -241,17 +240,13 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
                 Thanks for registering!
               </h2>
 
-              {/* Exact Category-Specific Dynamic Response */}
+              {/* Category-Specific Dynamic Response */}
               <div className="p-6 rounded-2xl bg-gradient-to-b from-indigo-950/60 to-zinc-900/80 border border-indigo-500/30 max-w-md mx-auto shadow-lg">
                 <p className="text-base sm:text-lg font-medium text-amber-200 leading-relaxed">
-                  {submittedCategory === 'alumni' && (
+                  {submittedCategory === 'alumni' ? (
                     <>“Registration for the main event will be starting soon. You will be informed via email.”</>
-                  )}
-                  {submittedCategory === 'other_college' && (
+                  ) : (
                     <>“Registration for competitions will be starting soon.”</>
-                  )}
-                  {submittedCategory === 'ict_student' && (
-                    <>“Registration for campus competitions and main stage events will be starting soon. You will be informed via email.”</>
                   )}
                 </p>
               </div>
@@ -270,7 +265,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
               <div className="flex justify-between">
                 <span>Category:</span>
                 <span className="text-amber-400 uppercase font-bold">
-                  {submittedCategory === 'alumni' ? 'Alumni' : submittedCategory === 'other_college' ? 'Other College' : 'ICT Student'}
+                  {submittedCategory === 'alumni' ? 'Alumni' : 'Other College Student'}
                 </span>
               </div>
             </div>

@@ -9,7 +9,7 @@ export function CTASection() {
 
   return (
     <>
-      <section className="py-32 px-4 text-center relative overflow-hidden bg-zinc-950">
+      <section id="pre-register" className="py-32 px-4 text-center relative overflow-hidden bg-zinc-950">
         <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent opacity-50 pointer-events-none" />
         <div className="relative z-10 max-w-4xl mx-auto space-y-8">
           <h2 className="text-5xl md:text-7xl font-bold text-white tracking-tight">

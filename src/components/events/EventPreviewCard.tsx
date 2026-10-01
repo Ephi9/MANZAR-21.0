@@ -94,24 +94,8 @@ export function EventPreviewCard({ event }: EventProps) {
               )}
             </div>
 
-            <span
-              className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full border shrink-0 ${
-                !isCurrentTenure || status === 'COMPLETED'
-                  ? 'bg-slate-800/80 text-slate-400 border-slate-700/60'
-                  : isSoldOut
-                  ? 'bg-red-500/20 text-red-400 border-red-500/30'
-                  : status === 'PUBLISHED'
-                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                  : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-              }`}
-            >
-              {!isCurrentTenure || status === 'COMPLETED'
-                ? 'Concluded'
-                : isSoldOut
-                ? 'Sold Out'
-                : status === 'PUBLISHED'
-                ? 'Open'
-                : status}
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-300 backdrop-blur-md shrink-0">
+              {isCurrentTenure ? 'Featured' : 'Archive'}
             </span>
           </div>
 
@@ -162,12 +146,8 @@ export function EventPreviewCard({ event }: EventProps) {
               </div>
 
               <div className="text-right">
-                <span className="text-xs sm:text-sm font-bold text-white font-mono">
-                  {!isCurrentTenure
-                    ? 'ARCHIVED'
-                    : Number(registrationFee) === 0
-                    ? 'FREE ENTRY'
-                    : formatCurrency(Number(registrationFee))}
+                <span className="text-xs font-bold text-amber-400 group-hover:text-amber-300 transition-colors uppercase tracking-wider inline-flex items-center gap-1">
+                  Details &rarr;
                 </span>
               </div>
             </div>

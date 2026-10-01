@@ -285,9 +285,7 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
     const collegeLabel =
       category === 'alumni'
         ? 'Alumni (ICT Mumbai)'
-        : category === 'other_college'
-        ? 'Other College Delegate'
-        : 'ICT Mumbai Student';
+        : 'Other College Student';
 
     let user = await prisma.user.findUnique({
       where: { email: cleanEmail },
