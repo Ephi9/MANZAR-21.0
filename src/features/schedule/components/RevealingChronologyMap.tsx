@@ -44,7 +44,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     stage: 'STAGE 01',
     title: 'Joy of Giving',
     category: 'AWAAZ CSR DRIVE',
-    dates: 'Dates TBA',
+    dates: '28 Sep – 1 Oct',
     isActive: true,
     venue: 'Godrej Canteen, ICT Mumbai',
     description: 'Annual donation & community drive kicking off the festive season.',
