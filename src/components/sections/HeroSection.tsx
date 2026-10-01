@@ -9,7 +9,7 @@ import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 
 const ShaderDemo_ATC = dynamic(() => import('@/components/ui/atc-shader'), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-[#030209]" />,
+  loading: () => <div className="absolute inset-0 bg-black" />,
 });
 
 export function HeroSection() {
@@ -33,29 +33,28 @@ export function HeroSection() {
     <section 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-[#030209] text-white px-4 pt-24 sm:pt-28 pb-16 selection:bg-amber-400 selection:text-black"
+      className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16 selection:bg-amber-400 selection:text-black"
     >
-      {/* Deep Obsidian Black Base */}
-      <div className="absolute inset-0 z-0 bg-[#030209] pointer-events-none" />
-
       {/* Real-time WebGL2 ATC Raymarching Animated Shader Background */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <ShaderDemo_ATC className="w-full h-full" height="100%" />
       </div>
 
-      {/* Layer: Interactive Mouse Parallax Nebula Overlay (Desktop Only Subtle Glow) */}
+      {/* Interactive Mouse Parallax Ambient Halo (Desktop Only) */}
       <motion.div 
-        className="absolute inset-0 z-0 opacity-25 blur-[120px] pointer-events-none hidden md:block"
+        className="absolute inset-0 z-0 opacity-20 blur-[130px] pointer-events-none hidden md:block"
         style={{
-          background: 'radial-gradient(circle at 50% 40%, rgba(99,102,241,0.25) 0%, rgba(168,85,247,0.15) 35%, rgba(245,158,11,0.06) 65%, transparent 75%)',
+          background: 'radial-gradient(circle at 50% 40%, rgba(99,102,241,0.3) 0%, rgba(245,158,11,0.12) 40%, transparent 70%)',
           x: springX,
           y: springY,
         }}
       />
 
-      {/* Layer: Vignette & Edge Blend (Preserves Ray Vibrancy while keeping text razor sharp) */}
-      <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(3,2,9,0.4)_65%,rgba(3,2,9,0.92)_100%)]" />
-      <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-black/50 via-transparent to-black/85" />
+      {/* Central Soft Contrast Shield: lets vibrant rays shine across perimeter while keeping center text razor sharp */}
+      <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_75%_65%_at_center,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.15)_55%,transparent_90%)]" />
+      
+      {/* Seamless bottom transition into EventsPreview */}
+      <div className="absolute inset-x-0 bottom-0 h-36 z-0 pointer-events-none bg-gradient-to-t from-black via-black/70 to-transparent" />
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-16 sm:pt-20">
         {/* Official Stencil Typography */}

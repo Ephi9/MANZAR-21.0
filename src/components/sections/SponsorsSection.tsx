@@ -80,6 +80,8 @@ export function SponsorsSection() {
                     <img
                       src={sponsor.image}
                       alt={`${sponsor.name} Logo`}
+                      loading="lazy"
+                      decoding="async"
                       className={sponsor.imgClassName}
                     />
                   </div>
@@ -87,6 +89,8 @@ export function SponsorsSection() {
                   <img
                     src={sponsor.image}
                     alt={`${sponsor.name} Logo`}
+                    loading="lazy"
+                    decoding="async"
                     className={`${sponsor.imgClassName} filter drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)] group-hover:drop-shadow-[0_4px_22px_rgba(255,255,255,0.3)] opacity-90 group-hover:opacity-100 transition-all duration-300`}
                   />
                 )}

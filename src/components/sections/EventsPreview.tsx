@@ -42,6 +42,8 @@ export async function EventsPreview() {
                     <img
                       src={joyOfGiving.coverImage || '/images/joy-of-giving.jpg'}
                       alt="Joy of Giving Official Flyer"
+                      loading="eager"
+                      decoding="async"
                       className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
