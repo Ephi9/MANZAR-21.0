@@ -5,10 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { MoreVertical, Search } from 'lucide-react';
+import { MoreVertical } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { Button } from '@/components/ui/button';
-import { SearchModal } from '@/components/shared/SearchModal';
 import { logoutAction } from '@/features/auth/actions';
 
 export interface NavbarProps {
@@ -27,7 +26,6 @@ export function Navbar({ user }: NavbarProps) {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const lastYRef = React.useRef(0);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -108,17 +106,6 @@ export function Navbar({ user }: NavbarProps) {
             <span>AWAAZ</span>
           </Link>
 
-          {/* Small search icon button */}
-          <button
-            onClick={() => setIsSearchOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-400/50 shadow-sm transition-all hover:scale-105"
-            data-cursor="Search"
-            aria-label="Search"
-            title="Search (⌘K)"
-          >
-            <Search className="w-3.5 h-3.5 text-amber-400" />
-          </button>
-
           {user && (
             <div className="flex items-center gap-3 pl-2">
               <span className="text-sm font-medium text-slate-200">
@@ -151,15 +138,6 @@ export function Navbar({ user }: NavbarProps) {
           >
             <span>AWAAZ</span>
           </Link>
-
-          <button
-            onClick={() => setIsSearchOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-white bg-slate-900/80 border border-slate-700/80"
-            aria-label="Search"
-            title="Search"
-          >
-            <Search className="w-4 h-4 text-amber-400" />
-          </button>
           <button
             className="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
             onClick={() => setIsMobileMenuOpen(true)}
@@ -169,11 +147,6 @@ export function Navbar({ user }: NavbarProps) {
           </button>
         </div>
       </motion.header>
-
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-      />
 
       <MobileMenu
         isOpen={isMobileMenuOpen}
