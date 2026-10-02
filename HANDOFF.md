@@ -13,7 +13,7 @@
 **MANZAR 21.0** is the official digital web platform and immersive event operating system for the annual cultural festival of the **Institute of Chemical Technology (ICT), Mumbai**. 
 
 ### Primary Objectives
-1. **Brand Showcase & Experience:** Deliver an atmospheric, cinematic, and responsive digital experience reflecting the festival's theme (*"Where moments become memories"* and the *Kaleidoscopic Pulse*).
+1. **Brand Showcase & Experience:** Deliver an atmospheric, cinematic, and responsive digital experience reflecting the festival's spirit (*"Where moments become memories"*).
 2. **Event Discovery & Universes:** Provide comprehensive schedules, rules, guidelines, venue maps, and historical archives across cultural verticals (Music, Dance, Drama, Fine Arts, Literary, Fashion, Pronites, and AWAAZ CSR).
 3. **Registration & Pass Issuance:** Frictionless collegiate delegate pre-registration and event pass issuance with cryptographically signed QR codes (HMAC SHA-256).
 4. **AWAAZ Social Responsibility Portal:** Dedicated hub for social outreach drives (Mangrove wetland eco-restoration, Coastal Beach Cleanup, Joy of Giving, Blood & Stem Cell donation).

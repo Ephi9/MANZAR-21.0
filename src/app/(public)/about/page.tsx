@@ -250,8 +250,7 @@ export default function AboutPage() {
               MANZAR is the vibrant cultural pulse of ICT Mumbai. Conceptualized to nurture youth passion, artistic virtuosity, and collegiate unity, it has grown into one of Mumbai’s most revered inter-collegiate festivals.
             </p>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Every year, over 20,000 attendees and participants from 150+ colleges across India converge on the heritage campus for 3 days of non-stop adrenaline—spanning Bollywood concerts, rock band battles, street plays, runway pageants, slam poetry, and live mural showcases. MANZAR 21.0 embraces the theme{' '}
-              <strong className="text-amber-300 font-bold">‘Kaleidoscopic Pulse’</strong>, highlighting infinite perspectives converging into one unified rhythm.
+              Every year, over 20,000 attendees and participants from 150+ colleges across India converge on the heritage campus for 3 days of non-stop adrenaline—spanning Bollywood concerts, rock band battles, street plays, runway pageants, slam poetry, and live mural showcases.
             </p>
           </div>
 
