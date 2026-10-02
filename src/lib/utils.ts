@@ -41,3 +41,29 @@ export function generateTicketCode(eventSlug: string) {
 export function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/**
+ * Validates and sanitizes image URLs to prevent DOM-based XSS (e.g. javascript: schemes).
+ * Only allows http:, https:, or safe root-relative paths.
+ */
+export function getSafeImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  // Allow root-relative paths starting with a single '/'
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}

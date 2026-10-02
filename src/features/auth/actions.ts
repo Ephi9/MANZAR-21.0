@@ -54,30 +54,6 @@ export const loginAction = actionClient
           ],
         },
       });
-
-      // Auto-bootstrap default admin if database is unseeded
-      if (!user && (identifier.toLowerCase() === 'admin' || identifier.toLowerCase() === 'admin@manzar.ictmumbai.edu.in')) {
-        if (data.password === 'Manzar@2026') {
-          const passwordHash = await bcryptjs.hash('Manzar@2026', 10);
-          user = await prisma.user.upsert({
-            where: { email: 'admin@manzar.ictmumbai.edu.in' },
-            update: {
-              username: 'admin',
-              role: 'ADMIN',
-              passwordHash,
-            },
-            create: {
-              name: 'Admin Coordinator',
-              username: 'admin',
-              email: 'admin@manzar.ictmumbai.edu.in',
-              phone: null,
-              college: 'Institute of Chemical Technology, Mumbai',
-              role: 'ADMIN',
-              passwordHash,
-            },
-          });
-        }
-      }
     } catch (dbErr: any) {
       console.error('Database authentication error:', dbErr);
       if (dbErr?.message?.includes('does not exist') || dbErr?.code === 'P2021') {

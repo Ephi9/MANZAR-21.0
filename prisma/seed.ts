@@ -21,8 +21,19 @@ async function main() {
   await prisma.theme.deleteMany();
   await prisma.user.deleteMany();
 
-  // 2. Create Users (Admin, Coordinator) - NO dummy students or fake numbers
-  const passwordHash = await bcrypt.hash('Manzar@2026', 10);
+  // 2. Create Users (Admin, Coordinator) - read credentials from environment
+  const adminPassword =
+    process.env.ADMIN_SEED_PASSWORD ||
+    process.env.INITIAL_ADMIN_PASSWORD ||
+    process.env.ADMIN_PASSWORD;
+
+  if (!adminPassword) {
+    throw new Error(
+      'ADMIN_SEED_PASSWORD or INITIAL_ADMIN_PASSWORD environment variable must be set to seed admin users.'
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(adminPassword, 10);
 
   const admin = await prisma.user.create({
     data: {

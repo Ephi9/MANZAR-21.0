@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAction } from 'next-safe-action/hooks';
 import { updateEventAction, deleteEventAction } from '@/features/admin/actions';
 import { ArrowLeft, Save, Trash2, ExternalLink, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { getSafeImageUrl } from '@/lib/utils';
 
 interface EditEventFormProps {
   event: any;
@@ -46,6 +47,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
   const [maxTeamSize, setMaxTeamSize] = useState(event.maxTeamSize || 1);
 
   const [coverImage, setCoverImage] = useState(event.coverImage || '');
+  const safeCoverImage = getSafeImageUrl(coverImage);
   const [rules, setRules] = useState(event.rules || '');
   const [eligibility, setEligibility] = useState(event.eligibility || 'Open to all students');
   const [accentColor, setAccentColor] = useState(event.theme?.accentColor || '#6366f1');
@@ -488,10 +490,10 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
 
             <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-xl">
               <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
-                {coverImage ? (
+                {safeCoverImage ? (
                   <img
-                    src={coverImage}
-                    alt={title}
+                    src={safeCoverImage}
+                    alt={title || 'Event cover preview'}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
