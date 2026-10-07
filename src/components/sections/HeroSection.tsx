@@ -5,10 +5,13 @@ import dynamic from 'next/dynamic';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { MaskedTextReveal } from '@/components/animations/MaskedTextReveal';
 
-const ShaderDemo_ATC = dynamic(() => import('@/components/ui/atc-shader'), {
-  ssr: false,
-  loading: () => <div className="absolute inset-0 bg-black" />,
-});
+const AetherFlowCanvas = dynamic(
+  () => import('@/components/ui/aether-flow-hero').then((mod) => mod.AetherFlowCanvas),
+  {
+    ssr: false,
+    loading: () => <div className="absolute inset-0 bg-black" />,
+  }
+);
 
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,9 +36,9 @@ export function HeroSection() {
       onMouseMove={handleMouseMove}
       className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16 selection:bg-amber-400 selection:text-black"
     >
-      {/* Real-time WebGL2 ATC Raymarching Animated Shader Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <ShaderDemo_ATC className="w-full h-full" height="100%" />
+      {/* Dynamic Aether Flow Interactive Constellation Particle Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <AetherFlowCanvas />
       </div>
 
       {/* Interactive Mouse Parallax Ambient Halo (Desktop Only) */}
