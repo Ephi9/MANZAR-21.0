@@ -444,30 +444,12 @@ export default function AwaazPage() {
                 Direct Coordination Desk
               </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-heading text-white">
-                CONNECT WITH CSR
+                CONNECT WITH AWAAZ
               </h2>
               <p className="text-sm sm:text-base text-emerald-100/80 max-w-xl leading-relaxed">
-                Have donation inquiries, NGO collaboration proposals, or want to volunteer with the CSR cell?
+                Have donation inquiries, NGO collaboration proposals, or want to volunteer with AWAAZ?
                 Reach out to the team directly or visit our campus desk at the Student Welfare Office.
               </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 text-sm">
-                <div className="p-4 rounded-2xl bg-black/60 border border-emerald-500/25 backdrop-blur-md">
-                  <span className="text-[11px] uppercase tracking-wider text-emerald-400 font-mono block">
-                    Coordination Lead
-                  </span>
-                  <span className="font-extrabold text-white text-base block mt-0.5">CSR Secretary</span>
-                  <span className="text-xs text-emerald-200/70 block">MANZAR 21.0 Committee</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-black/60 border border-emerald-500/25 backdrop-blur-md">
-                  <span className="text-[11px] uppercase tracking-wider text-emerald-400 font-mono block">
-                    Campus Location
-                  </span>
-                  <span className="font-bold text-white block mt-0.5">Institute of Chemical Technology</span>
-                  <span className="text-xs text-emerald-200/70 block">Matunga, Mumbai – 400019</span>
-                </div>
-              </div>
             </div>
 
             <div className="lg:col-span-5 space-y-4 bg-emerald-950/70 p-6 sm:p-8 rounded-2xl border border-emerald-500/35 backdrop-blur-xl">
@@ -502,7 +484,7 @@ export default function AwaazPage() {
 
               <div className="pt-2">
                 <a
-                  href="mailto:manzarsecretary.ta@ictmumbai.edu.in?subject=CSR%20Initiative%20Inquiry%20-%20MANZAR%2021.0"
+                  href="mailto:manzarsecretary.ta@ictmumbai.edu.in?subject=AWAAZ%20Initiative%20Inquiry%20-%20MANZAR%2021.0"
                   className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl transition-all text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(16,185,129,0.35)]"
                 >
                   <Mail className="w-4 h-4" />
