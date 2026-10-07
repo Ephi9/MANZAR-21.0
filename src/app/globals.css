@@ -58,6 +58,55 @@
   font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
 }
 
+@keyframes beamSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-beam-sweep {
+  animation: beamSweep 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes beamSheen {
+  0% {
+    background-position: 250% 0;
+    opacity: 0.2;
+  }
+  45% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    background-position: -250% 0;
+    opacity: 0.2;
+  }
+}
+
+.animate-beam-sheen {
+  animation: beamSheen 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes laserPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.04);
+  }
+}
+
+.animate-laser-pulse {
+  animation: laserPulse 4s ease-in-out infinite;
+}
+
 
 body {
   background-color: var(--manzar-bg);

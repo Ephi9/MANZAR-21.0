@@ -19,12 +19,14 @@ export interface AetherFlowCanvasProps {
   className?: string;
   particleColor?: string;
   lineColor?: string;
+  transparent?: boolean;
 }
 
 export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
   className,
   particleColor = 'rgba(191, 128, 255, 0.8)',
   lineColor = 'rgba(200, 150, 255',
+  transparent = true,
 }) => {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -170,8 +172,12 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       if (!ctx || !canvas) return;
-      ctx.fillStyle = 'black';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (transparent) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
 
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
@@ -201,7 +207,7 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       window.removeEventListener('mouseout', handleMouseOut);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [particleColor, lineColor]);
+  }, [particleColor, lineColor, transparent]);
 
   return (
     <canvas
