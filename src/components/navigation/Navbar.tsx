@@ -21,6 +21,7 @@ const navLinks = [
 
 export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
+  const isHomePage = pathname === '/';
   const { scrollY } = useScroll();
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
@@ -70,14 +71,16 @@ export function Navbar({ user }: NavbarProps) {
                 priority
               />
             </div>
-            <div className="hidden sm:flex flex-col">
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
-                MANZAR
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-bold tracking-widest text-amber-400 uppercase leading-tight font-mono">
-                21.0 • ICT MUMBAI
-              </span>
-            </div>
+            {!isHomePage && (
+              <div className="hidden sm:flex items-baseline gap-1.5">
+                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
+                  MANZAR
+                </span>
+                <span className="text-xs sm:text-sm font-bold tracking-wider text-amber-400 font-mono leading-none">
+                  21.0
+                </span>
+              </div>
+            )}
           </Link>
 
           {/* Prompted Centered Frosted Glass Pill Navigation */}
