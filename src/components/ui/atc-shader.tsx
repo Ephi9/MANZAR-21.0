@@ -53,8 +53,9 @@ void main(){
     // Safe ray advancement
     z += d / max(f, 0.01);
 
-    // Multi-spectral chromatic ray luminescence accumulation
-    o.rgb += (cos((p.x + z + v) * 0.1) + 1.0) / max(d * f * z, 0.05);
+    // Multi-spectral chromatic ray luminescence accumulation with depth falloff to reduce far perspective beam density
+    float depthAtten = exp(-z * 0.075);
+    o.rgb += ((cos((p.x + z + v) * 0.1) + 1.0) / max(d * f * z, 0.05)) * depthAtten;
   }
 
   // Safe tone-mapping: strictly bounded within [0, 1] - mathematically guaranteed zero NaNs, zero whiteout
@@ -155,8 +156,8 @@ export default function ShaderDemo_ATC({
     const uTime = gl.getUniformLocation(prog, "u_time")
     const uMaxSteps = gl.getUniformLocation(prog, "u_max_steps")
 
-    // Set step count: 32 steps on mobile (saves 45% GPU fill rate), 48 steps on desktop
-    const maxSteps = isMobile ? 32.0 : 48.0
+    // Set step count: 22 steps on mobile, 32 steps on desktop to reduce far perspective beam density
+    const maxSteps = isMobile ? 22.0 : 32.0
     gl.uniform1f(uMaxSteps, maxSteps)
 
     // Dynamic resolution scaling:

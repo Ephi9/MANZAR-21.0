@@ -20,13 +20,17 @@ export interface AetherFlowCanvasProps {
   particleColor?: string;
   lineColor?: string;
   transparent?: boolean;
+  densityDivisor?: number;
+  maxParticles?: number;
 }
 
 export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
   className,
-  particleColor = 'rgba(191, 128, 255, 0.8)',
+  particleColor = 'rgba(191, 128, 255, 0.75)',
   lineColor = 'rgba(200, 150, 255',
   transparent = true,
+  densityDivisor = 30000,
+  maxParticles = 65,
 }) => {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -109,13 +113,14 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     function init() {
       if (!canvas) return;
       particles = [];
-      const numberOfParticles = Math.floor((canvas.height * canvas.width) / 9000);
+      const calculatedCount = Math.floor((canvas.height * canvas.width) / densityDivisor);
+      const numberOfParticles = Math.min(calculatedCount, maxParticles);
       for (let i = 0; i < numberOfParticles; i++) {
-        const size = Math.random() * 2 + 1;
+        const size = Math.random() * 1.5 + 0.6;
         const x = Math.random() * (canvas.width - size * 4) + size * 2;
         const y = Math.random() * (canvas.height - size * 4) + size * 2;
-        const directionX = Math.random() * 0.4 - 0.2;
-        const directionY = Math.random() * 0.4 - 0.2;
+        const directionX = Math.random() * 0.3 - 0.15;
+        const directionY = Math.random() * 0.3 - 0.15;
         particles.push(new Particle(x, y, directionX, directionY, size, particleColor));
       }
     }
@@ -132,14 +137,15 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
 
     const connect = () => {
       if (!ctx || !canvas) return;
+      const maxConnectDist = 110 * 110;
       for (let a = 0; a < particles.length; a++) {
-        for (let b = a; b < particles.length; b++) {
-          const distance =
-            (particles[a].x - particles[b].x) * (particles[a].x - particles[b].x) +
-            (particles[a].y - particles[b].y) * (particles[a].y - particles[b].y);
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const distance = dx * dx + dy * dy;
 
-          if (distance < (canvas.width / 7) * (canvas.height / 7)) {
-            const opacityValue = Math.max(0, 1 - distance / 20000);
+          if (distance < maxConnectDist) {
+            const opacityValue = Math.max(0, 1 - distance / maxConnectDist) * 0.4;
 
             let isNearMouse = false;
             if (mouse.x !== null && mouse.y !== null) {
@@ -154,12 +160,12 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
             }
 
             if (isNearMouse) {
-              ctx.strokeStyle = `rgba(255, 255, 255, ${opacityValue})`;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${opacityValue * 1.4})`;
             } else {
               ctx.strokeStyle = `${lineColor}, ${opacityValue})`;
             }
 
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(particles[a].x, particles[a].y);
             ctx.lineTo(particles[b].x, particles[b].y);
@@ -207,7 +213,7 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       window.removeEventListener('mouseout', handleMouseOut);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [particleColor, lineColor, transparent]);
+  }, [particleColor, lineColor, transparent, densityDivisor, maxParticles]);
 
   return (
     <canvas

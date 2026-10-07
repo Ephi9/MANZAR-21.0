@@ -28,7 +28,7 @@ interface HolographicBeamsProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const HolographicBeams = ({
   className,
-  density = 30,
+  density = 16,
   speed = 1,
   aberration = 2.5,
   opacity = 50,
