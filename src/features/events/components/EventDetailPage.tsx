@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Calendar, ArrowLeft, ShieldCheck, Phone, Mail, MessageSquare, Users } from 'lucide-react';
+import { Calendar, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 
 interface Props {
@@ -76,8 +76,6 @@ export function EventDetailPage({ event }: Props) {
     isCurrentTenure,
     tenureBadge,
   } = event;
-
-  const eventHeads = coordinators && coordinators.length > 0 ? coordinators : MANZAR_SECRETARIES;
 
   const isPastEdition = !isCurrentTenure || status === 'COMPLETED';
   const spotsLeft = Math.max(0, capacity - soldCount);
@@ -186,88 +184,6 @@ export function EventDetailPage({ event }: Props) {
               </div>
             </section>
           )}
-
-          <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/70">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-amber-400" />
-                  <h2 className="text-xl font-bold font-heading text-white">Event Heads (MANZAR Secretaries)</h2>
-                </div>
-                <p className="text-slate-400 text-xs sm:text-sm mt-1">
-                  Official contacts for event rules, participant guidelines, and festival coordination.
-                </p>
-              </div>
-              <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-amber-400/10 text-amber-300 border border-amber-400/20">
-                MANZAR 21.0
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {eventHeads.map((head) => (
-                <div
-                  key={head.name}
-                  className="p-5 rounded-2xl bg-black/60 border border-slate-800/90 hover:border-amber-400/40 transition-all flex flex-col justify-between gap-4 group backdrop-blur-md"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400/20 to-indigo-600/30 border border-amber-400/30 flex items-center justify-center text-amber-300 font-black text-sm shrink-0">
-                      {head.name
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')}
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <h3 className="font-extrabold text-white text-base group-hover:text-amber-300 transition-colors truncate">
-                        {head.name}
-                      </h3>
-                      <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold">
-                        {head.role || 'MANZAR Secretary'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-800/80 flex items-center gap-2">
-                    {head.phone && (
-                      <>
-                        <a
-                          href={`tel:${head.phone}`}
-                          className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 text-xs font-mono font-bold border border-amber-400/30 transition-all"
-                        >
-                          <Phone className="w-3.5 h-3.5" />
-                          <span>{head.displayPhone || head.phone}</span>
-                        </a>
-                        <a
-                          href={`https://wa.me/91${head.phone}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-mono font-bold border border-emerald-500/30 transition-all"
-                          title={`WhatsApp ${head.name}`}
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                        </a>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-slate-300">
-                <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="text-slate-400">Festival Secretariat Email:</span>
-                <a
-                  href="mailto:manzarsecretary.ta@ictmumbai.edu.in"
-                  className="font-mono text-amber-300 hover:text-white transition-colors font-semibold break-all"
-                >
-                  manzarsecretary.ta@ictmumbai.edu.in
-                </a>
-              </div>
-              <span className="text-slate-400 font-mono text-[11px]">
-                Technological Association • ICT Mumbai
-              </span>
-            </div>
-          </section>
         </div>
 
         {/* Right Col: Sticky Action Box */}
