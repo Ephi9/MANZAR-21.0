@@ -2,31 +2,109 @@
 
 import * as React from 'react';
 
+/**
+ * Apple MacBook (macOS) Style Cursor with Extreme Smoothness
+ *
+ * Features:
+ * - Pixel-perfect Apple macOS arrow and pointing hand SVG vectors with crisp outline & soft shadow
+ * - Frame-rate independent exponential physics (supports 60Hz, 120Hz ProMotion, 144Hz+)
+ * - Inertial trackpad dampening for silky-smooth motion
+ * - Dynamic banking tilt on quick mouse sweeps (±8°)
+ * - Tactile spring compression on click / mouse down (scale 0.90)
+ * - Seamless pointer hand transition on interactive elements (links, buttons)
+ * - Restores native I-beam cursor on text inputs and textareas
+ * - Automatic detection and clean suppression on touch/mobile devices
+ */
+
+function MacOSArrow() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="overflow-visible select-none pointer-events-none"
+    >
+      <defs>
+        <filter id="mac-arrow-shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0.5" dy="1.5" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.45" />
+        </filter>
+      </defs>
+      <g filter="url(#mac-arrow-shadow)">
+        <path
+          d="M2.5 1.5L2.5 19.5L7.2 14.8L11 23.2L14.4 21.6L10.6 13.3L17.8 13.3Z"
+          fill="#000000"
+          stroke="#ffffff"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}
+
+function MacOSPointerHand() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="overflow-visible select-none pointer-events-none"
+    >
+      <defs>
+        <filter id="mac-hand-shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0.5" dy="1.5" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.45" />
+        </filter>
+      </defs>
+      <g filter="url(#mac-hand-shadow)">
+        <path
+          d="M8.5 2.5 C7.4 2.5 6.6 3.3 6.6 4.4 L6.6 12.2 C6.1 11.7 5.3 11.2 4.4 11.2 C3.3 11.2 2.5 12.1 2.5 13.2 C2.5 13.9 2.9 14.5 3.5 15.0 L7.8 19.8 C8.8 21.0 10.3 21.7 11.8 21.7 L15.8 21.7 C18.0 21.7 19.8 19.9 19.8 17.7 L19.8 12.2 C19.8 11.1 18.9 10.2 17.8 10.2 C17.5 10.2 17.2 10.3 17.0 10.4 C16.7 9.4 15.8 8.7 14.7 8.7 C14.4 8.7 14.1 8.8 13.8 8.9 C13.5 7.9 12.6 7.2 11.5 7.2 C11.2 7.2 11.0 7.3 10.7 7.4 L10.7 4.4 C10.7 3.3 9.9 2.5 8.8 2.5 Z"
+          fill="#ffffff"
+          stroke="#000000"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <path d="M10.7 11.5 L10.7 15.5" stroke="#000000" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M13.8 12.8 L13.8 16.2" stroke="#000000" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M17.0 13.8 L17.0 16.8" stroke="#000000" strokeWidth="1.1" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 export function CustomCursor() {
-  const dotRef = React.useRef<HTMLDivElement>(null);
-  const ringRef = React.useRef<HTMLDivElement>(null);
-  const textRef = React.useRef<HTMLDivElement>(null);
-  const textSpanRef = React.useRef<HTMLSpanElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const arrowWrapperRef = React.useRef<HTMLDivElement>(null);
+  const handWrapperRef = React.useRef<HTMLDivElement>(null);
+  const badgeRef = React.useRef<HTMLDivElement>(null);
+  const badgeTextRef = React.useRef<HTMLSpanElement>(null);
 
   const requestRef = React.useRef<number | null>(null);
 
-  // Position & movement tracking (kept in refs for zero React re-renders)
+  // Position & physics tracking (kept in refs for 0 React re-renders)
   const mouse = React.useRef({ x: -100, y: -100 });
-  const dotPos = React.useRef({ x: -100, y: -100 });
-  const ringPos = React.useRef({ x: -100, y: -100 });
+  const currentPos = React.useRef({ x: -100, y: -100 });
+  const currentTilt = React.useRef(0);
+  const currentScale = React.useRef(1);
+  const lastTimeRef = React.useRef(0);
 
-  // State refs for animation loop
+  // Interaction state refs
   const isHoveringRef = React.useRef(false);
-  const cursorTextRef = React.useRef('');
+  const isMouseDownRef = React.useRef(false);
   const isOverInputRef = React.useRef(false);
   const isVisibleRef = React.useRef(false);
   const isEnabledRef = React.useRef(false);
+  const badgeContentRef = React.useRef('');
 
-  // Mount flag to render DOM elements once client determines pointer capability
   const [enabled, setEnabled] = React.useState(false);
 
   React.useEffect(() => {
-    // Check if the primary input device is a fine pointer (mouse, trackpad)
+    // Only enable on devices with fine pointer (mouse, trackpad)
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
     const isTouchOnly = window.matchMedia('(pointer: coarse)').matches && !hasFinePointer;
 
@@ -37,13 +115,11 @@ export function CustomCursor() {
       return;
     }
 
-    // Enable custom cursor for fine pointer
     setEnabled(true);
     isEnabledRef.current = true;
     document.documentElement.classList.add('has-custom-cursor');
 
     const onPointerMove = (e: PointerEvent) => {
-      // If it's a touch gesture on hybrid touch-screen laptops, ignore & hide custom cursor
       if (e.pointerType === 'touch') {
         isVisibleRef.current = false;
         document.documentElement.classList.remove('has-custom-cursor');
@@ -56,11 +132,9 @@ export function CustomCursor() {
       }
 
       // Initial placement without offscreen flying animation
-      if (ringPos.current.x < 0) {
-        ringPos.current.x = e.clientX;
-        ringPos.current.y = e.clientY;
-        dotPos.current.x = e.clientX;
-        dotPos.current.y = e.clientY;
+      if (currentPos.current.x < 0) {
+        currentPos.current.x = e.clientX;
+        currentPos.current.y = e.clientY;
       }
 
       mouse.current.x = e.clientX;
@@ -68,39 +142,41 @@ export function CustomCursor() {
       isVisibleRef.current = true;
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      isMouseDownRef.current = true;
+      // Instant snap on click to eliminate perception of lag
+      currentPos.current.x = e.clientX;
+      currentPos.current.y = e.clientY;
+    };
+
+    const onPointerUp = () => {
+      isMouseDownRef.current = false;
+    };
+
     const updateHoverTarget = (target: HTMLElement | null) => {
       if (!target) return;
 
-      // Check if hovering over native form input / textarea / editable
+      // Native text input / textarea / editable fields
       const isInput = !!target.closest('input, textarea, select, [contenteditable="true"]');
       isOverInputRef.current = isInput;
 
       if (isInput) {
         isHoveringRef.current = false;
-        cursorTextRef.current = '';
+        badgeContentRef.current = '';
         return;
       }
 
-      // Check for custom cursor badge text
+      // Interactive clickable elements (links, buttons, switches, tabs)
+      const isClickable = !!target.closest(
+        'a, button, [role="button"], summary, label, [role="tab"], [role="menuitem"], [role="switch"], [data-cursor], .cursor-pointer'
+      );
+      isHoveringRef.current = isClickable;
+
+      // Optional data-cursor tag
       const cursorTarget = target.closest('[data-cursor]');
-      if (cursorTarget) {
-        const text = cursorTarget.getAttribute('data-cursor') || '';
-        if (text) {
-          isHoveringRef.current = true;
-          cursorTextRef.current = text;
-          if (textSpanRef.current) {
-            textSpanRef.current.textContent = text;
-          }
-        } else {
-          cursorTextRef.current = '';
-          const isClickable = !!target.closest('a, button, [role="button"], summary, label');
-          isHoveringRef.current = isClickable;
-        }
-      } else {
-        const isClickable = !!target.closest('a, button, [role="button"], summary, label');
-        isHoveringRef.current = isClickable;
-        cursorTextRef.current = '';
-      }
+      const badgeText = cursorTarget?.getAttribute('data-cursor') || '';
+      badgeContentRef.current = badgeText;
     };
 
     const onPointerOver = (e: PointerEvent) => {
@@ -122,26 +198,28 @@ export function CustomCursor() {
     const onDocumentMouseLeave = () => {
       isVisibleRef.current = false;
       isHoveringRef.current = false;
-      cursorTextRef.current = '';
+      isMouseDownRef.current = false;
+      badgeContentRef.current = '';
     };
 
     const onDocumentMouseEnter = (e: MouseEvent) => {
       isVisibleRef.current = true;
       mouse.current.x = e.clientX;
       mouse.current.y = e.clientY;
-      if (ringPos.current.x < 0) {
-        ringPos.current.x = e.clientX;
-        ringPos.current.y = e.clientY;
+      if (currentPos.current.x < 0) {
+        currentPos.current.x = e.clientX;
+        currentPos.current.y = e.clientY;
       }
     };
 
     const onTouchStart = () => {
-      // Touch detected: hide custom cursor immediately
       isVisibleRef.current = false;
       document.documentElement.classList.remove('has-custom-cursor');
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('pointerover', onPointerOver, { passive: true });
     window.addEventListener('scroll', onScrollOrWheel, { passive: true });
     window.addEventListener('wheel', onScrollOrWheel, { passive: true });
@@ -149,34 +227,57 @@ export function CustomCursor() {
     document.addEventListener('mouseenter', onDocumentMouseEnter);
     window.addEventListener('touchstart', onTouchStart, { passive: true });
 
-    // Continuous 60/120fps Animation Loop with direct DOM updates (Zero React Re-renders)
-    const render = () => {
-      const isVisible = isVisibleRef.current && !isOverInputRef.current && isEnabledRef.current;
-      const isHovering = isHoveringRef.current;
-      const cursorText = cursorTextRef.current;
+    // Extreme Smoothness Animation Loop (Frame-rate independent exponential physics)
+    const render = (time: number) => {
+      if (!lastTimeRef.current) lastTimeRef.current = time;
+      const dt = Math.min((time - lastTimeRef.current) / 1000, 0.1);
+      lastTimeRef.current = time;
 
-      // Direct 1:1 for center dot
-      dotPos.current.x = mouse.current.x;
-      dotPos.current.y = mouse.current.y;
+      const targetX = mouse.current.x;
+      const targetY = mouse.current.y;
 
-      // Smooth lerp (0.16) for trailing ring and badge
-      ringPos.current.x += (mouse.current.x - ringPos.current.x) * 0.16;
-      ringPos.current.y += (mouse.current.y - ringPos.current.y) * 0.16;
+      // Frame-rate independent exponential dampening (MacBook trackpad physics)
+      // At 60Hz: ~0.37 lerp factor; at 120Hz ProMotion: ~0.21 lerp factor
+      const lambda = 28;
+      const lerpFactor = 1 - Math.exp(-lambda * dt);
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${dotPos.current.x}px, ${dotPos.current.y}px, 0) translate(-50%, -50%)`;
-        dotRef.current.style.opacity = isVisible && !cursorText ? '1' : '0';
+      currentPos.current.x += (targetX - currentPos.current.x) * lerpFactor;
+      currentPos.current.y += (targetY - currentPos.current.y) * lerpFactor;
+
+      // Velocity-based micro banking tilt (gentle ±8° banking during rapid cursor swipes)
+      const dx = targetX - currentPos.current.x;
+      const targetTilt = isHoveringRef.current ? 0 : Math.max(-8, Math.min(8, dx * 0.18));
+      currentTilt.current += (targetTilt - currentTilt.current) * 0.22;
+
+      // Tactile scale feedback: Normal 1.0, Hover 1.06, Click/Active 0.90
+      const targetScale = isMouseDownRef.current ? 0.90 : isHoveringRef.current ? 1.06 : 1.0;
+      currentScale.current += (targetScale - currentScale.current) * 0.28;
+
+      // Apply transform directly to container element
+      if (containerRef.current) {
+        containerRef.current.style.transform = `translate3d(${currentPos.current.x}px, ${currentPos.current.y}px, 0) rotate(${currentTilt.current}deg) scale(${currentScale.current})`;
+        const shouldBeVisible = isVisibleRef.current && !isOverInputRef.current && isEnabledRef.current;
+        containerRef.current.style.opacity = shouldBeVisible ? '1' : '0';
       }
 
-      if (ringRef.current) {
-        const ringScale = isHovering && !cursorText ? 'scale(1.5)' : cursorText ? 'scale(0.8)' : 'scale(1)';
-        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%) ${ringScale}`;
-        ringRef.current.style.opacity = isVisible && !cursorText ? (isHovering ? '0.9' : '0.45') : '0';
+      // Smooth cross-fade between Arrow and Pointer Hand
+      const isPointer = isHoveringRef.current;
+      if (arrowWrapperRef.current) {
+        arrowWrapperRef.current.style.opacity = isPointer ? '0' : '1';
+        arrowWrapperRef.current.style.transform = isPointer ? 'scale(0.85)' : 'scale(1)';
+      }
+      if (handWrapperRef.current) {
+        handWrapperRef.current.style.opacity = isPointer ? '1' : '0';
+        handWrapperRef.current.style.transform = isPointer ? 'scale(1)' : 'scale(0.85)';
       }
 
-      if (textRef.current) {
-        textRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%) ${cursorText ? 'scale(1)' : 'scale(0.7)'}`;
-        textRef.current.style.opacity = isVisible && cursorText ? '1' : '0';
+      // Sleek macOS-style tooltip pill for data-cursor if present
+      if (badgeRef.current) {
+        const text = badgeContentRef.current;
+        badgeRef.current.style.opacity = text ? '1' : '0';
+        if (text && badgeTextRef.current) {
+          badgeTextRef.current.textContent = text;
+        }
       }
 
       requestRef.current = requestAnimationFrame(render);
@@ -189,6 +290,8 @@ export function CustomCursor() {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
       if (scrollRafId) cancelAnimationFrame(scrollRafId);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointerover', onPointerOver);
       window.removeEventListener('scroll', onScrollOrWheel);
       window.removeEventListener('wheel', onScrollOrWheel);
@@ -220,25 +323,37 @@ export function CustomCursor() {
         }}
       />
 
-      {/* 1. Precision Center Dot - Highest z-index */}
+      {/* Apple MacBook Cursor Root Container */}
       <div
-        ref={dotRef}
-        className="fixed top-0 left-0 w-2.5 h-2.5 bg-amber-400 rounded-full pointer-events-none z-[999999] shadow-[0_0_10px_rgba(245,158,11,0.85)] transition-opacity duration-150 will-change-transform opacity-0"
-      />
-
-      {/* 2. Lerping Cursor Ring */}
-      <div
-        ref={ringRef}
-        className="fixed top-0 left-0 w-8 h-8 border border-amber-400/70 rounded-full pointer-events-none z-[999998] transition-[border-color,opacity] duration-150 ease-out will-change-transform opacity-0"
-      />
-
-      {/* 3. Text Badge with Glow */}
-      <div
-        ref={textRef}
-        className="fixed top-0 left-0 pointer-events-none z-[999999] text-xs font-mono font-black uppercase tracking-wider text-amber-300 bg-black/95 backdrop-blur-2xl border border-amber-400/60 px-4 py-2 rounded-full shadow-[0_0_30px_rgba(245,158,11,0.35),0_12px_40px_rgba(0,0,0,0.95)] whitespace-nowrap transition-[opacity] duration-150 ease-out flex items-center justify-center gap-2 will-change-transform opacity-0"
+        ref={containerRef}
+        className="fixed top-0 left-0 pointer-events-none z-[999999] will-change-transform opacity-0 select-none"
+        style={{ transformOrigin: '0px 0px' }}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-        <span ref={textSpanRef} />
+        {/* State 1: macOS Arrow (Tip aligned precisely at container 0,0) */}
+        <div
+          ref={arrowWrapperRef}
+          className="absolute top-0 left-0 transition-[opacity,transform] duration-150 ease-out will-change-transform"
+          style={{ transform: 'translate(-2.5px, -1.5px)' }}
+        >
+          <MacOSArrow />
+        </div>
+
+        {/* State 2: macOS Pointer Hand (Index finger tip aligned precisely at container 0,0) */}
+        <div
+          ref={handWrapperRef}
+          className="absolute top-0 left-0 transition-[opacity,transform] duration-150 ease-out will-change-transform opacity-0"
+          style={{ transform: 'translate(-8.5px, -2.5px)' }}
+        >
+          <MacOSPointerHand />
+        </div>
+
+        {/* Optional macOS Frosted Badge Tag */}
+        <div
+          ref={badgeRef}
+          className="absolute left-6 top-3 pointer-events-none text-[11px] font-sans font-medium text-white/95 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.5)] whitespace-nowrap transition-opacity duration-150 ease-out opacity-0"
+        >
+          <span ref={badgeTextRef} />
+        </div>
       </div>
     </>
   );

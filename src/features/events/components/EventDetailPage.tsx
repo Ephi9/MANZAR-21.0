@@ -4,7 +4,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Calendar, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { MagneticWrapper } from '@/components/animations/MagneticWrapper';
 
 interface Props {
   event: {
