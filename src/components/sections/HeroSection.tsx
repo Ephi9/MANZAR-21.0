@@ -43,14 +43,14 @@ export function HeroSection() {
       onMouseMove={handleMouseMove}
       className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-black text-white px-4 pt-24 sm:pt-28 pb-16 selection:bg-amber-400 selection:text-black"
     >
-      {/* 1. Dynamic WebGL2 Raymarching Volumetric Light Beam Shader (Refined Ambient Density) */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-65">
+      {/* 1. Dynamic WebGL2 Raymarching Volumetric Light Beam Shader */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-90">
         <ShaderDemo_ATC className="w-full h-full" height="100%" />
       </div>
 
-      {/* 2. Dynamic Aether Flow Interactive Constellation Particle Overlay (Clean Ethereal Stardust Density) */}
-      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-auto mix-blend-screen opacity-40">
-        <AetherFlowCanvas transparent={true} densityDivisor={32000} maxParticles={55} />
+      {/* 2. Dynamic Aether Flow Interactive Constellation Particle Overlay (Reduced far-perspective density) */}
+      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-auto mix-blend-screen opacity-50">
+        <AetherFlowCanvas transparent={true} densityDivisor={26000} maxDistance={75} />
       </div>
 
       {/* 3. Interactive Mouse Parallax Ambient Halo (Desktop Only) */}

@@ -31,7 +31,7 @@ const HolographicBeams = ({
   density = 16,
   speed = 1,
   aberration = 2.5,
-  opacity = 50,
+  opacity = 40,
   style,
   ...props
 }: HolographicBeamsProps) => {
