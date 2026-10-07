@@ -105,10 +105,10 @@ export function Navbar({ user }: NavbarProps) {
                 );
               })}
               <Link
-                href="/events"
+                href="/awaaz"
                 className="ml-1 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-neutral-900 hover:bg-white/90 font-sans transition-colors"
               >
-                <span>Explore</span>
+                <span>Awaaz</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -128,16 +128,8 @@ export function Navbar({ user }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Right Action: AWAAZ badge & User Profile Pill */}
+          {/* Right Action: User Profile Pill */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/awaaz"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-emerald-950/60 ring-1 ring-emerald-500/40 text-emerald-300 hover:text-emerald-200 backdrop-blur text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(16,185,129,0.15)] hover:scale-105"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>AWAAZ</span>
-            </Link>
-
             {user && (
               <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
                 <span className="text-xs font-medium text-slate-200 font-sans">
@@ -168,16 +160,8 @@ export function Navbar({ user }: NavbarProps) {
             )}
           </div>
 
-          {/* Mobile Right Controls: AWAAZ Badge & Circular Frosted Glass Toggle */}
+          {/* Mobile Right Controls: Circular Frosted Glass Toggle */}
           <div className="flex items-center gap-2 md:hidden">
-            <Link
-              href="/awaaz"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/5 ring-1 ring-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold tracking-wider uppercase backdrop-blur"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>AWAAZ</span>
-            </Link>
-
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"

@@ -48,9 +48,9 @@ export function HeroSection() {
         <ShaderDemo_ATC className="w-full h-full" height="100%" />
       </div>
 
-      {/* 2. Dynamic Aether Flow Interactive Constellation Particle Overlay (Reduced far-perspective density) */}
-      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-auto mix-blend-screen opacity-50">
-        <AetherFlowCanvas transparent={true} densityDivisor={26000} maxDistance={75} />
+      {/* 2. Dynamic Aether Flow Interactive Constellation Particle Overlay */}
+      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-auto mix-blend-screen opacity-100">
+        <AetherFlowCanvas transparent={true} densityDivisor={12000} maxDistance={75} />
       </div>
 
       {/* 3. Interactive Mouse Parallax Ambient Halo (Desktop Only) */}

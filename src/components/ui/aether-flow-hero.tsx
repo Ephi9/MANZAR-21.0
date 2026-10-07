@@ -124,7 +124,7 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     function init() {
       if (!canvas) return;
       particles = [];
-      // Sparser overall particle distribution (divisor 22000+ eliminates background clutter)
+      // Adjust density divisor for a balanced particle count (12000 gives ~170 particles on 1080p)
       const numberOfParticles = Math.floor((canvas.height * canvas.width) / densityDivisor);
       for (let i = 0; i < numberOfParticles; i++) {
         // z represents depth: 0.25 (deep far perspective) to 1.0 (foreground)
@@ -151,13 +151,17 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     const connect = () => {
       if (!ctx || !canvas) return;
       const maxDistSq = maxDistance * maxDistance;
-
-      for (let a = 0; a < particles.length; a++) {
+      const mX = mouse.x;
+      const mY = mouse.y;
+      const mRadSq = mouse.radius * mouse.radius;
+      
+      const len = particles.length;
+      for (let a = 0; a < len; a++) {
         const pA = particles[a];
         // Far perspective particles do not create distracting connection webs
         if (pA.z < 0.45) continue;
 
-        for (let b = a + 1; b < particles.length; b++) {
+        for (let b = a + 1; b < len; b++) {
           const pB = particles[b];
           if (pB.z < 0.45) continue;
 
@@ -170,10 +174,10 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
             const opacityValue = Math.max(0, (1 - distSq / maxDistSq) * 0.35 * avgZ);
 
             let isNearMouse = false;
-            if (mouse.x !== null && mouse.y !== null) {
-              const dx_m = pA.x - mouse.x;
-              const dy_m = pA.y - mouse.y;
-              if (dx_m * dx_m + dy_m * dy_m < mouse.radius * mouse.radius) {
+            if (mX !== null && mY !== null) {
+              const dx_m = pA.x - mX;
+              const dy_m = pA.y - mY;
+              if (dx_m * dx_m + dy_m * dy_m < mRadSq) {
                 isNearMouse = true;
               }
             }
@@ -195,14 +199,19 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       if (!ctx || !canvas) return;
+      
+      const width = canvas.width;
+      const height = canvas.height;
+
       if (transparent) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = 'black';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, width, height);
       }
 
-      for (let i = 0; i < particles.length; i++) {
+      const len = particles.length;
+      for (let i = 0; i < len; i++) {
         particles[i].update();
       }
       connect();
