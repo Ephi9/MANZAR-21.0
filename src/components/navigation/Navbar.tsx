@@ -5,9 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { MoreVertical } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
-import { Button } from '@/components/ui/button';
 import { logoutAction } from '@/features/auth/actions';
 
 export interface NavbarProps {
@@ -50,101 +48,157 @@ export function Navbar({ user }: NavbarProps) {
       <motion.header
         variants={{
           visible: { y: 0, opacity: 1 },
-          hidden: { y: '-100%', opacity: 0 },
+          hidden: { y: '-120%', opacity: 0 },
         }}
         animate={hidden ? 'hidden' : 'visible'}
         transition={{ duration: 0.35, ease: 'easeInOut' }}
-        className="fixed inset-x-0 top-0 z-40 flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 md:px-12 bg-gradient-to-b from-black/95 via-black/85 to-black/75 backdrop-blur-xl border-b border-white/10"
+        className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10"
       >
-        {/* Luminous interface gradient line between status bar and page */}
-        <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 via-emerald-400/35 to-transparent pointer-events-none" />
-
-        {/* Downward ambient interface gradient into pages */}
-        <div className="absolute inset-x-0 top-full h-5 sm:h-7 bg-gradient-to-b from-black/80 via-black/25 to-transparent pointer-events-none" />
-        <Link href="/" className="flex items-center gap-3 group" data-cursor="Home">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform">
-            <Image
-              src="/manzar-logo.png"
-              alt="MANZAR 21.0 Logo"
-              fill
-              unoptimized
-              className="object-cover"
-              priority
-            />
-          </div>
-          <div className="hidden sm:flex flex-col">
-            <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
-              MANZAR
-            </span>
-            <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase leading-tight font-mono">
-              21.0 • ICT MUMBAI
-            </span>
-          </div>
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-7">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              data-cursor={`Go to ${link.name}`}
-              className="group relative flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-            >
-              <span>{link.name}</span>
-              <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-amber-400 transition-all group-hover:w-full" />
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden md:flex items-center gap-3">
-          {/* Top Status Bar: Dedicated AWAAZ Access */}
+        <div className="max-w-7xl mx-auto flex items-center justify-between pointer-events-auto">
+          {/* Brand Logo & Title */}
           <Link
-            href="/awaaz"
-            data-cursor="AWAAZ"
-            className="flex items-center px-3.5 py-1.5 rounded-full bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/50 hover:border-emerald-400 text-emerald-300 hover:text-white shadow-[0_0_12px_rgba(16,185,129,0.2)] transition-all hover:scale-105 group font-mono text-xs font-bold tracking-wider uppercase"
+            href="/"
+            className="inline-flex items-center gap-3 group"
+            aria-label="MANZAR Home"
           >
-            <span>AWAAZ</span>
+            <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 bg-black/60 shadow-[0_0_15px_rgba(245,158,11,0.25)] group-hover:scale-105 group-hover:border-amber-400/70 transition-all">
+              <Image
+                src="/manzar-logo.png"
+                alt="MANZAR 21.0 Logo"
+                fill
+                className="object-cover"
+                priority
+              />
+            </div>
+            <div className="hidden sm:flex flex-col">
+              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
+                MANZAR
+              </span>
+              <span className="text-[9px] sm:text-[10px] font-bold tracking-widest text-amber-400 uppercase leading-tight font-mono">
+                21.0 • ICT MUMBAI
+              </span>
+            </div>
           </Link>
 
-          {user && (
-            <div className="flex items-center gap-3 pl-2">
-              <span className="text-sm font-medium text-slate-200">
-                {user.name}
-              </span>
-              <div className="flex items-center gap-2">
+          {/* Prompted Centered Frosted Glass Pill Navigation */}
+          <nav className="hidden md:flex items-center gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
+              {navLinks.map((link) => {
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== '/' && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className={`px-3.5 py-2 text-sm font-medium font-sans rounded-full transition-colors ${
+                      isActive
+                        ? 'text-white/90 bg-white/10'
+                        : 'text-white/80 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
+              <Link
+                href="/events"
+                className="ml-1 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-neutral-900 hover:bg-white/90 font-sans transition-colors"
+              >
+                <span>Explore</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M7 7h10v10" />
+                  <path d="M7 17 17 7" />
+                </svg>
+              </Link>
+            </div>
+          </nav>
+
+          {/* Right Action: AWAAZ badge & User Profile Pill */}
+          <div className="hidden md:flex items-center gap-3">
+            <Link
+              href="/awaaz"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-emerald-950/60 ring-1 ring-emerald-500/40 text-emerald-300 hover:text-emerald-200 backdrop-blur text-xs font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_12px_rgba(16,185,129,0.15)] hover:scale-105"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>AWAAZ</span>
+            </Link>
+
+            {user && (
+              <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
+                <span className="text-xs font-medium text-slate-200 font-sans">
+                  {user.name}
+                </span>
                 {user.role === 'ADMIN' ? (
-                  <Link href="/admin">
-                    <Button variant="outline" size="sm">Admin</Button>
+                  <Link
+                    href="/admin"
+                    className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-400/20 text-amber-300 hover:bg-amber-400/30 border border-amber-400/30 transition-colors font-mono"
+                  >
+                    Admin
                   </Link>
                 ) : (
-                  <Link href="/dashboard">
-                    <Button variant="outline" size="sm">Dashboard</Button>
+                  <Link
+                    href="/dashboard"
+                    className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors font-mono"
+                  >
+                    Dashboard
                   </Link>
                 )}
-                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                <button
+                  onClick={handleLogout}
+                  className="text-xs text-slate-400 hover:text-white transition-colors"
+                >
                   Logout
-                </Button>
+                </button>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <div className="flex items-center gap-2 md:hidden">
-          {/* Mobile Awaaz access on top right without logo */}
-          <Link
-            href="/awaaz"
-            aria-label="AWAAZ"
-            className="flex items-center px-2.5 py-1 rounded-full bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-colors"
-          >
-            <span>AWAAZ</span>
-          </Link>
-          <button
-            className="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Open Menu"
-          >
-            <MoreVertical className="h-6 w-6 text-slate-200 hover:text-white" />
-          </button>
+          {/* Mobile Right Controls: AWAAZ Badge & Circular Frosted Glass Toggle */}
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href="/awaaz"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/5 ring-1 ring-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold tracking-wider uppercase backdrop-blur"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>AWAAZ</span>
+            </Link>
+
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"
+              aria-expanded={isMobileMenuOpen}
+              aria-label="Toggle menu"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 text-white/90"
+              >
+                <path d="M4 5h16" />
+                <path d="M4 12h16" />
+                <path d="M4 19h16" />
+              </svg>
+            </button>
+          </div>
         </div>
       </motion.header>
 

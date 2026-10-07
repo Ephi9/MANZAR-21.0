@@ -1,16 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --manzar-primary: #6366f1;
-  --manzar-secondary: #8b5cf6;
-  --manzar-accent: #f59e0b;
-  --manzar-bg: #0a0a0f;
-  --manzar-text: #f1f5f9;
-  --manzar-muted: #64748b;
-  --manzar-card: rgba(15, 15, 25, 0.8);
-  --manzar-border: rgba(99, 102, 241, 0.2);
-  --manzar-glow: #6366f1;
+  --bg-0: #09090b;
+  --bg-100: #18181b;
+  --bg-200: #27272a;
+  --bg-300: #3f3f46;
+  --text-100: #fafafa;
+  --text-200: #e4e4e7;
+  --text-300: #a1a1aa;
+  --text-400: #71717a;
+  --radius: 0.5rem;
+
+  --manzar-primary: #ea580c;
+  --manzar-secondary: #f59e0b;
+  --manzar-accent: #14b8a6;
+  --manzar-bg: #09090b;
+  --manzar-text: #fafafa;
+  --manzar-muted: #a1a1aa;
+  --manzar-card: rgba(24, 24, 27, 0.95);
+  --manzar-border: rgba(63, 63, 70, 0.4);
 }
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-in-1 {
+  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-slide-in-2 {
+  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.animate-fade-slide-in-3 {
+  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.animate-fade-slide-in-4 {
+  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.font-instrument-serif {
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+}
+
 
 body {
   background-color: var(--manzar-bg);
@@ -73,27 +120,5 @@ html {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.4s;
-}
-
-/* Scanner Keyframes */
-@keyframes scan {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(100%); }
-  100% { transform: translateY(0); }
-}
-
-.scanner-line {
-  animation: scan 2s infinite ease-in-out;
-  background: linear-gradient(to bottom, transparent, var(--manzar-primary), transparent);
-}
-
-/* Shimmer Keyframes */
-@keyframes shimmer {
-  0% { transform: translateX(-150%) skewX(-12deg); }
-  100% { transform: translateX(200%) skewX(-12deg); }
-}
-
-.animate-shimmer {
-  animation: shimmer 2.2s infinite ease-in-out;
 }
 

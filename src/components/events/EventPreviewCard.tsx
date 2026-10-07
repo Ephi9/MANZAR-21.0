@@ -52,8 +52,7 @@ export function EventPreviewCard({ event }: EventProps) {
     <Link href={`/events/${slug}`} className="block group h-full">
       <Card
         tilt={true}
-        variant="glass"
-        className="relative h-[460px] border-white/10 group-hover:border-amber-400/50 transition-all duration-500 overflow-hidden shadow-xl"
+        className="relative h-[460px] border-zinc-800 group-hover:border-orange-500 transition-all duration-500 overflow-hidden"
       >
         {/* Background Image Layer */}
         <div
@@ -61,7 +60,7 @@ export function EventPreviewCard({ event }: EventProps) {
           style={{
             backgroundImage: coverImage
               ? `url(${coverImage})`
-              : 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
+              : 'linear-gradient(135deg, #27272a 0%, #09090b 100%)',
           }}
         />
         <div className="absolute inset-0 z-0 bg-gradient-to-t from-black via-black/80 to-black/35" />
@@ -72,8 +71,8 @@ export function EventPreviewCard({ event }: EventProps) {
           <div className="flex items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-1.5 flex-wrap">
               {isCurrentTenure ? (
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)] border border-amber-300">
-                  ✨ MANZAR 21.0
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500 text-black border border-orange-600">
+                  MANZAR 21.0
                 </span>
               ) : (
                 <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">
@@ -102,7 +101,7 @@ export function EventPreviewCard({ event }: EventProps) {
 
           {/* Content Info */}
           <div className="flex flex-col gap-3 pt-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[4px]">
-            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-300 transition-colors font-heading leading-snug line-clamp-2">
+            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-orange-500 transition-colors font-heading leading-snug line-clamp-2">
               {title}
             </h3>
 
@@ -116,7 +115,7 @@ export function EventPreviewCard({ event }: EventProps) {
             {/* Schedule Date */}
             {isCurrentTenure && (
               <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
-                <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <Calendar className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                 <span className="truncate">
                   {slug === 'joy-of-giving'
                     ? '28 Sept – 2 Oct 2026'

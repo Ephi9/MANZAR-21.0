@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Leaf, HeartHandshake, Trees, Sparkles } from 'lucide-react';
+import { Leaf, HeartHandshake, Trees, Sparkles } from 'lucide-react';
 
 export function AwaazPreview() {
   return (
@@ -42,7 +42,6 @@ export function AwaazPreview() {
               {/* Subtle bottom CTA label */}
               <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-zinc-800 uppercase tracking-wider group-hover:text-emerald-700 transition-colors">
                 <span>Open CSR Portal</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
 
@@ -103,14 +102,13 @@ export function AwaazPreview() {
                 className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition-all duration-200 shadow-xl shadow-emerald-500/30 hover:scale-105 cursor-pointer"
               >
                 <span>Visit AWAAZ Hub & Initiatives</span>
-                <ArrowRight className="w-4 h-4" />
               </Link>
 
               <Link
                 href="/schedule"
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-xs uppercase tracking-wider border border-white/15 hover:border-white/30 transition-all cursor-pointer"
               >
-                <span>View Full Lineup Schedule &rarr;</span>
+                <span>View Full Lineup Schedule</span>
               </Link>
             </div>
           </div>

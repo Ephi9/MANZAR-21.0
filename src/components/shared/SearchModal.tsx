@@ -149,7 +149,7 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
                       <span className="text-sm font-semibold text-emerald-400">
                         {Number(item.registrationFee) === 0 ? 'Free' : formatCurrency(Number(item.registrationFee))}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
                     </div>
                   </Link>
                 ))}

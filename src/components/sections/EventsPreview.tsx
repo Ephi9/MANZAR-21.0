@@ -1,7 +1,7 @@
 import { getPublishedEvents } from '@/features/events/repository';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 import Link from 'next/link';
-import { Calendar, HeartHandshake, ArrowRight } from 'lucide-react';
+import { Calendar, HeartHandshake } from 'lucide-react';
 
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
@@ -34,7 +34,7 @@ export async function EventsPreview() {
 
   return (
     <section id="events-section" className="py-24 px-4 md:px-12 bg-black text-white relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_50%_at_50%_20%,rgba(245,158,11,0.06),transparent)]" />
+      {/* Removed radial gradient for cleaner background */}
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
@@ -51,13 +51,13 @@ export async function EventsPreview() {
         {joyOfGiving && (
           <div className="mb-20">
             <div className="flex items-center gap-2 mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-xs uppercase tracking-[0.25em] font-mono font-black text-amber-400">
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+              <span className="text-xs uppercase tracking-[0.25em] font-mono font-black text-orange-500">
                 Upcoming Initiative
               </span>
             </div>
 
-            <div className="relative rounded-3xl overflow-hidden border border-amber-400/30 bg-gradient-to-br from-slate-900/90 via-black to-slate-950 p-6 md:p-10 shadow-[0_0_50px_rgba(245,158,11,0.12)]">
+            <div className="relative rounded-3xl overflow-hidden border border-zinc-800 bg-zinc-950 p-6 md:p-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 {/* Poster on Left */}
                 <div className="lg:col-span-4 flex justify-center">
@@ -77,8 +77,8 @@ export async function EventsPreview() {
                 <div className="lg:col-span-8 flex flex-col justify-between space-y-6">
                   <div>
                     <div className="flex items-center gap-2.5 flex-wrap mb-3">
-                      <span className="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-lg">
-                        ✨ MANZAR 21.0
+                      <span className="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-orange-500 text-black border border-orange-600">
+                        MANZAR 21.0
                       </span>
                       <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         Social Initiative
@@ -99,7 +99,7 @@ export async function EventsPreview() {
                   {/* Highlights Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10 text-sm">
                     <div className="flex items-start gap-3">
-                      <Calendar className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                      <Calendar className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
                       <div>
                         <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">Date &amp; Schedule</span>
                         <span className="font-bold text-white">28 Sept – 2 Oct 2026</span>
@@ -120,10 +120,9 @@ export async function EventsPreview() {
                   <div className="pt-2">
                     <Link
                       href={`/events/${joyOfGiving.slug}`}
-                      className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-black font-extrabold rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
+                      className="inline-flex items-center gap-3 px-8 py-4 bg-orange-600 text-white font-extrabold rounded-2xl hover:bg-orange-700 hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
                     >
                       <span>Join Initiative &amp; View Details</span>
-                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
@@ -138,8 +137,8 @@ export async function EventsPreview() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-amber-400/20 pb-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-amber-400 font-bold">
+                  <span className="w-2 h-2 rounded-full bg-orange-500" />
+                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-orange-500 font-bold">
                     Official 21.0 Editions &amp; Highlights
                   </span>
                 </div>
@@ -194,9 +193,9 @@ export async function EventsPreview() {
         <div className="mt-16 text-center">
           <Link 
             href="/events"
-            className="inline-block px-10 py-4 bg-slate-900 border border-white/20 hover:border-amber-400 hover:bg-slate-800 text-white rounded-xl transition-all font-bold tracking-widest text-xs uppercase shadow-[0_0_25px_rgba(245,158,11,0.1)] hover:-translate-y-0.5"
+            className="inline-block px-10 py-4 bg-slate-900 border border-zinc-800 hover:border-orange-500 hover:bg-slate-800 text-white rounded-xl transition-all font-bold tracking-widest text-xs uppercase hover:-translate-y-0.5"
           >
-            Explore Complete Event Universe &rarr;
+            Explore Complete Event Universe
           </Link>
         </div>
       </div>

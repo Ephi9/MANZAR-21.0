@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -51,10 +52,11 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40">
-                <img
+                <Image
                   src="/manzar-logo.png"
                   alt="MANZAR 21.0 Logo"
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
               </div>
               <span className="font-heading font-black text-xl tracking-tight text-white">
@@ -63,10 +65,12 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
             </div>
             <button
               onClick={onClose}
-              className="rounded-full p-2 text-[var(--manzar-text)] hover:bg-white/10 transition-colors"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"
+              aria-label="Close menu"
             >
-              <X className="h-8 w-8" />
+              <X className="h-5 w-5 text-white/90" />
             </button>
+
           </div>
 
           <div className="flex flex-1 flex-col justify-center gap-8">
