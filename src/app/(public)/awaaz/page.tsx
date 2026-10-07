@@ -27,8 +27,8 @@ export default function AwaazPage() {
   const initiatives = [
     {
       id: 'joy-of-giving',
-      badge: 'ACTIVE DONATION DRIVE',
-      badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      badge: 'CONCLUDED DONATION DRIVE',
+      badgeColor: 'bg-zinc-800 text-zinc-300 border-zinc-700',
       title: 'Joy of Giving (MANZAR 21.0 × RCKCM)',
       slug: 'joy-of-giving',
       image: '/images/joy-of-giving.jpg',

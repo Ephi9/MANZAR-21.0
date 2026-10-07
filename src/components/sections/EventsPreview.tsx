@@ -1,12 +1,9 @@
 import { getPublishedEvents } from '@/features/events/repository';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 import Link from 'next/link';
-import { Calendar, HeartHandshake } from 'lucide-react';
 
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
-  const currentTenureEvents = allEvents.filter((e: any) => e.isCurrentTenure);
-  const joyOfGiving = allEvents.find((e: any) => e.slug === 'joy-of-giving') || currentTenureEvents[0];
 
   // Active Lineup cards explicitly ordered: Orientation > Main Event > Camp
   const activeLineupEvents = [
@@ -46,90 +43,6 @@ export async function EventsPreview() {
             Explore our official MANZAR 21.0 active initiatives alongside iconic traditions from past editions.
           </p>
         </div>
-
-        {/* 1. Spotlight: Featured Event (Joy of Giving) */}
-        {joyOfGiving && (
-          <div className="mb-20">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-              <span className="text-xs uppercase tracking-[0.25em] font-mono font-black text-orange-500">
-                Upcoming Initiative
-              </span>
-            </div>
-
-            <div className="relative rounded-3xl overflow-hidden border border-zinc-800 bg-zinc-950 p-6 md:p-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Poster on Left */}
-                <div className="lg:col-span-4 flex justify-center">
-                  <div className="relative group max-w-[280px] sm:max-w-[320px] rounded-2xl overflow-hidden shadow-2xl border border-white/10">
-                    <img
-                      src={joyOfGiving.coverImage || '/images/joy-of-giving.jpg'}
-                      alt="Joy of Giving Official Flyer"
-                      loading="eager"
-                      decoding="async"
-                      className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Details on Right */}
-                <div className="lg:col-span-8 flex flex-col justify-between space-y-6">
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap mb-3">
-                      <span className="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-orange-500 text-black border border-orange-600">
-                        MANZAR 21.0
-                      </span>
-                      <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                        Social Initiative
-                      </span>
-                      <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/10 text-white border border-white/20">
-                        FREE / OPEN DONATION
-                      </span>
-                    </div>
-
-                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-black font-heading tracking-tight text-white mt-2">
-                      {joyOfGiving.title}
-                    </h3>
-                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed mt-4 line-clamp-3">
-                      The Joy of Giving drive is here! Let’s come together and spread kindness by donating clothes, shoes, blankets, books, and stationery to those in need. Every small act of giving can light up someone’s world!
-                    </p>
-                  </div>
-
-                  {/* Highlights Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10 text-sm">
-                    <div className="flex items-start gap-3">
-                      <Calendar className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">Date &amp; Schedule</span>
-                        <span className="font-bold text-white">28 Sept – 2 Oct 2026</span>
-                        <span className="text-xs text-slate-400 block">10:30 AM – 5:30 PM • Godrej Canteen</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <HeartHandshake className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono block">You Can Donate</span>
-                        <span className="font-bold text-white text-xs">Clothes, Shoes, Blankets, Books, Stationery</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Link */}
-                  <div className="pt-2">
-                    <Link
-                      href={`/events/${joyOfGiving.slug}`}
-                      className="inline-flex items-center gap-3 px-8 py-4 bg-orange-600 text-white font-extrabold rounded-2xl hover:bg-orange-700 hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
-                    >
-                      <span>Join Initiative &amp; View Details</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* 2. Active 21.0 Lineup Grid */}
         {activeLineupEvents.length > 0 && (
