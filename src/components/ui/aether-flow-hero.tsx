@@ -4,17 +4,6 @@ import React from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, Zap } from 'lucide-react';
 
-interface ParticleType {
-  x: number;
-  y: number;
-  directionX: number;
-  directionY: number;
-  size: number;
-  color: string;
-  draw: () => void;
-  update: () => void;
-}
-
 export interface AetherFlowCanvasProps {
   className?: string;
   particleColor?: string;
@@ -26,11 +15,11 @@ export interface AetherFlowCanvasProps {
 
 export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
   className,
-  particleColor = 'rgba(191, 128, 255, 0.8)',
-  lineColor = 'rgba(200, 150, 255',
-  transparent = true,
-  densityDivisor = 22000,
-  maxDistance = 85,
+  particleColor = 'rgba(192, 132, 252, 0.85)',
+  lineColor = 'rgba(180, 140, 250',
+  transparent = false,
+  densityDivisor = 14000,
+  maxDistance = 140,
 }) => {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -42,27 +31,37 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     if (!ctx) return;
 
     let animationFrameId: number;
-    let particles: Particle[] = [];
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
     const mouse: { x: number | null; y: number | null; radius: number } = {
       x: null,
       y: null,
-      radius: 180,
+      radius: 170,
     };
+
+    const particlePalette = [
+      'rgba(192, 132, 252, 0.9)', // electric violet
+      'rgba(168, 85, 247, 0.85)', // vivid purple
+      'rgba(129, 140, 248, 0.9)', // cosmic indigo
+      'rgba(244, 244, 245, 0.95)', // starlight white
+      'rgba(216, 180, 254, 0.85)', // lavender glow
+    ];
 
     class Particle {
       x: number;
       y: number;
-      z: number;
       directionX: number;
       directionY: number;
-      size: number;
+      baseSize: number;
       color: string;
-      baseAlpha: number;
+      pulseSpeed: number;
+      pulsePhase: number;
 
       constructor(
         x: number,
         y: number,
-        z: number,
         directionX: number,
         directionY: number,
         baseSize: number,
@@ -70,48 +69,45 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       ) {
         this.x = x;
         this.y = y;
-        this.z = z;
-        // Far perspective particles move slower
-        this.directionX = directionX * (0.35 + 0.65 * z);
-        this.directionY = directionY * (0.35 + 0.65 * z);
-        // Far perspective particles are significantly smaller
-        this.size = baseSize * (0.45 + 0.55 * z);
+        this.directionX = directionX;
+        this.directionY = directionY;
+        this.baseSize = baseSize;
         this.color = color;
-        // Far perspective particles have attenuated opacity
-        this.baseAlpha = 0.15 + 0.65 * (z * z);
+        this.pulseSpeed = 0.02 + Math.random() * 0.03;
+        this.pulsePhase = Math.random() * Math.PI * 2;
       }
 
       draw() {
         if (!ctx) return;
-        ctx.save();
-        ctx.globalAlpha = this.baseAlpha;
+        this.pulsePhase += this.pulseSpeed;
+        const currentSize = this.baseSize * (0.85 + 0.25 * Math.sin(this.pulsePhase));
+
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx.arc(this.x, this.y, currentSize, 0, Math.PI * 2, false);
         ctx.fillStyle = this.color;
         ctx.fill();
-        ctx.restore();
       }
 
       update() {
         if (!canvas) return;
-        if (this.x > canvas.width || this.x < 0) {
+        if (this.x < 0 || this.x > width) {
           this.directionX = -this.directionX;
         }
-        if (this.y > canvas.height || this.y < 0) {
+        if (this.y < 0 || this.y > height) {
           this.directionY = -this.directionY;
         }
 
-        // Mouse collision detection (predominantly affects midground and foreground particles)
-        if (mouse.x !== null && mouse.y !== null && this.z > 0.4) {
+        // Mouse collision / gentle repulsion
+        if (mouse.x !== null && mouse.y !== null) {
           const dx = mouse.x - this.x;
           const dy = mouse.y - this.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance < mouse.radius + this.size) {
+          const distance = Math.hypot(dx, dy);
+          if (distance < mouse.radius && distance > 0) {
             const forceDirectionX = dx / distance;
             const forceDirectionY = dy / distance;
             const force = (mouse.radius - distance) / mouse.radius;
-            this.x -= forceDirectionX * force * 4 * this.z;
-            this.y -= forceDirectionY * force * 4 * this.z;
+            this.x -= forceDirectionX * force * 3.8;
+            this.y -= forceDirectionY * force * 3.8;
           }
         }
 
@@ -121,75 +117,86 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       }
     }
 
+    let particles: Particle[] = [];
+
     function init() {
       if (!canvas) return;
       particles = [];
-      // Adjust density divisor for a balanced particle count (12000 gives ~170 particles on 1080p)
-      const numberOfParticles = Math.floor((canvas.height * canvas.width) / densityDivisor);
-      for (let i = 0; i < numberOfParticles; i++) {
-        // z represents depth: 0.25 (deep far perspective) to 1.0 (foreground)
-        const z = 0.25 + Math.random() * 0.75;
-        const baseSize = Math.random() * 2 + 0.8;
-        const x = Math.random() * canvas.width;
-        const y = Math.random() * canvas.height;
-        const directionX = Math.random() * 0.35 - 0.175;
-        const directionY = Math.random() * 0.35 - 0.175;
-        particles.push(new Particle(x, y, z, directionX, directionY, baseSize, particleColor));
+      const isMobile = width < 768;
+      const effectiveDivisor = isMobile ? 18000 : densityDivisor;
+      const count = Math.max(30, Math.min(160, Math.floor((width * height) / effectiveDivisor)));
+
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const speed = isMobile ? 0.35 : 0.55;
+        const directionX = (Math.random() - 0.5) * speed;
+        const directionY = (Math.random() - 0.5) * speed;
+        const baseSize = Math.random() * 1.8 + 1.2;
+        const color = particlePalette[i % particlePalette.length];
+        particles.push(new Particle(x, y, directionX, directionY, baseSize, color));
       }
     }
 
     const resizeCanvas = () => {
       if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
       init();
     };
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
     const connect = () => {
-      if (!ctx || !canvas) return;
-      const maxDistSq = maxDistance * maxDistance;
-      const mX = mouse.x;
-      const mY = mouse.y;
-      const mRadSq = mouse.radius * mouse.radius;
-      
+      if (!ctx) return;
+      const effectiveMaxDist = width < 768 ? 95 : maxDistance;
+      const maxDistSq = effectiveMaxDist * effectiveMaxDist;
       const len = particles.length;
+
+      // Particle-to-Particle Dynamic Constellation Lines
       for (let a = 0; a < len; a++) {
         const pA = particles[a];
-        // Far perspective particles do not create distracting connection webs
-        if (pA.z < 0.45) continue;
-
         for (let b = a + 1; b < len; b++) {
           const pB = particles[b];
-          if (pB.z < 0.45) continue;
-
           const dx = pA.x - pB.x;
           const dy = pA.y - pB.y;
           const distSq = dx * dx + dy * dy;
 
           if (distSq < maxDistSq) {
-            const avgZ = (pA.z + pB.z) * 0.5;
-            const opacityValue = Math.max(0, (1 - distSq / maxDistSq) * 0.35 * avgZ);
+            const dist = Math.sqrt(distSq);
+            const opacity = Math.max(0, (1 - dist / effectiveMaxDist) * 0.45);
 
-            let isNearMouse = false;
-            if (mX !== null && mY !== null) {
-              const dx_m = pA.x - mX;
-              const dy_m = pA.y - mY;
-              if (dx_m * dx_m + dy_m * dy_m < mRadSq) {
-                isNearMouse = true;
-              }
-            }
-
-            ctx.strokeStyle = isNearMouse
-              ? `rgba(255, 255, 255, ${opacityValue * 1.5})`
-              : `${lineColor}, ${opacityValue})`;
-
-            ctx.lineWidth = 0.8 * avgZ;
+            ctx.strokeStyle = `${lineColor}, ${opacity})`;
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.moveTo(pA.x, pA.y);
             ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Cursor-to-Particle Radiant Interactive Web
+      if (mouse.x !== null && mouse.y !== null) {
+        const mouseRadius = mouse.radius;
+        for (let i = 0; i < len; i++) {
+          const p = particles[i];
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < mouseRadius) {
+            const opacity = Math.max(0, (1 - dist / mouseRadius) * 0.7);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(p.x, p.y);
             ctx.stroke();
           }
         }
@@ -199,19 +206,15 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       if (!ctx || !canvas) return;
-      
-      const width = canvas.width;
-      const height = canvas.height;
 
       if (transparent) {
         ctx.clearRect(0, 0, width, height);
       } else {
-        ctx.fillStyle = 'black';
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, width, height);
       }
 
-      const len = particles.length;
-      for (let i = 0; i < len; i++) {
+      for (let i = 0; i < particles.length; i++) {
         particles[i].update();
       }
       connect();
@@ -222,21 +225,22 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       mouse.y = event.clientY;
     };
 
-    const handleMouseOut = () => {
+    const handleMouseLeave = () => {
       mouse.x = null;
       mouse.y = null;
     };
 
+    window.addEventListener('resize', resizeCanvas);
     window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseout', handleMouseOut);
+    document.addEventListener('mouseleave', handleMouseLeave);
 
-    init();
+    resizeCanvas();
     animate();
 
     return () => {
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseout', handleMouseOut);
+      document.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(animationFrameId);
     };
   }, [particleColor, lineColor, transparent, densityDivisor, maxDistance]);
