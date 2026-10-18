@@ -5,6 +5,11 @@ import {
   DraggableCardBody,
   DraggableCardContainer,
 } from "@/components/ui/draggable-card";
+import { AuthUI } from "@/components/ui/auth-ui";
+
+export const DemoOne = () => {
+  return <AuthUI />;
+};
 
 export default function DraggableCardDemo() {
   const items = [

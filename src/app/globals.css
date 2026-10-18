@@ -1,6 +1,37 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
 :root {
+  --radius: 1rem;
+  --accent: oklch(0.89 0 0);
+  --destructive-foreground: oklch(0.985 0 0);
+  --primary: #ea580c;
+  --primary-foreground: #fafafa;
+  --destructive: #ef4444;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.18);
+  --background: #09090b;
+  --foreground: #fafafa;
+
   --bg-0: #09090b;
   --bg-100: #18181b;
   --bg-200: #27272a;
@@ -9,7 +40,6 @@
   --text-200: #e4e4e7;
   --text-300: #a1a1aa;
   --text-400: #71717a;
-  --radius: 0.5rem;
 
   --manzar-primary: #ea580c;
   --manzar-secondary: #f59e0b;
@@ -19,6 +49,12 @@
   --manzar-muted: #a1a1aa;
   --manzar-card: rgba(24, 24, 27, 0.95);
   --manzar-border: rgba(63, 63, 70, 0.4);
+}
+
+.dark {
+  --background: oklch(0.125 0 0);
+  --accent: oklch(0.229 0 0);
+  --destructive-foreground: oklch(0.985 0 0);
 }
 
 @keyframes fadeSlideIn {

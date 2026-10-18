@@ -14,9 +14,6 @@ const AetherFlowCanvas = dynamic(
   }
 );
 
-const FROSTED_NOISE_SVG =
-  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='frostedNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23frostedNoise)' opacity='0.45'/%3E%3C/svg%3E\")";
-
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
@@ -63,14 +60,14 @@ export function HeroSection() {
 
       {/* 5. Main Hero Stage Content */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-5xl mx-auto pt-16 sm:pt-20">
-        {/* Official Stencil Typography with Frosted Glass Texture */}
+        {/* Official Stencil Typography with Ultra-Clear Glossy Glass Texture */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full flex flex-col items-center justify-center mb-5 select-none"
         >
-          {/* Volumetric Cosmic Bloom behind MANZAR text (Zero overlapping horizontal lines) */}
+          {/* Volumetric Cosmic Bloom behind MANZAR text */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-44 pointer-events-none -z-10 overflow-visible flex items-center justify-center">
             {/* Radiant Ambient Spotlight Glow */}
             <div className="absolute w-[85%] h-32 bg-[radial-gradient(ellipse_at_center,rgba(168,85,247,0.18)_0%,rgba(99,102,241,0.12)_45%,transparent_75%)] blur-2xl animate-pulse" />
@@ -89,27 +86,40 @@ export function HeroSection() {
           </div>
 
           <h1 className="font-stencil tracking-wider text-center relative">
-            {/* MANZAR Text with Tactile Frosted Glass Texture & Prismatic Dynamic Sweep */}
-            <span className="relative block text-5xl sm:text-7xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none drop-shadow-[0_15px_40px_rgba(0,0,0,0.9)]">
-              {/* Layer 1: Frosted Glass Body with Etched Micro-Grain Noise Blended into the Gradient */}
+            {/* MANZAR Text with High-Fidelity Glossy Glass Texture & Dynamic Prismatic Sweep */}
+            <span className="relative block text-5xl sm:text-7xl md:text-9xl lg:text-[10rem] font-normal uppercase leading-none drop-shadow-[0_20px_45px_rgba(0,0,0,0.95)] drop-shadow-[0_0_30px_rgba(255,255,255,0.18)]">
+              {/* Layer 1: High-Gloss Glass Body with Prismatic Dynamic Sweep (Crystal Smooth, Zero Noise) */}
               <span
                 className="bg-clip-text text-transparent block animate-beam-sweep"
                 style={{
-                  backgroundImage: `${FROSTED_NOISE_SVG}, linear-gradient(115deg, #a1a1aa 0%, #f4f4f5 25%, #ffffff 38%, #fef08a 46%, #ffffff 50%, #f59e0b 54%, #c084fc 60%, #f4f4f5 75%, #a1a1aa 100%)`,
-                  backgroundBlendMode: 'overlay, normal',
-                  backgroundSize: '160px 160px, 250% 100%',
+                  backgroundImage:
+                    'linear-gradient(115deg, #94a3b8 0%, #f1f5f9 22%, #ffffff 36%, #fef08a 44%, #ffffff 50%, #f59e0b 56%, #c084fc 64%, #f1f5f9 78%, #94a3b8 100%)',
+                  backgroundSize: '250% 100%',
                 }}
               >
                 MANZAR
               </span>
 
-              {/* Layer 2: Frosted Glass Bevel Rim (Crisp Refractive Edge Stroke) */}
+              {/* Layer 2: Glossy Glass Horizon Specular Reflection (Sharp Surface Curvature) */}
+              <span
+                className="absolute inset-0 bg-clip-text text-transparent block pointer-events-none select-none mix-blend-overlay"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.45) 44%, rgba(180, 210, 255, 0.15) 48%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.35) 82%, rgba(255, 255, 255, 0.85) 100%)',
+                }}
+                aria-hidden="true"
+              >
+                MANZAR
+              </span>
+
+              {/* Layer 3: Polished Crystal Bevel Rim (Razor-Sharp Refractive Edge Stroke) */}
               <span
                 className="absolute inset-0 block pointer-events-none select-none"
                 style={{
-                  WebkitTextStroke: '1.25px rgba(255, 255, 255, 0.55)',
+                  WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.85)',
                   WebkitTextFillColor: 'transparent',
-                  filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.4))',
+                  filter:
+                    'drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.45))',
                   mixBlendMode: 'screen',
                 }}
                 aria-hidden="true"
@@ -117,14 +127,14 @@ export function HeroSection() {
                 MANZAR
               </span>
 
-              {/* Layer 3: Radiant Prismatic Frosted Glass Surface Sheen Overlay */}
+              {/* Layer 4: Radiant Prismatic Specular Sheen (Dynamic High-Gloss Glint) */}
               <span
                 className="absolute inset-0 bg-clip-text text-transparent block pointer-events-none select-none mix-blend-color-dodge animate-beam-sheen"
                 style={{
                   backgroundImage:
-                    'linear-gradient(115deg, transparent 25%, rgba(254,240,138,0.35) 42%, rgba(255,255,255,0.9) 50%, rgba(245,158,11,0.5) 56%, transparent 72%)',
+                    'linear-gradient(115deg, transparent 28%, rgba(255,255,255,0.2) 40%, rgba(255,255,255,1) 49%, rgba(254,240,138,0.9) 51%, rgba(245,158,11,0.5) 56%, transparent 70%)',
                   backgroundSize: '250% 100%',
-                  opacity: 0.9,
+                  opacity: 0.95,
                 }}
                 aria-hidden="true"
               >
@@ -132,27 +142,39 @@ export function HeroSection() {
               </span>
             </span>
 
-            {/* 21.0 Festival Edition Indicator with Frosted Glass Texture */}
-            <span className="relative inline-block text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-normal tracking-widest drop-shadow-[0_10px_25px_rgba(0,0,0,0.9)] mt-2">
-              {/* Layer 1: Frosted Glass Body on 21.0 */}
+            {/* 21.0 Festival Edition Indicator with Glossy Glass Texture */}
+            <span className="relative inline-block text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-normal tracking-widest drop-shadow-[0_12px_30px_rgba(0,0,0,0.9)] drop-shadow-[0_0_20px_rgba(192,132,252,0.3)] mt-2">
+              {/* Layer 1: High-Gloss Polished Body on 21.0 */}
               <span
                 className="bg-clip-text text-transparent inline-block"
                 style={{
-                  backgroundImage: `${FROSTED_NOISE_SVG}, linear-gradient(to right, #fcd34d, #a5b4fc, #c084fc)`,
-                  backgroundBlendMode: 'overlay, normal',
-                  backgroundSize: '140px 140px, 100% 100%',
+                  backgroundImage:
+                    'linear-gradient(135deg, #fde68a 0%, #f59e0b 35%, #a5b4fc 65%, #c084fc 100%)',
                 }}
               >
                 21.0
               </span>
 
-              {/* Layer 2: Frosted Glass Bevel Rim on 21.0 */}
+              {/* Layer 2: Glossy Glass Specular Horizon Reflection on 21.0 */}
+              <span
+                className="absolute inset-0 inline-block bg-clip-text text-transparent pointer-events-none select-none mix-blend-overlay"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.45) 100%)',
+                }}
+                aria-hidden="true"
+              >
+                21.0
+              </span>
+
+              {/* Layer 3: Polished Crystal Bevel Rim on 21.0 */}
               <span
                 className="absolute inset-0 inline-block pointer-events-none select-none"
                 style={{
-                  WebkitTextStroke: '1px rgba(255, 255, 255, 0.45)',
+                  WebkitTextStroke: '1px rgba(255, 255, 255, 0.8)',
                   WebkitTextFillColor: 'transparent',
-                  filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.35))',
+                  filter:
+                    'drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 8px rgba(192, 132, 252, 0.5))',
                   mixBlendMode: 'screen',
                 }}
                 aria-hidden="true"
@@ -160,12 +182,12 @@ export function HeroSection() {
                 21.0
               </span>
 
-              {/* Layer 3: Dynamic Light Beam Sheen on 21.0 */}
+              {/* Layer 4: Dynamic Specular Beam Sheen on 21.0 */}
               <span
                 className="absolute inset-0 inline-block bg-clip-text text-transparent pointer-events-none select-none mix-blend-color-dodge animate-beam-sheen"
                 style={{
                   backgroundImage:
-                    'linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.9) 50%, transparent 80%)',
+                    'linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.95) 50%, transparent 80%)',
                   backgroundSize: '250% 100%',
                   animationDelay: '1.5s',
                 }}
@@ -186,13 +208,6 @@ export function HeroSection() {
         <p className="text-sm sm:text-base text-zinc-300 max-w-2xl mb-10 font-normal leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
           Three days of headline concerts, high-octane inter-collegiate battles, and electrifying creative spectacles across Matunga campus.
         </p>
-      </div>
-
-      {/* Subtle Scroll Down Indicator */}
-      <div className="absolute bottom-8 flex flex-col items-center text-slate-400 animate-bounce pointer-events-none z-10">
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
       </div>
     </section>
   );
