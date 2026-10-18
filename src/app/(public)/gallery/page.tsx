@@ -11,7 +11,7 @@ export const revalidate = 60;
 
 export default function GalleryPage() {
   return (
-    <main className="min-h-screen h-screen w-full bg-black overflow-hidden relative selection:bg-amber-400 selection:text-black">
+    <main className="min-h-screen w-full bg-black relative selection:bg-amber-400 selection:text-black">
       <GalleryClient />
     </main>
   );
