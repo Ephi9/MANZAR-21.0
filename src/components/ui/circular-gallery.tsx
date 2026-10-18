@@ -16,53 +16,75 @@ export interface GalleryItem {
   };
 }
 
+interface Dimensions {
+  cardWidth: number;
+  cardHeight: number;
+  radius: number;
+  perspective: number;
+}
+
 interface CircularGalleryProps extends HTMLAttributes<HTMLDivElement> {
   items: GalleryItem[];
-  /** Optional custom base radius. If omitted, dynamically adapts to screen width. */
+  /** Optional custom base radius. If omitted, dynamically adapts to screen size. */
   radius?: number;
   /** Controls the speed of auto-rotation when not interacting. */
   autoRotateSpeed?: number;
 }
 
+const computeDimensions = (customRadius?: number): Dimensions => {
+  if (typeof window === 'undefined') {
+    return { cardWidth: 220, cardHeight: 320, radius: customRadius || 520, perspective: 2100 };
+  }
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  // Available height taking into account top navbar and bottom navigation
+  const availH = Math.max(340, h - 170);
+
+  if (w < 640) {
+    // Mobile phones: compact card that never touches navbar, with tight curved radius
+    const cardHeight = Math.round(Math.min(availH * 0.52, 280));
+    const cardWidth = Math.round(cardHeight * 0.68);
+    const radius = customRadius || Math.round(Math.max(210, Math.min(w * 0.60, 250)));
+    return { cardWidth, cardHeight, radius, perspective: 1500 };
+  } else if (w < 1024) {
+    // Tablets
+    const cardHeight = Math.round(Math.min(availH * 0.54, 320));
+    const cardWidth = Math.round(cardHeight * 0.68);
+    const radius = customRadius || Math.round(Math.min(w * 0.44, 420));
+    return { cardWidth, cardHeight, radius, perspective: 1800 };
+  } else {
+    // Desktop: generous clearance above (navbar) and below (controls), wide arc to prevent card overlap
+    const cardHeight = Math.round(Math.min(availH * 0.55, 340));
+    const cardWidth = Math.round(cardHeight * 0.68);
+    const radius = customRadius || Math.round(Math.max(480, Math.min(w * 0.40, 560)));
+    return { cardWidth, cardHeight, radius, perspective: 2100 };
+  }
+};
+
 const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
-  ({ items, className, radius: customRadius, autoRotateSpeed = 0.018, ...props }, ref) => {
+  ({ items, className, radius: customRadius, autoRotateSpeed = 0.016, ...props }, ref) => {
     const [rotation, setRotation] = useState(0);
     const [isInteracting, setIsInteracting] = useState(false);
-    const [dynamicRadius, setDynamicRadius] = useState(customRadius || 550);
+    const [dimensions, setDimensions] = useState<Dimensions>(() => computeDimensions(customRadius));
 
     const containerRef = useRef<HTMLDivElement>(null);
     const isDraggingRef = useRef(false);
-    const startXRef = useRef(0);
     const lastXRef = useRef(0);
     const velocityRef = useRef(0);
     const inertiaRafRef = useRef<number | null>(null);
     const autoRotateRafRef = useRef<number | null>(null);
     const idleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // Responsive radius calculation for phones, tablets & desktop
+    // Dynamic resizing listener on window resize
     useEffect(() => {
-      if (customRadius) {
-        setDynamicRadius(customRadius);
-        return;
-      }
-
-      const updateRadius = () => {
-        const width = window.innerWidth;
-        if (width < 640) {
-          // Phone: tight circle so 3 cards curve elegantly within viewport
-          setDynamicRadius(Math.max(240, Math.min(width * 0.7, 280)));
-        } else if (width < 1024) {
-          // Tablet
-          setDynamicRadius(420);
-        } else {
-          // Desktop
-          setDynamicRadius(560);
-        }
+      const handleResize = () => {
+        setDimensions(computeDimensions(customRadius));
       };
 
-      updateRadius();
-      window.addEventListener('resize', updateRadius);
-      return () => window.removeEventListener('resize', updateRadius);
+      handleResize();
+      window.addEventListener('resize', handleResize);
+      return () => window.removeEventListener('resize', handleResize);
     }, [customRadius]);
 
     const markInteraction = useCallback(() => {
@@ -115,7 +137,6 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
       }
       isDraggingRef.current = true;
       setIsInteracting(true);
-      startXRef.current = clientX;
       lastXRef.current = clientX;
       velocityRef.current = 0;
     };
@@ -125,7 +146,6 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
       const deltaX = clientX - lastXRef.current;
       lastXRef.current = clientX;
 
-      // Sensitivity factor
       const sensitivity = 0.28;
       const rotationDelta = deltaX * sensitivity;
       velocityRef.current = rotationDelta;
@@ -187,8 +207,6 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
     const rotateBy = (degrees: number) => {
       markInteraction();
       if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
-
-      // Smooth step towards target
       setRotation((prev) => prev + degrees);
     };
 
@@ -204,6 +222,9 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
       setRotation((prev) => prev + diff);
     };
 
+    const halfWidth = dimensions.cardWidth / 2;
+    const halfHeight = dimensions.cardHeight / 2;
+
     return (
       <div
         ref={ref}
@@ -211,10 +232,10 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
         aria-label="Interactive 3D Circular Gallery"
         onWheel={handleWheel}
         className={cn(
-          "relative w-full h-full flex flex-col items-center justify-center select-none overflow-hidden touch-none",
+          "relative w-full h-full flex flex-col items-center justify-between select-none overflow-hidden touch-none",
           className
         )}
-        style={{ perspective: '1600px' }}
+        style={{ perspective: `${dimensions.perspective}px` }}
         {...props}
       >
         {/* Interactive 3D Rotator Stage */}
@@ -227,7 +248,7 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
-          className="relative w-full h-[75vh] sm:h-[80vh] flex items-center justify-center cursor-grab active:cursor-grabbing"
+          className="relative w-full flex-1 flex items-center justify-center cursor-grab active:cursor-grabbing overflow-visible"
           style={{
             transformStyle: 'preserve-3d',
           }}
@@ -245,11 +266,11 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
               const relativeAngle = ((itemAngle + totalRotation) % 360);
               const normalizedAngle = Math.abs(relativeAngle > 180 ? 360 - relativeAngle : relativeAngle);
 
-              // Depth scaling: front item scales up, back items fade and shrink
-              const isFront = normalizedAngle < 45;
+              // Depth scaling: front item is hero, side items scale down smoothly
+              const isFront = normalizedAngle < 40;
               const isVisible = normalizedAngle < 105;
               const opacity = Math.max(0.18, 1 - (normalizedAngle / 130));
-              const scale = Math.max(0.78, 1.06 - (normalizedAngle / 500));
+              const scale = Math.max(0.76, 1.04 - (normalizedAngle / 550));
               const zIndex = Math.round(100 - normalizedAngle);
 
               return (
@@ -263,47 +284,48 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
                   }}
                   className={cn(
                     "absolute pointer-events-auto transition-opacity duration-300",
-                    // Phone size: 230x340, Tablet: 270x390, Desktop: 310x450
-                    "w-[230px] h-[340px] sm:w-[270px] sm:h-[390px] md:w-[310px] md:h-[450px]",
-                    "-ml-[115px] -mt-[170px] sm:-ml-[135px] sm:-mt-[195px] md:-ml-[155px] md:-mt-[225px]",
                     !isVisible && "pointer-events-none"
                   )}
                   style={{
-                    transform: `rotateY(${itemAngle}deg) translateZ(${dynamicRadius}px) scale(${scale})`,
+                    width: `${dimensions.cardWidth}px`,
+                    height: `${dimensions.cardHeight}px`,
+                    marginLeft: `-${halfWidth}px`,
+                    marginTop: `-${halfHeight}px`,
+                    transform: `rotateY(${itemAngle}deg) translateZ(${dimensions.radius}px) scale(${scale})`,
                     left: '50%',
                     top: '50%',
                     opacity: opacity,
                     zIndex: zIndex,
                   }}
                 >
-                  {/* Photo Card with Curved Edges & Glossy Glass Rim */}
-                  <div className="relative w-full h-full rounded-[28px] sm:rounded-[32px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-white/[0.12] bg-zinc-950 group">
+                  {/* Photo Card with Curved Edges & Subtle Glass Highlight */}
+                  <div className="relative w-full h-full rounded-[24px] sm:rounded-[28px] overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.8)] border border-white/[0.12] bg-zinc-950 group">
                     <Image
                       src={item.photo.url}
                       alt={item.photo.text}
                       fill
-                      sizes="(max-width: 640px) 230px, (max-width: 1024px) 270px, 310px"
+                      sizes="(max-width: 640px) 210px, (max-width: 1024px) 240px, 260px"
                       priority={i < 3}
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 select-none pointer-events-none"
                       style={{ objectPosition: item.photo.pos || 'center' }}
                     />
 
                     {/* Specular curved glass sheen overlay */}
-                    <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/15 via-white/[0.03] to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/12 via-white/[0.02] to-transparent pointer-events-none" />
 
-                    {/* Minimal clean bottom metadata (NO clutter, NO photo-by text) */}
-                    <div className="absolute inset-x-0 bottom-0 px-4 sm:px-5 pb-4 sm:pb-5 pt-16 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none">
-                      <h3 className="text-sm sm:text-base md:text-lg font-bold text-white leading-snug tracking-tight font-heading line-clamp-1 drop-shadow-md">
+                    {/* Minimal clean bottom metadata */}
+                    <div className="absolute inset-x-0 bottom-0 px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-14 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none">
+                      <h3 className="text-xs sm:text-sm font-bold text-white leading-snug tracking-tight font-heading truncate drop-shadow-md">
                         {item.title}
                       </h3>
-                      <p className="text-[11px] sm:text-xs text-zinc-300 font-medium tracking-wide mt-0.5 line-clamp-1 drop-shadow">
+                      <p className="text-[10px] sm:text-[11px] text-zinc-300 font-medium tracking-wide mt-0.5 truncate drop-shadow">
                         {item.subtitle}
                       </p>
                     </div>
 
                     {/* Active highlight rim */}
                     {isFront && (
-                      <div className="absolute inset-0 rounded-[28px] sm:rounded-[32px] ring-1 ring-white/30 pointer-events-none" />
+                      <div className="absolute inset-0 rounded-[24px] sm:rounded-[28px] ring-1 ring-white/30 pointer-events-none" />
                     )}
                   </div>
                 </div>
@@ -313,17 +335,17 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
         </div>
 
         {/* Minimal Bottom Dynamic Navigation Controls */}
-        <div className="relative z-20 flex items-center gap-4 mt-2 mb-4 pointer-events-auto">
+        <div className="relative z-30 flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6 pointer-events-auto shrink-0">
           <button
             type="button"
             onClick={() => rotateBy(anglePerItem)}
             aria-label="Previous photo"
-            className="p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 border border-white/15 backdrop-blur-xl transition-all cursor-pointer shadow-lg shadow-black/40"
+            className="p-2 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 border border-white/15 backdrop-blur-xl transition-all cursor-pointer shadow-lg shadow-black/40"
           >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            <ChevronLeft className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
 
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-widest text-zinc-400 font-medium px-3 py-1 rounded-full bg-zinc-900/60 border border-white/10 backdrop-blur-md">
+          <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-zinc-400 font-medium px-3 py-1 rounded-full bg-zinc-900/60 border border-white/10 backdrop-blur-md">
             Drag or Swipe
           </span>
 
@@ -331,9 +353,9 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
             type="button"
             onClick={() => rotateBy(-anglePerItem)}
             aria-label="Next photo"
-            className="p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 border border-white/15 backdrop-blur-xl transition-all cursor-pointer shadow-lg shadow-black/40"
+            className="p-2 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 border border-white/15 backdrop-blur-xl transition-all cursor-pointer shadow-lg shadow-black/40"
           >
-            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            <ChevronRight className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
         </div>
       </div>

@@ -98,7 +98,7 @@ const galleryData: GalleryItem[] = [
 
 export function GalleryClient() {
   return (
-    <div className="relative w-full min-h-[calc(100dvh-5rem)] bg-black overflow-hidden select-none flex items-center justify-center">
+    <div className="relative w-full h-[100dvh] bg-black overflow-hidden select-none flex flex-col items-center justify-between pt-16 sm:pt-20 pb-2">
       {/* Subtle atmospheric ambient glow in background */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-amber-500/[0.04] blur-[140px] rounded-full pointer-events-none" />
       <CircularGallery items={galleryData} />
