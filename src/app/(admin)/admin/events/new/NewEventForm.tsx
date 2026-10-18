@@ -3,10 +3,10 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAction } from 'next-safe-action/hooks';
 import { createEventAction } from '@/features/admin/actions';
 import { ArrowLeft, PlusCircle, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getSafeImageUrl } from '@/lib/utils';
 
 interface NewEventFormProps {
   categories: any[];
@@ -40,7 +40,30 @@ export function NewEventForm({ categories }: NewEventFormProps) {
   const [maxTeamSize, setMaxTeamSize] = useState(1);
 
   const [coverImage, setCoverImage] = useState('');
-  const safeCoverImage = getSafeImageUrl(coverImage);
+  const [safeCoverImage, setSafeCoverImage] = useState<string | null>(null);
+
+  const handleCoverImageChange = (val: string) => {
+    setCoverImage(val);
+    const trimmed = val.trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
+      try {
+        if (trimmed.startsWith('/')) {
+          setSafeCoverImage(encodeURI(trimmed));
+        } else {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            setSafeCoverImage(encodeURI(parsed.href));
+          } else {
+            setSafeCoverImage(null);
+          }
+        }
+      } catch {
+        setSafeCoverImage(null);
+      }
+    } else {
+      setSafeCoverImage(null);
+    }
+  };
   const [rules, setRules] = useState('');
   const [eligibility, setEligibility] = useState('Open to all college students with valid College ID');
   const [accentColor, setAccentColor] = useState('#6366f1');
@@ -418,7 +441,7 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               <input
                 type="text"
                 value={coverImage}
-                onChange={(e) => setCoverImage(e.target.value)}
+                onChange={(e) => handleCoverImageChange(e.target.value)}
                 placeholder="/images/joy-of-giving.jpg or https://..."
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
               />
@@ -454,12 +477,14 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-xl">
               <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
                 {safeCoverImage ? (
-                  <img
+                  <Image
                     src={safeCoverImage}
                     alt={title || 'Event cover preview'}
+                    fill
+                    unoptimized
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
+                      (e.currentTarget as HTMLElement).style.display = 'none';
                     }}
                   />
                 ) : (

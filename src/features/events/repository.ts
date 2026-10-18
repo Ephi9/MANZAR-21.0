@@ -632,6 +632,7 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
         isCurrentTenure: official.isCurrentTenure,
         tenureBadge: official.tenureBadge,
         edition: official.edition,
+        registrationFee: Number(item.registrationFee ?? official.registrationFee) || 0,
         category: official.category || item.category,
         rules: official.rules || item.rules,
         eligibility: official.eligibility || item.eligibility,
@@ -645,6 +646,7 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
         item.title?.toLowerCase().includes('blood donation');
       processed.push({
         ...item,
+        registrationFee: Number(item.registrationFee) || 0,
         isCurrentTenure: isBloodDonation ? false : Boolean(item.isCurrentTenure),
         tenureBadge: isBloodDonation ? 'AWAAZ INITIATIVE' : item.tenureBadge,
         coordinators: MANZAR_SECRETARIES,
@@ -656,7 +658,11 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
   // Ensure all core OFFICIAL_MANZAR_EVENTS are present
   for (const official of OFFICIAL_MANZAR_EVENTS) {
     if (!seenSlugs.has(official.slug)) {
-      processed.push({ ...official, coordinators: MANZAR_SECRETARIES });
+      processed.push({
+        ...official,
+        registrationFee: Number(official.registrationFee) || 0,
+        coordinators: MANZAR_SECRETARIES,
+      });
       seenSlugs.add(official.slug);
     }
   }
