@@ -49,7 +49,7 @@ export default function AwaazPage() {
     {
       id: 'mangrove-cleanup',
       badge: 'ENVIRONMENTAL RESTORATION',
-      badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+      badgeColor: 'bg-white/5 text-zinc-300 border-white/10',
       title: 'Mangrove Ecosystem Cleanup Drive',
       slug: 'mangrove-cleanup',
       image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80',
@@ -72,7 +72,7 @@ export default function AwaazPage() {
     {
       id: 'beach-cleanup',
       badge: 'MARINE CONSERVATION',
-      badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+      badgeColor: 'bg-white/5 text-zinc-300 border-white/10',
       title: 'Coastal Beach Cleanup Drive',
       slug: 'beach-cleanup-21',
       image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
@@ -328,7 +328,7 @@ export default function AwaazPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-black/80 text-emerald-300 border border-emerald-500/40 backdrop-blur-md">
+                      <span className="px-2.5 py-1 rounded-full text-[9px] font-mono font-medium uppercase tracking-wider bg-black/80 text-zinc-300 border border-white/10 backdrop-blur-md">
                         Official MANZAR 21.0 Drive
                       </span>
                     </div>
@@ -338,12 +338,9 @@ export default function AwaazPage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${item.badgeColor}`}
+                        className="px-3 py-1 rounded-full text-[10px] font-mono font-medium uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10"
                       >
                         {item.badge}
-                      </span>
-                      <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        Open
                       </span>
                     </div>
 

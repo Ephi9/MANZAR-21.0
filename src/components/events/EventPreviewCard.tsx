@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Calendar } from 'lucide-react';
@@ -32,7 +31,6 @@ export function EventPreviewCard({ event }: EventProps) {
     slug,
     description,
     category,
-    startDate,
     coverImage,
     isCurrentTenure,
   } = event;
@@ -66,42 +64,15 @@ export function EventPreviewCard({ event }: EventProps) {
         <div className="absolute inset-0 z-0 bg-gradient-to-t from-black via-black/80 to-black/35" />
 
         {/* Card Body with strict flex spacing */}
-        <div className="relative z-10 flex flex-col justify-between h-full p-6">
-          {/* Top Badges */}
-          <div className="flex items-center justify-between gap-2 w-full">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {isCurrentTenure ? (
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500 text-black border border-orange-600">
-                  MANZAR 21.0
-                </span>
-              ) : (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">
-                  PAST EDITION
-                </span>
-              )}
-
-              {category && (
-                <span
-                  className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-lg truncate max-w-[130px]"
-                  style={{
-                    backgroundColor: `${category.color || '#6366f1'}33`,
-                    color: category.color || '#a5b4fc',
-                    borderColor: `${category.color || '#6366f1'}55`,
-                    borderWidth: '1px',
-                  }}
-                >
-                  {category.name}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Flexible Middle Spacer */}
-          <div className="flex-1 min-h-[20px]" />
-
+        <div className="relative z-10 flex flex-col justify-end h-full p-6">
           {/* Content Info */}
-          <div className="flex flex-col gap-3 pt-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[4px]">
-            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-orange-500 transition-colors font-heading leading-snug line-clamp-2">
+          <div className="flex flex-col gap-2.5 pt-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[4px]">
+            {category && (
+              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
+                {category.name}
+              </span>
+            )}
+            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-400 transition-colors font-heading leading-snug line-clamp-2">
               {title}
             </h3>
 

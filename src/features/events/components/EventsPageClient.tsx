@@ -56,7 +56,7 @@ export function EventsPageClient({ initialEvents }: Props) {
             onClick={() => setTenureTab('current')}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black tracking-wider uppercase transition-all text-center ${
               tenureTab === 'current'
-                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_15px_rgba(251,191,36,0.4)]'
+                ? 'bg-amber-400 text-black font-extrabold shadow-sm'
                 : 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
             }`}
           >

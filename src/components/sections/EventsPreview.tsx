@@ -47,14 +47,11 @@ export async function EventsPreview() {
         {/* 2. Active 21.0 Lineup Grid */}
         {activeLineupEvents.length > 0 && (
           <div className="mb-20 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-amber-400/20 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-orange-500" />
-                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-orange-500 font-bold">
-                    Official 21.0 Editions &amp; Highlights
-                  </span>
-                </div>
+                <p className="text-xs uppercase tracking-[0.2em] font-mono text-zinc-400 font-medium mb-1">
+                  Official 21.0 Editions &amp; Highlights
+                </p>
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
                   MANZAR 21.0 ACTIVE LINEUP
                 </h3>
@@ -77,12 +74,9 @@ export async function EventsPreview() {
           <div className="mb-20 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-slate-500" />
-                  <span className="text-xs uppercase tracking-[0.25em] font-mono text-slate-400 font-bold">
-                    Past Editions Highlights
-                  </span>
-                </div>
+                <p className="text-xs uppercase tracking-[0.2em] font-mono text-zinc-400 font-medium mb-1">
+                  Past Editions Highlights
+                </p>
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
                   PREVIOUS EVENTS ARCHIVE
                 </h3>

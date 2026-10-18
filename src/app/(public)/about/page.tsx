@@ -202,14 +202,7 @@ export default function AboutPage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
-                      style={{
-                        backgroundColor: `${alum.color}15`,
-                        borderColor: `${alum.color}40`,
-                        color: alum.color,
-                      }}
-                    >
+                    <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">
                       {alum.badge}
                     </span>
                     <span className="text-[11px] font-mono text-zinc-500">{alum.batch}</span>

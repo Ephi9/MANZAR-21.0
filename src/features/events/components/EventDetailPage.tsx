@@ -73,7 +73,6 @@ export function EventDetailPage({ event }: Props) {
     coordinator,
     coordinators,
     isCurrentTenure,
-    tenureBadge,
   } = event;
 
   const isPastEdition = !isCurrentTenure || status === 'COMPLETED';
@@ -116,26 +115,12 @@ export function EventDetailPage({ event }: Props) {
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex items-center gap-2.5 flex-wrap mb-4">
-              {isCurrentTenure ? (
-                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-[0_0_20px_rgba(251,191,36,0.6)] border border-amber-300">
-                  <span>✨</span> MANZAR 21.0
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-slate-900/90 text-slate-400 border border-slate-700/60 backdrop-blur-md">
-                  <span>🏛️</span> PREVIOUS YEARS ARCHIVE / PAST EDITION
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium uppercase tracking-wider bg-white/10 text-white/90 border border-white/15 backdrop-blur-md">
+                {isCurrentTenure ? 'MANZAR 21.0' : 'Past Edition Archive'}
+              </span>
 
               {category && (
-                <span
-                  className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-lg"
-                  style={{
-                    backgroundColor: `${category.color || '#6366f1'}33`,
-                    color: category.color || '#a5b4fc',
-                    borderColor: `${category.color || '#6366f1'}66`,
-                    borderWidth: '1px',
-                  }}
-                >
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10 backdrop-blur-md">
                   {category.name}
                 </span>
               )}

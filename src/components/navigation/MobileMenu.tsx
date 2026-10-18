@@ -16,7 +16,6 @@ export interface MobileMenuProps {
 interface NavLink {
   name: string;
   href: string;
-  badge?: string;
 }
 
 const navLinks: NavLink[] = [
@@ -24,7 +23,7 @@ const navLinks: NavLink[] = [
   { name: 'Schedule', href: '/schedule' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },
-  { name: 'AWAAZ', href: '/awaaz', badge: 'CSR' },
+  { name: 'AWAAZ', href: '/awaaz' },
 ];
 
 export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
@@ -87,11 +86,6 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
                   className="flex items-center justify-between text-3xl sm:text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-amber-400 transition-colors py-1"
                 >
                   <span>{link.name}</span>
-                  {link.badge && (
-                    <span className="px-2.5 py-0.5 text-xs font-black uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                      {link.badge}
-                    </span>
-                  )}
                 </Link>
               </motion.div>
             ))}
