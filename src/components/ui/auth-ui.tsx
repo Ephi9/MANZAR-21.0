@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  X,
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -240,10 +241,11 @@ PasswordInput.displayName = 'PasswordInput';
 
 export interface PreRegistrationFormProps {
   onSuccess?: (data: { name: string; email: string; phone: string; category: 'alumni' | 'other_college' }) => void;
+  onClose?: () => void;
   className?: string;
 }
 
-export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFormProps) {
+export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegistrationFormProps) {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -614,6 +616,7 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Link
                 href="/events"
+                onClick={onClose}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-indigo-500/25 hover:opacity-95 text-center"
               >
                 <Compass className="w-4 h-4" />
@@ -661,6 +664,8 @@ export interface AuthUIProps {
   errorMessage?: string | null;
   successMessage?: string | null;
   embedded?: boolean;
+  isModal?: boolean;
+  onClose?: () => void;
   className?: string;
 }
 
@@ -677,6 +682,8 @@ const defaultContent: AuthContentProps = {
 
 export function AuthUI({
   embedded = false,
+  isModal = false,
+  onClose,
   signUpContent = {},
   className,
 }: AuthUIProps) {
@@ -686,16 +693,30 @@ export function AuthUI({
   };
 
   const containerClasses = embedded
-    ? 'w-full rounded-3xl border border-white/10 bg-zinc-950/85 backdrop-blur-2xl shadow-2xl overflow-hidden'
-    : 'w-full min-h-screen bg-background text-foreground';
+    ? isModal
+      ? 'w-full rounded-3xl border border-white/15 bg-zinc-950/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative'
+      : 'w-full rounded-3xl border border-white/10 bg-zinc-950/85 backdrop-blur-2xl shadow-2xl overflow-hidden relative'
+    : 'w-full min-h-screen bg-background text-foreground relative';
 
   return (
     <div className={cn(containerClasses, className)}>
+      {/* Floating Close Button for Modal Mode */}
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-zinc-400 hover:text-white border border-white/15 backdrop-blur-md transition-all cursor-pointer shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+          aria-label="Close modal"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
         {/* Left Form Column */}
         <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-10 md:p-12 lg:p-14 order-2 lg:order-1">
           <div className="w-full max-w-lg mx-auto">
-            <PreRegistrationForm />
+            <PreRegistrationForm onClose={onClose} />
           </div>
         </div>
 
