@@ -10,6 +10,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/events/live-performer-energy.jpg',
       text: 'ICT Mumbai main concert arena with live headline artist and crowd',
+      aspectRatio: 1.333,
       pos: '50% 35%',
     },
   },
@@ -19,6 +20,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/camp/camp-creative-prep.jpg',
       text: 'Students and organizers collaborating during festival preparation camp',
+      aspectRatio: 1.333,
       pos: '50% 50%',
     },
   },
@@ -28,6 +30,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/awaaz/joy-of-giving.jpg',
       text: 'Joy of Giving community outreach donation drive with volunteers',
+      aspectRatio: 1.778,
       pos: '50% 50%',
     },
   },
@@ -37,6 +40,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/awaaz/mangrove-cleanup.jpg',
       text: 'Volunteers restoring mangrove habitats along the coastline',
+      aspectRatio: 1.778,
       pos: '50% 50%',
     },
   },
@@ -46,6 +50,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/awaaz/beach-cleanup.jpg',
       text: 'Student volunteers cleaning coastal beach with bags',
+      aspectRatio: 1.775,
       pos: '50% 50%',
     },
   },
@@ -55,6 +60,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/camp/camp-team-spirit.jpg',
       text: 'Performing arts workshop and rehearsal session during festival camp',
+      aspectRatio: 0.75,
       pos: '50% 50%',
     },
   },
@@ -64,6 +70,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/camp/camp-midnight-hustle.jpg',
       text: 'Production crew setting up the main stage illumination late at night',
+      aspectRatio: 0.753,
       pos: '50% 50%',
     },
   },
@@ -73,6 +80,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/events/manzar-main-event.jpg',
       text: 'The flagship MANZAR main event with a packed audience',
+      aspectRatio: 1.333,
       pos: '50% 35%',
     },
   },
@@ -82,6 +90,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/events/headline-act.jpg',
       text: 'Headline artist performing live on the MANZAR main stage',
+      aspectRatio: 1.333,
       pos: '50% 40%',
     },
   },
@@ -91,6 +100,7 @@ const galleryData: GalleryItem[] = [
     photo: {
       url: '/images/gallery/events/ehsaas-ensemble-clash.jpg',
       text: 'High-energy theatrical drama moment during the Ehsaas competition',
+      aspectRatio: 0.75,
       pos: '50% 40%',
     },
   },
