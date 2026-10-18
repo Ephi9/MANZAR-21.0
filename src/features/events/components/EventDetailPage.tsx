@@ -57,31 +57,13 @@ export function EventDetailPage({ event }: Props) {
     slug,
     description,
     category,
-    startDate,
-    endDate,
-    registrationDeadline,
-    venue,
-    registrationFee,
-    capacity,
-    soldCount,
     status,
     coverImage,
     rules,
-    isTeamEvent,
-    minTeamSize,
-    maxTeamSize,
-    coordinator,
-    coordinators,
     isCurrentTenure,
   } = event;
 
   const isPastEdition = !isCurrentTenure || status === 'COMPLETED';
-  const spotsLeft = Math.max(0, capacity - soldCount);
-  const isRegistrationOpen =
-    !isPastEdition &&
-    status === 'PUBLISHED' &&
-    spotsLeft > 0 &&
-    (!registrationDeadline || new Date() <= new Date(registrationDeadline));
 
   return (
     <div className="min-h-screen bg-black text-white pb-24 selection:bg-amber-400 selection:text-black">
@@ -137,17 +119,6 @@ export function EventDetailPage({ event }: Props) {
       <div className="max-w-7xl mx-auto px-4 md:px-12 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Left 2 Cols: Details, Rules, Eligibility */}
         <div className="lg:col-span-2 space-y-10">
-          {/* Event Official Poster (if available) */}
-          {coverImage && (
-            <div className="rounded-2xl overflow-hidden border border-slate-800/80 bg-slate-900/40 p-3 md:p-4 flex items-center justify-center backdrop-blur-sm">
-              <img
-                src={coverImage}
-                alt={`${title} Official Poster`}
-                className="max-h-[550px] w-auto rounded-xl object-contain shadow-2xl"
-              />
-            </div>
-          )}
-
           <section className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
             <h2 className="text-xl font-bold mb-4 font-heading text-white flex items-center gap-2">
               About the Event
