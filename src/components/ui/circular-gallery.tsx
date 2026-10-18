@@ -304,8 +304,9 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
                       src={item.photo.url}
                       alt={item.photo.text}
                       fill
-                      sizes="(max-width: 640px) 210px, (max-width: 1024px) 240px, 260px"
-                      priority={i < 3}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+                      quality={92}
+                      priority={i < 4}
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 select-none pointer-events-none"
                       style={{ objectPosition: item.photo.pos || 'center' }}
                     />

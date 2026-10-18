@@ -8,17 +8,17 @@ const galleryData: GalleryItem[] = [
     title: 'Star Concerts & Pronites',
     subtitle: 'Live Music & Arena',
     photo: {
-      url: '/images/ict-mumbai-concert.jpg',
-      text: 'ICT Mumbai main concert arena with stage lights and crowd',
-      pos: '50% 40%',
+      url: '/images/gallery/events/live-performer-energy.jpg',
+      text: 'ICT Mumbai main concert arena with live headline artist and crowd',
+      pos: '50% 35%',
     },
   },
   {
     title: 'Camp Night Under Stars',
-    subtitle: 'Camp & Workshops',
+    subtitle: 'Camp & Creative Workshops',
     photo: {
-      url: '/images/camp-night.jpg',
-      text: 'Students gathered under the night sky during camp activities',
+      url: '/images/gallery/camp/camp-creative-prep.jpg',
+      text: 'Students and organizers collaborating during festival preparation camp',
       pos: '50% 50%',
     },
   },
@@ -26,8 +26,8 @@ const galleryData: GalleryItem[] = [
     title: 'Joy of Giving Drive',
     subtitle: 'Awaaz CSR Outreach',
     photo: {
-      url: '/images/joy-of-giving.jpg',
-      text: 'Joy of Giving community outreach event with volunteers',
+      url: '/images/gallery/awaaz/joy-of-giving.jpg',
+      text: 'Joy of Giving community outreach donation drive with volunteers',
       pos: '50% 50%',
     },
   },
@@ -53,8 +53,8 @@ const galleryData: GalleryItem[] = [
     title: 'Performing Arts Masterclass',
     subtitle: 'Camp & Rehearsals',
     photo: {
-      url: '/images/gallery/camp/camp-masterclass.jpg',
-      text: 'Performing arts workshop session during festival camp',
+      url: '/images/gallery/camp/camp-team-spirit.jpg',
+      text: 'Performing arts workshop and rehearsal session during festival camp',
       pos: '50% 50%',
     },
   },
@@ -63,13 +63,13 @@ const galleryData: GalleryItem[] = [
     subtitle: 'Festival Production',
     photo: {
       url: '/images/gallery/camp/camp-midnight-hustle.jpg',
-      text: 'Crew members setting up the stage late at night',
+      text: 'Production crew setting up the main stage illumination late at night',
       pos: '50% 50%',
     },
   },
   {
     title: 'Main Event Spectacle',
-    subtitle: 'MANZAR Flagship',
+    subtitle: 'MANZAR Flagship Arena',
     photo: {
       url: '/images/gallery/events/manzar-main-event.jpg',
       text: 'The flagship MANZAR main event with a packed audience',
@@ -86,12 +86,12 @@ const galleryData: GalleryItem[] = [
     },
   },
   {
-    title: 'Ehsaas Theatre Climax',
+    title: 'Ehsaas Theatre Showcase',
     subtitle: 'Drama & Performing Arts',
     photo: {
-      url: '/images/gallery/events/ehsaas-stage-climax.jpg',
-      text: 'Dramatic climax moment during the Ehsaas theatre competition',
-      pos: '50% 50%',
+      url: '/images/gallery/events/ehsaas-ensemble-clash.jpg',
+      text: 'High-energy theatrical drama moment during the Ehsaas competition',
+      pos: '50% 40%',
     },
   },
 ];
