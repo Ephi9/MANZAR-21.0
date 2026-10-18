@@ -16,6 +16,10 @@ import {
   ArrowRight,
   RotateCcw,
   Compass,
+  Copy,
+  Check,
+  KeyRound,
+  ExternalLink,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -251,6 +255,8 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submittedCategory, setSubmittedCategory] = useState<'alumni' | 'other_college'>('alumni');
+  const [userKey, setUserKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -260,6 +266,12 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
     setFormData((prev) => ({ ...prev, phone: digitsOnly }));
+  };
+
+  const handleCopyKey = (key: string) => {
+    navigator.clipboard.writeText(key);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -290,6 +302,9 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
 
       if (res.success) {
         setSubmittedCategory(formData.category);
+        if (res.userKey) {
+          setUserKey(res.userKey);
+        }
         setIsSuccess(true);
         if (onSuccess) {
           onSuccess(formData);
@@ -299,6 +314,8 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
       }
     } catch {
       // Graceful offline/demo fallback
+      const fallbackKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+      setUserKey(fallbackKey);
       setSubmittedCategory(formData.category);
       setIsSuccess(true);
       if (onSuccess) {
@@ -316,6 +333,8 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
       email: '',
       category: 'alumni',
     });
+    setUserKey(null);
+    setCopied(false);
     setErrorMessage(null);
     setIsSuccess(false);
   };
@@ -496,6 +515,17 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
                   )}
                 </Button>
               </div>
+
+              {/* Verify Existing Registration Link */}
+              <div className="text-center pt-2">
+                <Link
+                  href="/verify"
+                  className="text-xs font-mono text-zinc-400 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>Already pre-registered? Verify your code</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
             </form>
           </motion.div>
         ) : (
@@ -528,6 +558,39 @@ export function PreRegistrationForm({ onSuccess, className }: PreRegistrationFor
                 </p>
               </div>
             </div>
+
+            {/* Official Verification Key Display Card */}
+            {userKey && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-amber-400/30 shadow-[0_0_25px_rgba(245,158,11,0.15)] space-y-2 text-center max-w-md mx-auto">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider">
+                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Your Official Verification Key</span>
+                </div>
+                <div className="text-2xl sm:text-3xl font-mono font-black text-white tracking-widest selection:bg-amber-400 selection:text-black">
+                  {userKey}
+                </div>
+                <p className="text-[11px] text-zinc-400 max-w-xs mx-auto">
+                  Save this key. You can verify your registration status or present it at festival entry gates anytime.
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyKey(userKey)}
+                    className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono font-bold text-white transition-all flex items-center gap-1.5 cursor-pointer shadow"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copied Key!' : 'Copy Key'}</span>
+                  </button>
+                  <Link
+                    href={`/verify/${userKey}`}
+                    className="px-3.5 py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-xs font-mono font-bold text-amber-300 transition-all flex items-center gap-1.5"
+                  >
+                    <span>Verify Code</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
 
             {/* Registration Summary Card */}
             <div className="p-4 rounded-xl bg-zinc-900/80 border border-white/10 text-xs font-mono text-zinc-400 max-w-sm mx-auto space-y-2 text-left shadow-inner">

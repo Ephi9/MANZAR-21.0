@@ -7,6 +7,7 @@ import {
   XCircle,
   ScanLine,
 } from 'lucide-react';
+import { syncRegistrationToGoogleSheets } from '@/lib/google-sheets';
 
 interface VerifyPageProps {
   params: Promise<{ code: string }>;
@@ -78,6 +79,22 @@ export default async function GateVerifyPage({ params }: VerifyPageProps) {
         second: '2-digit',
         hour12: true,
       });
+
+      // Real-time synchronization to Google Sheets (Adaptive Live Sheet updates check-in status)
+      if (updatedTicket.registration?.user) {
+        syncRegistrationToGoogleSheets({
+          userKey: updatedTicket.ticketCode,
+          name: updatedTicket.registration.user.name,
+          email: updatedTicket.registration.user.email,
+          phone: updatedTicket.registration.user.phone || '',
+          category: updatedTicket.registration.user.college,
+          status: updatedTicket.registration.status,
+          checkInStatus: 'CHECKED_IN',
+          checkedInAt: now.toISOString(),
+          registeredAt: updatedTicket.registration.createdAt.toISOString(),
+          lastUpdatedAt: now.toISOString(),
+        }).catch((e) => console.warn('Check-in sheets sync notice:', e.message));
+      }
     }
   }
 

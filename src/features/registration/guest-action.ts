@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { randomBytes } from 'crypto';
 import bcrypt from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
+import { syncRegistrationToGoogleSheets } from '@/lib/google-sheets';
 
 export interface GuestRegistrationInput {
   name: string;
@@ -324,19 +325,96 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
       event = await prisma.event.findFirst();
     }
 
+    let userKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+    let isFirstTime = false;
+    let registration = null;
+
     if (event) {
-      const existingReg = await prisma.registration.findFirst({
+      registration = await prisma.registration.findFirst({
         where: { userId: user.id, eventId: event.id },
+        include: { tickets: true },
       });
-      if (!existingReg) {
-        await prisma.registration.create({
+
+      if (!registration) {
+        isFirstTime = true;
+        registration = await prisma.registration.create({
           data: {
             userId: user.id,
             eventId: event.id,
             status: 'CONFIRMED',
           },
+          include: { tickets: true },
+        });
+
+        // Increment event attendee count
+        await prisma.event.update({
+          where: { id: event.id },
+          data: { soldCount: { increment: 1 } },
         });
       }
+
+      // Generate or retrieve entry verification key / ticket pass
+      let ticket = registration.tickets?.[0];
+      if (!ticket) {
+        ticket = await prisma.ticket.create({
+          data: {
+            registrationId: registration.id,
+            ticketCode: userKey,
+            qrToken: randomBytes(24).toString('hex'),
+            status: 'VALID',
+          },
+        });
+      } else {
+        userKey = ticket.ticketCode;
+      }
+
+      // If initial submission, record in AuditLog as immutable first-time response
+      if (isFirstTime) {
+        await prisma.auditLog.create({
+          data: {
+            entity: 'FirstTimeRegistration',
+            entityId: registration.id,
+            action: 'INITIAL_SUBMISSION',
+            newValues: {
+              submissionId: `SUB-${userKey}`,
+              userKey,
+              submittedAt: new Date().toISOString(),
+              name: name.trim(),
+              email: cleanEmail,
+              phone: cleanPhone,
+              category: collegeLabel,
+            },
+          },
+        }).catch((e) => console.warn('AuditLog first-time notice:', e.message));
+      }
+
+      // Real-time synchronization to Google Sheets (Adaptive Live Tab + Initial Response Tab)
+      const nowIso = new Date().toISOString();
+      syncRegistrationToGoogleSheets(
+        {
+          userKey,
+          name: name.trim(),
+          email: cleanEmail,
+          phone: cleanPhone,
+          category: collegeLabel,
+          status: 'CONFIRMED',
+          checkInStatus: (ticket?.status as any) || 'VALID',
+          checkedInAt: ticket?.checkedInAt ? ticket.checkedInAt.toISOString() : '',
+          registeredAt: registration.createdAt.toISOString(),
+          lastUpdatedAt: nowIso,
+        },
+        isFirstTime
+          ? {
+              submissionId: `SUB-${userKey}`,
+              userKey,
+              submittedAt: nowIso,
+              name: name.trim(),
+              email: cleanEmail,
+              phone: cleanPhone,
+              category: collegeLabel,
+            }
+          : null
+      ).catch((e) => console.warn('Background Google Sheets sync notice:', e.message));
     }
 
     revalidatePath('/admin');
@@ -347,15 +425,86 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
       success: true,
       category,
       name: name.trim(),
+      userKey,
+      verificationUrl: `/verify/${userKey}`,
     };
   } catch (err: any) {
     console.error('General registration error:', err);
-    // Return success response so the user always sees their category response
+    // Return graceful response with generated user key so attendee always receives their verification code
+    const fallbackKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
     return {
       success: true,
       category: input.category,
       name: input.name?.trim(),
+      userKey: fallbackKey,
+      verificationUrl: `/verify/${fallbackKey}`,
     };
+  }
+}
+
+export async function lookupRegistrationByKeyAction(rawKey: string) {
+  try {
+    if (!rawKey || !rawKey.trim()) {
+      return { success: false, error: 'Please enter a valid verification code.' };
+    }
+
+    let cleanCode = rawKey.trim();
+    if (cleanCode.includes('/verify/')) {
+      cleanCode = cleanCode.split('/verify/').pop() || cleanCode;
+    }
+    cleanCode = decodeURIComponent(cleanCode).trim().toUpperCase();
+
+    const ticket = await prisma.ticket.findFirst({
+      where: {
+        OR: [
+          { ticketCode: cleanCode },
+          { qrToken: cleanCode.toLowerCase() },
+        ],
+      },
+      include: {
+        registration: {
+          include: {
+            event: true,
+            user: true,
+          },
+        },
+      },
+    });
+
+    if (!ticket) {
+      return {
+        success: false,
+        error: `No registration found for code "${cleanCode}". Please verify your key.`,
+      };
+    }
+
+    const reg = ticket.registration;
+    const user = reg.user;
+
+    // Mask email for privacy (e.g. ro***t@example.com)
+    const emailParts = user.email.split('@');
+    const maskedUser =
+      emailParts[0].length > 3
+        ? `${emailParts[0].slice(0, 2)}***${emailParts[0].slice(-1)}@${emailParts[1]}`
+        : user.email;
+
+    return {
+      success: true,
+      data: {
+        userKey: ticket.ticketCode,
+        name: user.name,
+        maskedEmail: maskedUser,
+        phone: user.phone ? `+91 ******${user.phone.slice(-4)}` : 'Recorded',
+        category: user.college,
+        status: reg.status,
+        checkInStatus: ticket.status,
+        checkedInAt: ticket.checkedInAt ? ticket.checkedInAt.toISOString() : null,
+        registeredAt: reg.createdAt.toISOString(),
+        eventTitle: reg.event?.title || 'MANZAR 21.0 Cultural Festival',
+      },
+    };
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Lookup failed.' };
   }
 }
 

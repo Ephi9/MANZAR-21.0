@@ -51,3 +51,32 @@ export const exportCSVAction = actionClient
     const csv = await adminService.exportRegistrationsCSV(parsedInput.eventId);
     return { success: true, csv };
   });
+
+export const syncGoogleSheetsAction = actionClient
+  .schema(z.object({}))
+  .action(async () => {
+    const { syncAllRegistrationsToGoogleSheets } = await import('@/lib/google-sheets');
+    const res = await syncAllRegistrationsToGoogleSheets();
+    return res;
+  });
+
+export const getGoogleSheetsInfoAction = actionClient
+  .schema(z.object({}))
+  .action(async () => {
+    const { getGoogleSheetWebhookUrl, getGoogleAppsScriptTemplate } = await import('@/lib/google-sheets');
+    const webhookUrl = await getGoogleSheetWebhookUrl();
+    const scriptTemplate = getGoogleAppsScriptTemplate();
+    return { webhookUrl, scriptTemplate };
+  });
+
+export const saveGoogleSheetWebhookAction = actionClient
+  .schema(z.object({ webhookUrl: z.string() }))
+  .action(async ({ parsedInput }) => {
+    const { prisma } = await import('@/lib/db');
+    await prisma.siteContent.upsert({
+      where: { key: 'google_sheets_config' },
+      create: { key: 'google_sheets_config', value: { webhookUrl: parsedInput.webhookUrl.trim() } },
+      update: { value: { webhookUrl: parsedInput.webhookUrl.trim() } },
+    });
+    return { success: true };
+  });

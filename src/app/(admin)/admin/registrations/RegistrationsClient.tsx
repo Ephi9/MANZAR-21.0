@@ -1,9 +1,26 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { format } from "date-fns";
-import { Search, Filter, FileSpreadsheet } from "lucide-react";
-import { exportCSVAction } from "@/features/admin/actions";
+import Link from "next/link";
+import {
+  Search,
+  Filter,
+  FileSpreadsheet,
+  RefreshCw,
+  Copy,
+  Check,
+  Settings2,
+  ExternalLink,
+  X,
+  Code2,
+} from "lucide-react";
+import {
+  exportCSVAction,
+  syncGoogleSheetsAction,
+  getGoogleSheetsInfoAction,
+  saveGoogleSheetWebhookAction,
+} from "@/features/admin/actions";
 
 type Registration = {
   id: string;
@@ -19,6 +36,26 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [eventFilter, setEventFilter] = useState("ALL");
   const [isExporting, setIsExporting] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+
+  // Webhook settings modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [webhookUrlInput, setWebhookUrlInput] = useState("");
+  const [scriptTemplate, setScriptTemplate] = useState("");
+  const [copiedLiveFormula, setCopiedLiveFormula] = useState(false);
+  const [copiedInitialFormula, setCopiedInitialFormula] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
+
+  useEffect(() => {
+    // Load existing sheets webhook info
+    getGoogleSheetsInfoAction({}).then((res) => {
+      if (res?.data) {
+        if (res.data.webhookUrl) setWebhookUrlInput(res.data.webhookUrl);
+        if (res.data.scriptTemplate) setScriptTemplate(res.data.scriptTemplate);
+      }
+    });
+  }, []);
 
   const uniqueEvents = useMemo(() => {
     const events = new Set(initialData.map((r) => r.event.title));
@@ -27,10 +64,11 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
   const filteredData = useMemo(() => {
     return initialData.filter((reg) => {
-      const matchesSearch = 
-        reg.user.name.toLowerCase().includes(search.toLowerCase()) || 
-        reg.user.email.toLowerCase().includes(search.toLowerCase());
-      
+      const matchesSearch =
+        reg.user.name.toLowerCase().includes(search.toLowerCase()) ||
+        reg.user.email.toLowerCase().includes(search.toLowerCase()) ||
+        (reg.ticket?.code && reg.ticket.code.toLowerCase().includes(search.toLowerCase()));
+
       const matchesStatus = statusFilter === "ALL" || reg.status === statusFilter;
       const matchesEvent = eventFilter === "ALL" || reg.event.title === eventFilter;
 
@@ -43,11 +81,11 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
       setIsExporting(true);
       const res = await exportCSVAction({});
       if (res?.data?.csv) {
-        const blob = new Blob([res.data.csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([res.data.csv], { type: "text/csv;charset=utf-8;" });
         const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
-        a.download = `registrations-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+        a.download = `registrations-${format(new Date(), "yyyy-MM-dd")}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -63,36 +101,146 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
     }
   };
 
+  const handleManualSync = async () => {
+    try {
+      setIsSyncing(true);
+      setSyncStatus("Syncing to Google Sheets...");
+      const res = await syncGoogleSheetsAction({});
+      if (res?.data?.success) {
+        setSyncStatus(`Synced ${res.data.syncedCount} records to Google Sheets!`);
+        setTimeout(() => setSyncStatus(null), 4000);
+      } else {
+        setSyncStatus(res?.data?.message || "Sync completed with warnings.");
+      }
+    } catch (err: any) {
+      setSyncStatus(`Sync error: ${err.message}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleSaveWebhook = async () => {
+    try {
+      await saveGoogleSheetWebhookAction({ webhookUrl: webhookUrlInput });
+      alert("Google Sheets Webhook URL saved successfully!");
+      setIsModalOpen(false);
+    } catch (err: any) {
+      alert(`Failed to save webhook: ${err.message}`);
+    }
+  };
+
+  const originUrl = typeof window !== "undefined" ? window.location.origin : "https://manzar21.me";
+  const liveFormula = `=IMPORTDATA("${originUrl}/api/sheets/live?tab=live")`;
+  const initialFormula = `=IMPORTDATA("${originUrl}/api/sheets/live?tab=initial")`;
+
+  const copyToClipboard = (text: string, setter: (val: boolean) => void) => {
+    navigator.clipboard.writeText(text);
+    setter(true);
+    setTimeout(() => setter(false), 2000);
+  };
+
   const getStatusStyle = (status: string) => {
-    switch(status) {
-      case 'CONFIRMED': return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
-      case 'PENDING': return "bg-amber-500/10 text-amber-400 border-amber-500/20";
-      case 'CANCELLED': return "bg-rose-500/10 text-rose-400 border-rose-500/20";
-      default: return "bg-slate-500/10 text-slate-400 border-slate-500/20";
+    switch (status) {
+      case "CONFIRMED":
+        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+      case "PENDING":
+        return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+      case "CANCELLED":
+        return "bg-rose-500/10 text-rose-400 border-rose-500/20";
+      default:
+        return "bg-slate-500/10 text-slate-400 border-slate-500/20";
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Google Sheets Live Sync Control Banner */}
+      <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-indigo-950/40 border border-emerald-500/30 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
+              Excel / Google Sheets Live Sync Active
+            </span>
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-white">
+            Dual-Tab Real-Time Sync & Live Feeds
+          </h2>
+          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            Tab 1 (<strong>Live_Attendees</strong>) receives real-time updates on registration & gate check-ins. Tab 2 (<strong>First_Time_Responses</strong>) strictly preserves immutable initial submissions.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => copyToClipboard(liveFormula, setCopiedLiveFormula)}
+            className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-300 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Copy formula for Tab 1: Live Adaptive Sheet"
+          >
+            {copiedLiveFormula ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedLiveFormula ? "Copied Live Formula!" : "Copy Live Tab Formula"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => copyToClipboard(initialFormula, setCopiedInitialFormula)}
+            className="px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-mono font-semibold text-indigo-300 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Copy formula for Tab 2: Secondary Initial Copy Sheet"
+          >
+            {copiedInitialFormula ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedInitialFormula ? "Copied Initial Formula!" : "Copy Initial Tab Formula"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleManualSync}
+            disabled={isSyncing}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-amber-400" : ""}`} />
+            <span>{isSyncing ? "Syncing..." : "Sync All to Sheets"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            title="Google Sheets Webhook & Apps Script Settings"
+          >
+            <Settings2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {syncStatus && (
+        <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs font-mono flex items-center gap-2">
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>{syncStatus}</span>
+        </div>
+      )}
+
       {/* Filters and Actions */}
       <div className="flex flex-col md:flex-row gap-4 items-end bg-slate-900 border border-slate-800 p-4 rounded-xl">
         <div className="flex-1 w-full relative">
-          <label className="text-xs font-medium text-slate-400 mb-1 block">Search Attendee</label>
+          <label className="text-xs font-medium text-slate-400 mb-1 block">
+            Search Attendee / User Key
+          </label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-            <input 
-              type="text" 
-              placeholder="Name or Email..."
+            <input
+              type="text"
+              placeholder="Name, Email, or User Key (MNZ21-...)"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-amber-400 transition-colors font-mono placeholder:font-sans"
             />
           </div>
         </div>
 
         <div className="w-full md:w-48">
           <label className="text-xs font-medium text-slate-400 mb-1 block">Status</label>
-          <select 
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 appearance-none"
@@ -106,14 +254,16 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
         <div className="w-full md:w-64">
           <label className="text-xs font-medium text-slate-400 mb-1 block">Event</label>
-          <select 
+          <select
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 appearance-none"
           >
             <option value="ALL">All Events</option>
-            {uniqueEvents.map(event => (
-              <option key={event} value={event}>{event}</option>
+            {uniqueEvents.map((event) => (
+              <option key={event} value={event}>
+                {event}
+              </option>
             ))}
           </select>
         </div>
@@ -121,32 +271,45 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
         <button
           onClick={handleExport}
           disabled={isExporting}
-          className="w-full md:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors h-[38px]"
+          className="w-full md:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors h-[38px] cursor-pointer"
         >
-          {isExporting ? <span className="animate-spin text-lg leading-none">⟳</span> : <FileSpreadsheet className="w-4 h-4" />}
-          <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
+          {isExporting ? (
+            <span className="animate-spin text-lg leading-none">⟳</span>
+          ) : (
+            <FileSpreadsheet className="w-4 h-4" />
+          )}
+          <span>{isExporting ? "Exporting..." : "Export CSV"}</span>
         </button>
       </div>
 
       {/* Results Header */}
       <div className="flex items-center justify-between text-sm">
         <p className="text-slate-400">
-          Showing <strong className="text-white">{filteredData.length}</strong> of <strong className="text-white">{initialData.length}</strong> total registrations.
+          Showing <strong className="text-white">{filteredData.length}</strong> of{" "}
+          <strong className="text-white">{initialData.length}</strong> total registrations.
         </p>
+        <Link
+          href="/verify"
+          target="_blank"
+          className="text-xs font-mono text-amber-400 hover:underline inline-flex items-center gap-1"
+        >
+          <span>Open Public Verify Portal</span>
+          <ExternalLink className="w-3 h-3" />
+        </Link>
       </div>
 
       {/* Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-950/50 text-slate-400 border-b border-slate-800">
+            <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="px-6 py-4 font-medium">Attendee</th>
-                <th className="px-6 py-4 font-medium">Phone & College</th>
+                <th className="px-6 py-4 font-medium">Phone & Category</th>
                 <th className="px-6 py-4 font-medium">Event</th>
                 <th className="px-6 py-4 font-medium">Date</th>
                 <th className="px-6 py-4 font-medium">Status</th>
-                <th className="px-6 py-4 font-medium text-right">Ticket Code</th>
+                <th className="px-6 py-4 font-medium text-right">User Key / Pass</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50 text-slate-300">
@@ -167,25 +330,38 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                       <div className="text-xs text-slate-500">{reg.user.email}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-slate-300">{reg.user.phone}</div>
-                      <div className="text-xs text-slate-500 truncate max-w-[150px]" title={reg.user.college}>{reg.user.college}</div>
+                      <div className="text-slate-300 font-mono text-xs">{reg.user.phone}</div>
+                      <div
+                        className="text-xs text-amber-300/80 truncate max-w-[170px]"
+                        title={reg.user.college}
+                      >
+                        {reg.user.college}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-300 font-medium">
-                      {reg.event.title}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500 whitespace-nowrap">
-                      {format(new Date(reg.createdAt), 'MMM dd, yyyy')}
+                    <td className="px-6 py-4 text-slate-300 font-medium">{reg.event.title}</td>
+                    <td className="px-6 py-4 text-slate-500 whitespace-nowrap text-xs font-mono">
+                      {format(new Date(reg.createdAt), "MMM dd, yyyy")}
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 text-xs font-medium rounded-full border ${getStatusStyle(reg.status)}`}>
+                      <span
+                        className={`px-2.5 py-1 text-xs font-medium rounded-full border ${getStatusStyle(
+                          reg.status
+                        )}`}
+                      >
                         {reg.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
                       {reg.ticket ? (
-                        <div className="inline-block px-2 py-1 bg-slate-950 border border-slate-800 rounded text-xs font-mono text-slate-300">
-                          {reg.ticket.code}
-                        </div>
+                        <Link
+                          href={`/verify/${reg.ticket.code}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-700/80 rounded text-xs font-mono font-bold text-amber-300 hover:text-white transition-colors"
+                          title="Click to view gate verification"
+                        >
+                          <span>{reg.ticket.code}</span>
+                          <ExternalLink className="w-3 h-3 opacity-60" />
+                        </Link>
                       ) : (
                         <span className="text-slate-600 text-xs italic">-</span>
                       )}
@@ -197,6 +373,116 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
           </table>
         </div>
       </div>
+
+      {/* Google Sheets Webhook Configuration & Apps Script Modal */}
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-2">
+                <Code2 className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-lg font-bold text-white font-heading">
+                  Google Sheets Real-Time Sync Setup
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Live Webhook URL Configuration */}
+            <div className="space-y-2">
+              <label className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider block">
+                Google Apps Script Web App URL (Optional for Direct Webhook)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={webhookUrlInput}
+                  onChange={(e) => setWebhookUrlInput(e.target.value)}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white font-mono placeholder:font-sans focus:outline-none focus:border-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveWebhook}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                >
+                  Save URL
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                When provided, new attendee signups and gate check-ins will trigger instantaneous updates directly in your Google Sheet tabs.
+              </p>
+            </div>
+
+            {/* Direct Formula Integration */}
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <h4 className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                1-Step Live Formula Integration (Zero Script Setup)
+              </h4>
+              <p className="text-xs text-slate-300">
+                Paste these formulas directly into cell <strong>A1</strong> of your Google Sheet or Excel Web Query:
+              </p>
+              <div className="space-y-2 text-xs font-mono">
+                <div className="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800">
+                  <span className="truncate pr-2 text-amber-300">{liveFormula}</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(liveFormula, setCopiedLiveFormula)}
+                    className="text-slate-400 hover:text-white shrink-0"
+                  >
+                    {copiedLiveFormula ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800">
+                  <span className="truncate pr-2 text-indigo-300">{initialFormula}</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(initialFormula, setCopiedInitialFormula)}
+                    className="text-slate-400 hover:text-white shrink-0"
+                  >
+                    {copiedInitialFormula ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Google Apps Script Code */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+                  Apps Script Template (Extensions &gt; Apps Script)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(scriptTemplate, setCopiedScript)}
+                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedScript ? "Copied Script!" : "Copy Full Script"}</span>
+                </button>
+              </div>
+              <textarea
+                readOnly
+                value={scriptTemplate}
+                rows={8}
+                className="w-full p-3 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-400 focus:outline-none select-all"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

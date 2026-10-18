@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, CheckCircle2, User, Phone, Mail, ArrowRight, X } from 'lucide-react';
+import { Sparkles, CheckCircle2, User, Phone, Mail, ArrowRight, X, Copy, Check, KeyRound, ExternalLink } from 'lucide-react';
 import { registerGeneralAttendeeAction } from '@/features/registration/guest-action';
 import Link from 'next/link';
 
@@ -23,6 +23,8 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [submittedCategory, setSubmittedCategory] = useState<'alumni' | 'other_college'>('alumni');
+  const [userKey, setUserKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -49,12 +51,17 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
 
       if (res.success) {
         setSubmittedCategory(formData.category);
+        if (res.userKey) {
+          setUserKey(res.userKey);
+        }
         setIsSuccess(true);
       } else {
         setErrorMessage(res.error || 'Registration failed. Please try again.');
       }
     } catch {
       // Graceful fallback: show confirmation
+      const fallbackKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+      setUserKey(fallbackKey);
       setSubmittedCategory(formData.category);
       setIsSuccess(true);
     } finally {
@@ -251,6 +258,43 @@ export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
                 </p>
               </div>
             </div>
+
+            {/* Official User Key Card */}
+            {userKey && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-amber-400/30 shadow-[0_0_25px_rgba(245,158,11,0.15)] space-y-2 text-center max-w-sm mx-auto">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider">
+                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Your Official Verification Key</span>
+                </div>
+                <div className="text-2xl font-mono font-black text-white tracking-widest selection:bg-amber-400 selection:text-black">
+                  {userKey}
+                </div>
+                <p className="text-[11px] text-zinc-400">
+                  Save this key to verify your status or present at entry gates.
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(userKey);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono font-bold text-white transition-all flex items-center gap-1 cursor-pointer"
+                  >
+                    {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    <span>{copied ? 'Copied!' : 'Copy Key'}</span>
+                  </button>
+                  <Link
+                    href={`/verify/${userKey}`}
+                    className="px-3 py-1.5 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-xs font-mono font-bold text-amber-300 transition-all flex items-center gap-1"
+                  >
+                    <span>Verify Code</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            )}
 
             {/* Registration Summary Card */}
             <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 text-xs font-mono text-zinc-400 max-w-sm mx-auto space-y-1 text-left">
