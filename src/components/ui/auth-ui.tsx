@@ -60,7 +60,7 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         gradient:
-          'bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black hover:opacity-95 shadow-[0_0_25px_rgba(245,158,11,0.35)]',
+          'bg-linear-to-r from-amber-400 via-amber-500 to-indigo-600 text-black hover:opacity-95 shadow-[0_0_25px_rgba(245,158,11,0.35)]',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
           'border border-white/15 bg-zinc-900/80 hover:bg-white/10 hover:text-white text-zinc-200',
