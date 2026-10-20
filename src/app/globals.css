@@ -193,3 +193,42 @@ html {
   animation-duration: 0.4s;
 }
 
+
+/* ==========================================================================
+   Forced Desktop Layout on Mobile Devices
+   ========================================================================== */
+html.forced-desktop {
+  min-width: 1280px !important;
+  width: 1280px !important;
+  overflow-x: auto !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+html.forced-desktop body {
+  min-width: 1280px !important;
+  width: 1280px !important;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Ensure desktop elements stay visible and mobile toggles stay hidden in forced-desktop mode */
+html.forced-desktop .md\:hidden {
+  display: none !important;
+}
+
+html.forced-desktop .hidden.md\:flex {
+  display: flex !important;
+}
+
+html.forced-desktop .hidden.md\:grid {
+  display: grid !important;
+}
+
+html.forced-desktop .hidden.md\:block {
+  display: block !important;
+}
+
+html.forced-desktop .hidden.sm\:flex {
+  display: flex !important;
+}
