@@ -65,7 +65,7 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
         set.add(event.categoryName);
       }
     }
-    return Array.from(set).sort();
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [events]);
 
   const filteredEvents = useMemo(() => {
