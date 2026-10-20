@@ -3,68 +3,26 @@
 import React from 'react';
 import { WorksWheel, type WorksWheelItem } from '@/components/ui/works-wheel';
 
-const GALLERY_ITEMS: WorksWheelItem[] = [
-  {
-    title: 'Star Concerts & Pronites',
-    image: '/images/gallery/events/live-performer-energy.jpg',
-    href: '/events#pronites',
-  },
-  {
-    title: 'Camp Night Under Stars',
-    image: '/images/gallery/camp/camp-creative-prep.jpg',
-    href: '/events#camp',
-  },
-  {
-    title: 'Joy of Giving Drive',
-    image: '/images/gallery/awaaz/joy-of-giving.jpg',
-    href: '/events#awaaz',
-  },
-  {
-    title: 'Mangrove Eco-Restoration',
-    image: '/images/gallery/awaaz/mangrove-cleanup.jpg',
-    href: '/events#csr',
-  },
-  {
-    title: 'Ehsaas Theatre Showcase',
-    image: '/images/gallery/events/ehsaas-ensemble-clash.jpg',
-    href: '/events#theatre',
-  },
-  {
-    title: 'Headline Performance',
-    image: '/images/gallery/events/headline-act.jpg',
-    href: '/events#headline',
-  },
-  {
-    title: 'Euphoric Crowd Surge',
-    image: '/images/gallery/events/crowd-surge.jpg',
-    href: '/events#arena',
-  },
-  {
-    title: 'Acoustic Rhythm & Jams',
-    image: '/images/gallery/events/acoustic-rhythm.jpg',
-    href: '/events#unplugged',
-  },
-  {
-    title: 'Midnight Stage Setup',
-    image: '/images/gallery/camp/camp-midnight-hustle.jpg',
-    href: '/events#production',
-  },
-  {
-    title: 'Curtain Call Ovation',
-    image: '/images/gallery/events/curtain-call.jpg',
-    href: '/events#closing',
-  },
-  {
-    title: 'Prismatic Arena Lights',
-    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
-    href: '/events',
-  },
-  {
-    title: 'Cosmic Celebration',
-    image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
-    href: '/events',
-  },
+const GALLERY_DATA: [string, string, string][] = [
+  ['Star Concerts & Pronites', '/images/gallery/events/live-performer-energy.jpg', '/events#pronites'],
+  ['Camp Night Under Stars', '/images/gallery/camp/camp-creative-prep.jpg', '/events#camp'],
+  ['Joy of Giving Drive', '/images/gallery/awaaz/joy-of-giving.jpg', '/events#awaaz'],
+  ['Mangrove Eco-Restoration', '/images/gallery/awaaz/mangrove-cleanup.jpg', '/events#csr'],
+  ['Ehsaas Theatre Showcase', '/images/gallery/events/ehsaas-ensemble-clash.jpg', '/events#theatre'],
+  ['Headline Performance', '/images/gallery/events/headline-act.jpg', '/events#headline'],
+  ['Euphoric Crowd Surge', '/images/gallery/events/crowd-surge.jpg', '/events#arena'],
+  ['Acoustic Rhythm & Jams', '/images/gallery/events/acoustic-rhythm.jpg', '/events#unplugged'],
+  ['Midnight Stage Setup', '/images/gallery/camp/camp-midnight-hustle.jpg', '/events#production'],
+  ['Curtain Call Ovation', '/images/gallery/events/curtain-call.jpg', '/events#closing'],
+  ['Prismatic Arena Lights', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80', '/events'],
+  ['Cosmic Celebration', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80', '/events'],
 ];
+
+const GALLERY_ITEMS: WorksWheelItem[] = GALLERY_DATA.map(([title, image, href]) => ({
+  title,
+  image,
+  href,
+}));
 
 export function GalleryClient() {
   return (

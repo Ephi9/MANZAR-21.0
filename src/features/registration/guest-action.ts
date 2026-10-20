@@ -175,30 +175,39 @@ export async function registerGuestAction(input: GuestRegistrationInput) {
   }
 }
 
+const TICKET_REGISTRATION_EVENT_USER_INCLUDE = {
+  registration: {
+    include: {
+      event: true,
+      user: true,
+    },
+  },
+} as const;
+
+function sanitizeTicketCode(codeOrUrl: string): string {
+  let cleanCode = codeOrUrl.trim();
+  if (cleanCode.includes('/verify/')) {
+    cleanCode = cleanCode.split('/verify/').pop() || cleanCode;
+  }
+  return decodeURIComponent(cleanCode).trim().toUpperCase();
+}
+
+async function findTicketWithRegistration(cleanCode: string) {
+  return prisma.ticket.findFirst({
+    where: {
+      OR: [
+        { ticketCode: cleanCode },
+        { qrToken: cleanCode.toLowerCase() },
+      ],
+    },
+    include: TICKET_REGISTRATION_EVENT_USER_INCLUDE,
+  });
+}
+
 export async function checkInTicketAction(codeOrUrl: string) {
   try {
-    let cleanCode = codeOrUrl.trim();
-    if (cleanCode.includes('/verify/')) {
-      cleanCode = cleanCode.split('/verify/').pop() || cleanCode;
-    }
-    cleanCode = decodeURIComponent(cleanCode).trim().toUpperCase();
-
-    const ticket = await prisma.ticket.findFirst({
-      where: {
-        OR: [
-          { ticketCode: cleanCode },
-          { qrToken: cleanCode.toLowerCase() },
-        ],
-      },
-      include: {
-        registration: {
-          include: {
-            event: true,
-            user: true,
-          },
-        },
-      },
-    });
+    const cleanCode = sanitizeTicketCode(codeOrUrl);
+    const ticket = await findTicketWithRegistration(cleanCode);
 
     if (!ticket) {
       return { status: 'INVALID' as const, message: 'Ticket pass code not recognized.' };
@@ -231,14 +240,7 @@ export async function checkInTicketAction(codeOrUrl: string) {
         status: 'CHECKED_IN',
         checkedInAt: new Date(),
       },
-      include: {
-        registration: {
-          include: {
-            event: true,
-            user: true,
-          },
-        },
-      },
+      include: TICKET_REGISTRATION_EVENT_USER_INCLUDE,
     });
 
     const checkInTime = new Date().toLocaleTimeString('en-IN', {
@@ -448,28 +450,8 @@ export async function lookupRegistrationByKeyAction(rawKey: string) {
       return { success: false, error: 'Please enter a valid verification code.' };
     }
 
-    let cleanCode = rawKey.trim();
-    if (cleanCode.includes('/verify/')) {
-      cleanCode = cleanCode.split('/verify/').pop() || cleanCode;
-    }
-    cleanCode = decodeURIComponent(cleanCode).trim().toUpperCase();
-
-    const ticket = await prisma.ticket.findFirst({
-      where: {
-        OR: [
-          { ticketCode: cleanCode },
-          { qrToken: cleanCode.toLowerCase() },
-        ],
-      },
-      include: {
-        registration: {
-          include: {
-            event: true,
-            user: true,
-          },
-        },
-      },
-    });
+    const cleanCode = sanitizeTicketCode(rawKey);
+    const ticket = await findTicketWithRegistration(cleanCode);
 
     if (!ticket) {
       return {

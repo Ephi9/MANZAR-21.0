@@ -19,64 +19,24 @@ export const metadata = {
 
 export default function AboutPage() {
   const alumni = [
-    {
-      name: 'Mr. Mukesh Ambani',
-      batch: 'B.Chem. Engg. 1979',
-      role: 'Chairman & MD, Reliance Industries Ltd.',
-      description:
-        'Visionary industrialist and global business leader who transformed India’s telecommunications, digital economy, petrochemicals, and retail landscape.',
-      badge: 'Reliance Industries',
-      color: '#3b82f6',
-    },
-    {
-      name: 'Prof. M.M. Sharma',
-      batch: 'B.Chem. Engg. 1958',
-      role: 'Former Director UDCT & Professor of Eminence',
-      description:
-        'Padma Vibhushan and Padma Bhushan awardee, Fellow of the Royal Society (FRS). A monumental icon of chemical engineering research and education globally.',
-      badge: 'Padma Vibhushan • FRS',
-      color: '#eab308',
-    },
-    {
-      name: 'Prof. G.D. Yadav',
-      batch: 'B.Chem. Engg. 1974',
-      role: 'Former Vice Chancellor, ICT Mumbai',
-      description:
-        'Padma Shri awardee, pioneering researcher, and prolific inventor with hundreds of patents in green chemistry, catalysis, and sustainable energy technology.',
-      badge: 'Padma Shri • Green Tech',
-      color: '#10b981',
-    },
-    {
-      name: 'Mr. Narotam Sekhsaria',
-      batch: 'B.Chem. Engg. 1972',
-      role: 'Founder, Ambuja Cements',
-      description:
-        'Trailblazer of the modern Indian cement and manufacturing sector, revered philanthropist, and champion of education, healthcare, and rural empowerment.',
-      badge: 'Ambuja Cement Founder',
-      color: '#f97316',
-    },
-    {
-      name: 'Mr. M.B. Parekh',
-      batch: 'B.Chem. Engg. 1965',
-      role: 'Managing Director, Pidilite Industries Ltd.',
-      description:
-        'The driving force behind legendary household and industrial adhesive brands like Fevicol, Fevi Kwik, and Dr. Fixit, redefining consumer adhesives across Asia.',
-      badge: 'Pidilite • Fevicol',
-      color: '#ec4899',
-    },
-  ];
+    ['Mr. Mukesh Ambani', 'B.Chem. Engg. 1979', 'Chairman & MD, Reliance Industries Ltd.', 'Visionary industrialist and global business leader who transformed India’s telecommunications, digital economy, petrochemicals, and retail landscape.', 'Reliance Industries', '#3b82f6'],
+    ['Prof. M.M. Sharma', 'B.Chem. Engg. 1958', 'Former Director UDCT & Professor of Eminence', 'Padma Vibhushan and Padma Bhushan awardee, Fellow of the Royal Society (FRS). A monumental icon of chemical engineering research and education globally.', 'Padma Vibhushan • FRS', '#eab308'],
+    ['Prof. G.D. Yadav', 'B.Chem. Engg. 1974', 'Former Vice Chancellor, ICT Mumbai', 'Padma Shri awardee, pioneering researcher, and prolific inventor with hundreds of patents in green chemistry, catalysis, and sustainable energy technology.', 'Padma Shri • Green Tech', '#10b981'],
+    ['Mr. Narotam Sekhsaria', 'B.Chem. Engg. 1972', 'Founder, Ambuja Cements', 'Trailblazer of the modern Indian cement and manufacturing sector, revered philanthropist, and champion of education, healthcare, and rural empowerment.', 'Ambuja Cement Founder', '#f97316'],
+    ['Mr. M.B. Parekh', 'B.Chem. Engg. 1965', 'Managing Director, Pidilite Industries Ltd.', 'The driving force behind legendary household and industrial adhesive brands like Fevicol, Fevi Kwik, and Dr. Fixit, redefining consumer adhesives across Asia.', 'Pidilite • Fevicol', '#ec4899'],
+  ].map(([name, batch, role, description, badge, color]) => ({ name, batch, role, description, badge, color }));
 
   const comedyLegends = [
-    { name: 'All India Bakchod (AIB)', edition: 'Manzar 10' },
-    { name: 'Kenny Sebastian & Rahul Subramanian', edition: 'Manzar 11' },
-    { name: 'Biswa Kalyan Rath', edition: 'Manzar 12' },
-    { name: 'Anubhav Singh Bassi & Akash Mehta', edition: 'Manzar 14' },
-    { name: 'Abhishek Upmanyu', edition: 'Manzar 15' },
-    { name: 'Karunesh Talwar', edition: 'Manzar 16' },
-    { name: 'Jaspreet Singh', edition: 'Manzar 17' },
-    { name: 'Rohan Gujral', edition: 'Manzar 18' },
-    { name: 'Gurleen Pannu', edition: 'Manzar 19' },
-  ];
+    ['All India Bakchod (AIB)', 'Manzar 10'],
+    ['Kenny Sebastian & Rahul Subramanian', 'Manzar 11'],
+    ['Biswa Kalyan Rath', 'Manzar 12'],
+    ['Anubhav Singh Bassi & Akash Mehta', 'Manzar 14'],
+    ['Abhishek Upmanyu', 'Manzar 15'],
+    ['Karunesh Talwar', 'Manzar 16'],
+    ['Jaspreet Singh', 'Manzar 17'],
+    ['Rohan Gujral', 'Manzar 18'],
+    ['Gurleen Pannu', 'Manzar 19'],
+  ].map(([name, edition]) => ({ name, edition }));
 
   return (
     <div className="min-h-screen bg-black text-white selection:bg-amber-400 selection:text-black">

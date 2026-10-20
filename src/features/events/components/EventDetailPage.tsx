@@ -34,22 +34,8 @@ interface Props {
   };
 }
 
-export const MANZAR_SECRETARIES = [
-  {
-    name: 'Shreeya Giripunje',
-    role: 'MANZAR Secretary',
-    phone: '9699270554',
-    displayPhone: '+91 96992 70554',
-    email: 'manzarsecretary.ta@ictmumbai.edu.in',
-  },
-  {
-    name: 'Arnav Gupta',
-    role: 'MANZAR Secretary',
-    phone: '6006014704',
-    displayPhone: '+91 60060 14704',
-    email: 'manzarsecretary.ta@ictmumbai.edu.in',
-  },
-];
+import { MANZAR_SECRETARIES } from '@/features/events/constants';
+export { MANZAR_SECRETARIES };
 
 export function EventDetailPage({ event }: Props) {
   const {

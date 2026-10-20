@@ -170,6 +170,186 @@ const DESKTOP_M_PATH =
 const MOBILE_M_PATH =
   'M 32 28 C 38 42, 45 52, 52 65 C 62 82, 78 125, 78 171 C 78 215, 46 235, 46 277 C 46 320, 82 340, 82 385 C 82 430, 48 450, 48 493 C 48 535, 70 560, 74 599 C 76 625, 55 650, 42 642 C 30 635, 34 610, 48 605 C 60 600, 72 615, 80 635';
 
+interface ChronologyMilestoneMarkerProps {
+  stage: (typeof CHRONOLOGY_STAGES)[number];
+  isMobile: boolean;
+  isRevealed: boolean;
+  isSelected: boolean;
+  onClick: () => void;
+}
+
+function ChronologyMilestoneMarker({
+  stage,
+  isMobile,
+  isRevealed,
+  isSelected,
+  onClick,
+}: ChronologyMilestoneMarkerProps) {
+  const isMainEvent = stage.id === 4;
+  const Icon = stage.icon;
+
+  const nodeX = isMobile ? stage.mobX : stage.deskX;
+  const nodeY = isMobile ? stage.mobY : stage.deskY;
+
+  const pingRadius = isMobile ? (isMainEvent ? 20 : 16) : isMainEvent ? 24 : 18;
+  const ringRadius = isMobile
+    ? isSelected
+      ? isMainEvent
+        ? 19
+        : 15
+      : isMainEvent
+      ? 16
+      : 12
+    : isSelected
+    ? isMainEvent
+      ? 22
+      : 18
+    : isMainEvent
+    ? 18
+    : 14;
+  const strokeW = isMobile ? (isSelected ? 3.5 : 2) : isSelected ? 3.5 : 2.5;
+  const filterGlow = isSelected
+    ? `drop-shadow(0 0 ${isMobile ? 12 : 16}px ${stage.glow})`
+    : undefined;
+  const coreRadius = isMobile
+    ? isSelected
+      ? isMainEvent
+        ? 6
+        : 4.5
+      : isMainEvent
+      ? 4.5
+      : 3.5
+    : isSelected
+    ? isMainEvent
+      ? 7
+      : 5
+    : isMainEvent
+    ? 5
+    : 4;
+
+  const cardX = isMobile ? 118 : stage.cardX;
+  const cardY = isMobile ? stage.mobCardY : stage.cardY;
+  const cardWidth = isMobile ? '256' : isMainEvent ? '215' : '185';
+  const cardHeight = isMobile ? (isMainEvent ? '74' : '66') : isMainEvent ? '86' : '76';
+
+  const lineX1 = isMobile ? stage.mobX + (isMainEvent ? 18 : 14) : stage.deskX;
+  const lineY1 = isMobile
+    ? stage.mobY
+    : stage.cardY > stage.deskY
+    ? stage.deskY + (isMainEvent ? 20 : 16)
+    : stage.deskY - (isMainEvent ? 20 : 16);
+  const lineX2 = isMobile ? 118 : stage.deskX;
+  const lineY2 = isMobile
+    ? stage.mobY
+    : stage.cardY > stage.deskY
+    ? stage.cardY
+    : stage.cardY + (isMainEvent ? 86 : 76);
+
+  return (
+    <g className="cursor-pointer group" onClick={onClick}>
+      {/* Station Node Orb */}
+      <motion.g
+        initial={{ scale: 0, opacity: 0 }}
+        animate={isRevealed ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+        transition={{ type: 'spring', damping: 14, stiffness: 220 }}
+      >
+        {/* Ping shockwave on reveal */}
+        {isRevealed && (
+          <circle
+            cx={nodeX}
+            cy={nodeY}
+            r={pingRadius}
+            fill="none"
+            stroke={stage.color}
+            strokeWidth="1.5"
+            opacity="0.35"
+            className="animate-ping"
+            style={{ transformOrigin: `${nodeX}px ${nodeY}px` }}
+          />
+        )}
+
+        {/* Outer glow ring */}
+        <circle
+          cx={nodeX}
+          cy={nodeY}
+          r={ringRadius}
+          fill="#09090b"
+          stroke={stage.color}
+          strokeWidth={strokeW}
+          style={{ filter: filterGlow }}
+        />
+
+        {/* Glowing Node Inner Core */}
+        <circle cx={nodeX} cy={nodeY} r={coreRadius} fill={stage.color} />
+      </motion.g>
+
+      {/* Connecting lead line */}
+      {isRevealed && (
+        <line
+          x1={lineX1}
+          y1={lineY1}
+          x2={lineX2}
+          y2={lineY2}
+          stroke={stage.color}
+          strokeWidth="1.2"
+          strokeDasharray="2 3"
+          opacity={isSelected ? '0.75' : '0.4'}
+        />
+      )}
+
+      {/* Floating Milestone Card */}
+      <foreignObject x={cardX} y={cardY} width={cardWidth} height={cardHeight}>
+        <motion.div
+          initial={{ opacity: 0, scale: isMobile ? 0.95 : 0.9 }}
+          animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: isMobile ? 0.95 : 0.9 }}
+          transition={{ duration: 0.3 }}
+          className={`h-full ${isMobile ? 'p-2' : 'p-2.5'} rounded-xl border backdrop-blur-md transition-all text-left flex flex-col justify-between ${
+            isSelected
+              ? isMainEvent
+                ? `bg-amber-950/90 border-amber-400 shadow-[0_0_${isMobile ? 24 : 28}px_rgba(251,191,36,0.35)]`
+                : `bg-zinc-950/95 border-amber-400/80 shadow-[0_0_${isMobile ? 18 : 20}px_rgba(245,158,11,0.25)]`
+              : 'bg-zinc-950/80 border-white/10 hover:border-white/30'
+          }`}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-1 mb-0.5">
+              <div className={`flex items-center gap-1.5 ${isMobile ? 'min-w-0' : ''}`}>
+                <Icon className={`w-3.5 h-3.5 ${isMobile ? 'shrink-0' : ''}`} style={{ color: stage.color }} />
+                <span
+                  className={`${isMobile ? 'text-[8px]' : 'text-[8.5px]'} font-mono font-bold uppercase tracking-wider truncate`}
+                  style={{ color: stage.color }}
+                >
+                  {stage.category}
+                </span>
+              </div>
+              {isMainEvent ? (
+                <span className={`px-1.5 ${isMobile ? 'py-0.5 text-[7px] shrink-0' : 'py-0.2 text-[7.5px]'} font-mono font-black uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-400/40`}>
+                  FLAGSHIP
+                </span>
+              ) : stage.isActive ? (
+                <span className={`px-1.5 ${isMobile ? 'py-0.5 text-[7px] shrink-0' : 'py-0.2 text-[7.5px]'} font-mono font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40`}>
+                  ACTIVE
+                </span>
+              ) : null}
+            </div>
+
+            <h4 className={`${isMobile ? 'text-[11px]' : 'text-[11.5px]'} font-extrabold text-white truncate font-heading tracking-tight leading-tight`}>
+              {stage.title}
+            </h4>
+          </div>
+
+          <div className={`flex items-center justify-between ${isMobile ? 'text-[8.5px]' : 'text-[9px]'} text-zinc-400 font-mono pt-1 border-t border-white/5`}>
+            <span className={`truncate ${isMobile ? 'max-w-[130px]' : 'max-w-[95px]'}`}>
+              {isMobile ? stage.venue : stage.category}
+            </span>
+            <span className="text-zinc-200 font-bold shrink-0">{stage.dates}</span>
+          </div>
+        </motion.div>
+      </foreignObject>
+    </g>
+  );
+}
+
 export function RevealingChronologyMap() {
   const [revealedCount, setRevealedCount] = useState(0);
   const [activeStageId, setActiveStageId] = useState<number>(4);
@@ -290,130 +470,16 @@ export function RevealingChronologyMap() {
           />
 
           {/* ALL 6 STAGE MILESTONES ON THE "M" PATH */}
-          {CHRONOLOGY_STAGES.map((stage) => {
-            const isRevealed = stage.id <= revealedCount;
-            const isSelected = stage.id === activeStageId;
-            const isMainEvent = stage.id === 4;
-            const Icon = stage.icon;
-
-            return (
-              <g
-                key={stage.id}
-                className="cursor-pointer group"
-                onClick={() => setActiveStageId(stage.id)}
-              >
-                {/* Station Node Orb */}
-                <motion.g
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={isRevealed ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-                  transition={{ type: 'spring', damping: 14, stiffness: 220 }}
-                >
-                  {/* Ping shockwave on reveal */}
-                  {isRevealed && (
-                    <circle
-                      cx={stage.deskX}
-                      cy={stage.deskY}
-                      r={isMainEvent ? 24 : 18}
-                      fill="none"
-                      stroke={stage.color}
-                      strokeWidth="1.5"
-                      opacity="0.35"
-                      className="animate-ping"
-                      style={{ transformOrigin: `${stage.deskX}px ${stage.deskY}px` }}
-                    />
-                  )}
-
-                  {/* Outer glow ring */}
-                  <circle
-                    cx={stage.deskX}
-                    cy={stage.deskY}
-                    r={isSelected ? (isMainEvent ? 22 : 18) : (isMainEvent ? 18 : 14)}
-                    fill="#09090b"
-                    stroke={stage.color}
-                    strokeWidth={isSelected ? 3.5 : 2.5}
-                    style={{
-                      filter: isSelected ? `drop-shadow(0 0 16px ${stage.glow})` : undefined,
-                    }}
-                  />
-
-                  {/* Glowing Node Inner Core */}
-                  <circle
-                    cx={stage.deskX}
-                    cy={stage.deskY}
-                    r={isSelected ? (isMainEvent ? 7 : 5) : (isMainEvent ? 5 : 4)}
-                    fill={stage.color}
-                  />
-                </motion.g>
-
-                {/* Connecting lead line to card */}
-                {isRevealed && (
-                  <line
-                    x1={stage.deskX}
-                    y1={stage.cardY > stage.deskY ? stage.deskY + (isMainEvent ? 20 : 16) : stage.deskY - (isMainEvent ? 20 : 16)}
-                    x2={stage.deskX}
-                    y2={stage.cardY > stage.deskY ? stage.cardY : stage.cardY + (isMainEvent ? 86 : 76)}
-                    stroke={stage.color}
-                    strokeWidth="1.2"
-                    strokeDasharray="2 3"
-                    opacity={isSelected ? '0.75' : '0.4'}
-                  />
-                )}
-
-                {/* Floating Milestone Card */}
-                <foreignObject
-                  x={stage.cardX}
-                  y={stage.cardY}
-                  width={isMainEvent ? '215' : '185'}
-                  height={isMainEvent ? '86' : '76'}
-                >
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3 }}
-                    className={`h-full p-2.5 rounded-xl border backdrop-blur-md transition-all text-left flex flex-col justify-between ${
-                      isSelected
-                        ? isMainEvent
-                          ? 'bg-amber-950/90 border-amber-400 shadow-[0_0_28px_rgba(251,191,36,0.35)]'
-                          : 'bg-zinc-950/95 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
-                        : 'bg-zinc-950/80 border-white/10 hover:border-white/30'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <Icon className="w-3.5 h-3.5" style={{ color: stage.color }} />
-                          <span
-                            className="text-[8.5px] font-mono font-bold uppercase tracking-wider truncate"
-                            style={{ color: stage.color }}
-                          >
-                            {stage.category}
-                          </span>
-                        </div>
-                        {isMainEvent ? (
-                          <span className="px-1.5 py-0.2 text-[7.5px] font-mono font-black uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-400/40">
-                            FLAGSHIP
-                          </span>
-                        ) : stage.isActive ? (
-                          <span className="px-1.5 py-0.2 text-[7.5px] font-mono font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                            ACTIVE
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h4 className="text-[11.5px] font-extrabold text-white truncate font-heading tracking-tight leading-tight">
-                        {stage.title}
-                      </h4>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[9px] text-zinc-400 font-mono pt-1 border-t border-white/5">
-                      <span className="truncate max-w-[95px]">{stage.category}</span>
-                      <span className="text-zinc-200 font-bold shrink-0">{stage.dates}</span>
-                    </div>
-                  </motion.div>
-                </foreignObject>
-              </g>
-            );
-          })}
+          {CHRONOLOGY_STAGES.map((stage) => (
+            <ChronologyMilestoneMarker
+              key={stage.id}
+              stage={stage}
+              isMobile={false}
+              isRevealed={stage.id <= revealedCount}
+              isSelected={stage.id === activeStageId}
+              onClick={() => setActiveStageId(stage.id)}
+            />
+          ))}
         </svg>
       </div>
 
@@ -480,130 +546,16 @@ export function RevealingChronologyMap() {
           />
 
           {/* Mobile Milestones, Tethers & Sleek Cards */}
-          {CHRONOLOGY_STAGES.map((stage) => {
-            const isRevealed = stage.id <= revealedCount;
-            const isSelected = stage.id === activeStageId;
-            const isMainEvent = stage.id === 4;
-            const Icon = stage.icon;
-
-            return (
-              <g
-                key={stage.id}
-                className="cursor-pointer group"
-                onClick={() => setActiveStageId(stage.id)}
-              >
-                {/* Station Node Orb */}
-                <motion.g
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={isRevealed ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-                  transition={{ type: 'spring', damping: 14, stiffness: 220 }}
-                >
-                  {/* Ping shockwave on reveal */}
-                  {isRevealed && (
-                    <circle
-                      cx={stage.mobX}
-                      cy={stage.mobY}
-                      r={isMainEvent ? 20 : 16}
-                      fill="none"
-                      stroke={stage.color}
-                      strokeWidth="1.5"
-                      opacity="0.35"
-                      className="animate-ping"
-                      style={{ transformOrigin: `${stage.mobX}px ${stage.mobY}px` }}
-                    />
-                  )}
-
-                  {/* Outer glow ring */}
-                  <circle
-                    cx={stage.mobX}
-                    cy={stage.mobY}
-                    r={isSelected ? (isMainEvent ? 19 : 15) : (isMainEvent ? 16 : 12)}
-                    fill="#09090b"
-                    stroke={stage.color}
-                    strokeWidth={isSelected ? 3.5 : 2}
-                    style={{
-                      filter: isSelected ? `drop-shadow(0 0 12px ${stage.glow})` : undefined,
-                    }}
-                  />
-
-                  {/* Glowing Node Inner Core */}
-                  <circle
-                    cx={stage.mobX}
-                    cy={stage.mobY}
-                    r={isSelected ? (isMainEvent ? 6 : 4.5) : (isMainEvent ? 4.5 : 3.5)}
-                    fill={stage.color}
-                  />
-                </motion.g>
-
-                {/* Horizontal Lead Tether from Node to Card */}
-                {isRevealed && (
-                  <line
-                    x1={stage.mobX + (isMainEvent ? 18 : 14)}
-                    y1={stage.mobY}
-                    x2={118}
-                    y2={stage.mobY}
-                    stroke={stage.color}
-                    strokeWidth="1.2"
-                    strokeDasharray="2 3"
-                    opacity={isSelected ? '0.75' : '0.4'}
-                  />
-                )}
-
-                {/* Floating Milestone Card for Mobile */}
-                <foreignObject
-                  x={118}
-                  y={stage.mobCardY}
-                  width="256"
-                  height={isMainEvent ? '74' : '66'}
-                >
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.3 }}
-                    className={`h-full p-2 rounded-xl border backdrop-blur-md transition-all text-left flex flex-col justify-between ${
-                      isSelected
-                        ? isMainEvent
-                          ? 'bg-amber-950/90 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
-                          : 'bg-zinc-950/95 border-amber-400/80 shadow-[0_0_18px_rgba(245,158,11,0.25)]'
-                        : 'bg-zinc-950/80 border-white/10 hover:border-white/30'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: stage.color }} />
-                          <span
-                            className="text-[8px] font-mono font-bold uppercase tracking-wider truncate"
-                            style={{ color: stage.color }}
-                          >
-                            {stage.category}
-                          </span>
-                        </div>
-                        {isMainEvent ? (
-                          <span className="px-1.5 py-0.5 text-[7px] font-mono font-black uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-400/40 shrink-0">
-                            FLAGSHIP
-                          </span>
-                        ) : stage.isActive ? (
-                          <span className="px-1.5 py-0.5 text-[7px] font-mono font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0">
-                            ACTIVE
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h4 className="text-[11px] font-extrabold text-white truncate font-heading tracking-tight leading-tight">
-                        {stage.title}
-                      </h4>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[8.5px] text-zinc-400 font-mono pt-1 border-t border-white/5">
-                      <span className="truncate max-w-[130px]">{stage.venue}</span>
-                      <span className="text-zinc-200 font-bold shrink-0">{stage.dates}</span>
-                    </div>
-                  </motion.div>
-                </foreignObject>
-              </g>
-            );
-          })}
+          {CHRONOLOGY_STAGES.map((stage) => (
+            <ChronologyMilestoneMarker
+              key={stage.id}
+              stage={stage}
+              isMobile={true}
+              isRevealed={stage.id <= revealedCount}
+              isSelected={stage.id === activeStageId}
+              onClick={() => setActiveStageId(stage.id)}
+            />
+          ))}
         </svg>
       </div>
     </div>
