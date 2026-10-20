@@ -30,9 +30,13 @@ export function slugify(text: string) {
 
 export function generateTicketCode(eventSlug: string) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const randomBytesArr = new Uint8Array(6);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(randomBytesArr);
+  }
   let randomStr = '';
   for (let i = 0; i < 6; i++) {
-    randomStr += chars.charAt(Math.floor(Math.random() * chars.length));
+    randomStr += chars.charAt(randomBytesArr[i] % chars.length);
   }
   const prefix = eventSlug.substring(0, 4).toUpperCase();
   return `MNZ-${prefix}-${randomStr}`;

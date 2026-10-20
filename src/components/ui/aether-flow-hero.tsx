@@ -49,7 +49,16 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       'rgba(216, 180, 254, 0.85)', // lavender glow
     ];
 
-    class Particle {
+    function getSecureRandom(): number {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] / 4294967296;
+  }
+  return 0.5;
+}
+
+class Particle {
       x: number;
       y: number;
       directionX: number;
@@ -73,8 +82,8 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
         this.directionY = directionY;
         this.baseSize = baseSize;
         this.color = color;
-        this.pulseSpeed = 0.02 + Math.random() * 0.03;
-        this.pulsePhase = Math.random() * Math.PI * 2;
+        this.pulseSpeed = 0.02 + getSecureRandom() * 0.03;
+        this.pulsePhase = getSecureRandom() * Math.PI * 2;
       }
 
       draw() {
@@ -127,12 +136,12 @@ export const AetherFlowCanvas: React.FC<AetherFlowCanvasProps> = ({
       const count = Math.max(30, Math.min(160, Math.floor((width * height) / effectiveDivisor)));
 
       for (let i = 0; i < count; i++) {
-        const x = Math.random() * width;
-        const y = Math.random() * height;
+        const x = getSecureRandom() * width;
+        const y = getSecureRandom() * height;
         const speed = isMobile ? 0.35 : 0.55;
-        const directionX = (Math.random() - 0.5) * speed;
-        const directionY = (Math.random() - 0.5) * speed;
-        const baseSize = Math.random() * 1.8 + 1.2;
+        const directionX = (getSecureRandom() - 0.5) * speed;
+        const directionY = (getSecureRandom() - 0.5) * speed;
+        const baseSize = getSecureRandom() * 1.8 + 1.2;
         const color = particlePalette[i % particlePalette.length];
         particles.push(new Particle(x, y, directionX, directionY, baseSize, color));
       }

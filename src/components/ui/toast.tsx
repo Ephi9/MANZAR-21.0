@@ -42,7 +42,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const toast = React.useCallback(
     ({ message, title, type = 'info', duration = 5000 }: Omit<Toast, 'id'>) => {
-      const id = Math.random().toString(36).substring(2, 9);
+      const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${(typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : 0).toString(36)}`;
       setToasts((prev) => [...prev, { id, message, title, type, duration }]);
 
       if (duration !== Infinity) {

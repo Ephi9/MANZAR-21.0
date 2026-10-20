@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const event = payload.event || 'unknown';
   
   // Idempotency check
-  const eventId = req.headers.get('x-razorpay-event-id') || `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const eventId = req.headers.get('x-razorpay-event-id') || `evt_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
   const existing = await prisma.processedWebhook.findUnique({
     where: { eventId },
   });

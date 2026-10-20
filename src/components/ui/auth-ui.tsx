@@ -239,7 +239,11 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
       }
     } catch {
       // Graceful offline/demo fallback
-      const fallbackKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+      const randomArr = new Uint32Array(1);
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        crypto.getRandomValues(randomArr);
+      }
+      const fallbackKey = `MNZ21-${100000 + (randomArr[0] % 900000)}`;
       setUserKey(fallbackKey);
       setSubmittedCategory(formData.category);
       setIsSuccess(true);

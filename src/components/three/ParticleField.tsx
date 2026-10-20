@@ -14,10 +14,17 @@ export default function ParticleField({ count = 200, color = '#ffffff' }: Partic
 
   const particlesPosition = useMemo(() => {
     const positions = new Float32Array(count * 3);
+    const randomBuffer = new Uint32Array(count * 3);
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      crypto.getRandomValues(randomBuffer);
+    }
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 20; // x
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 20; // y
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 10; // z
+      const rx = randomBuffer[i * 3] / 4294967296;
+      const ry = randomBuffer[i * 3 + 1] / 4294967296;
+      const rz = randomBuffer[i * 3 + 2] / 4294967296;
+      positions[i * 3] = (rx - 0.5) * 20; // x
+      positions[i * 3 + 1] = (ry - 0.5) * 20; // y
+      positions[i * 3 + 2] = (rz - 0.5) * 10; // z
     }
     return positions;
   }, [count]);

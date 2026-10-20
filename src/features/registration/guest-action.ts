@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/db';
 import QRCode from 'qrcode';
-import { randomBytes } from 'crypto';
+import { randomBytes, randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
 import { syncRegistrationToGoogleSheets } from '@/lib/google-sheets';
@@ -77,7 +77,7 @@ export async function registerGuestAction(input: GuestRegistrationInput) {
           phone: cleanPhone,
           college,
           role: 'STUDENT',
-          username: `guest_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          username: `guest_${Date.now()}_${randomInt(100, 1000)}`,
           passwordHash,
         },
       });
@@ -129,7 +129,7 @@ export async function registerGuestAction(input: GuestRegistrationInput) {
     let ticket = registration.tickets?.[0];
 
     if (!ticket) {
-      const ticketCode = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+      const ticketCode = `MNZ21-${randomInt(100000, 1000000)}`;
       const qrToken = randomBytes(24).toString('hex');
 
       ticket = await prisma.ticket.create({
@@ -304,7 +304,7 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
           phone: cleanPhone,
           college: collegeLabel,
           role: 'STUDENT',
-          username: `manzar_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          username: `manzar_${Date.now()}_${randomInt(100, 1000)}`,
           passwordHash,
         },
       });
@@ -327,7 +327,7 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
       event = await prisma.event.findFirst();
     }
 
-    let userKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+    let userKey = `MNZ21-${randomInt(100000, 1000000)}`;
     let isFirstTime = false;
     let registration = null;
 
@@ -433,7 +433,7 @@ export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput)
   } catch (err: any) {
     console.error('General registration error:', err);
     // Return graceful response with generated user key so attendee always receives their verification code
-    const fallbackKey = `MNZ21-${Math.floor(100000 + Math.random() * 900000)}`;
+    const fallbackKey = `MNZ21-${randomInt(100000, 1000000)}`;
     return {
       success: true,
       category: input.category,
