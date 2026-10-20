@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { WorksWheel, type WorksWheelItem } from '@/components/ui/works-wheel';
-import { Sparkles, Compass } from 'lucide-react';
 
 const GALLERY_ITEMS: WorksWheelItem[] = [
   {
@@ -74,33 +73,14 @@ export function GalleryClient() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[550px] bg-amber-500/[0.05] blur-[160px] rounded-full pointer-events-none" />
       <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-orange-600/[0.04] blur-[140px] rounded-full pointer-events-none" />
 
-      {/* Top subtle toolbar / badge */}
-      <div className="relative z-20 flex items-center justify-between px-6 sm:px-10 pt-20 pointer-events-none">
-        <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-amber-400 uppercase bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-500/20">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          <span>Interactive 3D Portfolio Wheel</span>
-        </div>
-        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-zinc-400 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
-          <Compass className="w-3.5 h-3.5 text-zinc-300" />
-          <span>Scroll, drag vertically, or press ↑ ↓ to rotate</span>
-        </div>
-      </div>
-
-      {/* 3D WorksWheel stage */}
-      <div className="relative flex-1 w-full min-h-0">
+      {/* WorksWheel stage */}
+      <div className="relative flex-1 w-full min-h-0 pt-16 sm:pt-20">
         <WorksWheel
           items={GALLERY_ITEMS}
           label="MANZAR '26"
           action="Explore"
           className="bg-transparent text-white"
         />
-      </div>
-
-      {/* Mobile hint footer */}
-      <div className="sm:hidden relative z-20 pb-3 text-center pointer-events-none">
-        <p className="text-[11px] font-mono text-zinc-500">
-          Scroll or swipe vertically to explore the wheel
-        </p>
       </div>
     </div>
   );

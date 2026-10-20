@@ -180,7 +180,7 @@ export function Footer() {
         <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
           <p>© 2026 MANZAR 21.0 • Technological Association (TA), Institute of Chemical Technology Mumbai.</p>
           <p className="font-mono text-zinc-600">
-            Crafted for an immersive festival experience.
+            Technological Association, ICT Mumbai.
           </p>
         </div>
       </div>

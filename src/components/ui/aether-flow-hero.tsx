@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, type Variants } from 'framer-motion';
-import { ArrowRight, Zap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export interface AetherFlowCanvasProps {
   className?: string;
@@ -275,18 +275,7 @@ export const AetherFlowHero: React.FC = () => {
 
       {/* Overlay HTML Content */}
       <div className="relative z-10 text-center p-6">
-        <motion.div
-          custom={0}
-          variants={fadeUpVariants}
-          initial="hidden"
-          animate="visible"
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 mb-6 backdrop-blur-sm"
-        >
-          <Zap className="h-4 w-4 text-purple-400" />
-          <span className="text-sm font-medium text-gray-200">
-            Dynamic Rendering Engine
-          </span>
-        </motion.div>
+
 
         <motion.h1
           custom={1}

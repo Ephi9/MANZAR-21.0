@@ -106,10 +106,7 @@ export default function AboutPage() {
         <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-zinc-950/90 via-slate-950/80 to-zinc-900/90 border border-zinc-800/80 backdrop-blur-xl space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-indigo-400 text-xs font-mono uppercase tracking-widest">
-                <Building2 className="w-4 h-4" />
-                <span>Premier Global Institution Since 1933</span>
-              </div>
+
               <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
                 Institute of Chemical Technology, Mumbai
               </h2>
@@ -182,10 +179,7 @@ export default function AboutPage() {
         {/* ========================================================= */}
         <section className="space-y-8">
           <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 text-amber-400 text-xs font-mono uppercase tracking-widest">
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Legacy of Leadership</span>
-            </div>
+
             <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
               Distinguished Alumni
             </h2>
@@ -232,10 +226,7 @@ export default function AboutPage() {
         {/* ========================================================= */}
         <section className="p-8 md:p-12 rounded-3xl bg-zinc-950/80 border border-zinc-800 space-y-8">
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 text-rose-400 text-xs font-mono uppercase tracking-widest">
-              <Flame className="w-3.5 h-3.5" />
-              <span>The Annual Cultural Extravaganza</span>
-            </div>
+
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-heading">
               The Essence of MANZAR
             </h2>
@@ -289,10 +280,7 @@ export default function AboutPage() {
         <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-purple-950/40 via-zinc-950 to-black border border-purple-500/20 backdrop-blur-xl space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-purple-400 text-xs font-mono uppercase tracking-widest">
-                <Smile className="w-4 h-4" />
-                <span>Life Is Better When You Are Laughing</span>
-              </div>
+
               <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
                 Comedy Night: Over 2,000+ Attendees Yearly
               </h2>
@@ -323,10 +311,7 @@ export default function AboutPage() {
         {/* ========================================================= */}
         <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono uppercase tracking-widest font-semibold">
-              <HeartHandshake className="w-4 h-4" />
-              <span>The Social Conscience of MANZAR Since 2007</span>
-            </div>
+
             <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
               AWAAZ: CSR &amp; Community Drives
             </h2>

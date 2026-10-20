@@ -5,7 +5,7 @@ const LoadingFallback = () => (
   <div className="absolute inset-0 flex items-center justify-center bg-black/10 z-50 pointer-events-none">
     <div className="text-center">
       <div className="text-xl font-light text-white tracking-widest animate-pulse">
-        Loading 3D Experience...
+        Loading...
       </div>
     </div>
   </div>

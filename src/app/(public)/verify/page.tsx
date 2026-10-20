@@ -11,7 +11,6 @@ import {
   Copy,
   Check,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 import { lookupRegistrationByKeyAction } from '@/features/registration/guest-action';
 
@@ -65,10 +64,7 @@ export default function VerifyPortalPage() {
       <div className="max-w-2xl w-full mx-auto relative z-10 space-y-8">
         {/* Header Section */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono font-medium text-amber-300 backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>MANZAR 21.0 Official Credential Verification</span>
-          </div>
+
           <h1 className="text-3xl sm:text-5xl font-black font-heading tracking-tight text-white">
             Verify Registration
           </h1>

@@ -49,9 +49,7 @@ export async function EventsPreview() {
           <div className="mb-20 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] font-mono text-zinc-400 font-medium mb-1">
-                  Official 21.0 Editions &amp; Highlights
-                </p>
+
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
                   MANZAR 21.0 ACTIVE LINEUP
                 </h3>
@@ -74,9 +72,7 @@ export async function EventsPreview() {
           <div className="mb-20 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] font-mono text-zinc-400 font-medium mb-1">
-                  Past Editions Highlights
-                </p>
+
                 <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
                   PREVIOUS EVENTS ARCHIVE
                 </h3>

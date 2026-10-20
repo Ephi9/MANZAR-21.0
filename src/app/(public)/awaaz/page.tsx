@@ -244,10 +244,7 @@ export default function AwaazPage() {
         <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-6">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono uppercase tracking-widest font-bold">
-                <HeartHandshake className="w-4 h-4" />
-                <span>The Social Conscience of MANZAR Since 2007</span>
-              </div>
+
               <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
                 AWAAZ: CSR &amp; Community Drives
               </h2>
@@ -327,11 +324,7 @@ export default function AwaazPage() {
                       className="w-full h-full object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-full text-[9px] font-mono font-medium uppercase tracking-wider bg-black/80 text-zinc-300 border border-white/10 backdrop-blur-md">
-                        Official MANZAR 21.0 Drive
-                      </span>
-                    </div>
+
                   </div>
 
                   {/* Header & Badges */}

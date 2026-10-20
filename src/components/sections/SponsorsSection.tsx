@@ -52,11 +52,8 @@ export function SponsorsSection() {
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.12),rgba(255,255,255,0))]" />
       
       <div className="container mx-auto px-6 md:px-12 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-20">
-          <span className="text-xs uppercase font-mono tracking-widest text-amber-400 border border-amber-400/30 px-3.5 py-1 rounded-full bg-amber-400/10">
-            Past Brand Associations
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mt-4 font-heading">
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight font-heading">
             PREVIOUS SPONSORS
           </h2>
           <p className="text-sm text-slate-400 mt-3">

@@ -109,14 +109,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Optional Minimal Scroll Cue */}
-      <div 
-        className="absolute bottom-6 sm:bottom-8 right-6 sm:right-10 lg:right-16 z-10 hidden sm:flex flex-col items-center gap-2 pointer-events-none opacity-60 hover:opacity-100 transition-opacity"
-        aria-hidden="true"
-      >
-        <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase">SCROLL</span>
-        <div className="w-[1px] h-8 bg-gradient-to-b from-white/70 to-transparent animate-pulse" />
-      </div>
+
     </section>
   );
 }

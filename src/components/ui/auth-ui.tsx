@@ -8,7 +8,6 @@ import { Slot } from '@radix-ui/react-slot';
 import * as LabelPrimitive from '@radix-ui/react-label';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
-  Sparkles,
   CheckCircle2,
   User,
   Phone,
@@ -355,10 +354,7 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
           >
             {/* Header Badge & Title */}
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3 shadow-[0_0_12px_rgba(245,158,11,0.15)]">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>MANZAR 21.0 Official Pre-Registration</span>
-              </div>
+
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-white tracking-tight">
                 Pre-Register for MANZAR 21.0
               </h2>

@@ -2,7 +2,7 @@
 
 import React, { use } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Sparkles, Calendar } from 'lucide-react';
+import { ArrowLeft, Calendar } from 'lucide-react';
 import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
 import { GeneralRegistrationForm } from '@/components/registration/GeneralRegistrationForm';
 
@@ -41,10 +41,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
 
         {/* Notice Card for Event Registration */}
         <div className="p-6 rounded-2xl bg-zinc-950/80 border border-zinc-800 text-center space-y-3 backdrop-blur-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10">
-            <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Event Registration Status</span>
-          </div>
+
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-white">
             {event.title}
           </h1>

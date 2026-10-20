@@ -2,9 +2,9 @@ import { Metadata } from 'next';
 import { GalleryClient } from '@/features/gallery/components/GalleryClient';
 
 export const metadata: Metadata = {
-  title: 'Gallery & 3D Photographic Archives | MANZAR 21.0 (ICT Mumbai)',
+  title: 'Gallery | MANZAR 21.0',
   description:
-    'Experience the raw energy, unforgettable concerts, theatrical triumphs, and impactful Awaaz drives through authentic 3D visual archives of MANZAR at ICT Mumbai.',
+    'Moments, concerts, theatrical performances, and community drives from MANZAR at ICT Mumbai.',
 };
 
 export const revalidate = 60;

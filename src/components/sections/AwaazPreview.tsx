@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Leaf, HeartHandshake, Trees, Sparkles } from 'lucide-react';
+import { HeartHandshake, Trees, Sparkles } from 'lucide-react';
 
 export function AwaazPreview() {
   return (
@@ -53,10 +53,7 @@ export function AwaazPreview() {
           {/* Right: Narrative, Pillars & Direct Links */}
           <div className="flex-1 space-y-6 text-left">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 mb-3">
-                <Leaf className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Social Responsibility & Community Action</span>
-              </div>
+
               <h2 className="text-3xl sm:text-5xl font-black font-heading tracking-tight text-white">
                 AWAAZ: Together We Are Heard
               </h2>
