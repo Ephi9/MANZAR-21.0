@@ -638,7 +638,7 @@ export function AuthUI({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
         {/* Left Form Column */}
-        <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-10 md:p-12 lg:p-14 order-2 lg:order-1">
+        <div className="lg:col-span-7 flex items-center justify-center p-5 sm:p-8 md:p-12 lg:p-14 order-1">
           <div className="w-full max-w-lg mx-auto">
             <PreRegistrationForm onClose={onClose} />
           </div>
@@ -647,8 +647,8 @@ export function AuthUI({
         {/* Right Atmospheric Showcase Column */}
         <div
           className={cn(
-            'lg:col-span-5 relative bg-cover bg-center overflow-hidden flex flex-col justify-between order-1 lg:order-2',
-            embedded ? 'min-h-85 lg:min-h-full' : 'min-h-90 md:min-h-full'
+            'lg:col-span-5 relative bg-cover bg-center overflow-hidden flex-col justify-between order-2',
+            isModal ? 'hidden lg:flex min-h-full' : 'flex min-h-60 sm:min-h-80 lg:min-h-full'
           )}
           style={{ backgroundImage: `url(${finalContent.image.src})` }}
         >

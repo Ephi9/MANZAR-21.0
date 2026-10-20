@@ -147,7 +147,10 @@ export function WorksWheel({
 
   const metrics = React.useMemo(() => {
     const { w, h } = stage;
-    const cardW = Math.min(h * CARD_H * CARD_RATIO, w * CARD_MAX_W);
+    const isMobile = w < 768;
+    const cardMaxWFactor = isMobile ? 0.72 : CARD_MAX_W;
+    const cardHFactor = isMobile ? 0.32 : CARD_H;
+    const cardW = Math.min(h * cardHFactor * CARD_RATIO, w * cardMaxWFactor);
     const cardH = cardW / CARD_RATIO;
     const drumR = cardH * DRUM;
     const ringR = cardH * RING_R;
@@ -277,7 +280,7 @@ export function WorksWheel({
         role="listbox"
         aria-label={label}
         aria-activedescendant={`works-wheel-${active}`}
-        className="focus-visible:outline-foreground absolute inset-0 cursor-grab touch-pan-x outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
+        className="focus-visible:outline-foreground absolute inset-0 cursor-grab touch-none outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
         style={{ perspective: `${metrics.depth}px` }}
         onPointerDown={(event) => {
           drag.current = event.clientY;
@@ -377,7 +380,7 @@ export function WorksWheel({
       </div>
 
       <ol
-        className="text-muted-foreground absolute top-[7.5%] right-[2.5%] text-right leading-[1.75]"
+        className="text-muted-foreground absolute top-[7.5%] right-[2.5%] text-right leading-[1.75] hidden sm:block"
         style={{ fontSize: metrics.index }}
       >
         {items.map((item, i) => (

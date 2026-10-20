@@ -47,7 +47,7 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: '-100%' }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--manzar-bg)] p-6"
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--manzar-bg)] p-6 overflow-y-auto"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -73,7 +73,7 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
 
           </div>
 
-          <div className="flex flex-1 flex-col justify-center gap-8">
+          <div className="flex flex-1 flex-col justify-center gap-5 sm:gap-8 my-auto py-6">
             {navLinks.map((link, i) => (
               <motion.div
                 key={link.name}
@@ -84,7 +84,7 @@ export function MobileMenu({ isOpen, onClose, user }: MobileMenuProps) {
                 <Link
                   href={link.href}
                   onClick={onClose}
-                  className="flex items-center justify-between text-3xl sm:text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-amber-400 transition-colors py-1"
+                  className="flex items-center justify-between text-2xl sm:text-4xl font-bold tracking-tight text-[var(--manzar-text)] hover:text-amber-400 transition-colors py-1"
                 >
                   <span>{link.name}</span>
                 </Link>

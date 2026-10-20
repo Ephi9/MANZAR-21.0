@@ -94,7 +94,7 @@ export function EventDetailPage({ event }: Props) {
               )}
             </div>
 
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-heading max-w-4xl leading-tight">
+            <h1 className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight font-heading max-w-4xl leading-[1.15]">
               {title}
             </h1>
           </motion.div>

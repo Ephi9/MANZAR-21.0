@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import { ThemeProvider } from '@/features/theme/components/ThemeProvider';
 import { ToastProvider } from '@/components/ui/toast';
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider';
-import { ForceDesktopOnMobile } from '@/components/shared/ForceDesktopOnMobile';
 
 const CustomCursor = dynamic(() => import('@/components/layout/CustomCursor').then((mod) => mod.CustomCursor), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/animations/ScrollProgress'), { ssr: false });
@@ -32,8 +31,6 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
         </SmoothScrollProvider>
       </ToastProvider>
 
-      {/* Force Desktop Layout on Mobile Devices */}
-      <ForceDesktopOnMobile />
 
       {/* Global UI Overlays */}
       <CustomCursor />

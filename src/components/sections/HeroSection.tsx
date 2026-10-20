@@ -10,7 +10,7 @@ export function HeroSection() {
   return (
     <section 
       id="hero"
-      className="relative w-full min-h-[720px] lg:min-h-[820px] xl:min-h-[860px] h-[100svh] max-h-[1020px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
+      className="relative w-full min-h-[580px] sm:min-h-[660px] lg:min-h-[820px] xl:min-h-[860px] h-[100svh] max-h-[1020px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
       {/* 1. Primary Full-Width Concert Background Image */}
@@ -45,7 +45,7 @@ export function HeroSection() {
       />
 
       {/* 6. Main Content Area */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-20 flex flex-col justify-center h-full">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-24 sm:pt-28 md:pt-36 pb-12 sm:pb-20 flex flex-col justify-center h-full">
         <div className="w-full lg:max-w-[560px] xl:max-w-[620px] flex flex-col items-start text-left space-y-6 sm:space-y-7">
           
           {/* Eyebrow */}
@@ -56,7 +56,7 @@ export function HeroSection() {
           >
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur-md shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF3030] shadow-[0_0_8px_#FF3030] animate-pulse" />
-              <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.2em] text-zinc-300">
+              <span className="text-[9px] xs:text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-wider sm:tracking-[0.2em] text-zinc-300">
                 ICT MUMBAI’S FLAGSHIP ANNUAL CULTURAL FEST
               </span>
             </div>
@@ -67,7 +67,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[360px] sm:max-w-[460px] md:max-w-[540px] relative select-none"
+            className="w-full max-w-[280px] xs:max-w-[320px] sm:max-w-[460px] md:max-w-[540px] relative select-none"
           >
             <div className="relative w-full aspect-[935/140]">
               <Image

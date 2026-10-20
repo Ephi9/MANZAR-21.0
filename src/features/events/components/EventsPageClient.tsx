@@ -41,7 +41,7 @@ export function EventsPageClient({ initialEvents }: Props) {
       {/* Sleek unified toolbar: Tabs on left, Search on right */}
       <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
         {/* Tenure Switcher */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-zinc-950/80 border border-zinc-800/80 rounded-2xl w-full sm:w-fit backdrop-blur-md">
+        <div className="flex items-center gap-1.5 p-1.5 bg-zinc-950/80 border border-zinc-800/80 rounded-2xl w-full sm:w-fit backdrop-blur-md overflow-x-auto scrollbar-none whitespace-nowrap">
           <button
             onClick={() => setTenureTab('all')}
             className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all text-center ${
