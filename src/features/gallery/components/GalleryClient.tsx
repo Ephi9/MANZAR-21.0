@@ -1,257 +1,107 @@
 'use client';
 
 import React from 'react';
-import { HelicalGallery, type GalleryItem } from '@/components/ui/helical-gallery';
+import { WorksWheel, type WorksWheelItem } from '@/components/ui/works-wheel';
+import { Sparkles, Compass } from 'lucide-react';
 
-const galleryData: GalleryItem[] = [
+const GALLERY_ITEMS: WorksWheelItem[] = [
   {
     title: 'Star Concerts & Pronites',
-    subtitle: 'Live Music & Arena',
-    photo: {
-      url: '/images/gallery/events/live-performer-energy.jpg',
-      text: 'ICT Mumbai main concert arena with live headline artist and crowd',
-      aspectRatio: 1.333,
-      pos: '50% 35%',
-    },
+    image: '/images/gallery/events/live-performer-energy.jpg',
+    href: '/events#pronites',
   },
   {
     title: 'Camp Night Under Stars',
-    subtitle: 'Camp & Creative Workshops',
-    photo: {
-      url: '/images/gallery/camp/camp-creative-prep.jpg',
-      text: 'Students and organizers collaborating during festival preparation camp',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
+    image: '/images/gallery/camp/camp-creative-prep.jpg',
+    href: '/events#camp',
   },
   {
     title: 'Joy of Giving Drive',
-    subtitle: 'Awaaz CSR Outreach',
-    photo: {
-      url: '/images/gallery/awaaz/joy-of-giving.jpg',
-      text: 'Joy of Giving community outreach donation drive with volunteers',
-      aspectRatio: 1.778,
-      pos: '50% 50%',
-    },
+    image: '/images/gallery/awaaz/joy-of-giving.jpg',
+    href: '/events#awaaz',
   },
   {
     title: 'Mangrove Eco-Restoration',
-    subtitle: 'Awaaz CSR & Cleanups',
-    photo: {
-      url: '/images/gallery/awaaz/mangrove-cleanup.jpg',
-      text: 'Volunteers restoring mangrove habitats along the coastline',
-      aspectRatio: 1.778,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Coastal Beach Cleanup',
-    subtitle: 'Marine Conservation',
-    photo: {
-      url: '/images/gallery/awaaz/beach-cleanup.jpg',
-      text: 'Student volunteers cleaning coastal beach with bags',
-      aspectRatio: 1.775,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Performing Arts Masterclass',
-    subtitle: 'Camp & Rehearsals',
-    photo: {
-      url: '/images/gallery/camp/camp-team-spirit.jpg',
-      text: 'Performing arts workshop and rehearsal session during festival camp',
-      aspectRatio: 0.75,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Midnight Stage Setup',
-    subtitle: 'Festival Production',
-    photo: {
-      url: '/images/gallery/camp/camp-midnight-hustle.jpg',
-      text: 'Production crew setting up the main stage illumination late at night',
-      aspectRatio: 0.753,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Main Event Spectacle',
-    subtitle: 'MANZAR Flagship Arena',
-    photo: {
-      url: '/images/gallery/events/manzar-main-event.jpg',
-      text: 'The flagship MANZAR main event with a packed audience',
-      aspectRatio: 1.333,
-      pos: '50% 35%',
-    },
-  },
-  {
-    title: 'Headline Performance',
-    subtitle: 'Live Concerts',
-    photo: {
-      url: '/images/gallery/events/headline-act.jpg',
-      text: 'Headline artist performing live on the MANZAR main stage',
-      aspectRatio: 1.333,
-      pos: '50% 40%',
-    },
+    image: '/images/gallery/awaaz/mangrove-cleanup.jpg',
+    href: '/events#csr',
   },
   {
     title: 'Ehsaas Theatre Showcase',
-    subtitle: 'Drama & Performing Arts',
-    photo: {
-      url: '/images/gallery/events/ehsaas-ensemble-clash.jpg',
-      text: 'High-energy theatrical drama moment during the Ehsaas competition',
-      aspectRatio: 0.75,
-      pos: '50% 40%',
-    },
+    image: '/images/gallery/events/ehsaas-ensemble-clash.jpg',
+    href: '/events#theatre',
   },
   {
-    title: 'Packed Auditorium Arena',
-    subtitle: 'Electrifying Atmosphere',
-    photo: {
-      url: '/images/gallery/events/auditorium-packed.jpg',
-      text: 'Packed auditorium arena filled with students and cheering delegates',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Acoustic Rhythm & Jams',
-    subtitle: 'Unplugged Arena',
-    photo: {
-      url: '/images/gallery/events/acoustic-rhythm.jpg',
-      text: 'Acoustic musical jam session with live guitarists and vocalists',
-      aspectRatio: 1.333,
-      pos: '50% 40%',
-    },
+    title: 'Headline Performance',
+    image: '/images/gallery/events/headline-act.jpg',
+    href: '/events#headline',
   },
   {
     title: 'Euphoric Crowd Surge',
-    subtitle: 'Festival Passion',
-    photo: {
-      url: '/images/gallery/events/crowd-surge.jpg',
-      text: 'Massive crowd singing along at the main festival stage',
-      aspectRatio: 1.333,
-      pos: '50% 40%',
-    },
+    image: '/images/gallery/events/crowd-surge.jpg',
+    href: '/events#arena',
+  },
+  {
+    title: 'Acoustic Rhythm & Jams',
+    image: '/images/gallery/events/acoustic-rhythm.jpg',
+    href: '/events#unplugged',
+  },
+  {
+    title: 'Midnight Stage Setup',
+    image: '/images/gallery/camp/camp-midnight-hustle.jpg',
+    href: '/events#production',
   },
   {
     title: 'Curtain Call Ovation',
-    subtitle: 'Stage Tributes',
-    photo: {
-      url: '/images/gallery/events/curtain-call.jpg',
-      text: 'Cast and crew bowing during a standing ovation curtain call',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
+    image: '/images/gallery/events/curtain-call.jpg',
+    href: '/events#closing',
   },
   {
-    title: 'Intense Dramatic Monologue',
-    subtitle: 'Ehsaas Acting Cup',
-    photo: {
-      url: '/images/gallery/events/ehsaas-dramatic-monologue.jpg',
-      text: 'Solo actor delivering a powerful emotional monologue on stage',
-      aspectRatio: 0.75,
-      pos: '50% 35%',
-    },
+    title: 'Prismatic Arena Lights',
+    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
+    href: '/events',
   },
   {
-    title: 'Acrobatic Stage Theatrics',
-    subtitle: 'Physical Drama',
-    photo: {
-      url: '/images/gallery/events/ehsaas-acrobatic-theatre.jpg',
-      text: 'Dynamic stage choreography with theatrical stunts and expression',
-      aspectRatio: 0.75,
-      pos: '50% 45%',
-    },
-  },
-  {
-    title: 'Campus Festival Buzz',
-    subtitle: 'Matunga Arena Vibe',
-    photo: {
-      url: '/images/gallery/camp/camp-campus-buzz.jpg',
-      text: 'Vibrant campus atmosphere with banners, stalls, and students',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Creative Masterclass in Action',
-    subtitle: 'Camp Workshop Series',
-    photo: {
-      url: '/images/gallery/camp/camp-masterclass.jpg',
-      text: 'Guest mentors teaching choreography and theatre art to delegates',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Night Camp Atmosphere',
-    subtitle: 'Festival Countdown',
-    photo: {
-      url: '/images/gallery/camp/camp-night-vibes.jpg',
-      text: 'Night-time festival grounds lit up with fairy lights and student hubs',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Grand Stage Illumination',
-    subtitle: 'Visual Light Symphony',
-    photo: {
-      url: '/images/gallery/events/stage-illumination.jpg',
-      text: 'Strobe and beam lighting design lighting up the night sky',
-      aspectRatio: 1.333,
-      pos: '50% 45%',
-    },
-  },
-  {
-    title: 'Soundcheck Precision',
-    subtitle: 'Backstage Audio Prep',
-    photo: {
-      url: '/images/gallery/events/soundcheck-tuning.jpg',
-      text: 'Musicians fine-tuning guitar acoustics and soundboard levels',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Healthcare Donation Drive',
-    subtitle: 'Awaaz Social Impact',
-    photo: {
-      url: '/images/gallery/awaaz/blood-stem-cell-donation.jpg',
-      text: 'Doctors and volunteers organizing a lifesaving stem cell donation drive',
-      aspectRatio: 1.778,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Volunteer Solidarity',
-    subtitle: 'Community Impact',
-    photo: {
-      url: '/images/gallery/awaaz/cleanup-volunteers.jpg',
-      text: 'Awaaz volunteer team standing together in unity after a day of community service',
-      aspectRatio: 1.778,
-      pos: '50% 50%',
-    },
-  },
-  {
-    title: 'Evening Creative Workshop',
-    subtitle: 'Collaborative Artistry',
-    photo: {
-      url: '/images/gallery/camp/camp-workshop-evening.jpg',
-      text: 'Students working together on festival art installations and decor',
-      aspectRatio: 1.333,
-      pos: '50% 50%',
-    },
+    title: 'Cosmic Celebration',
+    image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
+    href: '/events',
   },
 ];
 
 export function GalleryClient() {
   return (
-    <div className="relative w-full h-[100dvh] bg-black overflow-hidden select-none flex flex-col items-center justify-between pt-16 sm:pt-20 pb-2">
-      {/* Subtle atmospheric ambient glow in background */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-amber-500/[0.04] blur-[150px] rounded-full pointer-events-none" />
-      <HelicalGallery items={galleryData} />
+    <div className="relative w-full h-[100dvh] bg-black text-white overflow-hidden select-none flex flex-col justify-between">
+      {/* Background ambient lighting */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[550px] bg-amber-500/[0.05] blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-orange-600/[0.04] blur-[140px] rounded-full pointer-events-none" />
+
+      {/* Top subtle toolbar / badge */}
+      <div className="relative z-20 flex items-center justify-between px-6 sm:px-10 pt-20 pointer-events-none">
+        <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-amber-400 uppercase bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-500/20">
+          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+          <span>Interactive 3D Portfolio Wheel</span>
+        </div>
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-zinc-400 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
+          <Compass className="w-3.5 h-3.5 text-zinc-300" />
+          <span>Scroll, drag vertically, or press ↑ ↓ to rotate</span>
+        </div>
+      </div>
+
+      {/* 3D WorksWheel stage */}
+      <div className="relative flex-1 w-full min-h-0">
+        <WorksWheel
+          items={GALLERY_ITEMS}
+          label="MANZAR '26"
+          action="Explore"
+          className="bg-transparent text-white"
+        />
+      </div>
+
+      {/* Mobile hint footer */}
+      <div className="sm:hidden relative z-20 pb-3 text-center pointer-events-none">
+        <p className="text-[11px] font-mono text-zinc-500">
+          Scroll or swipe vertically to explore the wheel
+        </p>
+      </div>
     </div>
   );
 }
