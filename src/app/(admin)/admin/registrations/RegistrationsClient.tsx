@@ -32,6 +32,8 @@ type Registration = {
 };
 
 export default function RegistrationsClient({ initialData }: { initialData: Registration[] }) {
+  const [registrations, setRegistrations] = useState<Registration[]>(initialData);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [eventFilter, setEventFilter] = useState("ALL");
@@ -58,12 +60,42 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   }, []);
 
   const uniqueEvents = useMemo(() => {
-    const events = new Set(initialData.map((r) => r.event.title));
+    const events = new Set(registrations.map((r) => r.event.title));
     return Array.from(events).sort((a, b) => a.localeCompare(b));
-  }, [initialData]);
+  }, [registrations]);
+
+  
+  const stats = useMemo(() => {
+    return {
+      total: registrations.length,
+      confirmed: registrations.filter((r) => r.status === "CONFIRMED").length,
+      pending: registrations.filter((r) => r.status === "PENDING").length,
+      cancelled: registrations.filter((r) => r.status === "CANCELLED").length,
+    };
+  }, [registrations]);
+
+  const handleStatusChange = async (id: string, newStatus: string) => {
+    setUpdatingId(id);
+    try {
+      const res = await fetch(`/api/admin/registrations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setRegistrations((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
+        );
+      }
+    } catch (err) {
+      console.error("Failed to update registration status:", err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   const filteredData = useMemo(() => {
-    return initialData.filter((reg) => {
+    return registrations.filter((reg) => {
       const matchesSearch =
         reg.user.name.toLowerCase().includes(search.toLowerCase()) ||
         reg.user.email.toLowerCase().includes(search.toLowerCase()) ||
@@ -346,13 +378,20 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                       {format(new Date(reg.createdAt), "MMM dd, yyyy")}
                     </td>
                     <td className="px-6 py-4">
-                      <span
-                        className={`px-2.5 py-1 text-xs font-medium rounded-full border ${getStatusStyle(
-                          reg.status
-                        )}`}
-                      >
-                        {reg.status}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={reg.status}
+                          disabled={updatingId === reg.id}
+                          onChange={(e) => handleStatusChange(reg.id, e.target.value)}
+                          className={`px-2 py-1 text-xs font-mono font-bold rounded-lg border bg-slate-950 focus:outline-none transition-colors cursor-pointer disabled:opacity-50 ${getStatusStyle(
+                            reg.status
+                          )}`}
+                        >
+                          <option value="CONFIRMED" className="bg-slate-900 text-emerald-400">CONFIRMED</option>
+                          <option value="PENDING" className="bg-slate-900 text-amber-400">PENDING</option>
+                          <option value="CANCELLED" className="bg-slate-900 text-rose-400">CANCELLED</option>
+                        </select>
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       {reg.ticket ? (
