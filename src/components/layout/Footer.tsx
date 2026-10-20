@@ -114,9 +114,6 @@ export function Footer() {
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-zinc-200">Shreeya Giripunje</span>
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-400/90 bg-amber-400/[0.08] px-1.5 py-0.5 rounded border border-amber-400/15">
-                    Secretary
-                  </span>
                 </div>
                 <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
                   <Phone className="w-3 h-3 text-zinc-500 shrink-0" />
@@ -130,9 +127,6 @@ export function Footer() {
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-zinc-200">Arnav Gupta</span>
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-400/90 bg-amber-400/[0.08] px-1.5 py-0.5 rounded border border-amber-400/15">
-                    Secretary
-                  </span>
                 </div>
                 <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
                   <Phone className="w-3 h-3 text-zinc-500 shrink-0" />
@@ -167,10 +161,6 @@ export function Footer() {
                 <span>
                   Institute of Chemical Technology, Nathalal Parekh Marg, Matunga East, Mumbai, Maharashtra 400019
                 </span>
-              </div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-[11px] font-mono text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                <span>Dates: TBA (Schedule Coming Soon)</span>
               </div>
             </div>
           </div>
