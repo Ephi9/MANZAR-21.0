@@ -283,7 +283,7 @@ export async function getDashboardChartData() {
       return acc;
     }, {});
     
-    return Object.keys(countsByDay).sort().map(date => ({
+    return Object.keys(countsByDay).sort((a, b) => a.localeCompare(b)).map(date => ({
       date,
       count: countsByDay[date]
     }));

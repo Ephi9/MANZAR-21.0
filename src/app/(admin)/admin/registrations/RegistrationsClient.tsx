@@ -59,7 +59,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
   const uniqueEvents = useMemo(() => {
     const events = new Set(initialData.map((r) => r.event.title));
-    return Array.from(events).sort();
+    return Array.from(events).sort((a, b) => a.localeCompare(b));
   }, [initialData]);
 
   const filteredData = useMemo(() => {
@@ -134,7 +134,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   const initialFormula = `=IMPORTDATA("${originUrl}/api/sheets/live?tab=initial")`;
 
   const copyToClipboard = (text: string, setter: (val: boolean) => void) => {
-    navigator.clipboard.writeText(text);
+    void navigator.clipboard.writeText(text);
     setter(true);
     setTimeout(() => setter(false), 2000);
   };

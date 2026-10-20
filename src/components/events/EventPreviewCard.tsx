@@ -38,7 +38,7 @@ export function EventPreviewCard({ event }: EventProps) {
   // Format clean brochure description for the card preview
   const cleanDescription = description
     ? description
-        .replace(/^[🪩✨🩸🌱🌊🎪🎨\s]+/, '')
+        .replace(/^[🪩✨🩸🌱🌊🎪🎨\s]+/u, '')
         .replace(/^[A-Z0-9\s:×!]+(PRESENTS|INITIATIVE|CEREMONY|SPECTACLE)[^\n]*\n+/i, '')
         .split('\n')
         .filter((l) => l.trim() && !l.startsWith('📅') && !l.startsWith('⏰') && !l.startsWith('📍') && !l.startsWith('✨'))

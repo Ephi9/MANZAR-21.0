@@ -271,7 +271,7 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
   };
 
   const handleCopyKey = (key: string) => {
-    navigator.clipboard.writeText(key);
+    void navigator.clipboard.writeText(key);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
