@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('test', async ({ page }) => {
-  // Recording...
+test('homepage loads and displays branding', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/MANZAR/i);
 });

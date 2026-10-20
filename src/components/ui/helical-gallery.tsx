@@ -298,8 +298,11 @@ export const HelicalGallery = React.forwardRef<HTMLDivElement, HelicalGalleryPro
 
         {/* 3D Helical Rotator Stage */}
         <div
-          role="region"
+          role="slider"
           aria-label="3D Helical Photo Gallery (Interactive rotation)"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(0, items.length - 1)}
+          aria-valuenow={Math.round(progress)}
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {

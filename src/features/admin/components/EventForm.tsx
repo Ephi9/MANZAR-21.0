@@ -456,7 +456,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
                   min="1"
                   required
                   value={capacity}
-                  onChange={(e) => setCapacity(parseInt(e.target.value) || 0)}
+                  onChange={(e) => setCapacity(Number.parseInt(e.target.value, 10) || 0)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-indigo-500 focus:outline-none transition-colors"
                 />
               </div>
@@ -471,7 +471,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
                   min="0"
                   step="0.01"
                   value={registrationFee}
-                  onChange={(e) => setRegistrationFee(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => setRegistrationFee(Number.parseFloat(e.target.value) || 0)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-indigo-500 focus:outline-none transition-colors"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">Set to 0 for free admission.</span>
@@ -501,7 +501,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
                     type="number"
                     min="1"
                     value={minTeamSize}
-                    onChange={(e) => setMinTeamSize(parseInt(e.target.value) || 1)}
+                    onChange={(e) => setMinTeamSize(Number.parseInt(e.target.value, 10) || 1)}
                     className="w-full px-4 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm focus:border-indigo-500 focus:outline-none transition-colors"
                   />
                 </div>
@@ -515,7 +515,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
                     type="number"
                     min={minTeamSize}
                     value={maxTeamSize}
-                    onChange={(e) => setMaxTeamSize(parseInt(e.target.value) || minTeamSize)}
+                    onChange={(e) => setMaxTeamSize(Number.parseInt(e.target.value, 10) || minTeamSize)}
                     className="w-full px-4 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm focus:border-indigo-500 focus:outline-none transition-colors"
                   />
                 </div>
