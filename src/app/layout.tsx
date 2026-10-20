@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Space_Grotesk, Inter, Saira_Stencil_One } from 'next/font/google';
+import { Space_Grotesk, Inter, Saira_Stencil } from 'next/font/google';
 import './globals.css';
 import { ClientProviders } from '@/components/providers/ClientProviders';
 
@@ -22,7 +22,7 @@ const inter = Inter({
   display: 'swap',
 });
 
-const sairaStencil = Saira_Stencil_One({
+const sairaStencil = Saira_Stencil({
   subsets: ['latin'],
   weight: ['400'],
   variable: '--font-stencil',

@@ -142,7 +142,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type="button"
             onClick={togglePasswordVisibility}
-            className="absolute inset-y-0 end-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none cursor-pointer"
+            className="absolute inset-y-0 inset-e-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none cursor-pointer"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -474,7 +474,7 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
               </h3>
 
               {/* Category-Specific Dynamic Response */}
-              <div className="p-5 rounded-2xl bg-gradient-to-b from-indigo-950/60 to-zinc-900/90 border border-indigo-500/30 max-w-md mx-auto shadow-xl">
+              <div className="p-5 rounded-2xl bg-linear-to-b from-indigo-950/60 to-zinc-900/90 border border-indigo-500/30 max-w-md mx-auto shadow-xl">
                 <p className="text-sm sm:text-base font-medium text-amber-200 leading-relaxed">
                   {submittedCategory === 'alumni' ? (
                     <>“Registration for the main event will be starting soon. You will be informed via email.”</>
@@ -522,11 +522,11 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
             <div className="p-4 rounded-xl bg-zinc-900/80 border border-white/10 text-xs font-mono text-zinc-400 max-w-sm mx-auto space-y-2 text-left shadow-inner">
               <div className="flex justify-between items-center pb-1 border-b border-zinc-800">
                 <span className="text-zinc-500">Attendee:</span>
-                <span className="text-white font-bold truncate max-w-[200px]">{formData.name}</span>
+                <span className="text-white font-bold truncate max-w-50">{formData.name}</span>
               </div>
               <div className="flex justify-between items-center pb-1 border-b border-zinc-800">
                 <span className="text-zinc-500">Email:</span>
-                <span className="text-white font-bold truncate max-w-[200px]">{formData.email}</span>
+                <span className="text-white font-bold truncate max-w-50">{formData.email}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-zinc-500">Category:</span>
@@ -541,7 +541,7 @@ export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegist
               <Link
                 href="/events"
                 onClick={onClose}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-indigo-500/25 hover:opacity-95 text-center"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-indigo-500/25 hover:opacity-95 text-center"
               >
                 <Compass className="w-4 h-4" />
                 <span>Explore Event Universe</span>
@@ -648,14 +648,14 @@ export function AuthUI({
         <div
           className={cn(
             'lg:col-span-5 relative bg-cover bg-center overflow-hidden flex flex-col justify-between order-1 lg:order-2',
-            embedded ? 'min-h-[340px] lg:min-h-full' : 'min-h-[360px] md:min-h-full'
+            embedded ? 'min-h-85 lg:min-h-full' : 'min-h-90 md:min-h-full'
           )}
           style={{ backgroundImage: `url(${finalContent.image.src})` }}
         >
           {/* Multi-Layer Dark Film & Vignette */}
           <div className="absolute inset-0 bg-black/55 backdrop-blur-[1px]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-black/60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/80 via-transparent to-transparent hidden lg:block" />
+          <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/30 to-black/60" />
+          <div className="absolute inset-0 bg-linear-to-r from-zinc-950/80 via-transparent to-transparent hidden lg:block" />
 
           {/* Top Pill Accent */}
           <div className="relative z-10 p-6 sm:p-8">
