@@ -57,7 +57,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
         set.add(event.startDate.split('T')[0]);
       }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return Array.from(set).sort((a: string, b: string) => a.localeCompare(b));
   }, [events]);
 
   const filteredEvents = useMemo(() => {
