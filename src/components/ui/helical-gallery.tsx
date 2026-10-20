@@ -298,6 +298,18 @@ export const HelicalGallery = React.forwardRef<HTMLDivElement, HelicalGalleryPro
 
         {/* 3D Helical Rotator Stage */}
         <div
+          role="region"
+          aria-label="3D Helical Photo Gallery (Interactive rotation)"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              stepBy(1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              stepBy(-1);
+            }
+          }}
           onMouseDown={(e) => handlePointerDown(e.clientX, e.clientY)}
           onMouseMove={(e) => handlePointerMove(e.clientX, e.clientY)}
           onMouseUp={handlePointerUp}
@@ -313,7 +325,7 @@ export const HelicalGallery = React.forwardRef<HTMLDivElement, HelicalGalleryPro
             }
           }}
           onTouchEnd={handlePointerUp}
-          className="relative w-full flex-1 flex items-center justify-center cursor-grab active:cursor-grabbing overflow-visible"
+          className="relative w-full flex-1 flex items-center justify-center cursor-grab active:cursor-grabbing overflow-visible focus:outline-none focus:ring-1 focus:ring-amber-400/40"
           style={{
             transformStyle: 'preserve-3d',
           }}

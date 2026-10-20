@@ -26,7 +26,7 @@ export default function ParallaxSection({
   
   const transformY = useTransform(y, (value) => {
     if (prefersReducedMotion) return '0%';
-    const num = parseFloat(value as string);
+    const num = Number.parseFloat(value as string);
     const parallaxFactor = (1 - speed) * 100;
     return `${(num / 10) * parallaxFactor}%`;
   });

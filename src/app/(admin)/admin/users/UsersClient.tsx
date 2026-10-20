@@ -53,10 +53,11 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserType[]
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-end bg-slate-900 border border-slate-800 p-4 rounded-xl">
         <div className="w-full md:w-96 relative">
-          <label className="text-xs font-medium text-slate-400 mb-1 block">Search Users</label>
+          <label htmlFor="users-search-input" className="text-xs font-medium text-slate-400 mb-1 block">Search Users</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input 
+              id="users-search-input"
               type="text" 
               placeholder="Search by name or email..."
               value={search}
@@ -122,7 +123,12 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserType[]
 
                       {openDropdownId === user.id && (
                         <>
-                          <div className="fixed inset-0 z-10" onClick={() => setOpenDropdownId(null)} />
+                          <button
+                            type="button"
+                            aria-label="Close user role dropdown"
+                            className="fixed inset-0 z-10 cursor-default bg-transparent border-0 p-0 w-full h-full"
+                            onClick={() => setOpenDropdownId(null)}
+                          />
                           <div className="absolute left-6 top-full mt-2 w-40 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-20 py-1 overflow-hidden">
                             {roles.map(r => (
                               <button

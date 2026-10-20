@@ -57,16 +57,18 @@ export default function AdminContentPage() {
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">Hero Title</label>
+                <label htmlFor="content-hero-title" className="block text-sm font-medium text-slate-300 mb-1.5">Hero Title</label>
                 <input 
+                  id="content-hero-title"
                   type="text" 
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 transition-colors" 
                   defaultValue="MANZAR 21.0" 
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">Hero Subtitle</label>
+                <label htmlFor="content-hero-subtitle" className="block text-sm font-medium text-slate-300 mb-1.5">Hero Subtitle</label>
                 <textarea 
+                  id="content-hero-subtitle"
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 transition-colors h-24 resize-none" 
                   defaultValue="The premier cultural festival of ICT Mumbai. Bigger, bolder, and fully immersive."
                 />
@@ -144,13 +146,15 @@ export default function AdminContentPage() {
             </h2>
             
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:bg-slate-900 transition-colors">
+              <label htmlFor="settings-maintenance-mode" className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:bg-slate-900 transition-colors">
                 <div>
-                  <div className="text-sm font-medium text-white">Maintenance Mode</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Show coming soon page</div>
+                  <span className="text-sm font-medium text-white block">Maintenance Mode</span>
+                  <span className="text-xs text-slate-500 mt-0.5 block">Show coming soon page</span>
                 </div>
                 <div className="relative inline-flex items-center cursor-pointer">
                   <input 
+                    id="settings-maintenance-mode"
+                    aria-label="Maintenance Mode toggle"
                     type="checkbox" 
                     className="sr-only peer"
                     checked={isMaintenance}
@@ -160,13 +164,15 @@ export default function AdminContentPage() {
                 </div>
               </label>
 
-              <label className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:bg-slate-900 transition-colors">
+              <label htmlFor="settings-allow-registrations" className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:bg-slate-900 transition-colors">
                 <div>
-                  <div className="text-sm font-medium text-white">Allow Registrations</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Enable user signups</div>
+                  <span className="text-sm font-medium text-white block">Allow Registrations</span>
+                  <span className="text-xs text-slate-500 mt-0.5 block">Enable user signups</span>
                 </div>
                 <div className="relative inline-flex items-center cursor-pointer">
                   <input 
+                    id="settings-allow-registrations"
+                    aria-label="Allow Registrations toggle"
                     type="checkbox" 
                     className="sr-only peer"
                     checked={allowRegistrations}

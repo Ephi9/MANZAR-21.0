@@ -39,27 +39,27 @@ export default async function ProfilePage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-slate-800/80">
           <div>
-            <label className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
+            <span className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
               College / Department
-            </label>
+            </span>
             <p className="text-white font-medium text-sm">{displayCollege}</p>
           </div>
           <div>
-            <label className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
+            <span className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
               Contact / Phone
-            </label>
+            </span>
             <p className="text-white font-medium text-sm">{displayPhone}</p>
           </div>
           <div>
-            <label className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
+            <span className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
               Festival Edition
-            </label>
+            </span>
             <p className="text-white font-medium text-sm font-mono">MANZAR 21.0 (2026)</p>
           </div>
           <div>
-            <label className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
+            <span className="block text-xs uppercase font-mono tracking-wider text-slate-400 mb-1">
               Pass Status
-            </label>
+            </span>
             <p className="text-emerald-400 font-medium text-sm flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Active Delegate

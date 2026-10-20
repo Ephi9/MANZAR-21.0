@@ -72,8 +72,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex h-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
       {/* Mobile sidebar overlay */}
       {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/50 md:hidden transition-opacity"
+        <button 
+          type="button"
+          aria-label="Close sidebar menu overlay"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden transition-opacity cursor-default w-full h-full border-0 p-0"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}

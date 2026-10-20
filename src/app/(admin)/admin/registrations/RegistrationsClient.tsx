@@ -223,12 +223,13 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
       {/* Filters and Actions */}
       <div className="flex flex-col md:flex-row gap-4 items-end bg-slate-900 border border-slate-800 p-4 rounded-xl">
         <div className="flex-1 w-full relative">
-          <label className="text-xs font-medium text-slate-400 mb-1 block">
+          <label htmlFor="reg-search" className="text-xs font-medium text-slate-400 mb-1 block">
             Search Attendee / User Key
           </label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
+              id="reg-search"
               type="text"
               placeholder="Name, Email, or User Key (MNZ21-...)"
               value={search}
@@ -239,8 +240,9 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
         </div>
 
         <div className="w-full md:w-48">
-          <label className="text-xs font-medium text-slate-400 mb-1 block">Status</label>
+          <label htmlFor="reg-status-filter" className="text-xs font-medium text-slate-400 mb-1 block">Status</label>
           <select
+            id="reg-status-filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 appearance-none"
@@ -253,8 +255,9 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
         </div>
 
         <div className="w-full md:w-64">
-          <label className="text-xs font-medium text-slate-400 mb-1 block">Event</label>
+          <label htmlFor="reg-event-filter" className="text-xs font-medium text-slate-400 mb-1 block">Event</label>
           <select
+            id="reg-event-filter"
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 appearance-none"
@@ -377,17 +380,24 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
       {/* Google Sheets Webhook Configuration & Apps Script Modal */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setIsModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="google-sheets-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
+          <button
+            type="button"
+            aria-label="Close modal overlay"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default w-full h-full border-0 p-0"
+            onClick={() => setIsModalOpen(false)}
+          />
           <div
-            className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Code2 className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-lg font-bold text-white font-heading">
+                <h3 id="google-sheets-modal-title" className="text-lg font-bold text-white font-heading">
                   Google Sheets Real-Time Sync Setup
                 </h3>
               </div>
@@ -402,11 +412,12 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
             {/* Live Webhook URL Configuration */}
             <div className="space-y-2">
-              <label className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider block">
+              <label htmlFor="reg-webhook-input" className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider block">
                 Google Apps Script Web App URL (Optional for Direct Webhook)
               </label>
               <div className="flex gap-2">
                 <input
+                  id="reg-webhook-input"
                   type="url"
                   value={webhookUrlInput}
                   onChange={(e) => setWebhookUrlInput(e.target.value)}
@@ -461,7 +472,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
             {/* Google Apps Script Code */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+                <label htmlFor="reg-apps-script-code" className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
                   Apps Script Template (Extensions &gt; Apps Script)
                 </label>
                 <button
@@ -474,6 +485,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                 </button>
               </div>
               <textarea
+                id="reg-apps-script-code"
                 readOnly
                 value={scriptTemplate}
                 rows={8}

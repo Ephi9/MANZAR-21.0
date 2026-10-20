@@ -74,10 +74,11 @@ export function LoginForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label htmlFor="admin-identifier" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Admin Username
             </label>
             <Input
+              id="admin-identifier"
               {...register('identifier')}
               type="text"
               placeholder="e.g. admin"
@@ -92,10 +93,11 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label htmlFor="admin-password" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Password
             </label>
             <Input
+              id="admin-password"
               {...register('password')}
               type="password"
               placeholder="••••••••"

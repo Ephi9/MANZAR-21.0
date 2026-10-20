@@ -184,10 +184,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-title" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Event Title *
               </label>
               <input
+                id="new-event-title"
                 type="text"
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
@@ -199,10 +200,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-slug" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Slug (URL Path) *
                 </label>
                 <input
+                  id="new-event-slug"
                   type="text"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
@@ -213,10 +215,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-category" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Category *
                 </label>
                 <select
+                  id="new-event-category"
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
@@ -231,10 +234,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-description" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Description
               </label>
               <textarea
+                id="new-event-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={4}
@@ -245,10 +249,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-status" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Status
                 </label>
                 <select
+                  id="new-event-status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
@@ -259,10 +264,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-venue" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Venue / Location
                 </label>
                 <input
+                  id="new-event-venue"
                   type="text"
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
@@ -279,10 +285,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-start-date" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Start Date & Time *
                 </label>
                 <input
+                  id="new-event-start-date"
                   type="datetime-local"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
@@ -292,10 +299,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-end-date" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   End Date & Time *
                 </label>
                 <input
+                  id="new-event-end-date"
                   type="datetime-local"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -305,10 +313,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-reg-deadline" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Registration Deadline
                 </label>
                 <input
+                  id="new-event-reg-deadline"
                   type="datetime-local"
                   value={registrationDeadline}
                   onChange={(e) => setRegistrationDeadline(e.target.value)}
@@ -324,10 +333,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-capacity" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Max Capacity (Seats / Slots) *
                 </label>
                 <input
+                  id="new-event-capacity"
                   type="number"
                   value={capacity}
                   onChange={(e) => setCapacity(Number(e.target.value))}
@@ -338,10 +348,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="new-event-fee" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Registration Fee (₹)
                 </label>
                 <input
+                  id="new-event-fee"
                   type="number"
                   value={registrationFee}
                   onChange={(e) => setRegistrationFee(Number(e.target.value))}
@@ -368,10 +379,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
               {isTeamEvent && (
                 <div className="grid grid-cols-2 gap-4 mt-3 pl-7">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                    <label htmlFor="new-event-min-team" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                       Min Team Size
                     </label>
                     <input
+                      id="new-event-min-team"
                       type="number"
                       value={minTeamSize}
                       onChange={(e) => setMinTeamSize(Number(e.target.value))}
@@ -380,10 +392,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                    <label htmlFor="new-event-max-team" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                       Max Team Size
                     </label>
                     <input
+                      id="new-event-max-team"
                       type="number"
                       value={maxTeamSize}
                       onChange={(e) => setMaxTeamSize(Number(e.target.value))}
@@ -401,10 +414,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             <h3 className="text-lg font-bold text-white">Guidelines & Eligibility</h3>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-eligibility" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Eligibility Criteria
               </label>
               <input
+                id="new-event-eligibility"
                 type="text"
                 value={eligibility}
                 onChange={(e) => setEligibility(e.target.value)}
@@ -414,10 +428,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-rules" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Event Rules (Multi-line)
               </label>
               <textarea
+                id="new-event-rules"
                 value={rules}
                 onChange={(e) => setRules(e.target.value)}
                 rows={5}
@@ -435,10 +450,11 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             <h3 className="text-lg font-bold text-white">Cover Media & Theme</h3>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-cover-image" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Cover Image URL / Poster
               </label>
               <input
+                id="new-event-cover-image"
                 type="text"
                 value={coverImage}
                 onChange={(e) => handleCoverImageChange(e.target.value)}
@@ -448,17 +464,19 @@ export function NewEventForm({ categories }: NewEventFormProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="new-event-accent-color" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Theme Accent Color
               </label>
               <div className="flex items-center gap-3">
                 <input
+                  id="new-event-accent-color"
                   type="color"
                   value={accentColor}
                   onChange={(e) => setAccentColor(e.target.value)}
                   className="w-12 h-10 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5"
                 />
                 <input
+                  aria-label="Theme Accent Color Hex"
                   type="text"
                   value={accentColor}
                   onChange={(e) => setAccentColor(e.target.value)}

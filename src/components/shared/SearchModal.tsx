@@ -82,7 +82,7 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             <Search className="w-5 h-5 text-slate-400 mr-3" />
             <input
               type="text"
-              autoFocus
+              aria-label="Search events"
               placeholder="Search events, battles, concerts, competitions..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
