@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { UserRole, TicketStatus } from '@prisma/client';
+import { UserRole, TicketStatus, EventStatus } from '@prisma/client';
 
 export async function getAdminStats() {
   try {
@@ -296,5 +296,117 @@ export async function updateUserRole(userId: string, newRole: UserRole) {
   return await prisma.user.update({
     where: { id: userId },
     data: { role: newRole }
+  });
+}
+
+
+export async function updateEventStatusAdmin(id: string, status: EventStatus) {
+  return await prisma.event.update({
+    where: { id },
+    data: {
+      status,
+      version: { increment: 1 }
+    }
+  });
+}
+
+export async function updateEventScheduleAdmin(id: string, data: { startDate?: Date; endDate?: Date; venue?: string | null }) {
+  return await prisma.event.update({
+    where: { id },
+    data: {
+      ...(data.startDate && { startDate: data.startDate }),
+      ...(data.endDate && { endDate: data.endDate }),
+      ...(data.venue !== undefined && { venue: data.venue }),
+      version: { increment: 1 }
+    }
+  });
+}
+
+export async function getAnnouncementsAdmin() {
+  try {
+    return await prisma.announcement.findMany({
+      orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }]
+    });
+  } catch (err) {
+    console.warn('DB error fetching announcements:', err);
+    return [];
+  }
+}
+
+export async function createAnnouncementAdmin(data: {
+  title: string;
+  content: string;
+  priority?: number;
+  active?: boolean;
+  expiresAt?: Date | null;
+}) {
+  return await prisma.announcement.create({
+    data: {
+      title: data.title,
+      content: data.content,
+      priority: data.priority ?? 0,
+      active: data.active ?? true,
+      expiresAt: data.expiresAt ?? null
+    }
+  });
+}
+
+export async function updateAnnouncementAdmin(
+  id: string,
+  data: Partial<{
+    title: string;
+    content: string;
+    priority: number;
+    active: boolean;
+    expiresAt: Date | null;
+  }>
+) {
+  return await prisma.announcement.update({
+    where: { id },
+    data
+  });
+}
+
+export async function deleteAnnouncementAdmin(id: string) {
+  return await prisma.announcement.delete({
+    where: { id }
+  });
+}
+
+export async function getSiteContentListAdmin() {
+  try {
+    return await prisma.siteContent.findMany({
+      orderBy: { updatedAt: 'desc' }
+    });
+  } catch (err) {
+    console.warn('DB error fetching site content:', err);
+    return [];
+  }
+}
+
+export async function getSiteContentByKeyAdmin(key: string) {
+  try {
+    return await prisma.siteContent.findUnique({
+      where: { key }
+    });
+  } catch (err) {
+    console.warn('DB error fetching site content by key:', err);
+    return null;
+  }
+}
+
+export async function upsertSiteContentAdmin(key: string, value: any, updatedBy?: string) {
+  return await prisma.siteContent.upsert({
+    where: { key },
+    create: { key, value, updatedBy },
+    update: { value, updatedBy }
+  });
+}
+
+export async function deleteSiteContentAdmin(idOrKey: string) {
+  return await prisma.siteContent.deleteMany({
+    where: {
+      OR: [{ id: idOrKey }, { key: idOrKey }]
+    }
   });
 }
