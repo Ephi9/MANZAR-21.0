@@ -11,18 +11,12 @@ import {
   Users,
   CreditCard,
   ScanLine,
-  Shield,
-  Palette,
-  FileText,
-  ScrollText,
   Menu,
   X,
   LogOut,
   ExternalLink,
   Plus,
-  Sparkles,
   ChevronRight,
-  Activity,
   User as UserIcon,
 } from 'lucide-react';
 
@@ -40,28 +34,19 @@ interface NavGroup {
 
 const navigationGroups: NavGroup[] = [
   {
-    group: 'Core Management',
+    group: 'Festival Management',
     items: [
       { name: 'Overview', href: '/admin', icon: LayoutDashboard },
-      { name: 'Events', href: '/admin/events', icon: Calendar },
-      { name: 'Schedule', href: '/admin/schedule', icon: Clock },
+      { name: 'Events Directory', href: '/admin/events', icon: Calendar },
+      { name: 'Timeline & Schedule', href: '/admin/schedule', icon: Clock },
     ],
   },
   {
     group: 'Attendee Operations',
     items: [
       { name: 'Registrations', href: '/admin/registrations', icon: Users },
-      { name: 'Live Check-In', href: '/admin/check-in', icon: ScanLine, badge: 'Live' },
-      { name: 'Payments', href: '/admin/payments', icon: CreditCard },
-    ],
-  },
-  {
-    group: 'Site & Configuration',
-    items: [
-      { name: 'CMS & Content', href: '/admin/content', icon: FileText },
-      { name: 'Users & Roles', href: '/admin/users', icon: Shield },
-      { name: 'Theme Engine', href: '/admin/theme', icon: Palette },
-      { name: 'Audit Log', href: '/admin/audit-log', icon: ScrollText },
+      { name: 'Gate Check-In', href: '/admin/check-in', icon: ScanLine, badge: 'Live' },
+      { name: 'Payments & Revenue', href: '/admin/payments', icon: CreditCard },
     ],
   },
 ];
@@ -87,19 +72,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   // Determine current active page label for header
   const getCurrentPage = () => {
-    if (pathname === '/admin') return { title: 'Overview', section: 'Core' };
+    if (pathname === '/admin') return { title: 'Festival Overview', section: 'Festival' };
     if (pathname === '/admin/events/new') return { title: 'Create Event', section: 'Events' };
     if (pathname.startsWith('/admin/events/') && pathname.endsWith('/edit')) return { title: 'Edit Event', section: 'Events' };
     if (pathname === '/admin/events') return { title: 'Events Directory', section: 'Events' };
-    if (pathname === '/admin/schedule') return { title: 'Timeline & Schedule', section: 'Operations' };
+    if (pathname === '/admin/schedule') return { title: 'Timeline & Schedule', section: 'Schedule' };
     if (pathname === '/admin/registrations') return { title: 'Attendee Registrations', section: 'Operations' };
-    if (pathname === '/admin/check-in') return { title: 'Live Gate Verification', section: 'Operations' };
-    if (pathname === '/admin/payments') return { title: 'Financials & Orders', section: 'Operations' };
-    if (pathname === '/admin/users') return { title: 'User Management', section: 'Configuration' };
-    if (pathname === '/admin/content') return { title: 'CMS & Content', section: 'Configuration' };
-    if (pathname === '/admin/theme') return { title: 'Theme Studio', section: 'Configuration' };
-    if (pathname === '/admin/audit-log') return { title: 'Audit Trail', section: 'Configuration' };
-    return { title: 'Admin Workspace', section: 'Admin' };
+    if (pathname === '/admin/check-in') return { title: 'Live Gate Scanner', section: 'Operations' };
+    if (pathname === '/admin/payments') return { title: 'Payments & Orders', section: 'Finance' };
+    return { title: 'Festival Control Center', section: 'Admin' };
   };
 
   const pageInfo = getCurrentPage();
@@ -166,7 +147,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="text-slate-300 font-medium text-[11px]">System Live</span>
+            <span className="text-slate-300 font-medium text-[11px]">Festival Active</span>
           </div>
           <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
             ICT Mumbai
@@ -339,3 +320,5 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+export default AdminShell;

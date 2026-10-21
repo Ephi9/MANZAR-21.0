@@ -31,7 +31,7 @@ export const adminResources: ResourceProps[] = [
     list: '/admin/schedule',
     meta: {
       label: 'Schedule',
-      icon: 'Calendar',
+      icon: 'Clock',
     },
   },
   {
@@ -56,46 +56,6 @@ export const adminResources: ResourceProps[] = [
     meta: {
       label: 'Payments',
       icon: 'CreditCard',
-    },
-  },
-  {
-    name: 'users',
-    list: '/admin/users',
-    meta: {
-      label: 'Users',
-      icon: 'Shield',
-    },
-  },
-  {
-    name: 'theme',
-    list: '/admin/theme',
-    meta: {
-      label: 'Theme Customizer',
-      icon: 'Palette',
-    },
-  },
-  {
-    name: 'content',
-    list: '/admin/content',
-    meta: {
-      label: 'CMS & Content',
-      icon: 'FileText',
-    },
-  },
-  {
-    name: 'announcements',
-    list: '/admin/content',
-    meta: {
-      label: 'Announcements',
-      hide: true,
-    },
-  },
-  {
-    name: 'audit-log',
-    list: '/admin/audit-log',
-    meta: {
-      label: 'Audit Log',
-      icon: 'ScrollText',
     },
   },
 ];

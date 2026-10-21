@@ -99,6 +99,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
       const matchesSearch =
         reg.user.name.toLowerCase().includes(search.toLowerCase()) ||
         reg.user.email.toLowerCase().includes(search.toLowerCase()) ||
+        (reg.user.college && reg.user.college.toLowerCase().includes(search.toLowerCase())) ||
         (reg.ticket?.code && reg.ticket.code.toLowerCase().includes(search.toLowerCase()));
 
       const matchesStatus = statusFilter === "ALL" || reg.status === statusFilter;
@@ -106,7 +107,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
       return matchesSearch && matchesStatus && matchesEvent;
     });
-  }, [initialData, search, statusFilter, eventFilter]);
+  }, [registrations, search, statusFilter, eventFilter]);
 
   const handleExport = async () => {
     try {
