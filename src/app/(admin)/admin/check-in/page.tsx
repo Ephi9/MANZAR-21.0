@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { checkInTicketAction } from "@/features/registration/guest-action";
-import { CheckCircle2, AlertTriangle, XCircle, RefreshCw, ScanLine, Search, KeyRound } from "lucide-react";
+import { CheckCircle2, AlertTriangle, XCircle, RefreshCw, KeyRound, ArrowRight } from "lucide-react";
 
 const Scanner = dynamic(() => import('@yudiel/react-qr-scanner').then(mod => mod.Scanner), { ssr: false });
 
@@ -38,11 +38,11 @@ export default function AdminCheckInPage() {
         setTicketDetails(res.ticket || null);
       } else {
         setStatus("INVALID");
-        setErrorMessage(res.message || "Unrecognized ticket code in database.");
+        setErrorMessage(res.message || "Ticket code not recognized in database.");
       }
     } catch (err: any) {
       setStatus("INVALID");
-      setErrorMessage(err.message || "Failed to process scan.");
+      setErrorMessage(err.message || "Failed to process ticket verification.");
     }
   };
 
@@ -71,135 +71,117 @@ export default function AdminCheckInPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto pb-12">
-      <div className="text-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
-          <ScanLine className="w-3.5 h-3.5" />
-          MANZAR 21.0 Gate Control
-        </div>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight font-heading">Live Gate Check-In</h1>
-        <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-md mx-auto">
-          Scan delegate QR passes or type ticket security tokens to authenticate attendance at ICT Mumbai venue gates.
+    <div className="space-y-5 max-w-2xl mx-auto pb-12">
+      {/* Header */}
+      <div className="border-b border-slate-800/80 pb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Gate Check-In</h1>
+        <p className="text-xs text-slate-400 mt-1">
+          Scan delegate QR passes or type security pass codes to verify admission.
         </p>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-        <div className="p-4 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
-          <div className="text-xs font-semibold text-slate-300 font-mono flex items-center gap-2">
-            <ScanLine className="w-4 h-4 text-emerald-400" />
-            <span>Camera Optical Scanner</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-[11px] font-mono font-bold text-emerald-400 uppercase">Active</span>
-          </div>
-        </div>
-
-        <div className="relative aspect-square sm:aspect-video bg-black flex items-center justify-center overflow-hidden">
-          {typeof window !== 'undefined' ? (
-            <div className="w-full h-full max-w-md mx-auto relative">
-              <Scanner onScan={handleScan} />
-
-              {/* Glowing Target Reticle */}
-              <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                <div className="w-48 h-48 sm:w-64 sm:h-64 border-2 border-emerald-500/50 rounded-3xl relative">
-                  <div className="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-500 rounded-tl-xl"></div>
-                  <div className="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-500 rounded-tr-xl"></div>
-                  <div className="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-500 rounded-bl-xl"></div>
-                  <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-500 rounded-br-xl"></div>
-                  {/* Scanning line animation */}
-                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500/80 shadow-[0_0_8px_2px_rgba(16,185,129,0.5)] animate-[scan_2s_ease-in-out_infinite]"></div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="text-slate-500 font-mono text-sm">Loading camera...</div>
-          )}
-        </div>
-
-        {/* Manual Code Fallback Entry */}
-        <div className="p-4 bg-slate-950/80 border-t border-slate-800">
+      <div className="bg-[#0C0F17] border border-slate-800/80 rounded-xl overflow-hidden shadow-xs space-y-4 p-5">
+        {/* Manual Code Input Bar */}
+        <div>
+          <label htmlFor="manual-token" className="block text-xs font-medium text-slate-400 mb-1.5">
+            Ticket Pass Code
+          </label>
           <form onSubmit={handleManualSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+              <KeyRound size={13} className="absolute left-3 top-2.5 text-slate-500" />
               <input
+                id="manual-token"
                 type="text"
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
-                placeholder="Type or paste pass token (e.g. MNZ21-XXXX)..."
-                className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs font-mono placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                placeholder="Enter pass code (e.g. MNZ21-XXXX)..."
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-600"
               />
             </div>
             <button
               type="submit"
               disabled={status === "LOADING" || !manualCode.trim()}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 shrink-0"
+              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50 shrink-0"
             >
-              Verify Code
+              Verify
             </button>
           </form>
         </div>
 
-        {/* Status Feedback Card */}
-        <div className="p-6 bg-slate-950/60 border-t border-slate-800">
-          {status === "IDLE" && (
-            <div className="text-center text-slate-400 py-3 text-xs">
-              Ready to verify. Align attendee QR pass in the camera viewport above or type code.
+        {/* Camera Viewport */}
+        <div className="border border-slate-800 rounded-lg overflow-hidden bg-black relative aspect-video flex items-center justify-center">
+          {typeof window !== 'undefined' ? (
+            <div className="w-full h-full relative">
+              <Scanner onScan={handleScan} />
+              {/* Subtle Aim Frame */}
+              <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                <div className="w-48 h-48 border border-white/20 rounded-xl relative">
+                  <div className="absolute -top-0.5 -left-0.5 w-3 h-3 border-t-2 border-l-2 border-white rounded-tl-sm"></div>
+                  <div className="absolute -top-0.5 -right-0.5 w-3 h-3 border-t-2 border-r-2 border-white rounded-tr-sm"></div>
+                  <div className="absolute -bottom-0.5 -left-0.5 w-3 h-3 border-b-2 border-l-2 border-white rounded-bl-sm"></div>
+                  <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-b-2 border-r-2 border-white rounded-br-sm"></div>
+                </div>
+              </div>
             </div>
+          ) : (
+            <span className="text-xs text-slate-500 font-mono">Loading camera...</span>
+          )}
+        </div>
+
+        {/* Status Feedback */}
+        <div>
+          {status === "IDLE" && (
+            <p className="text-center text-slate-500 text-xs py-2">
+              Ready to verify. Align attendee QR pass in the camera viewport.
+            </p>
           )}
 
           {status === "LOADING" && (
-            <div className="flex items-center justify-center gap-3 text-amber-400 py-4 font-mono text-xs">
-              <RefreshCw className="w-5 h-5 animate-spin" />
-              <span>Verifying ticket &amp; recording gate check-in...</span>
+            <div className="flex items-center justify-center gap-2 text-slate-400 py-3 text-xs">
+              <RefreshCw size={13} className="animate-spin text-indigo-400" />
+              <span>Verifying delegate pass...</span>
             </div>
           )}
 
           {status === "SUCCESS" && ticketDetails && (
-            <div className="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-5 flex items-start gap-4 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
-                <CheckCircle2 className="w-7 h-7" />
-              </div>
-              <div className="space-y-1 flex-1">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
-                  Gate Verification Confirmed
-                </span>
-                <h3 className="text-lg font-bold text-white mt-1">{ticketDetails.userName}</h3>
-                <p className="text-sm text-emerald-300 font-semibold">{ticketDetails.eventTitle}</p>
-                <p className="text-xs text-slate-400">{ticketDetails.college}</p>
-                <p className="text-xs text-emerald-400 font-mono pt-1">
-                  Checked In At: {ticketDetails.checkedInAt} • Pass Token: {ticketDetails.code}
-                </p>
+            <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-emerald-300">Admission Verified</p>
+                  <p className="text-sm font-bold text-white mt-0.5">{ticketDetails.userName}</p>
+                  <p className="text-xs text-slate-300">{ticketDetails.eventTitle}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{ticketDetails.college}</p>
+                  <p className="text-[10px] text-slate-500 font-mono mt-1">
+                    Pass: {ticketDetails.code} • Time: {ticketDetails.checkedInAt}
+                  </p>
+                </div>
               </div>
               <button
                 onClick={handleReset}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold"
+                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs"
               >
-                Scan Next
+                Next
               </button>
             </div>
           )}
 
           {status === "ALREADY_CHECKED_IN" && ticketDetails && (
-            <div className="bg-amber-500/10 border border-amber-500/40 rounded-xl p-5 flex items-start gap-4 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
-                <AlertTriangle className="w-7 h-7" />
-              </div>
-              <div className="space-y-1 flex-1">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
-                  Already Checked In / Duplicate
-                </span>
-                <h3 className="text-lg font-bold text-white mt-1">{ticketDetails.userName}</h3>
-                <p className="text-sm text-amber-300">{ticketDetails.eventTitle}</p>
-                <p className="text-xs text-slate-400">Originally Checked In At: {ticketDetails.checkedInAt}</p>
-                <p className="text-xs text-amber-400/90 pt-1 font-mono">Pass Code: {ticketDetails.code}</p>
+            <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-amber-300">Already Checked In</p>
+                  <p className="text-sm font-bold text-white mt-0.5">{ticketDetails.userName}</p>
+                  <p className="text-xs text-slate-300">{ticketDetails.eventTitle}</p>
+                  <p className="text-[10px] text-slate-500 font-mono mt-1">
+                    Initial Check-in: {ticketDetails.checkedInAt} • Pass: {ticketDetails.code}
+                  </p>
+                </div>
               </div>
               <button
                 onClick={handleReset}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold"
+                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs"
               >
                 Clear
               </button>
@@ -207,17 +189,17 @@ export default function AdminCheckInPage() {
           )}
 
           {status === "INVALID" && (
-            <div className="bg-red-500/10 border border-red-500/40 rounded-xl p-5 flex items-start gap-4 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
-                <XCircle className="w-7 h-7" />
-              </div>
-              <div className="space-y-1 flex-1">
-                <h3 className="text-base font-bold text-red-400">Invalid / Unrecognized Ticket</h3>
-                <p className="text-xs text-slate-300">{errorMessage || "No matching ticket record found."}</p>
+            <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <XCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-rose-300">Invalid Pass</p>
+                  <p className="text-xs text-slate-300 mt-0.5">{errorMessage || "Ticket record not found."}</p>
+                </div>
               </div>
               <button
                 onClick={handleReset}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold"
+                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs"
               >
                 Retry
               </button>

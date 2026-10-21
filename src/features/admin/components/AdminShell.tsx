@@ -46,7 +46,7 @@ const navigationGroups: NavGroup[] = [
     items: [
       { name: 'Registrations', href: '/admin/registrations', icon: Users },
       { name: 'Gate Check-In', href: '/admin/check-in', icon: ScanLine, badge: 'Live' },
-      { name: 'Payments & Revenue', href: '/admin/payments', icon: CreditCard },
+      { name: 'Payments & Orders', href: '/admin/payments', icon: CreditCard },
     ],
   },
 ];
@@ -62,7 +62,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Refine Core auth hooks
   const { data: identity, isLoading: isIdentityLoading } = useGetIdentity<IdentityData>();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
@@ -70,30 +69,29 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     logout();
   };
 
-  // Determine current active page label for header
   const getCurrentPage = () => {
-    if (pathname === '/admin') return { title: 'Festival Overview', section: 'Festival' };
+    if (pathname === '/admin') return { title: 'Overview', section: 'Festival' };
     if (pathname === '/admin/events/new') return { title: 'Create Event', section: 'Events' };
     if (pathname.startsWith('/admin/events/') && pathname.endsWith('/edit')) return { title: 'Edit Event', section: 'Events' };
     if (pathname === '/admin/events') return { title: 'Events Directory', section: 'Events' };
     if (pathname === '/admin/schedule') return { title: 'Timeline & Schedule', section: 'Schedule' };
-    if (pathname === '/admin/registrations') return { title: 'Attendee Registrations', section: 'Operations' };
-    if (pathname === '/admin/check-in') return { title: 'Live Gate Scanner', section: 'Operations' };
-    if (pathname === '/admin/payments') return { title: 'Payments & Orders', section: 'Finance' };
-    return { title: 'Festival Control Center', section: 'Admin' };
+    if (pathname === '/admin/registrations') return { title: 'Registrations', section: 'Operations' };
+    if (pathname === '/admin/check-in') return { title: 'Gate Check-In', section: 'Operations' };
+    if (pathname === '/admin/payments') return { title: 'Payments & Revenue', section: 'Finance' };
+    return { title: 'Console', section: 'Admin' };
   };
 
   const pageInfo = getCurrentPage();
 
   return (
-    <div className="flex h-screen bg-[#07090E] text-slate-100 overflow-hidden font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="flex h-screen bg-[#090A0F] text-slate-100 overflow-hidden font-sans selection:bg-slate-700 selection:text-white">
       {/* Mobile sidebar overlay */}
       {isMobileMenuOpen && (
         <div
           role="button"
           tabIndex={0}
           aria-label="Close sidebar menu overlay"
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden transition-opacity cursor-pointer"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden cursor-pointer"
           onClick={() => setIsMobileMenuOpen(false)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') setIsMobileMenuOpen(false);
@@ -103,65 +101,48 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-[#0B0F19] via-[#090D15] to-[#070A0F] border-r border-slate-800/80 flex flex-col transition-all duration-300 ease-in-out md:static md:translate-x-0 ${
-          isMobileMenuOpen ? 'translate-x-0 shadow-2xl shadow-indigo-950/50' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0B0D13] border-r border-slate-800/80 flex flex-col transition-all duration-200 md:static md:translate-x-0 ${
+          isMobileMenuOpen ? 'translate-x-0 shadow-2xl shadow-black/80' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-20 flex items-center justify-between px-6 border-b border-slate-800/60 bg-slate-900/40 backdrop-blur-md shrink-0">
+        <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800/80 shrink-0">
           <Link
             href="/admin"
-            className="flex items-center gap-3 group"
+            className="flex items-center gap-2.5"
             onClick={() => setIsMobileMenuOpen(false)}
           >
-            <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
-                <span className="font-heading text-xl tracking-tight">M</span>
-              </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#0B0F19]"></span>
+            <div className="w-8 h-8 rounded-lg bg-white text-slate-950 flex items-center justify-center font-bold text-sm tracking-tight shadow-xs">
+              M
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-extrabold tracking-wider text-white">MANZAR</span>
-                <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold tracking-wider">
+                <span className="text-sm font-bold tracking-tight text-white">MANZAR</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700/60 font-medium">
                   21.0
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium">Refine Control Center</p>
+              <p className="text-[11px] text-slate-500 font-medium leading-none mt-0.5">ICT Mumbai • Console</p>
             </div>
           </Link>
           <button
             type="button"
-            className="md:hidden text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/60 transition-colors"
+            className="md:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-800 transition-colors"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-label="Close menu"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        {/* System Pulse Banner */}
-        <div className="px-5 py-3 border-b border-slate-800/40 bg-slate-900/20 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="text-slate-300 font-medium text-[11px]">Festival Active</span>
-          </div>
-          <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-            ICT Mumbai
-          </span>
-        </div>
-
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-5 custom-scrollbar">
           {navigationGroups.map((group) => (
             <div key={group.group}>
-              <div className="px-3 mb-2 text-[10px] font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center justify-between">
-                <span>{group.group}</span>
+              <div className="px-3 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                {group.group}
               </div>
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   const isActive =
                     pathname === item.href ||
@@ -173,30 +154,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 group relative ${
+                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                           isActive
-                            ? 'bg-gradient-to-r from-indigo-600/20 via-indigo-500/15 to-transparent text-white font-semibold border-l-2 border-indigo-400 shadow-sm shadow-indigo-950/40'
-                            : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                            ? 'bg-slate-800 text-white font-semibold border border-slate-700/60'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5">
                           <Icon
-                            size={18}
-                            className={`transition-colors duration-200 ${
-                              isActive
-                                ? 'text-indigo-400'
-                                : 'text-slate-500 group-hover:text-slate-300'
-                            }`}
+                            size={16}
+                            className={isActive ? 'text-indigo-400' : 'text-slate-500'}
                           />
-                          <span className="text-sm tracking-tight">{item.name}</span>
+                          <span>{item.name}</span>
                         </div>
                         {item.badge && (
-                          <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                          <span className="px-1.5 py-0.2 text-[9px] font-mono font-semibold uppercase rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             {item.badge}
                           </span>
-                        )}
-                        {isActive && !item.badge && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
                         )}
                       </Link>
                     </li>
@@ -208,37 +182,29 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* User Identity & Logout Footer */}
-        <div className="p-4 border-t border-slate-800/70 bg-[#0A0E18]/80 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/60">
+        <div className="p-3 border-t border-slate-800/80 bg-[#0B0D13]">
+          <div className="flex items-center justify-between gap-2.5 p-2 rounded-lg bg-slate-900/60 border border-slate-800/70">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-700 border border-indigo-400/30 flex items-center justify-center font-bold text-white shadow-md shadow-indigo-950 shrink-0">
-                {identity?.name ? identity.name.charAt(0).toUpperCase() : <UserIcon size={16} />}
+              <div className="w-7 h-7 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center font-medium text-xs text-slate-200 shrink-0">
+                {identity?.name ? identity.name.charAt(0).toUpperCase() : <UserIcon size={14} />}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-semibold text-slate-200 truncate">
-                    {isIdentityLoading ? 'Loading...' : identity?.name || 'Administrator'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
-                    {identity?.role || 'ADMIN'}
-                  </span>
-                  <span className="text-[10px] text-slate-300">•</span>
-                  <p className="text-[11px] text-slate-300 truncate max-w-[100px]">
-                    {identity?.email || 'admin@manzar.org'}
-                  </p>
-                </div>
+                <p className="text-xs font-medium text-slate-200 truncate">
+                  {isIdentityLoading ? 'Loading...' : identity?.name || 'Administrator'}
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">
+                  {identity?.email || 'admin@manzar.org'}
+                </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
-              title="Logout from Admin Workspace"
+              title="Sign Out"
               aria-label="Logout"
-              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors shrink-0 disabled:opacity-50"
+              className="p-1.5 text-slate-500 hover:text-slate-200 hover:bg-slate-800 rounded-md transition-colors shrink-0 disabled:opacity-50"
             >
-              <LogOut size={16} />
+              <LogOut size={14} />
             </button>
           </div>
         </div>
@@ -246,72 +212,69 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Shell */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        {/* Modern Top Header */}
-        <header className="h-16 border-b border-slate-800/80 bg-[#090D16]/90 backdrop-blur-xl flex items-center justify-between px-4 sm:px-8 shrink-0 z-20 sticky top-0 shadow-sm shadow-black/20">
+        {/* Top Header */}
+        <header className="h-14 border-b border-slate-800/80 bg-[#0B0D13]/80 backdrop-blur-md flex items-center justify-between px-4 sm:px-8 shrink-0 z-20 sticky top-0">
           {/* Left: Mobile Toggle & Breadcrumbs */}
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="md:hidden text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800/60 transition-colors"
+              className="md:hidden text-slate-400 hover:text-white p-1.5 rounded-md hover:bg-slate-800 transition-colors"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open mobile menu"
             >
-              <Menu size={22} />
+              <Menu size={18} />
             </button>
 
             {/* Breadcrumb Path */}
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-xs">
               <Link
                 href="/admin"
-                className="text-slate-400 hover:text-indigo-400 transition-colors font-medium hidden sm:inline"
+                className="text-slate-500 hover:text-slate-300 transition-colors font-medium hidden sm:inline"
               >
                 Admin
               </Link>
-              <ChevronRight size={14} className="text-slate-600 hidden sm:inline" />
-              <span className="text-slate-400 hidden md:inline">{pageInfo.section}</span>
-              <ChevronRight size={14} className="text-slate-600 hidden md:inline" />
-              <span className="text-slate-100 font-semibold bg-slate-800/60 px-2.5 py-1 rounded-md border border-slate-700/60 shadow-xs">
+              <ChevronRight size={13} className="text-slate-600 hidden sm:inline" />
+              <span className="text-slate-500 hidden md:inline">{pageInfo.section}</span>
+              <ChevronRight size={13} className="text-slate-600 hidden md:inline" />
+              <span className="text-slate-200 font-medium">
                 {pageInfo.title}
               </span>
             </div>
           </div>
 
           {/* Right: Quick Action CTAs & Return to Public Site */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick Action: New Event */}
+          <div className="flex items-center gap-2">
             <Link
               href="/admin/events/new"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white rounded-lg text-xs font-semibold shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all duration-200"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors shadow-xs"
             >
-              <Plus size={14} />
+              <Plus size={13} />
               <span>New Event</span>
             </Link>
 
-            {/* Return to Public Website */}
             <Link
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700/90 text-slate-300 hover:text-white rounded-lg text-xs font-medium border border-slate-700/60 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-xs font-medium border border-slate-800 transition-colors"
             >
-              <span>Live Site</span>
-              <ExternalLink size={13} className="text-slate-400" />
+              <span>Public Site</span>
+              <ExternalLink size={12} className="text-slate-500" />
             </Link>
 
-            {/* Fast Logout CTA */}
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900/60 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 rounded-lg text-xs font-medium border border-slate-800 hover:border-rose-500/30 transition-colors disabled:opacity-50"
+              title="Sign Out"
+              className="p-1.5 text-slate-500 hover:text-slate-300 hover:bg-slate-800/60 rounded-lg transition-colors disabled:opacity-50"
             >
-              <LogOut size={13} />
-              <span className="hidden lg:inline">{isLoggingOut ? 'Exiting...' : 'Sign Out'}</span>
+              <LogOut size={14} />
             </button>
           </div>
         </header>
 
         {/* Scrollable Page Body */}
-        <div className="flex-1 overflow-auto bg-[#07090E] p-4 sm:p-8 custom-scrollbar">
+        <div className="flex-1 overflow-auto bg-[#090A0F] p-5 sm:p-8 custom-scrollbar">
           <div className="max-w-7xl mx-auto space-y-6">
             {children}
           </div>

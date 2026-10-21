@@ -13,11 +13,9 @@ import {
   Check,
   X,
   ExternalLink,
-  ChevronRight,
-  Sparkles,
+  Plus,
   AlertCircle,
   Save,
-  Users,
 } from 'lucide-react';
 
 interface ScheduleEvent {
@@ -46,10 +44,10 @@ const ICT_VENUES = [
 ];
 
 const TIME_SLOT_PRESETS = [
-  { label: 'Morning Slot (10 AM - 1 PM)', start: '10:00', end: '13:00' },
-  { label: 'Afternoon Slot (2 PM - 5 PM)', start: '14:00', end: '17:00' },
-  { label: 'Evening Stage (5:30 PM - 8:30 PM)', start: '17:30', end: '20:30' },
-  { label: 'Pronite Arena (7:30 PM - 10:30 PM)', start: '19:30', end: '22:30' },
+  { label: 'Morning (10:00 – 13:00)', start: '10:00', end: '13:00' },
+  { label: 'Afternoon (14:00 – 17:00)', start: '14:00', end: '17:00' },
+  { label: 'Evening (17:30 – 20:30)', start: '17:30', end: '20:30' },
+  { label: 'Pronite (19:30 – 22:30)', start: '19:30', end: '22:30' },
 ];
 
 export default function ScheduleClient({ initialEvents }: { initialEvents: ScheduleEvent[] }) {
@@ -62,13 +60,11 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Form state for editing
   const [editVenue, setEditVenue] = useState('');
   const [editStartDate, setEditStartDate] = useState('');
   const [editEndDate, setEditEndDate] = useState('');
   const [editStatus, setEditStatus] = useState('PUBLISHED');
 
-  // Extract unique dates
   const days = useMemo(() => {
     const set = new Set<string>();
     for (const event of events) {
@@ -79,7 +75,6 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
     return Array.from(set).sort((a: string, b: string) => a.localeCompare(b));
   }, [events]);
 
-  // Extract unique venues
   const venues = useMemo(() => {
     const set = new Set<string>();
     for (const event of events) {
@@ -142,7 +137,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
       });
 
       if (!res.ok) {
-        throw new Error('Failed to update event schedule');
+        throw new Error('Failed to update schedule');
       }
 
       setEvents((prev) =>
@@ -163,7 +158,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
       setTimeout(() => {
         setEditingEvent(null);
         setSaveSuccess(false);
-      }, 600);
+      }, 500);
     } catch (err: any) {
       setErrorMessage(err.message || 'Error updating schedule');
     } finally {
@@ -172,128 +167,129 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
   };
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900/60 p-6 rounded-2xl border border-slate-800/80 backdrop-blur-md">
+    <div className="space-y-5 pb-12">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-white tracking-tight">Timeline & Schedule</h1>
-            <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              MANZAR 21.0
+            <h1 className="text-2xl font-bold tracking-tight text-white">Timeline &amp; Schedule</h1>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700/60 font-medium">
+              {events.length}
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Synchronized stage timelines, ICT Mumbai venue slots, and live session coordinates.
+          <p className="text-xs text-slate-400 mt-1">
+            Stage slots and timings across ICT Mumbai festival locations.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             href="/schedule"
             target="_blank"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white rounded-lg text-xs font-medium border border-slate-700/60 transition-colors"
           >
             <span>Public Schedule</span>
-            <ExternalLink size={13} className="text-slate-400" />
+            <ExternalLink size={12} className="text-slate-500" />
           </Link>
           <Link
             href="/admin/events/new"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/30"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors shadow-xs"
           >
-            <Calendar size={14} />
-            <span>Schedule New</span>
+            <Plus size={13} />
+            <span>New Event</span>
           </Link>
         </div>
       </div>
 
-      {/* Filters Bar: Search, Day Filter Tabs, Venue Filter */}
-      <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search schedule by event title, venue, or category..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
-            />
-          </div>
-
-          {/* Venue Selector */}
-          <div className="flex items-center gap-2">
-            <MapPin size={14} className="text-slate-500 shrink-0" />
-            <select
-              value={selectedVenue}
-              onChange={(e) => setSelectedVenue(e.target.value)}
-              className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
-            >
-              <option value="ALL">All ICT Venues</option>
-              {venues.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Day Selector Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 custom-scrollbar text-xs">
+      {/* Filter and Date Tabs */}
+      <div className="space-y-3">
+        {/* Day Pills */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 text-xs custom-scrollbar">
           <button
             onClick={() => setSelectedDay('ALL')}
-            className={`px-3.5 py-1.5 rounded-xl font-medium shrink-0 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 ${
               selectedDay === 'ALL'
-                ? 'bg-indigo-600 text-white shadow-sm font-semibold'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700'
+                ? 'bg-slate-800 text-white font-semibold'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
             }`}
           >
-            All Milestones ({events.length})
+            <span>All Dates</span>
+            <span className="text-[10px] text-slate-500 font-mono">{events.length}</span>
           </button>
           {days.map((day) => {
             const dateObj = new Date(day + 'T00:00:00');
             const dayFormatted = isNaN(dateObj.getTime())
               ? day
-              : format(dateObj, 'EEE, dd MMM yyyy');
+              : format(dateObj, 'dd MMM yyyy');
             const count = events.filter((e) => e.startDate?.startsWith(day)).length;
 
             return (
               <button
                 key={day}
                 onClick={() => setSelectedDay(day)}
-                className={`px-3 py-1.5 rounded-xl font-medium shrink-0 transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 ${
                   selectedDay === day
-                    ? 'bg-indigo-600 text-white shadow-sm font-semibold'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700'
+                    ? 'bg-slate-800 text-white font-semibold'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                 }`}
               >
                 <span>{dayFormatted}</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/40 text-slate-300">
-                  {count}
-                </span>
+                <span className="text-[10px] text-slate-500 font-mono">{count}</span>
               </button>
             );
           })}
         </div>
+
+        {/* Search & Venue Row */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
+            <input
+              type="text"
+              placeholder="Search schedule by title, venue, or category..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-1.5 bg-[#0C0F17] border border-slate-800 rounded-lg text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-600"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedVenue}
+              onChange={(e) => setSelectedVenue(e.target.value)}
+              aria-label="Filter schedule by venue"
+              className="px-2.5 py-1.5 bg-[#0C0F17] border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-slate-600"
+            >
+              <option value="ALL">All Venues</option>
+              {venues.map((v) => (
+                <option key={v} value={v}>
+                  {v.split(',')[0]}
+                </option>
+              ))}
+            </select>
+
+            {(search || selectedDay !== 'ALL' || selectedVenue !== 'ALL') && (
+              <button
+                onClick={() => {
+                  setSearch('');
+                  setSelectedDay('ALL');
+                  setSelectedVenue('ALL');
+                }}
+                className="px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Events Timeline Listing */}
-      <div className="space-y-3">
+      {/* Schedule Items List */}
+      <div className="space-y-2">
         {filteredEvents.length === 0 ? (
-          <div className="p-12 text-center bg-slate-900/30 border border-slate-800 rounded-2xl">
-            <Clock className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <p className="text-slate-400 font-medium text-sm">No scheduled events match your filter.</p>
-            <button
-              onClick={() => {
-                setSearch('');
-                setSelectedDay('ALL');
-                setSelectedVenue('ALL');
-              }}
-              className="mt-3 text-xs text-indigo-400 hover:underline"
-            >
-              Reset all filters
-            </button>
+          <div className="p-10 text-center bg-[#0C0F17] border border-slate-800/80 rounded-xl">
+            <Clock className="w-8 h-8 text-slate-600 mx-auto mb-2" />
+            <p className="text-slate-400 text-xs">No scheduled events match your filter.</p>
           </div>
         ) : (
           filteredEvents.map((event) => {
@@ -302,99 +298,70 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
             const isValidStart = !isNaN(startDate.getTime());
             const isValidEnd = !isNaN(endDate.getTime());
 
-            const dateStr = isValidStart ? format(startDate, 'EEE, dd MMM yyyy') : 'Date TBA';
+            const dateStr = isValidStart ? format(startDate, 'dd MMM yyyy') : 'TBA';
             const timeStr = isValidStart
               ? `${format(startDate, 'hh:mm a')} – ${
                   isValidEnd ? format(endDate, 'hh:mm a') : 'TBA'
                 }`
-              : 'Time TBA';
-
-            const catColor = event.categoryColor || '#6366f1';
+              : 'TBA';
 
             return (
               <div
                 key={event.id}
-                className="bg-slate-900/70 border border-slate-800 hover:border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-200 group shadow-sm hover:shadow-md"
+                className="bg-[#0C0F17] border border-slate-800/80 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-700/80 transition-colors"
               >
-                {/* Left: Event Identity & Meta */}
-                <div className="flex items-start gap-4 min-w-0">
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-white shadow-md shrink-0 border"
-                    style={{
-                      backgroundColor: `${catColor}20`,
-                      borderColor: `${catColor}40`,
-                      color: catColor,
-                    }}
-                  >
-                    <Calendar size={20} />
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-20 shrink-0 font-mono text-[11px] text-slate-400 pt-0.5">
+                    <p className="text-white font-medium">{dateStr}</p>
+                    <p className="text-slate-500 text-[10px]">{timeStr.split('–')[0].trim()}</p>
                   </div>
 
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h3 className="font-extrabold text-white text-base tracking-tight truncate group-hover:text-indigo-300 transition-colors">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-white text-xs sm:text-sm truncate">
                         {event.title}
                       </h3>
-                      <span
-                        className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase"
-                        style={{
-                          backgroundColor: `${catColor}20`,
-                          color: catColor,
-                        }}
-                      >
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700/50">
                         {event.categoryName}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase border ${
+                        className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded border ${
                           event.status === 'PUBLISHED'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : event.status === 'COMPLETED'
-                            ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                         }`}
                       >
                         {event.status}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs text-slate-400 mt-2 flex-wrap">
-                      <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                        <Calendar size={13} className="text-indigo-400" />
-                        <span>{dateStr}</span>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1 flex-wrap">
+                      <div className="flex items-center gap-1 text-slate-400">
+                        <MapPin size={11} className="text-slate-500" />
+                        <span>{event.venue.split(',')[0]}</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <Clock size={13} className="text-indigo-400" />
-                        <span>{timeStr}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <MapPin size={13} className="text-rose-400" />
-                        <span className="text-slate-300 font-medium">{event.venue}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Users size={13} className="text-cyan-400" />
-                        <span>
-                          {event.soldCount} / {event.capacity} registered
-                        </span>
+                      <span className="text-slate-600">•</span>
+                      <div className="font-mono text-slate-400">
+                        {event.soldCount} / {event.capacity} registered
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Right: Actions */}
-                <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end border-t md:border-t-0 pt-3 md:pt-0 border-slate-800/80">
+                <div className="flex items-center gap-1.5 shrink-0 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/60">
                   <button
                     onClick={() => handleStartEdit(event)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold border border-slate-700/60 transition-colors shadow-xs"
+                    className="px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-md transition-colors"
                   >
-                    <Edit2 size={13} />
-                    <span>Quick Reschedule</span>
+                    Reschedule
                   </button>
                   <Link
                     href={`/events/${event.slug}`}
                     target="_blank"
-                    className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors border border-transparent hover:border-slate-700"
-                    title="View Public Page"
+                    className="p-1 text-slate-500 hover:text-slate-300 rounded-md transition-colors"
+                    title="View live page"
                   >
-                    <ExternalLink size={15} />
+                    <ExternalLink size={13} />
                   </Link>
                 </div>
               </div>
@@ -403,52 +370,49 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
         )}
       </div>
 
-      {/* Quick Edit Schedule Modal */}
+      {/* Quick Reschedule Modal */}
       {editingEvent && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
         >
-          <div className="bg-[#0C101A] border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative">
+          <div className="bg-[#0C0F17] border border-slate-800 rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div>
-                <h3 className="text-lg font-bold text-white font-heading">
-                  Quick Reschedule Event
+                <h3 className="text-sm font-semibold text-white">
+                  Reschedule Event
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">{editingEvent.title}</p>
+                <p className="text-[11px] text-slate-400 truncate max-w-[280px]">{editingEvent.title}</p>
               </div>
               <button
                 onClick={() => setEditingEvent(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                className="text-slate-500 hover:text-slate-300 p-1 rounded-md"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             {errorMessage && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center gap-2">
-                <AlertCircle size={15} />
+              <div className="p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 text-xs flex items-center gap-1.5">
+                <AlertCircle size={13} />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <div className="space-y-4 text-xs">
-              {/* Venue Selector */}
+            <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
-                  Venue (ICT Mumbai)
-                </label>
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <label className="block text-slate-400 mb-1">Venue</label>
+                <div className="flex flex-wrap gap-1 mb-1.5">
                   {ICT_VENUES.slice(0, 4).map((v) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => setEditVenue(v)}
-                      className={`px-2 py-1 rounded-md text-[10px] border transition-colors ${
+                      className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
                         editVenue === v
-                          ? 'bg-indigo-600/30 border-indigo-500 text-white font-semibold'
-                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                          ? 'bg-slate-800 text-white border-slate-700'
+                          : 'bg-slate-950 text-slate-400 hover:text-white border-slate-800'
                       }`}
                     >
                       {v.split(',')[0]}
@@ -459,23 +423,20 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
                   type="text"
                   value={editVenue}
                   onChange={(e) => setEditVenue(e.target.value)}
-                  placeholder="e.g. ICT Main Football Arena, Mumbai"
-                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500 transition-colors"
+                  placeholder="Venue name"
+                  className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-slate-600"
                 />
               </div>
 
-              {/* Time Slot Presets */}
               <div>
-                <span className="block text-slate-300 font-semibold mb-1">
-                  Time Slot Quick Presets
-                </span>
-                <div className="grid grid-cols-2 gap-1.5">
+                <span className="block text-slate-400 mb-1">Time Slot Presets</span>
+                <div className="grid grid-cols-2 gap-1">
                   {TIME_SLOT_PRESETS.map((slot) => (
                     <button
                       key={slot.label}
                       type="button"
                       onClick={() => applySlotToEdit(slot)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-500/10 border border-slate-800 hover:border-indigo-500/40 text-[11px] text-slate-300 text-left truncate"
+                      className="px-2 py-1 rounded bg-slate-950 hover:bg-slate-900 border border-slate-800 text-[10px] text-slate-300 text-left truncate"
                     >
                       {slot.label}
                     </button>
@@ -483,47 +444,47 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Start Date &amp; Time</label>
+                  <label className="block text-slate-400 mb-1">Start Time</label>
                   <input
                     type="datetime-local"
                     value={editStartDate}
                     onChange={(e) => setEditStartDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500 transition-colors [color-scheme:dark]"
+                    className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-slate-600 [color-scheme:dark]"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">End Date &amp; Time</label>
+                  <label className="block text-slate-400 mb-1">End Time</label>
                   <input
                     type="datetime-local"
                     value={editEndDate}
                     onChange={(e) => setEditEndDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500 transition-colors [color-scheme:dark]"
+                    className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-slate-600 [color-scheme:dark]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Status</label>
+                <label className="block text-slate-400 mb-1">Status</label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500 transition-colors [color-scheme:dark]"
+                  className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-slate-600"
                 >
-                  <option value="DRAFT">DRAFT (Hidden from Public)</option>
-                  <option value="PUBLISHED">PUBLISHED (Live on Schedule)</option>
-                  <option value="COMPLETED">COMPLETED (Concluded)</option>
-                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="DRAFT">Draft</option>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
                 </select>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
               <button
                 type="button"
                 onClick={() => setEditingEvent(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-colors"
+                className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
               >
                 Cancel
               </button>
@@ -531,19 +492,9 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50"
               >
-                {saveSuccess ? (
-                  <>
-                    <Check size={14} className="text-emerald-400" />
-                    <span>Updated!</span>
-                  </>
-                ) : (
-                  <>
-                    <Save size={14} />
-                    <span>{isSaving ? 'Updating...' : 'Save Schedule'}</span>
-                  </>
-                )}
+                {saveSuccess ? 'Saved' : isSaving ? 'Saving...' : 'Update Schedule'}
               </button>
             </div>
           </div>
@@ -552,4 +503,3 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
     </div>
   );
 }
-
