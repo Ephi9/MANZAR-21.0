@@ -577,19 +577,32 @@ export function ClothingRailHero({
   React.useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const measure = (width: number) => {
-      const sideW = live.current.sideWidths.reduce((sum, w) => sum + w, 0) / Math.max(1, live.current.sideWidths.length);
+    const measure = (w?: number) => {
+      const width = w ?? stage.clientWidth;
+      const sideW = live.current.sideWidths.reduce((sum, sw) => sum + sw, 0) / Math.max(1, live.current.sideWidths.length);
       const restK = footprint(1, REST, sideW) + GAP;
       const activeK = footprint(1, 0, sideW) + GAP;
       const fit = (width - 24) / (count * restK + (activeK - restK));
       const carousel = fit < MIN_WIDE_H;
-      const h = carousel ? Math.min(CAROUSEL_H, Math.max(220, width * 0.86)) : Math.min(MAX_H, fit);
+
+      // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
+      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+      // Reserve ~230px for navbar, item caption, action button, and breathing room
+      const maxAvailableH = Math.max(180, (vh - 230) / 1.15);
+      const maxAllowedH = Math.min(MAX_H, maxAvailableH);
+
+      const h = carousel ? Math.min(CAROUSEL_H, Math.max(200, width * 0.86)) : Math.min(maxAllowedH, fit);
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5 ? old : { width, h: Math.round(h), carousel }));
     };
     measure(stage.clientWidth);
     const observer = new ResizeObserver((entries) => { const box = entries[0]; if (box) measure(box.contentRect.width); });
     observer.observe(stage);
-    return () => observer.disconnect();
+    const onWindowResize = () => measure();
+    window.addEventListener("resize", onWindowResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", onWindowResize);
+    };
   }, [count]);
 
   const targets = React.useCallback((h: number, width: number, carousel: boolean, front: number | null) => {
@@ -941,7 +954,7 @@ export function ClothingRailHero({
         data-stage
         role="group"
         aria-label={heading ?? "Clothing rail"}
-        className="relative mt-5 w-full touch-pan-y select-none"
+        className={`relative ${eyebrow || heading ? "mt-5" : "mt-0"} w-full touch-pan-y select-none`}
         style={{ height: Math.round(railY + h * bottom + h * 0.05 + 12), overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
@@ -1031,10 +1044,10 @@ export function ClothingRailHero({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-4 px-6 pb-8 pt-4 text-center">
-        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[3.25rem]">
+      <div className="relative z-10 flex flex-col items-center gap-3 px-6 pt-2 pb-4 text-center">
+        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem] flex flex-col items-center justify-center">
           <p key={current?.id ?? "caption"} className="animate-in fade-in text-sm font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
+          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-0.5 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
         </div>
         {action}
       </div>

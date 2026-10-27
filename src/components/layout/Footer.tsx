@@ -10,7 +10,7 @@ export function Footer() {
   const pathname = usePathname();
 
   // Hide footer on full-screen canvas experiences
-  if (pathname === '/gallery' || pathname === '/schedule' || pathname === '/awaaz' || pathname === '/awwaz') {
+  if (pathname === '/gallery' || pathname === '/schedule' || pathname === '/awaaz' || pathname === '/awwaz' || pathname === '/merch') {
     return null;
   }
 
