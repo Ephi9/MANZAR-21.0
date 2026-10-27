@@ -24,6 +24,10 @@ export interface RailGarment {
   sideImage?: string;
   /** Short hang-tag text such as a price or a size. */
   tag?: string;
+  /** Original price before discount. */
+  originalPrice?: string;
+  /** Discount badge text (e.g. 30% OFF). */
+  discount?: string;
   /** Short facts listed in the detail view. */
   details?: string[];
 }
@@ -1042,7 +1046,14 @@ export function ClothingRailHero({
                     <span className="block h-[14px] w-px translate-x-[3px] bg-foreground/35" />
                     <span className="block -translate-x-1/2 translate-x-[3px] whitespace-nowrap rounded-[3px] border border-foreground/10 bg-card px-1.5 pb-1 pt-2 text-[9px] font-semibold leading-none tracking-wide text-card-foreground shadow-[0_2px_6px_color-mix(in_oklab,var(--color-foreground)_18%,transparent)]">
                       <span className="absolute left-1/2 top-[3px] size-[3px] -translate-x-1/2 rounded-full bg-foreground/30" />
-                      {item.tag}
+                      {item.originalPrice ? (
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <span className="line-through text-zinc-500 text-[8px]">{item.originalPrice}</span>
+                          <span className="text-emerald-400 font-bold">{item.tag}</span>
+                        </span>
+                      ) : (
+                        item.tag
+                      )}
                     </span>
                   </span>
                 )}
@@ -1063,7 +1074,20 @@ export function ClothingRailHero({
       <div className="relative z-10 flex flex-col items-center gap-3 px-6 pt-2 pb-4 text-center">
         <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem] flex flex-col items-center justify-center">
           <p key={current?.id ?? "caption"} className="animate-in fade-in text-sm font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-0.5 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
+          {current && (
+            <div className="mt-1 flex items-center justify-center gap-2 font-mono">
+              <span className="text-sm font-bold text-white">{current.tag}</span>
+              {current.originalPrice && (
+                <span className="text-xs text-zinc-400 line-through">{current.originalPrice}</span>
+              )}
+              {current.discount && (
+                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                  {current.discount}
+                </span>
+              )}
+            </div>
+          )}
+          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[44ch] text-[13px] leading-relaxed text-zinc-400">{current.description}</p>}
         </div>
         {action}
       </div>
@@ -1241,6 +1265,19 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
         <div className={`flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
           <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
           <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.name}</h3>
+          {item.tag && (
+            <div className="flex items-center justify-center md:justify-start gap-2.5 font-mono">
+              <span className="text-2xl font-bold text-white">{item.tag}</span>
+              {item.originalPrice && (
+                <span className="text-base text-zinc-400 line-through">{item.originalPrice}</span>
+              )}
+              {item.discount && (
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
+                  {item.discount}
+                </span>
+              )}
+            </div>
+          )}
           {item.description && <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
