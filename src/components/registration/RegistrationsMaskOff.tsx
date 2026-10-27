@@ -43,15 +43,6 @@ export function RegistrationsMaskOff({
 
   const containerContent = (
     <div className="relative z-10 w-full max-w-2xl mx-auto text-center space-y-6">
-      {/* Top Pill: Status */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-mono tracking-wider shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-      >
-        <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-        <span className="font-bold">MASK OFF · GATES CURRENTLY PAUSED</span>
-      </motion.div>
 
       {/* Main Theatrical Mask Off Hero Card */}
       <motion.div
