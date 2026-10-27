@@ -76,3 +76,5 @@ export default function DraggableCardDemo() {
     </DraggableCardContainer>
   );
 }
+
+export { default as ClothingRailHeroDemo, RAIL_DEMO_ITEMS } from "./product-rail-demo";

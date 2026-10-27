@@ -50,7 +50,7 @@ export default function AdminCheckInPage() {
     if (result && result.length > 0) {
       const qrValue = result[0].rawValue;
       if (qrValue && qrValue !== scanResult && status !== "LOADING") {
-        processVerification(qrValue);
+        void processVerification(qrValue);
       }
     }
   };
@@ -58,7 +58,7 @@ export default function AdminCheckInPage() {
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (manualCode.trim()) {
-      processVerification(manualCode);
+      void processVerification(manualCode);
     }
   };
 

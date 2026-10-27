@@ -313,7 +313,7 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
                           />
                           {event.categoryName}
                         </span>
-                        <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 truncate max-w-[180px]">
+                        <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 truncate max-w-45">
                           <MapPin size={11} className="text-slate-500 shrink-0" />
                           <span className="truncate">{event.venue.split(',')[0]}</span>
                         </div>
