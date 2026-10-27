@@ -387,59 +387,42 @@ export function MerchClient() {
           </div>
         </div>
 
-        {/* The Hero Clothing Rail Section */}
+        {/* The Hero Clothing Rail Section (Directly on base layer) */}
         <section
           id="clothing-rail-section"
           aria-label="Interactive Clothing Rail Gallery"
-          className="relative max-w-7xl mx-auto px-2 sm:px-4 mb-16"
+          className="relative w-full mb-16"
         >
-          <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/40 backdrop-blur-2xl p-2 sm:p-6 shadow-2xl relative overflow-hidden">
-            {/* Ambient rail glow */}
-            <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-amber-400/[0.08] to-transparent pointer-events-none" />
-
-            {/* Helpful UI microhint */}
-            <div className="flex items-center justify-between px-3 py-2 text-xs text-neutral-400 font-mono border-b border-white/5 mb-2">
-              <div className="flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                <span>Slide along rail · Click garment to flip & view specs</span>
+          <ClothingRailHero
+            items={filteredItems}
+            hanger="wood"
+            heading="A clothing rail you can handle, right on the page."
+            caption="Slide a hanger, rotate front & back, or tap to open the full inspection modal."
+            autoplay={autoplay}
+            interval={4200}
+            className="bg-transparent"
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPreorderItem(filteredItems[0])}
+                  className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-2.5 text-sm font-semibold text-black shadow-lg shadow-amber-500/20 outline-none transition-all duration-200 hover:scale-105 hover:shadow-amber-500/30 active:scale-95"
+                >
+                  Pre-Order This Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const gridEl = document.getElementById('merch-grid');
+                    if (gridEl) gridEl.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="rounded-full bg-white/10 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white border border-white/10 transition-colors"
+                >
+                  View All Details
+                </button>
               </div>
-              <span className="text-amber-400/80 hidden sm:inline">
-                {filteredItems.length} styles on the rail
-              </span>
-            </div>
-
-            {/* The Clothing Rail Hero Component */}
-            <ClothingRailHero
-              items={filteredItems}
-              hanger="wood"
-              eyebrow="MANZAR 21.0 · FESTIVAL EDIT"
-              heading="A clothing rail you can handle, right on the page."
-              caption="Slide a hanger, rotate front & back, or tap to open the full inspection modal."
-              autoplay={autoplay}
-              interval={4200}
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPreorderItem(filteredItems[0])}
-                    className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-2.5 text-sm font-semibold text-black shadow-lg shadow-amber-500/20 outline-none transition-all duration-200 hover:scale-105 hover:shadow-amber-500/30 active:scale-95"
-                  >
-                    Pre-Order This Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const gridEl = document.getElementById('merch-grid');
-                      if (gridEl) gridEl.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="rounded-full bg-white/10 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white border border-white/10 transition-colors"
-                  >
-                    View All Details
-                  </button>
-                </div>
-              }
-            />
-          </div>
+            }
+          />
         </section>
 
         {/* Quality Badges / Highlights */}
