@@ -13,9 +13,11 @@ const PUBLIC_ROUTES = [
   '/awaaz',
   '/awwaz',
   '/verify',
+  '/merch',
+  '/demo',
 ];
 
-const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/api/webhooks/', '/api/sheets/'];
+const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/merch/', '/api/webhooks/', '/api/sheets/'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
