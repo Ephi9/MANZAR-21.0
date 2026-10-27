@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { AuthUI } from '@/components/ui/auth-ui';
+import { RegistrationsMaskOff } from '@/components/registration/RegistrationsMaskOff';
 
 export default function RegisterPage() {
   return (
@@ -16,7 +16,7 @@ export default function RegisterPage() {
         <span>Back to Home</span>
       </Link>
 
-      <AuthUI embedded={false} />
+      <RegistrationsMaskOff />
     </>
   );
 }

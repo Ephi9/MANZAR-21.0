@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { AuthUI } from '@/components/ui/auth-ui';
+import { RegistrationsMaskOff } from '@/components/registration/RegistrationsMaskOff';
 
 export function CTASection() {
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +56,7 @@ export function CTASection() {
           </h2>
 
           <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto font-body leading-relaxed">
-            Join thousands of others in the biggest cultural fest. Pre-register today for priority passes and festival updates.
+            Join thousands of others in the biggest cultural fest. Registration gates are currently masked off — stay tuned for official passes.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -65,7 +65,7 @@ export function CTASection() {
               onClick={() => setIsOpen(true)}
               className="px-10 py-5 bg-white text-black text-base sm:text-lg font-extrabold rounded-2xl hover:bg-zinc-200 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer inline-flex items-center gap-3 shadow-[0_0_40px_rgba(255,255,255,0.25)] group"
             >
-              <span>PRE-REGISTER</span>
+              <span>CHECK REGISTRATION STATUS</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
@@ -91,7 +91,7 @@ export function CTASection() {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-5xl my-auto relative max-h-[94vh] overflow-y-auto rounded-3xl"
             >
-              <AuthUI embedded={true} isModal={true} onClose={() => setIsOpen(false)} />
+              <RegistrationsMaskOff isModal={true} onClose={() => setIsOpen(false)} />
             </motion.div>
           </motion.div>
         )}
