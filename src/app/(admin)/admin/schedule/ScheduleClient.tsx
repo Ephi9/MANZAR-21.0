@@ -3,6 +3,8 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { AdminVenueFilter, extractUniqueVenues } from '@/features/admin/components/AdminVenueFilter';
+import { AdminSearchInput } from '@/features/admin/components/AdminSearchInput';
 import {
   Calendar,
   Clock,
@@ -75,13 +77,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
     return Array.from(set).sort((a: string, b: string) => a.localeCompare(b));
   }, [events]);
 
-  const venues = useMemo(() => {
-    const set = new Set<string>();
-    for (const event of events) {
-      if (event.venue) set.add(event.venue);
-    }
-    return Array.from(set).sort((a: string, b: string) => a.localeCompare(b));
-  }, [events]);
+  const venues = useMemo(() => extractUniqueVenues(events), [events]);
 
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
@@ -242,42 +238,31 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
 
         {/* Search & Venue Row */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search schedule by title, venue, or category..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-[#0C0F17] border border-slate-800 rounded-lg text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-600"
-            />
-          </div>
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Search schedule by title, venue, or category..."
+          />
 
           <div className="flex items-center gap-2">
-            <select
+            <AdminVenueFilter
               value={selectedVenue}
-              onChange={(e) => setSelectedVenue(e.target.value)}
-              aria-label="Filter schedule by venue"
-              className="px-2.5 py-1.5 bg-[#0C0F17] border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-slate-600"
-            >
-              <option value="ALL">All Venues</option>
-              {venues.map((v) => (
-                <option key={v} value={v}>
-                  {v.split(',')[0]}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedVenue}
+              venues={venues}
+              ariaLabel="Filter schedule by venue"
+            />
 
             {(search || selectedDay !== 'ALL' || selectedVenue !== 'ALL') && (
               <button
+                type="button"
                 onClick={() => {
                   setSearch('');
                   setSelectedDay('ALL');
                   setSelectedVenue('ALL');
                 }}
-                className="px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+                className="px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
-                Clear
+                Clear filters
               </button>
             )}
           </div>
