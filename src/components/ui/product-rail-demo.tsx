@@ -77,18 +77,6 @@ export const RAIL_DEMO_ITEMS: RailGarment[] = [
     sideImage: "https://cdn.21st.dev/assets/mirror/59/591872e42b483c43c1cd08a3ac4d7d40c0b5fa2bc585a36096faded2e696e84e.webp",
   },
   {
-    id: "polo-forest",
-    name: "Piqué polo · Forest",
-    kind: "tee",
-    color: "#185B37",
-    tag: "$62",
-    description: "Forest piqué polo with a bone CCgather embroidery on the chest.",
-    details: ["Piqué knit", "Two-button placket", "Embroidered"],
-    image: "https://cdn.21st.dev/assets/mirror/19/19fe43cb681195ae227e3164088d86a07a1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.webp",
-    backImage: "https://cdn.21st.dev/assets/mirror/e0/e095182b1a7f04e600c5662aa871b4c055c294b152586817d84e312c22f744cf.webp",
-    sideImage: "https://cdn.21st.dev/assets/mirror/00/005a8e10be234bc40917f3153208b8196ba1610c53c987e39942da1f4a7cd808.webp",
-  },
-  {
     id: "henley-brick",
     name: "Henley · Brick",
     kind: "knit",
@@ -132,7 +120,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
       <ClothingRailHero
         items={RAIL_DEMO_ITEMS}
         hanger="none"
-        eyebrow="New season · Ten pieces on the rail"
+        eyebrow="New season · Nine pieces on the rail"
         heading="A clothing rail you can handle, right on the page."
         caption="Brush along the rail, slide a hanger, lift a piece to see the back."
         autoplay={autoplay}
