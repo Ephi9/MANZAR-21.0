@@ -322,13 +322,6 @@ export function MerchClient() {
       <div className="relative z-10 pt-24 sm:pt-28 pb-20">
         {/* Hero Header Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-mono tracking-wider mb-4 shadow-[0_0_20px_rgba(245,158,11,0.15)] animate-fade-slide-in-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>OFFICIAL MERCHANDISE · MANZAR 21.0</span>
-            <span className="hidden sm:inline text-white/40">|</span>
-            <span className="hidden sm:inline text-white/70">ICT MUMBAI</span>
-          </div>
-
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-heading text-white max-w-4xl mx-auto leading-tight sm:leading-none">
             Wear the Energy.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-200">
@@ -498,10 +491,6 @@ export function MerchClient() {
         <section id="merch-grid" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-white/10">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber-400 mb-1">
-                <Flame className="w-3.5 h-3.5" />
-                <span>Full Catalogue</span>
-              </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">
                 All 10 Festival Pieces
               </h2>
@@ -520,11 +509,6 @@ export function MerchClient() {
               >
                 {/* Image showcase container with hover flip */}
                 <div className="relative aspect-[4/5] bg-neutral-900/80 p-6 flex items-center justify-center overflow-hidden border-b border-white/5">
-                  {item.badge && (
-                    <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400 text-black shadow-md font-mono">
-                      {item.badge}
-                    </span>
-                  )}
                   <span className="absolute top-3 right-3 z-20 px-2 py-0.5 rounded-md text-[11px] font-mono text-white/70 bg-black/50 border border-white/10 backdrop-blur">
                     {item.tag}
                   </span>
@@ -602,11 +586,6 @@ export function MerchClient() {
         <section className="max-w-4xl mx-auto px-4 sm:px-6 mb-24">
           <div className="rounded-3xl border border-amber-400/20 bg-gradient-to-br from-amber-500/10 via-black to-black p-6 sm:p-10 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl" />
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-mono mb-4">
-              <Info className="w-3.5 h-3.5" />
-              <span>HOW CAMPUS PICKUP WORKS</span>
-            </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">
               Secure Your Size in 3 Simple Steps

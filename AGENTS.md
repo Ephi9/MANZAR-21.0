@@ -21,3 +21,7 @@ Before proposing changes or committing:
 - **Images**: Use Next.js `<Image />` component with descriptive `alt` tags instead of raw `<img>` to protect Core Web Vitals (LCP/CLS).
 - **Semantic HTML**: Use proper `<header>`, `<main>`, `<section>`, `<footer>`, `<nav>`, and `<button>` elements with keyboard focus and ARIA attributes.
 - **Bundle Efficiency**: Keep bundle impact in check, especially on dynamic 3D (`three`, `@react-three`) routes like `/gallery`.
+
+## 5. UI Cleanliness & Tag Policy (Strict)
+- **No Unsolicited Descriptive Tags**: Do NOT add decorative eyebrow tags, pill badges, metadata badges, or descriptive labels (e.g., `OFFICIAL MERCHANDISE · MANZAR 21.0 | ICT MUMBAI`, `LIMITED DROP`, `SPECIAL EDITION`, etc.) above headers, titles, cards, or hero sections unless explicitly requested by the user.
+- **Direct & Restrained Presentation**: Keep layouts, headers, and hero banners clean, focused, and minimal without unprompted decorative pill badges.
