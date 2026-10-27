@@ -1157,7 +1157,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top - from.top;
     const animation = figure.animate([
-      { transform: spinRef.current ? "none" : "none" },
+      { transform: "none" },
       { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
       { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
     ], { duration: 560, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
