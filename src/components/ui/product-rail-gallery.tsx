@@ -583,7 +583,8 @@ export function ClothingRailHero({
       const restK = footprint(1, REST, sideW) + GAP;
       const activeK = footprint(1, 0, sideW) + GAP;
       const fit = (width - 24) / (count * restK + (activeK - restK));
-      const carousel = fit < MIN_WIDE_H;
+      const isMobile = width < 768;
+      const carousel = isMobile || fit < MIN_WIDE_H;
 
       // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
@@ -938,14 +939,13 @@ export function ClothingRailHero({
       data-mode={size.carousel ? "carousel" : "rail"}
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
-      className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
+      className={`relative w-full text-white ${className ?? ""}`}
     >
       <Defs uid={uid} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
       {(eyebrow || heading) && (
-        <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-8 text-center">
-          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl">{heading}</h2>}
+        <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-4 text-center">
+          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-zinc-400">{eyebrow}</p>}
+          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl text-white">{heading}</h2>}
         </header>
       )}
 
@@ -954,7 +954,7 @@ export function ClothingRailHero({
         data-stage
         role="group"
         aria-label={heading ?? "Clothing rail"}
-        className={`relative ${eyebrow || heading ? "mt-5" : "mt-0"} w-full touch-pan-y select-none`}
+        className={`relative ${eyebrow || heading ? "mt-4" : "mt-0"} w-full touch-pan-y select-none`}
         style={{ height: Math.round(railY + h * bottom + h * 0.05 + 12), overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
@@ -963,16 +963,32 @@ export function ClothingRailHero({
         onPointerLeave={(event) => { if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-garment]:focus-visible")) choose(null); }}
         onKeyDown={onKeyDown}
       >
-        <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-0 z-0" style={{ top: railY - railR, height: railR * 2 }}>
-          <div className="absolute inset-x-0 h-3 rounded-full bg-foreground/10 blur-[5px]" style={{ top: railR * 2 + 1 }} />
-          <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-muted-foreground) 35%, white) 0%, white 18%, color-mix(in oklab, var(--color-muted-foreground) 70%, white) 38%, var(--color-muted-foreground) 62%, color-mix(in oklab, var(--color-muted-foreground) 55%, black) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--color-foreground) 18%, transparent)" }} />
-          <div className="absolute inset-0 rounded-full opacity-40 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, white 40%, transparent) 2px 3px, transparent 3px 7px)" }} />
-          {[0, 1].map((side) => (
-            <div key={side} className="absolute top-1/2 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 6, background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 60%, white), var(--color-muted-foreground) 55%, color-mix(in oklab, var(--color-muted-foreground) 60%, black))", boxShadow: "0 3px 6px color-mix(in oklab, var(--color-foreground) 18%, transparent)" }}>
-              <span className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
-              <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
-            </div>
-          ))}
+        {/* Full-Bleed Continuous Industrial Chrome Rail */}
+        <div
+          aria-hidden="true"
+          data-rail
+          className="pointer-events-none absolute -inset-x-8 sm:-inset-x-24 z-0"
+          style={{
+            top: railY - railR,
+            height: railR * 2,
+            maskImage: "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+            WebkitMaskImage: "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+          }}
+        >
+          <div className="absolute inset-x-0 h-4 rounded-full bg-white/10 blur-[8px]" style={{ top: railR * 2 }} />
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: "linear-gradient(to bottom, #f3f4f6 0%, #ffffff 20%, #9ca3af 45%, #475569 75%, #0f172a 100%)",
+              boxShadow: "0 1px 1px rgba(255,255,255,0.6), 0 6px 16px rgba(0,0,0,0.8)",
+            }}
+          />
+          <div
+            className="absolute inset-0 rounded-full opacity-35 mix-blend-overlay"
+            style={{
+              background: "repeating-linear-gradient(90deg, transparent 0 2px, rgba(255,255,255,0.7) 2px 3px, transparent 3px 8px)",
+            }}
+          />
         </div>
 
         {items.map((item, i) => {
