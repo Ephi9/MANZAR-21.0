@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
-import { preRegisterAction } from '@/features/auth/actions';
-import { SignInPage, Testimonial } from '@/components/ui/sign-in';
+import { preRegisterAction, loginAction } from '@/features/auth/actions';
+import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
 
 const testimonials: Testimonial[] = [
   {
@@ -27,67 +27,95 @@ const testimonials: Testimonial[] = [
   },
 ];
 
-export function PreRegistrationLoginForm() {
+interface Props {
+  initialMode?: AuthMode;
+}
+
+export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const urlError = searchParams.get('error');
 
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const { execute, isExecuting } = useAction(preRegisterAction, {
+  // Pre-Register Action (for Sign Up)
+  const { execute: executeRegister, isExecuting: isRegistering } = useAction(preRegisterAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
         window.location.href = data.data?.redirectPath || redirectUrl;
       } else {
-        setServerError('Authentication failed. Please check your details.');
+        setServerError('Registration failed. Please check your details.');
       }
     },
     onError: (err) => {
-      setServerError(err.error?.serverError || 'Invalid credentials. Please try again.');
+      setServerError(err.error?.serverError || 'Registration failed. Please check your details.');
     },
   });
 
-  const handleSignIn = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setServerError(null);
-    const formData = new FormData(event.currentTarget);
-    const email = (formData.get('email') as string)?.trim().toLowerCase();
-    const password = formData.get('password') as string;
-    const category = (formData.get('category') as 'alumni' | 'other_college') || 'other_college';
+  // Login Action (for Sign In)
+  const { execute: executeLogin, isExecuting: isLoggingIn } = useAction(loginAction, {
+    onSuccess: (data) => {
+      if (data.data?.success) {
+        window.location.href = data.data?.redirectPath || redirectUrl;
+      } else {
+        setServerError('Login failed. Please check your credentials.');
+      }
+    },
+    onError: (err) => {
+      setServerError(err.error?.serverError || 'Invalid email or password.');
+    },
+  });
 
-    if (!email || !password) {
+  const handleSubmit = ({
+    email,
+    password,
+    category,
+    mode,
+  }: {
+    email: string;
+    password: string;
+    category: 'other_college' | 'alumni';
+    mode: AuthMode;
+  }) => {
+    setServerError(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
       setServerError('Please enter both email and password.');
       return;
     }
 
-    execute({ email, password, category });
+    if (mode === 'signup') {
+      executeRegister({ email: cleanEmail, password, category });
+    } else {
+      executeLogin({ identifier: cleanEmail, password });
+    }
   };
+
+  const isSubmitting = isRegistering || isLoggingIn;
+
+  // Determine Google setup explanation
+  let googleNote = null;
+  if (urlError === 'google_not_configured') {
+    googleNote =
+      'Google Authentication requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be added to your environment variables. In the meantime, please use Email and Password above to sign up or sign in!';
+  } else if (urlError === 'google_auth_failed' || urlError === 'google_error') {
+    googleNote = 'Google authentication could not be completed. Please use Email and Password.';
+  }
 
   return (
     <div className="relative w-full">
-      {serverError && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-200 text-xs backdrop-blur-md shadow-xl flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-          <span>{serverError}</span>
-        </div>
-      )}
       <SignInPage
-        title={
-          <>
-            Welcome to{' '}
-            <span className="text-[var(--manzar-primary,#ea580c)] font-extrabold">MANZAR 21.0</span>
-          </>
-        }
-        description="Pre-register or sign in with your email and password to access your festival passes"
+        initialMode={initialMode}
         heroImageSrc="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&h=900&fit=crop"
         testimonials={testimonials}
-        showCategory={true}
-        defaultCategory="other_college"
-        submitButtonText="Pre-Register / Sign In"
-        isLoading={isExecuting}
-        onSignIn={handleSignIn}
-        onGoogleSignIn={() => {
-          alert('Google authentication is temporarily unavailable. Please use email and password.');
+        isLoading={isSubmitting}
+        errorMessage={serverError}
+        googleErrorMessage={googleNote}
+        onSubmit={handleSubmit}
+        onResetPassword={() => {
+          alert('To reset your festival account password, please contact the secretariat or sign up again.');
         }}
       />
     </div>

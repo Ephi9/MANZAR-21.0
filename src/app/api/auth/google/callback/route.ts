@@ -1,0 +1,78 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { createSession } from '@/lib/session';
+import crypto from 'crypto';
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const code = searchParams.get('code');
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://manzar21.me';
+  const redirectUri = `${appUrl}/api/auth/google/callback`;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+  if (!code || !clientId || !clientSecret) {
+    return NextResponse.redirect(new URL('/login?error=google_auth_failed', request.url));
+  }
+
+  try {
+    // 1. Exchange authorization code for access token
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      console.error('Failed to get Google token:', tokenData);
+      return NextResponse.redirect(new URL('/login?error=google_token_failed', request.url));
+    }
+
+    // 2. Fetch user profile from Google
+    const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const profile = await profileRes.json();
+
+    if (!profile.email) {
+      return NextResponse.redirect(new URL('/login?error=no_email_from_google', request.url));
+    }
+
+    const email = profile.email.toLowerCase().trim();
+    const name = profile.name || email.split('@')[0];
+
+    // 3. Find or create user
+    let user = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    });
+
+    if (!user) {
+      const dummyPasswordHash = `oauth_google_${crypto.randomBytes(16).toString('hex')}`;
+      user = await prisma.user.create({
+        data: {
+          email,
+          name,
+          role: 'STUDENT',
+          passwordHash: dummyPasswordHash,
+          college: 'Visiting College Student',
+        },
+      });
+    }
+
+    // 4. Create session and redirect
+    await createSession(user.id, user.role as any);
+    const destination = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+    return NextResponse.redirect(new URL(destination, request.url));
+  } catch (error) {
+    console.error('Google OAuth callback error:', error);
+    return NextResponse.redirect(new URL('/login?error=google_error', request.url));
+  }
+}
+

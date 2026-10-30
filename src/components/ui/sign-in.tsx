@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Info, AlertCircle } from 'lucide-react';
 
 // --- HELPER COMPONENTS (ICONS) ---
 
@@ -35,19 +35,18 @@ export interface Testimonial {
   text: string;
 }
 
+export type AuthMode = 'signin' | 'signup';
+
 interface SignInPageProps {
-  title?: React.ReactNode;
-  description?: React.ReactNode;
+  initialMode?: AuthMode;
   heroImageSrc?: string;
   testimonials?: Testimonial[];
-  onSignIn?: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSubmit?: (data: { email: string; password: string; category: 'other_college' | 'alumni'; mode: AuthMode }) => void;
   onGoogleSignIn?: () => void;
   onResetPassword?: () => void;
-  onCreateAccount?: () => void;
-  showCategory?: boolean;
-  defaultCategory?: 'other_college' | 'alumni';
-  submitButtonText?: string;
   isLoading?: boolean;
+  errorMessage?: string | null;
+  googleErrorMessage?: string | null;
 }
 
 // --- SUB-COMPONENTS ---
@@ -62,9 +61,9 @@ const TestimonialCard = ({ testimonial, delay }: { testimonial: Testimonial; del
   <div
     className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white/10 p-5 w-64 shadow-2xl`}
   >
-    <img src={testimonial.avatarSrc} className="h-10 w-10 object-cover rounded-2xl" alt="avatar" />
+    <img src={testimonial.avatarSrc} className="h-10 w-10 object-cover rounded-2xl" alt={testimonial.name} />
     <div className="text-sm leading-snug">
-      <p className="flex items-center gap-1 font-medium">{testimonial.name}</p>
+      <p className="flex items-center gap-1 font-medium text-white">{testimonial.name}</p>
       <p className="text-muted-foreground text-xs">{testimonial.handle}</p>
       <p className="mt-1 text-foreground/80 text-xs">{testimonial.text}</p>
     </div>
@@ -74,42 +73,117 @@ const TestimonialCard = ({ testimonial, delay }: { testimonial: Testimonial; del
 // --- MAIN COMPONENT ---
 
 export const SignInPage: React.FC<SignInPageProps> = ({
-  title = <span className="font-light text-foreground tracking-tighter">Welcome</span>,
-  description = 'Access your account and continue your journey with us',
+  initialMode = 'signup',
   heroImageSrc,
   testimonials = [],
-  onSignIn,
+  onSubmit,
   onGoogleSignIn,
   onResetPassword,
-  onCreateAccount,
-  showCategory = true,
-  defaultCategory = 'other_college',
-  submitButtonText = 'Pre-Register / Sign In',
   isLoading = false,
+  errorMessage = null,
+  googleErrorMessage = null,
 }) => {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
-  const [category, setCategory] = useState<'other_college' | 'alumni'>(defaultCategory);
+  const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (onSubmit) {
+      onSubmit({ email, password, category, mode });
+    }
+  };
+
+  const handleGoogleClick = () => {
+    if (onGoogleSignIn) {
+      onGoogleSignIn();
+    } else {
+      window.location.href = '/api/auth/google';
+    }
+  };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row font-sans w-full bg-background text-foreground">
-      {/* Left column: sign-in form */}
-      <section className="flex-1 flex items-center justify-center p-6 sm:p-10 md:p-12">
+    <div className="min-h-[100dvh] flex flex-col md:flex-row font-sans w-full bg-background text-foreground selection:bg-amber-500 selection:text-black">
+      {/* Left column: auth form */}
+      <section className="flex-1 flex items-center justify-center p-6 sm:p-10 md:p-12 overflow-y-auto">
         <div className="w-full max-w-md my-auto space-y-6">
+          {/* Header Title */}
           <div className="space-y-2">
-            <h1 className="animate-element animate-delay-100 text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight">
-              {title}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-mono uppercase tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+              {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Attendee & Admin Portal'}
+            </div>
+            <h1 className="animate-element animate-delay-100 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+              {mode === 'signup' ? (
+                <>
+                  Join <span className="text-[var(--manzar-primary,#ea580c)]">MANZAR 21.0</span>
+                </>
+              ) : (
+                <>
+                  Welcome <span className="text-[var(--manzar-primary,#ea580c)]">Back</span>
+                </>
+              )}
             </h1>
             <p className="animate-element animate-delay-200 text-sm text-muted-foreground leading-relaxed">
-              {description}
+              {mode === 'signup'
+                ? 'Pre-register with your login credentials to reserve passes and receive priority updates.'
+                : 'Sign in to access your festival dashboard, QR passes, and event schedule.'}
             </p>
           </div>
 
-          <form className="space-y-4" onSubmit={onSignIn}>
-            {/* Additional Field: Alumni or Other Student */}
-            {showCategory && (
+          {/* Mode Switcher Tabs: Sign Up vs Sign In */}
+          <div className="flex p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setMode('signup')}
+              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all cursor-pointer ${
+                mode === 'signup'
+                  ? 'bg-amber-500 text-black shadow-md'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Sign Up (Pre-Register)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('signin')}
+              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all cursor-pointer ${
+                mode === 'signin'
+                  ? 'bg-amber-500 text-black shadow-md'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Sign In
+            </button>
+          </div>
+
+          {/* Error Message Alert */}
+          {errorMessage && (
+            <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {/* Google Error Message Alert */}
+          {googleErrorMessage && (
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1">
+              <div className="flex items-center gap-2 font-bold font-mono uppercase text-[11px]">
+                <Info size={14} className="text-amber-400 shrink-0" />
+                <span>Google Sign-In Setup Note</span>
+              </div>
+              <p className="text-zinc-300 leading-relaxed">{googleErrorMessage}</p>
+            </div>
+          )}
+
+          <form className="space-y-4" onSubmit={handleFormSubmit}>
+            {/* Additional Field for Sign Up / Pre-Register: Attendee Type */}
+            {mode === 'signup' && (
               <div className="animate-element animate-delay-250 space-y-1.5">
                 <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                  Attendee Type
+                  Attendee Type <span className="text-amber-500">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
                   <button
@@ -135,14 +209,13 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     Alumni
                   </button>
                 </div>
-                <input type="hidden" name="category" value={category} />
               </div>
             )}
 
             {/* Email Address */}
             <div className="animate-element animate-delay-300 space-y-1.5">
               <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                Email Address
+                Email Address <span className="text-amber-500">*</span>
               </label>
               <GlassInputWrapper>
                 <input
@@ -150,6 +223,8 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   type="email"
                   required
                   placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent text-sm p-4 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-foreground"
                 />
               </GlassInputWrapper>
@@ -158,7 +233,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             {/* Password */}
             <div className="animate-element animate-delay-400 space-y-1.5">
               <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                Password
+                Password <span className="text-amber-500">*</span>
               </label>
               <GlassInputWrapper>
                 <div className="relative flex items-center">
@@ -166,7 +241,9 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     name="password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="Enter your password"
+                    placeholder={mode === 'signup' ? 'Minimum 6 characters' : 'Enter your password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-transparent text-sm p-4 pr-12 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-foreground"
                   />
                   <button
@@ -187,7 +264,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 <input type="checkbox" name="rememberMe" defaultChecked className="rounded border-zinc-700 accent-amber-500" />
                 <span className="text-foreground/80">Keep me signed in</span>
               </label>
-              {onResetPassword && (
+              {mode === 'signin' && onResetPassword && (
                 <a
                   href="#"
                   onClick={(e) => {
@@ -214,7 +291,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     <span>Processing...</span>
                   </span>
                 ) : (
-                  <span>{submitButtonText}</span>
+                  <span>{mode === 'signup' ? 'Create Account & Pre-Register' : 'Sign In'}</span>
                 )}
               </button>
             </div>
@@ -231,12 +308,39 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           {/* Google Button */}
           <button
             type="button"
-            onClick={onGoogleSignIn}
+            onClick={handleGoogleClick}
             className="animate-element animate-delay-800 w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-3.5 hover:bg-secondary transition-colors cursor-pointer text-sm font-medium"
           >
             <GoogleIcon />
             <span>Continue with Google</span>
           </button>
+
+          {/* Bottom Switcher Link */}
+          <p className="animate-element animate-delay-900 text-center text-xs text-muted-foreground font-mono">
+            {mode === 'signup' ? (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => setMode('signin')}
+                  className="text-amber-400 hover:underline font-bold transition-colors cursor-pointer"
+                >
+                  Sign In here
+                </button>
+              </>
+            ) : (
+              <>
+                New to MANZAR?{' '}
+                <button
+                  type="button"
+                  onClick={() => setMode('signup')}
+                  className="text-amber-400 hover:underline font-bold transition-colors cursor-pointer"
+                >
+                  Sign Up &amp; Pre-Register
+                </button>
+              </>
+            )}
+          </p>
         </div>
       </section>
 

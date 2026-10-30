@@ -3,9 +3,9 @@ import { PreRegistrationLoginForm } from '@/features/auth/components/PreRegistra
 
 export const metadata: Metadata = {
   title: 'Pre-Register | MANZAR 21.0',
-  description: 'Pre-register for MANZAR 21.0 using your login credentials to receive delegate passes and stage access.',
+  description: 'Pre-register for MANZAR 21.0 to get official delegate passes, reserve seats for pronites, and enter competitions.',
 };
 
 export default function RegisterPage() {
-  return <PreRegistrationLoginForm />;
+  return <PreRegistrationLoginForm initialMode="signup" />;
 }
