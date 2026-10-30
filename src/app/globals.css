@@ -50,6 +50,11 @@
   --manzar-muted: #a1a1aa;
   --manzar-card: rgba(24, 24, 27, 0.95);
   --manzar-border: rgba(63, 63, 70, 0.4);
+
+  /* Physics & Elasticity Tokens */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-elastic: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .dark {
@@ -58,42 +63,213 @@
   --destructive-foreground: oklch(0.985 0 0);
 }
 
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* =========================================
+   Base & Typography
+   ========================================= */
+
+body {
+  background-color: var(--manzar-bg);
+  color: var(--manzar-text);
+  font-family: var(--font-body), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-.animate-fade-slide-in-1 {
-  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), sans-serif;
 }
 
-.animate-fade-slide-in-2 {
-  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
-  opacity: 0;
-  animation-fill-mode: forwards;
-}
-
-.animate-fade-slide-in-3 {
-  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
-  opacity: 0;
-  animation-fill-mode: forwards;
-}
-
-.animate-fade-slide-in-4 {
-  animation: fadeSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
-  opacity: 0;
-  animation-fill-mode: forwards;
+.font-stencil {
+  font-family: var(--font-stencil), sans-serif;
 }
 
 .font-instrument-serif {
   font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
 }
+
+::selection {
+  background-color: var(--manzar-primary);
+  color: #fff;
+}
+
+/* =========================================
+   Ultra Smooth Custom Scrollbar
+   ========================================= */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--manzar-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--manzar-border);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--manzar-muted);
+}
+
+/* =========================================
+   Tactile Elastic & Spring Physics
+   ========================================= */
+
+/* Elastic interactive feedback on buttons & controls */
+.interactive-elastic,
+button:not(:disabled),
+a[role="button"] {
+  will-change: transform;
+}
+
+.btn-elastic {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease-out, filter 0.2s ease-out;
+  will-change: transform;
+}
+.btn-elastic:hover {
+  transform: translateY(-1.5px) scale(1.015);
+}
+.btn-elastic:active {
+  transform: translateY(0.5px) scale(0.975);
+}
+
+.card-elastic {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease-out, border-color 0.22s ease-out;
+  will-change: transform;
+}
+.card-elastic:hover {
+  transform: translateY(-3px) scale(1.008);
+}
+
+/* =========================================
+   Route Progress Shimmer
+   ========================================= */
+
+@keyframes routeProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.animate-route-progress {
+  animation: routeProgress 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+/* =========================================
+   Staggered & Fluid Entrance Animations
+   ========================================= */
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px);
+  }
+}
+
+@keyframes slideRightIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateX(0px);
+  }
+}
+
+@keyframes testimonialIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-element {
+  opacity: 0;
+  animation: fadeSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform, filter;
+}
+
+.animate-slide-right {
+  opacity: 0;
+  animation: slideRightIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform, filter;
+}
+
+.animate-testimonial {
+  opacity: 0;
+  animation: testimonialIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform, filter;
+}
+
+/* Snappy Stagger Delays (tuned for immediate, non-sluggish response) */
+.animate-delay-50   { animation-delay: 0.04s; }
+.animate-delay-100  { animation-delay: 0.08s; }
+.animate-delay-150  { animation-delay: 0.12s; }
+.animate-delay-200  { animation-delay: 0.16s; }
+.animate-delay-250  { animation-delay: 0.20s; }
+.animate-delay-300  { animation-delay: 0.24s; }
+.animate-delay-400  { animation-delay: 0.30s; }
+.animate-delay-500  { animation-delay: 0.36s; }
+.animate-delay-600  { animation-delay: 0.42s; }
+.animate-delay-700  { animation-delay: 0.48s; }
+.animate-delay-800  { animation-delay: 0.54s; }
+.animate-delay-900  { animation-delay: 0.60s; }
+.animate-delay-1000 { animation-delay: 0.65s; }
+.animate-delay-1200 { animation-delay: 0.72s; }
+.animate-delay-1400 { animation-delay: 0.80s; }
+
+/* Section entrance presets */
+.animate-fade-slide-in-1 {
+  animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-slide-in-2 {
+  animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.animate-fade-slide-in-3 {
+  animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.animate-fade-slide-in-4 {
+  animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+/* =========================================
+   Special Visual Effects
+   ========================================= */
 
 @keyframes beamSweep {
   0% {
@@ -129,132 +305,15 @@
   animation: beamSheen 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* =========================================
+   Reduced Motion Accessibility
+   ========================================= */
 
-
-body {
-  background-color: var(--manzar-bg);
-  color: var(--manzar-text);
-  font-family: var(--font-body), sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), sans-serif;
-}
-
-.font-stencil {
-  font-family: var(--font-stencil), sans-serif;
-}
-
-::selection {
-  background-color: var(--manzar-primary);
-  color: #fff;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--manzar-bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--manzar-border);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--manzar-muted);
-}
-
-/* Smooth Scroll */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* View Transition CSS */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.4s;
-}
-
-
-
-/* =========================================
-   Sign-In Page Animations
-   ========================================= */
-
-.animate-element {
-  opacity: 0;
-  filter: blur(4px);
-  transform: translateY(12px);
-  animation: fadeSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-slide-right {
-  opacity: 0;
-  filter: blur(4px);
-  transform: translateX(24px);
-  animation: slideRightIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-testimonial {
-  opacity: 0;
-  filter: blur(4px);
-  transform: translateY(16px) scale(0.97);
-  animation: testimonialIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Staggered delay utilities */
-.animate-delay-100  { animation-delay: 0.10s; }
-.animate-delay-200  { animation-delay: 0.20s; }
-.animate-delay-300  { animation-delay: 0.30s; }
-.animate-delay-400  { animation-delay: 0.40s; }
-.animate-delay-500  { animation-delay: 0.50s; }
-.animate-delay-600  { animation-delay: 0.60s; }
-.animate-delay-700  { animation-delay: 0.70s; }
-.animate-delay-800  { animation-delay: 0.80s; }
-.animate-delay-900  { animation-delay: 0.90s; }
-.animate-delay-1000 { animation-delay: 1.00s; }
-.animate-delay-1200 { animation-delay: 1.20s; }
-.animate-delay-1400 { animation-delay: 1.40s; }
-
-@keyframes fadeSlideIn {
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0px);
-  }
-}
-
-@keyframes slideRightIn {
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateX(0px);
-  }
-}
-
-@keyframes testimonialIn {
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0px) scale(1);
   }
 }

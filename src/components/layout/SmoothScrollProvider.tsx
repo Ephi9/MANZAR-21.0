@@ -50,9 +50,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       autoRaf={false}
       root
       options={{
-        lerp: 0.1,
-        duration: 1.2,
+        duration: 0.85,
+        lerp: 0.09,
         smoothWheel: true,
+        wheelMultiplier: 1.05,
+        touchMultiplier: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       }}
       onScroll={ScrollTrigger.update}
     >

@@ -5,12 +5,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 
 /**
- * Page transition template.
+ * Fast, elastic page transition template.
  *
- * Uses a gentle opacity + translateY entrance for each new route.
- * NO AnimatePresence mode="wait" — that blocks rendering until the
- * exit animation completes, causing a pitch-black gap on dark-bg sites.
- * Instead we mount the new page immediately with a fast reveal.
+ * Uses a crisp, GPU-accelerated reveal with spring cubic-bezier easing.
+ * Mounts the new page instantly with no blocking exit waits or blank flashes.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -27,13 +25,13 @@ export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.28,
-        ease: [0.25, 0.1, 0.25, 1], // CSS ease equivalent — snappy
+        duration: 0.22,
+        ease: [0.16, 1, 0.3, 1], // Ultra-smooth elastic ease-out
       }}
-      className="w-full h-full flex flex-col flex-1"
+      className="w-full h-full flex flex-col flex-1 will-change-[opacity,transform]"
     >
       {children}
     </motion.div>

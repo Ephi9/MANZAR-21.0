@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, Info, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Info } from 'lucide-react';
 
 // --- HELPER COMPONENTS (ICONS) ---
 
@@ -52,14 +52,14 @@ interface SignInPageProps {
 // --- SUB-COMPONENTS ---
 
 const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-amber-400/70 focus-within:bg-amber-500/10">
+  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-all duration-200 focus-within:border-amber-400/70 focus-within:bg-amber-500/10 focus-within:shadow-[0_0_15px_rgba(245,158,11,0.15)]">
     {children}
   </div>
 );
 
 const TestimonialCard = ({ testimonial, delay }: { testimonial: Testimonial; delay: string }) => (
   <div
-    className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white/10 p-5 w-64 shadow-2xl`}
+    className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white/10 p-5 w-64 shadow-2xl transition-transform duration-200 hover:scale-[1.02]`}
   >
     <img src={testimonial.avatarSrc} className="h-10 w-10 object-cover rounded-2xl" alt={testimonial.name} />
     <div className="text-sm leading-snug">
@@ -115,7 +115,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
               {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Attendee & Admin Portal'}
             </div>
-            <h1 className="animate-element animate-delay-100 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            <h1 className="animate-element animate-delay-50 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
               {mode === 'signup' ? (
                 <>
                   Join <span className="text-[var(--manzar-primary,#ea580c)]">MANZAR 21.0</span>
@@ -126,7 +126,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 </>
               )}
             </h1>
-            <p className="animate-element animate-delay-200 text-sm text-muted-foreground leading-relaxed">
+            <p className="animate-element animate-delay-100 text-sm text-muted-foreground leading-relaxed">
               {mode === 'signup'
                 ? 'Pre-register with your login credentials to reserve passes and receive priority updates.'
                 : 'Sign in to access your festival dashboard, QR passes, and event schedule.'}
@@ -134,11 +134,11 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           </div>
 
           {/* Mode Switcher Tabs: Sign Up vs Sign In */}
-          <div className="flex p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
+          <div className="animate-element animate-delay-150 flex p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setMode('signup')}
-              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 mode === 'signup'
                   ? 'bg-amber-500 text-black shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -149,7 +149,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             <button
               type="button"
               onClick={() => setMode('signin')}
-              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 mode === 'signin'
                   ? 'bg-amber-500 text-black shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -181,7 +181,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <form className="space-y-4" onSubmit={handleFormSubmit}>
             {/* Additional Field for Sign Up / Pre-Register: Attendee Type */}
             {mode === 'signup' && (
-              <div className="animate-element animate-delay-250 space-y-1.5">
+              <div className="animate-element animate-delay-200 space-y-1.5">
                 <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                   Attendee Type <span className="text-amber-500">*</span>
                 </label>
@@ -189,7 +189,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setCategory('other_college')}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'other_college'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -200,7 +200,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setCategory('alumni')}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'alumni'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -213,7 +213,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             )}
 
             {/* Email Address */}
-            <div className="animate-element animate-delay-300 space-y-1.5">
+            <div className="animate-element animate-delay-250 space-y-1.5">
               <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                 Email Address <span className="text-amber-500">*</span>
               </label>
@@ -231,7 +231,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </div>
 
             {/* Password */}
-            <div className="animate-element animate-delay-400 space-y-1.5">
+            <div className="animate-element animate-delay-300 space-y-1.5">
               <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                 Password <span className="text-amber-500">*</span>
               </label>
@@ -259,7 +259,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </div>
 
             {/* Options */}
-            <div className="animate-element animate-delay-500 flex items-center justify-between text-xs pt-1">
+            <div className="animate-element animate-delay-350 flex items-center justify-between text-xs pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" name="rememberMe" defaultChecked className="rounded border-zinc-700 accent-amber-500" />
                 <span className="text-foreground/80">Keep me signed in</span>
@@ -283,7 +283,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="animate-element animate-delay-600 w-full rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black py-4 font-bold text-sm hover:opacity-95 transition-all shadow-lg shadow-orange-500/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider"
+                className="animate-element animate-delay-400 btn-elastic w-full rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black py-4 font-bold text-sm shadow-lg shadow-orange-500/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider active:scale-[0.98]"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           </form>
 
           {/* Social Divider */}
-          <div className="animate-element animate-delay-700 relative flex items-center justify-center py-2">
+          <div className="animate-element animate-delay-450 relative flex items-center justify-center py-2">
             <span className="w-full border-t border-border"></span>
             <span className="px-4 text-xs font-mono uppercase text-muted-foreground bg-background absolute">
               Or continue with
@@ -309,14 +309,14 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <button
             type="button"
             onClick={handleGoogleClick}
-            className="animate-element animate-delay-800 w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-3.5 hover:bg-secondary transition-colors cursor-pointer text-sm font-medium"
+            className="animate-element animate-delay-500 btn-elastic w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-3.5 hover:bg-secondary cursor-pointer text-sm font-medium active:scale-[0.98]"
           >
             <GoogleIcon />
             <span>Continue with Google</span>
           </button>
 
           {/* Bottom Switcher Link */}
-          <p className="animate-element animate-delay-900 text-center text-xs text-muted-foreground font-mono">
+          <p className="animate-element animate-delay-550 text-center text-xs text-muted-foreground font-mono">
             {mode === 'signup' ? (
               <>
                 Already have an account?{' '}
@@ -348,22 +348,22 @@ export const SignInPage: React.FC<SignInPageProps> = ({
       {heroImageSrc && (
         <section className="hidden md:flex flex-1 relative p-4 lg:p-6 items-center justify-center">
           <div
-            className="animate-slide-right animate-delay-300 absolute inset-4 lg:inset-6 rounded-3xl bg-cover bg-center overflow-hidden border border-white/10 shadow-2xl"
+            className="animate-slide-right animate-delay-200 absolute inset-4 lg:inset-6 rounded-3xl bg-cover bg-center overflow-hidden border border-white/10 shadow-2xl"
             style={{ backgroundImage: `url(${heroImageSrc})` }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/30 backdrop-blur-[1px]" />
           </div>
           {testimonials.length > 0 && (
             <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4 px-6 w-full justify-center z-10">
-              <TestimonialCard testimonial={testimonials[0]} delay="animate-delay-1000" />
+              <TestimonialCard testimonial={testimonials[0]} delay="animate-delay-400" />
               {testimonials[1] && (
                 <div className="hidden xl:flex">
-                  <TestimonialCard testimonial={testimonials[1]} delay="animate-delay-1200" />
+                  <TestimonialCard testimonial={testimonials[1]} delay="animate-delay-500" />
                 </div>
               )}
               {testimonials[2] && (
                 <div className="hidden 2xl:flex">
-                  <TestimonialCard testimonial={testimonials[2]} delay="animate-delay-1400" />
+                  <TestimonialCard testimonial={testimonials[2]} delay="animate-delay-600" />
                 </div>
               )}
             </div>
