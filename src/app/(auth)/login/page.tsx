@@ -1,11 +1,11 @@
 import { Metadata } from 'next';
-import { LoginForm } from '@/features/auth/components/LoginForm';
+import { PreRegistrationLoginForm } from '@/features/auth/components/PreRegistrationLoginForm';
 
 export const metadata: Metadata = {
-  title: 'Admin Portal Login | MANZAR 21.0',
-  description: 'Restricted access for MANZAR 21.0 festival administrators.',
+  title: 'Sign In | MANZAR 21.0',
+  description: 'Sign in to your MANZAR account to access your festival dashboard and manage event registrations.',
 };
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return <PreRegistrationLoginForm />;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getAdminStats, getRecentRegistrations, getRecentCheckIns } from "@/features/admin/service";
+import { getAdminStats, getRecentRegistrations, getRecentCheckIns, getSiteContentByKeyAdmin } from "@/features/admin/service";
+import { CloudflareToggleWidget } from "@/features/admin/components/CloudflareToggleWidget";
 import {
   Users,
   Calendar,
@@ -41,11 +42,13 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default async function AdminDashboardPage() {
-  const [stats, recentRegistrations, recentCheckIns] = await Promise.all([
+  const [stats, recentRegistrations, recentCheckIns, cfContent] = await Promise.all([
     getAdminStats(),
     getRecentRegistrations(6).catch(() => []),
     getRecentCheckIns(6).catch(() => []),
+    getSiteContentByKeyAdmin("maintenance_cloudflare").catch(() => null),
   ]);
+  const cfEnabled = (cfContent?.value as { enabled?: boolean } | null)?.enabled === true;
 
   const confirmedRatio =
     stats.totalRegistrations > 0
@@ -136,6 +139,9 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Cloudflare Error Mode Toggle */}
+      <CloudflareToggleWidget initialEnabled={cfEnabled} />
 
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">

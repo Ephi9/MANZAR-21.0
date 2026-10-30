@@ -80,3 +80,37 @@ export const saveGoogleSheetWebhookAction = actionClient
     });
     return { success: true };
   });
+
+// ── Cloudflare Error Mode ──────────────────────────────────────────────────────
+
+/** Toggle the fake Cloudflare error screen on/off for public visitors. */
+export const setCloudflareErrorModeAction = actionClient
+  .schema(z.object({ enabled: z.boolean() }))
+  .action(async ({ parsedInput }) => {
+    const { prisma } = await import('@/lib/db');
+    const { cookies } = await import('next/headers');
+
+    // Persist to DB as source of truth
+    await prisma.siteContent.upsert({
+      where:  { key: 'maintenance_cloudflare' },
+      create: { key: 'maintenance_cloudflare', value: { enabled: parsedInput.enabled } },
+      update: { value: { enabled: parsedInput.enabled } },
+    });
+
+    // Set/clear the edge-readable cookie so the middleware can act without a DB call
+    const cookieStore = await cookies();
+    if (parsedInput.enabled) {
+      cookieStore.set('cf_error_mode', '1', {
+        path: '/',
+        httpOnly: true,
+        sameSite: 'lax',
+        // No maxAge = session cookie, so it survives until cleared or server restarts
+      });
+    } else {
+      cookieStore.delete('cf_error_mode');
+    }
+
+    revalidatePath('/');
+    revalidatePath('/admin');
+    return { success: true, enabled: parsedInput.enabled };
+  });
