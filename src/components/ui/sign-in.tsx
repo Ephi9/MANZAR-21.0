@@ -42,7 +42,7 @@ interface SignInPageProps {
   heroImageSrc?: string;
   testimonials?: Testimonial[];
   onSubmit?: (data: { email: string; password: string; category: 'other_college' | 'alumni'; mode: AuthMode }) => void;
-  onGoogleSignIn?: () => void;
+  onGoogleSignIn?: (category: 'other_college' | 'alumni') => void;
   onResetPassword?: () => void;
   isLoading?: boolean;
   errorMessage?: string | null;
@@ -98,7 +98,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
 
   const handleGoogleClick = () => {
     if (onGoogleSignIn) {
-      onGoogleSignIn();
+      onGoogleSignIn(category);
     } else {
       window.location.href = '/api/auth/google';
     }

@@ -43,7 +43,8 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
     },
   };
 
-  const verificationUrl = `https://manzar21.me/verify/${ticketData.ticketCode}`;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://manzar21.me';
+  const verificationUrl = `${appUrl}/verify/${ticketData.ticketCode}`;
   let qrDataUrl = '';
   try {
     qrDataUrl = await QRCode.toDataURL(verificationUrl, {

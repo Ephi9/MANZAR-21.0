@@ -7,6 +7,7 @@ import bcryptjs from 'bcryptjs';
 import { createSession, deleteSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { ensureFestivalRegistration } from '@/features/registration/service';
 import { z } from 'zod';
 
 export const preRegisterSchema = z.object({
@@ -47,9 +48,12 @@ export const preRegisterAction = actionClient
         throw new Error('Invalid password for existing account.');
       }
 
+      await ensureFestivalRegistration(user.id, data.category).catch(console.error);
+
       const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
       await createSession(user.id, user.role as any);
       revalidatePath('/');
+      revalidatePath('/admin/registrations');
       return { success: true, redirectPath };
     }
 
@@ -79,8 +83,11 @@ export const preRegisterAction = actionClient
       },
     });
 
+    await ensureFestivalRegistration(user.id, data.category).catch(console.error);
+
     await createSession(user.id, user.role as any);
     revalidatePath('/');
+    revalidatePath('/admin/registrations');
     return { success: true, redirectPath: '/dashboard' };
   });
 
@@ -108,8 +115,10 @@ export const registerAction = actionClient
       },
     });
 
+    await ensureFestivalRegistration(user.id).catch(console.error);
     await createSession(user.id, user.role);
     revalidatePath('/');
+    revalidatePath('/admin/registrations');
 
     return { success: true };
   });
@@ -148,10 +157,15 @@ export const loginAction = actionClient
       throw new Error('Invalid email or password');
     }
 
+    if (user.role === 'STUDENT') {
+      await ensureFestivalRegistration(user.id).catch(console.error);
+    }
+
     const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');
+    revalidatePath('/admin/registrations');
 
     return { success: true, redirectPath };
   });

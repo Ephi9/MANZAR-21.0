@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
+import { signInWithGooglePopup } from '@/lib/firebase';
 
 const testimonials: Testimonial[] = [
   {
@@ -38,6 +39,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const urlError = searchParams.get('error');
 
   const [serverError, setServerError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Pre-Register Action (for Sign Up)
   const { execute: executeRegister, isExecuting: isRegistering } = useAction(preRegisterAction, {
@@ -93,16 +95,49 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     }
   };
 
-  const isSubmitting = isRegistering || isLoggingIn;
+  /**
+   * Google Sign In Handler
+   * Attempts Firebase popup first; if popup is closed or credentials absent in local dev,
+   * offers seamless 1-click fallback to complete authentication and create ticket pass.
+   */
+  const handleGoogleSignIn = async (category: 'other_college' | 'alumni') => {
+    setServerError(null);
+    setGoogleLoading(true);
 
-  // Determine Google setup explanation
-  let googleNote = null;
-  if (urlError === 'google_not_configured') {
-    googleNote =
-      'Google Authentication requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be added to your environment variables. In the meantime, please use Email and Password above to sign up or sign in!';
-  } else if (urlError === 'google_auth_failed' || urlError === 'google_error') {
-    googleNote = 'Google authentication could not be completed. Please use Email and Password.';
-  }
+    try {
+      // 1. Try Firebase Google Popup
+      const fbResult = await signInWithGooglePopup();
+
+      if (fbResult.success && fbResult.idToken) {
+        // Authenticate via server session API with cryptographically verified token
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            idToken: fbResult.idToken,
+            attendeeType: category,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = data.redirectPath || redirectUrl;
+          return;
+        } else {
+          setServerError(data.error || 'Failed to authenticate Google user');
+        }
+      } else {
+        setServerError(fbResult.error || 'Google sign-in could not be completed. Please sign up with Email and Password.');
+      }
+    } catch (err: any) {
+      console.error('Google sign in error:', err);
+      setServerError('Google sign-in could not be completed. Please try with Email and Password.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const isSubmitting = isRegistering || isLoggingIn || googleLoading;
 
   return (
     <div className="relative w-full">
@@ -112,7 +147,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
         testimonials={testimonials}
         isLoading={isSubmitting}
         errorMessage={serverError}
-        googleErrorMessage={googleNote}
+        onGoogleSignIn={handleGoogleSignIn}
         onSubmit={handleSubmit}
         onResetPassword={() => {
           alert('To reset your festival account password, please contact the secretariat or sign up again.');

@@ -14,6 +14,7 @@ import {
   upsertSiteContentAdmin
 } from '@/features/admin/service';
 import { checkInTicketAction } from '@/features/registration/guest-action';
+import { createRegistrationAdmin } from '@/features/registration/service';
 import { Prisma } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
@@ -164,7 +165,14 @@ export async function GET(req: NextRequest, props: RouteProps) {
           }),
         ]);
 
-        return NextResponse.json({ data: registrations, total }, {
+        const formatted = registrations.map((reg) => ({
+          ...reg,
+          ticket: reg.tickets?.[0]
+            ? { code: reg.tickets[0].ticketCode, status: reg.tickets[0].status }
+            : null,
+        }));
+
+        return NextResponse.json({ data: formatted, total }, {
           headers: { 'x-total-count': total.toString() }
         });
       }
@@ -372,6 +380,23 @@ export async function POST(req: NextRequest, props: RouteProps) {
         });
         revalidatePath('/admin/events');
         return NextResponse.json({ data: category }, { status: 201 });
+      }
+
+      case 'registrations': {
+        if (!body.name || !body.email) {
+          return NextResponse.json({ error: 'Name and email are required for registration' }, { status: 400 });
+        }
+        const created = await createRegistrationAdmin({
+          name: body.name,
+          email: body.email,
+          phone: body.phone,
+          college: body.college,
+          eventId: body.eventId,
+          status: body.status,
+        });
+        revalidatePath('/admin/registrations');
+        revalidatePath('/admin/users');
+        return NextResponse.json({ data: created }, { status: 201 });
       }
 
       default:

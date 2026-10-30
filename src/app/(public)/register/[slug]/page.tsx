@@ -56,7 +56,7 @@ export default function GuestRegisterPage({ params }: PageProps) {
         </div>
 
         {/* General Pre-Registration Form */}
-        <GeneralRegistrationForm />
+        <GeneralRegistrationForm eventTitle={`Pre-Register for ${event.title}`} />
       </div>
     </div>
   );

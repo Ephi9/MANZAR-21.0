@@ -18,6 +18,20 @@ const nextConfig: NextConfig = {
     });
     return config;
   },
+  async redirects() {
+    return [
+      {
+        source: '/dashboard/tickets',
+        destination: '/tickets',
+        permanent: false,
+      },
+      {
+        source: '/dashboard/tickets/:path*',
+        destination: '/tickets/:path*',
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -12,7 +12,11 @@ import {
   Settings2,
   ExternalLink,
   X,
-  Code2,
+  Plus,
+  Trash2,
+  Eye,
+  UserPlus,
+  Ticket,
 } from "lucide-react";
 import {
   exportCSVAction,
@@ -33,6 +37,7 @@ type Registration = {
 export default function RegistrationsClient({ initialData }: { initialData: Registration[] }) {
   const [registrations, setRegistrations] = useState<Registration[]>(initialData);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [eventFilter, setEventFilter] = useState("ALL");
@@ -40,12 +45,25 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
+  // New Registration Modal State
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createForm, setCreateForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    college: "",
+    status: "CONFIRMED",
+  });
+
+  // Attendee Details Modal State
+  const [selectedReg, setSelectedReg] = useState<Registration | null>(null);
+
   // Webhook settings modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [webhookUrlInput, setWebhookUrlInput] = useState("");
   const [scriptTemplate, setScriptTemplate] = useState("");
   const [copiedLiveFormula, setCopiedLiveFormula] = useState(false);
-  const [copiedInitialFormula, setCopiedInitialFormula] = useState(false);
 
   useEffect(() => {
     getGoogleSheetsInfoAction({}).then((res) => {
@@ -82,11 +100,85 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
         setRegistrations((prev) =>
           prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
         );
+        if (selectedReg && selectedReg.id === id) {
+          setSelectedReg({ ...selectedReg, status: newStatus });
+        }
       }
     } catch (err) {
       console.error("Failed to update status:", err);
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleDeleteRegistration = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to permanently delete registration for "${name}"?`)) {
+      return;
+    }
+
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/admin/registrations/${id}?permanent=true`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setRegistrations((prev) => prev.filter((r) => r.id !== id));
+        if (selectedReg?.id === id) {
+          setSelectedReg(null);
+        }
+      } else {
+        alert("Failed to delete registration.");
+      }
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Error deleting registration.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!createForm.name || !createForm.email) {
+      alert("Please provide attendee name and email.");
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const res = await fetch("/api/admin/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(createForm),
+      });
+
+      const json = await res.json();
+      if (res.ok && json.data) {
+        const newReg: Registration = {
+          id: json.data.id,
+          status: json.data.status,
+          createdAt: json.data.createdAt,
+          ticket: json.data.ticket || null,
+          user: json.data.user,
+          event: json.data.event,
+        };
+        setRegistrations((prev) => [newReg, ...prev]);
+        setIsCreateModalOpen(false);
+        setCreateForm({
+          name: "",
+          email: "",
+          phone: "",
+          college: "",
+          status: "CONFIRMED",
+        });
+      } else {
+        alert(json.error || "Failed to create registration.");
+      }
+    } catch (err) {
+      console.error("Create registration error:", err);
+      alert("Error creating registration.");
+    } finally {
+      setIsCreating(false);
     }
   };
 
@@ -160,7 +252,6 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
   const originUrl = typeof window !== "undefined" ? window.location.origin : "https://manzar21.me";
   const liveFormula = `=IMPORTDATA("${originUrl}/api/sheets/live?tab=live")`;
-  const initialFormula = `=IMPORTDATA("${originUrl}/api/sheets/live?tab=initial")`;
 
   const copyToClipboard = (text: string, setter: (val: boolean) => void) => {
     void navigator.clipboard.writeText(text);
@@ -187,21 +278,29 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Registrations</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white font-heading">Attendee Registrations</h1>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700/60 font-medium">
               {registrations.length}
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Attendee passes, student credentials, and gate verification statuses.
+            Delegate passes, student credentials, and gate verification statuses.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black rounded-lg text-xs font-bold transition-all shadow-md shadow-orange-500/15 cursor-pointer"
+          >
+            <UserPlus size={13} />
+            <span>+ Add Attendee</span>
+          </button>
+
+          <button
             onClick={handleExport}
             disabled={isExporting}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-lg text-xs font-medium border border-slate-700/80 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-lg text-xs font-medium border border-slate-700/80 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <FileSpreadsheet size={13} className="text-slate-400" />
             <span>{isExporting ? "Exporting..." : "Export CSV"}</span>
@@ -210,7 +309,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
           <button
             onClick={handleManualSync}
             disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-lg text-xs font-medium border border-slate-700/80 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-lg text-xs font-medium border border-slate-700/80 transition-colors disabled:opacity-50 cursor-pointer"
             title="Sync all to Google Sheets"
           >
             <RefreshCw size={12} className={isSyncing ? "animate-spin text-amber-400" : "text-slate-400"} />
@@ -219,7 +318,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors border border-slate-700/80"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors border border-slate-700/80 cursor-pointer"
             title="Integration Settings"
             aria-label="Settings"
           >
@@ -282,7 +381,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                 setStatusFilter("ALL");
                 setEventFilter("ALL");
               }}
-              className="px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+              className="px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
               Clear
             </button>
@@ -302,12 +401,13 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                 <th className="px-4 py-2.5 font-medium">Date</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
                 <th className="px-4 py-2.5 font-medium text-right">Pass Code</th>
+                <th className="px-4 py-2.5 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
                     No registrations found.
                   </td>
                 </tr>
@@ -315,7 +415,12 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                 filteredData.map((reg) => (
                   <tr key={reg.id} className="hover:bg-slate-800/20 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-white">{reg.user.name}</div>
+                      <button
+                        onClick={() => setSelectedReg(reg)}
+                        className="font-medium text-white hover:text-amber-400 transition-colors text-left cursor-pointer"
+                      >
+                        {reg.user.name}
+                      </button>
                       <div className="text-[10px] text-slate-500">{reg.user.email}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-400">
@@ -360,6 +465,25 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                         <span className="text-slate-600 font-mono">-</span>
                       )}
                     </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setSelectedReg(reg)}
+                          className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                          title="View attendee details"
+                        >
+                          <Eye size={13} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteRegistration(reg.id, reg.user.name)}
+                          disabled={deletingId === reg.id}
+                          className="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-50"
+                          title="Delete registration"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -367,6 +491,211 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
           </table>
         </div>
       </div>
+
+      {/* Manual Registration Modal */}
+      {isCreateModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div className="bg-[#0C0F17] border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-2">
+                <UserPlus size={16} className="text-amber-400" />
+                <h3 className="text-sm font-bold text-white">Manual Delegate Registration</h3>
+              </div>
+              <button
+                onClick={() => setIsCreateModalOpen(false)}
+                className="text-slate-500 hover:text-slate-300 p-1 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1 font-mono uppercase text-[10px]">
+                  Full Name <span className="text-amber-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rahul Sharma"
+                  value={createForm.name}
+                  onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-amber-400/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1 font-mono uppercase text-[10px]">
+                  Email Address <span className="text-amber-400">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g. rahul@example.com"
+                  value={createForm.email}
+                  onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-amber-400/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1 font-mono uppercase text-[10px]">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  placeholder="e.g. 9876543210"
+                  value={createForm.phone}
+                  onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-amber-400/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1 font-mono uppercase text-[10px]">
+                  College / Institution
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. ICT Mumbai or Visiting College"
+                  value={createForm.college}
+                  onChange={(e) => setCreateForm({ ...createForm, college: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-amber-400/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1 font-mono uppercase text-[10px]">
+                  Registration Status
+                </label>
+                <select
+                  value={createForm.status}
+                  onChange={(e) => setCreateForm({ ...createForm, status: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-amber-400/50"
+                >
+                  <option value="CONFIRMED">CONFIRMED (Valid Pass)</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  className="px-3 py-1.5 text-xs text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isCreating}
+                  className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {isCreating ? "Registering..." : "Create Delegate Pass"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Attendee Details Modal */}
+      {selectedReg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+        >
+          <div className="bg-[#0C0F17] border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-2">
+                <Ticket size={16} className="text-amber-400" />
+                <h3 className="text-sm font-bold text-white">Attendee Credentials &amp; Pass</h3>
+              </div>
+              <button
+                onClick={() => setSelectedReg(null)}
+                className="text-slate-500 hover:text-slate-300 p-1 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800/80">
+                <div>
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">Attendee Name</span>
+                  <span className="font-bold text-white text-sm">{selectedReg.user.name}</span>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">Status</span>
+                  <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${getStatusStyle(selectedReg.status)}`}>
+                    {selectedReg.status}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">Email</span>
+                  <span className="text-slate-300 truncate block">{selectedReg.user.email}</span>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">Phone</span>
+                  <span className="text-slate-300">{selectedReg.user.phone || "N/A"}</span>
+                </div>
+                <div className="col-span-2">
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">College / Institution</span>
+                  <span className="text-slate-300">{selectedReg.user.college || "ICT Mumbai"}</span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 space-y-2">
+                <div>
+                  <span className="block text-[10px] font-mono text-slate-500 uppercase">Event Title</span>
+                  <span className="text-white font-medium">{selectedReg.event.title}</span>
+                </div>
+                {selectedReg.ticket && (
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-900">
+                    <div>
+                      <span className="block text-[10px] font-mono text-slate-500 uppercase">Digital Pass Code</span>
+                      <span className="font-mono text-amber-300 font-bold">{selectedReg.ticket.code}</span>
+                    </div>
+                    <Link
+                      href={`/verify/${selectedReg.ticket.code}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-mono"
+                    >
+                      <span>Gate Verification</span>
+                      <ExternalLink size={11} />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => handleDeleteRegistration(selectedReg.id, selectedReg.user.name)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                <Trash2 size={13} />
+                <span>Delete Registration</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedReg(null)}
+                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Integration Modal */}
       {isModalOpen && (
@@ -380,7 +709,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
               <h3 className="text-sm font-semibold text-white">Google Sheets Sync</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-500 hover:text-slate-300 p-1"
+                className="text-slate-500 hover:text-slate-300 p-1 cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -398,7 +727,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                   />
                   <button
                     onClick={() => copyToClipboard(liveFormula, setCopiedLiveFormula)}
-                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs"
+                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs cursor-pointer"
                   >
                     {copiedLiveFormula ? "Copied" : "Copy"}
                   </button>
@@ -421,14 +750,14 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+                className="px-3 py-1.5 text-xs text-slate-400 hover:text-white cursor-pointer"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={handleSaveWebhook}
-                className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium"
+                className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium cursor-pointer"
               >
                 Save Configuration
               </button>

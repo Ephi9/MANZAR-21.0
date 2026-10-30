@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { createSession } from '@/lib/session';
+import { ensureFestivalRegistration } from '@/features/registration/service';
 import crypto from 'crypto';
 
 export async function GET(request: NextRequest) {
@@ -66,7 +67,10 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 4. Create session and redirect
+    // 4. Ensure festival registration and ticket pass
+    await ensureFestivalRegistration(user.id).catch(console.error);
+
+    // 5. Create session and redirect
     await createSession(user.id, user.role as any);
     const destination = user.role === 'ADMIN' ? '/admin' : '/dashboard';
     return NextResponse.redirect(new URL(destination, request.url));

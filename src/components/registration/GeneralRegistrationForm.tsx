@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
+import { signInWithGooglePopup } from '@/lib/firebase';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
 
 interface Props {
@@ -49,6 +50,44 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
     }
 
     execute({ email, password, category });
+  };
+
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const handleGoogleSignIn = async () => {
+    setServerError(null);
+    setGoogleLoading(true);
+    try {
+      const fbResult = await signInWithGooglePopup();
+      if (fbResult.success && fbResult.idToken) {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            idToken: fbResult.idToken,
+            attendeeType: category,
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setSuccessMessage('Google verification confirmed! Redirecting...');
+          setTimeout(() => {
+            if (onClose) onClose();
+            window.location.href = data.redirectPath || '/dashboard';
+          }, 600);
+          return;
+        } else {
+          setServerError(data.error || 'Failed to authenticate via Google.');
+        }
+      } else {
+        setServerError(fbResult.error || 'Google sign-in could not be completed. Please use Email and Password.');
+      }
+    } catch (err: any) {
+      console.error('Google sign-in error:', err);
+      setServerError('Could not complete Google authentication.');
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   return (
@@ -186,7 +225,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
         <div className="pt-2">
           <button
             type="submit"
-            disabled={isExecuting}
+            disabled={isExecuting || googleLoading}
             className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-lg shadow-orange-500/25 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
           >
             {isExecuting ? (
@@ -202,6 +241,38 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
             )}
           </button>
         </div>
+
+        {/* Or Google Sign In */}
+        <div className="relative flex items-center justify-center py-1">
+          <span className="w-full border-t border-white/10" />
+          <span className="px-3 text-[10px] font-mono uppercase text-zinc-500 bg-zinc-950 absolute">
+            Or continue with
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading || isExecuting}
+          className="w-full py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-medium text-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
+        >
+          {googleLoading ? (
+            <span className="flex items-center gap-2">
+              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>Connecting to Google...</span>
+            </span>
+          ) : (
+            <>
+              <svg className="w-4 h-4" viewBox="0 0 48 48">
+                <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s12-5.373 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-2.641-.21-5.236-.611-7.743z"/>
+                <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C42.022 35.026 44 30.038 44 24c0-2.641-.21-5.236-.611-7.743z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </>
+          )}
+        </button>
       </form>
     </div>
   );

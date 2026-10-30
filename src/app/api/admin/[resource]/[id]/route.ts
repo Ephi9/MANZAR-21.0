@@ -13,6 +13,7 @@ import {
   updateUserRole,
   deleteSiteContentAdmin,
 } from '@/features/admin/service';
+import { deleteRegistrationAdmin } from '@/features/registration/service';
 import { EventStatus, RegistrationStatus, TicketStatus, UserRole } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
@@ -199,11 +200,16 @@ export async function PATCH(req: NextRequest, props: RouteProps) {
           },
         });
 
-        // If cancelled, revoke issued tickets
+        // If cancelled, revoke issued tickets; if confirmed, reinstate tickets
         if (body.status === RegistrationStatus.CANCELLED) {
           await prisma.ticket.updateMany({
             where: { registrationId: id, status: TicketStatus.VALID },
             data: { status: TicketStatus.REVOKED },
+          });
+        } else if (body.status === RegistrationStatus.CONFIRMED) {
+          await prisma.ticket.updateMany({
+            where: { registrationId: id, status: TicketStatus.REVOKED },
+            data: { status: TicketStatus.VALID },
           });
         }
 
@@ -331,6 +337,12 @@ export async function DELETE(req: NextRequest, props: RouteProps) {
       }
 
       case 'registrations': {
+        const permanent = req.nextUrl.searchParams.get('permanent') === 'true';
+        if (permanent) {
+          await deleteRegistrationAdmin(id);
+          revalidatePath('/admin/registrations');
+          return NextResponse.json({ data: { id, deleted: true } });
+        }
         const cancelled = await prisma.registration.update({
           where: { id },
           data: { status: RegistrationStatus.CANCELLED },

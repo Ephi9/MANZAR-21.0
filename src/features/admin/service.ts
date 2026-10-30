@@ -127,7 +127,7 @@ export async function getAuditLogsAdmin(limit: number = 100) {
 
 export async function getUsersAdmin() {
   try {
-    return await prisma.user.findMany({
+    const users = await prisma.user.findMany({
       select: {
         id: true,
         name: true,
@@ -140,6 +140,16 @@ export async function getUsersAdmin() {
       },
       orderBy: { createdAt: 'desc' },
     });
+    return users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      phone: u.phone || 'N/A',
+      college: u.college || 'ICT Mumbai',
+      role: u.role,
+      registrationCount: u._count.registrations,
+      createdAt: u.createdAt,
+    }));
   } catch (err) {
     console.warn('DB not connected during prerender:', err);
     return [];
