@@ -7,12 +7,88 @@ import bcryptjs from 'bcryptjs';
 import { createSession, deleteSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+
+export const preRegisterSchema = z.object({
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
+  category: z.enum(['alumni', 'other_college']).default('other_college'),
+});
+
+/**
+ * Unified Pre-Registration & Login Action
+ * Authenticates existing delegates/admins, or creates a new delegate account
+ * using the login credentials along with the single Attendee Category field (Alumni or Other Student).
+ */
+export const preRegisterAction = actionClient
+  .schema(preRegisterSchema)
+  .action(async ({ parsedInput: data }) => {
+    const email = data.email.trim().toLowerCase();
+
+    let user;
+    try {
+      user = await prisma.user.findFirst({
+        where: {
+          OR: [
+            { email: { equals: email, mode: 'insensitive' } },
+            { username: { equals: email, mode: 'insensitive' } },
+          ],
+        },
+      });
+    } catch (dbErr: any) {
+      console.error('Database query error:', dbErr);
+      throw new Error('Database connection error. Please try again.');
+    }
+
+    if (user && user.passwordHash) {
+      // Existing user -> check password
+      const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
+      if (!isPasswordValid) {
+        throw new Error('Invalid password for existing account.');
+      }
+
+      const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+      await createSession(user.id, user.role as any);
+      revalidatePath('/');
+      return { success: true, redirectPath };
+    }
+
+    // New delegate -> create account with login credentials + category
+    if (data.password.length < 6) {
+      throw new Error('Password must be at least 6 characters for new registration.');
+    }
+
+    const hashedPassword = await bcryptjs.hash(data.password, 10);
+    const rawUsername = email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ').trim();
+    const displayName = rawUsername
+      ? rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1)
+      : 'Festival Delegate';
+
+    const collegeLabel =
+      data.category === 'alumni'
+        ? 'ICT Mumbai Alumni'
+        : 'Visiting College Student';
+
+    user = await prisma.user.create({
+      data: {
+        name: displayName,
+        email,
+        passwordHash: hashedPassword,
+        college: collegeLabel,
+        role: 'STUDENT',
+      },
+    });
+
+    await createSession(user.id, user.role as any);
+    revalidatePath('/');
+    return { success: true, redirectPath: '/dashboard' };
+  });
 
 export const registerAction = actionClient
   .schema(registerSchema)
   .action(async ({ parsedInput: data }) => {
     const existingUser = await prisma.user.findUnique({
-      where: { email: data.email }
+      where: { email: data.email },
     });
 
     if (existingUser) {
@@ -29,12 +105,12 @@ export const registerAction = actionClient
         passwordHash: hashedPassword,
         college: data.college || 'Institute of Chemical Technology, Mumbai',
         role: 'STUDENT',
-      }
+      },
     });
 
     await createSession(user.id, user.role);
     revalidatePath('/');
-    
+
     return { success: true };
   });
 

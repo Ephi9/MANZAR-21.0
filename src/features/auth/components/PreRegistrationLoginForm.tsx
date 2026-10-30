@@ -1,21 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useAction } from 'next-safe-action/hooks';
-import { loginAction } from '@/features/auth/actions';
-import { SignInPage } from '@/components/ui/sign-in';
-import type { Testimonial } from '@/components/ui/sign-in';
-
-const loginSchema = z.object({
-  identifier: z.string().email('Valid email is required'),
-  password: z.string().min(1, 'Password is required'),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
+import { preRegisterAction } from '@/features/auth/actions';
+import { SignInPage, Testimonial } from '@/components/ui/sign-in';
 
 const testimonials: Testimonial[] = [
   {
@@ -45,20 +34,16 @@ export function PreRegistrationLoginForm() {
 
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const { setValue, handleSubmit } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const { execute, isExecuting } = useAction(loginAction, {
+  const { execute, isExecuting } = useAction(preRegisterAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
         window.location.href = data.data?.redirectPath || redirectUrl;
       } else {
-        setServerError('Login failed. Please check your credentials.');
+        setServerError('Authentication failed. Please check your details.');
       }
     },
     onError: (err) => {
-      setServerError(err.error?.serverError || 'Invalid email or password');
+      setServerError(err.error?.serverError || 'Invalid credentials. Please try again.');
     },
   });
 
@@ -66,37 +51,47 @@ export function PreRegistrationLoginForm() {
     event.preventDefault();
     setServerError(null);
     const formData = new FormData(event.currentTarget);
-    const identifier = formData.get('email') as string;
+    const email = (formData.get('email') as string)?.trim().toLowerCase();
     const password = formData.get('password') as string;
-    execute({ identifier, password });
+    const category = (formData.get('category') as 'alumni' | 'other_college') || 'other_college';
+
+    if (!email || !password) {
+      setServerError('Please enter both email and password.');
+      return;
+    }
+
+    execute({ email, password, category });
   };
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       {serverError && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm backdrop-blur-md shadow-lg">
-          {serverError}
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-200 text-xs backdrop-blur-md shadow-xl flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+          <span>{serverError}</span>
         </div>
       )}
       <SignInPage
         title={
           <>
             Welcome to{' '}
-            <span className="text-[var(--manzar-primary)] font-bold">MANZAR</span>
+            <span className="text-[var(--manzar-primary,#ea580c)] font-extrabold">MANZAR 21.0</span>
           </>
         }
-        description="Sign in to access your festival dashboard and manage your registrations"
+        description="Pre-register or sign in with your email and password to access your festival passes"
         heroImageSrc="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&h=900&fit=crop"
         testimonials={testimonials}
+        showCategory={true}
+        defaultCategory="other_college"
+        submitButtonText="Pre-Register / Sign In"
+        isLoading={isExecuting}
         onSignIn={handleSignIn}
         onGoogleSignIn={() => {
-          // Google sign-in not supported — show a toast/alert
-          alert('Google sign-in is not available. Please use your email and password.');
+          alert('Google authentication is temporarily unavailable. Please use email and password.');
         }}
-        onResetPassword={() => router.push('/register')}
-        onCreateAccount={() => router.push('/register')}
       />
     </div>
   );
 }
 
+export default PreRegistrationLoginForm;
