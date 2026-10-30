@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { RegistrationsMaskOff } from './RegistrationsMaskOff';
+import { AuthUI } from '@/components/ui/auth-ui';
 
 interface Props {
   onClose?: () => void;
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function GeneralRegistrationForm({ onClose, isModal = false }: Props) {
-  return <RegistrationsMaskOff isModal={isModal} onClose={onClose} />;
+  return <AuthUI embedded={true} isModal={isModal} onClose={onClose} />;
 }
 
 export default GeneralRegistrationForm;

@@ -21,12 +21,7 @@ export interface GuestRegistrationInput {
 }
 
 export async function registerGuestAction(input: GuestRegistrationInput) {
-  if (Boolean(true)) {
-    return {
-      success: false,
-      error: 'Registrations are currently closed. All registration gates are temporarily masked off for MANZAR 21.0.',
-    };
-  }
+  
   try {
     const {
       name,
@@ -282,12 +277,7 @@ export interface GeneralAttendeeInput {
 }
 
 export async function registerGeneralAttendeeAction(input: GeneralAttendeeInput) {
-  if (Boolean(true)) {
-    return {
-      success: false,
-      error: 'Registrations are currently closed. All registration gates are temporarily masked off for MANZAR 21.0.',
-    };
-  }
+  
   try {
     const { name, phone, email, category } = input;
     if (!name?.trim() || !phone?.trim() || !email?.trim() || !category) {

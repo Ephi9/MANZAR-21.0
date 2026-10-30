@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { RegistrationsMaskOff } from '@/components/registration/RegistrationsMaskOff';
+import { AuthUI } from '@/components/ui/auth-ui';
 
 export function CTASection() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,34 +19,20 @@ export function CTASection() {
     }
   }, [isOpen]);
 
-  // Support ESC key to dismiss modal
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
-
   return (
     <>
-      <section
-        id="pre-register"
-        className="py-28 md:py-36 px-4 text-center relative overflow-hidden bg-zinc-950"
-      >
-        {/* Ambient atmospheric glows */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-amber-500/10 blur-[180px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
+      <section className="relative py-28 md:py-36 px-4 sm:px-6 md:px-12 overflow-hidden border-t border-zinc-900 bg-black">
+        {/* Ambient background glows */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 blur-[140px] rounded-full" />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[250px] bg-indigo-600/10 blur-[120px] rounded-full" />
+        </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-
+        <div className="relative max-w-4xl mx-auto text-center space-y-8 z-10">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-mono uppercase tracking-widest">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            Limited Early Passes
+          </div>
 
           <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-white tracking-tight font-heading leading-[1.08]">
             Ready to be part of <br />
@@ -56,7 +42,7 @@ export function CTASection() {
           </h2>
 
           <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto font-body leading-relaxed">
-            Join thousands of others in the biggest cultural fest. Registration gates are currently masked off — stay tuned for official passes.
+            Join thousands of others in the biggest cultural fest. Pre-register today for priority passes and festival updates.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -65,7 +51,7 @@ export function CTASection() {
               onClick={() => setIsOpen(true)}
               className="px-10 py-5 bg-white text-black text-base sm:text-lg font-extrabold rounded-2xl hover:bg-zinc-200 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer inline-flex items-center gap-3 shadow-[0_0_40px_rgba(255,255,255,0.25)] group"
             >
-              <span>CHECK REGISTRATION STATUS</span>
+              <span>PRE-REGISTER</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
@@ -91,7 +77,7 @@ export function CTASection() {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-5xl my-auto relative max-h-[94vh] overflow-y-auto rounded-3xl"
             >
-              <RegistrationsMaskOff isModal={true} onClose={() => setIsOpen(false)} />
+              <AuthUI embedded={true} isModal={true} onClose={() => setIsOpen(false)} />
             </motion.div>
           </motion.div>
         )}
