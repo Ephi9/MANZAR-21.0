@@ -1,22 +1,11 @@
-'use client';
+import { Metadata } from 'next';
+import { PreRegistrationRegisterForm } from '@/features/auth/components/PreRegistrationRegisterForm';
 
-import React from 'react';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { AuthUI } from '@/components/ui/auth-ui';
+export const metadata: Metadata = {
+  title: 'Pre-Register | MANZAR 21.0',
+  description: 'Pre-register for MANZAR 21.0 to get official delegate passes, reserve seats for pronites, and enter competitions.',
+};
 
 export default function RegisterPage() {
-  return (
-    <>
-      <Link
-        href="/"
-        className="absolute top-5 left-5 z-30 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 hover:bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-slate-200 hover:text-white transition-all backdrop-blur-md shadow-lg"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to Home</span>
-      </Link>
-
-      <AuthUI embedded={false} />
-    </>
-  );
+  return <PreRegistrationRegisterForm />;
 }

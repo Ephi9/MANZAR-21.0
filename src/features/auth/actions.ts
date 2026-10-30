@@ -27,7 +27,7 @@ export const registerAction = actionClient
         email: data.email,
         phone: data.phone,
         passwordHash: hashedPassword,
-        college: data.college,
+        college: data.college || 'Institute of Chemical Technology, Mumbai',
         role: 'STUDENT',
       }
     });
@@ -63,23 +63,21 @@ export const loginAction = actionClient
     }
 
     if (!user || !user.passwordHash) {
-      throw new Error('Invalid admin username or password');
+      throw new Error('Invalid email or password');
     }
 
     const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
 
     if (!isPasswordValid) {
-      throw new Error('Invalid admin username or password');
+      throw new Error('Invalid email or password');
     }
 
-    if (user.role !== 'ADMIN') {
-      throw new Error('Access denied. Administrator privileges required.');
-    }
+    const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');
 
-    return { success: true, redirectPath: '/admin' };
+    return { success: true, redirectPath };
   });
 
 export const logoutAction = actionClient

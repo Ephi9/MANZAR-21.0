@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { AuthUI } from '@/components/ui/auth-ui';
+import { GeneralRegistrationForm } from '@/components/registration/GeneralRegistrationForm';
 
 export function CTASection() {
   const [isOpen, setIsOpen] = useState(false);
@@ -58,7 +58,7 @@ export function CTASection() {
         </div>
       </section>
 
-      {/* Auth UI Modal Popup */}
+      {/* Pre-Registration / Sign-In Modal Popup */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -75,9 +75,9 @@ export function CTASection() {
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-5xl my-auto relative max-h-[94vh] overflow-y-auto rounded-3xl"
+              className="w-full max-w-xl my-auto relative max-h-[94vh] overflow-y-auto rounded-3xl"
             >
-              <AuthUI embedded={true} isModal={true} onClose={() => setIsOpen(false)} />
+              <GeneralRegistrationForm isModal={true} onClose={() => setIsOpen(false)} />
             </motion.div>
           </motion.div>
         )}
