@@ -9,6 +9,7 @@ import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider';
 const CustomCursor = dynamic(() => import('@/components/layout/CustomCursor').then((mod) => mod.CustomCursor), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/animations/ScrollProgress'), { ssr: false });
 const GlobalCanvas = dynamic(() => import('@/components/three/GlobalCanvas'), { ssr: false });
+const InitialPageLoader = dynamic(() => import('@/components/animations/InitialPageLoader').then((mod) => mod.InitialPageLoader), { ssr: false });
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -31,6 +32,8 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
         </SmoothScrollProvider>
       </ToastProvider>
 
+      {/* Global Initial Load Animation */}
+      <InitialPageLoader />
 
       {/* Global UI Overlays */}
       <CustomCursor />

@@ -1,9 +1,11 @@
+import React from 'react';
+import Loader from '@/components/ui/loader-15';
+
 /**
- * Route-level loading indicator.
+ * Route-level loading indicator across the entire website.
  *
- * Shows a slim animated progress bar at the very top of the viewport
- * plus a centered branded spinner for slow route transitions.
- * The page behind stays visible — no full-screen black overlay.
+ * Shows the animated SVG Snurra loader in the viewport center along with a
+ * non-blocking top progress bar during route transitions and streaming loads.
  */
 export default function Loading() {
   return (
@@ -15,7 +17,7 @@ export default function Loading() {
       >
         <div className="h-[2px] w-full overflow-hidden bg-zinc-900/50">
           <div
-            className="h-full w-1/3 bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 rounded-full"
+            className="h-full w-1/3 bg-gradient-to-r from-pink-500 via-orange-500 to-amber-400 rounded-full"
             style={{
               animation: 'loadSlide 1.2s ease-in-out infinite',
             }}
@@ -23,24 +25,13 @@ export default function Loading() {
         </div>
       </div>
 
-      {/* Centered spinner for longer loads — translucent, no blackout */}
-      <div className="fixed inset-0 z-[9998] flex items-center justify-center pointer-events-none">
-        <div className="flex flex-col items-center gap-4 opacity-60">
-          <div className="w-8 h-8 relative">
-            <div
-              className="absolute inset-0 rounded-full border-2 border-transparent"
-              style={{
-                borderTopColor: 'var(--manzar-primary, #6366f1)',
-                animation: 'spin 0.8s linear infinite',
-              }}
-            />
-            <div
-              className="absolute inset-1.5 rounded-full border-2 border-transparent"
-              style={{
-                borderBottomColor: 'rgba(255,255,255,0.35)',
-                animation: 'spin 1.2s linear infinite reverse',
-              }}
-            />
+      {/* Centered Snurra loader — elegant translucent backdrop */}
+      <div className="fixed inset-0 z-[9998] flex flex-col items-center justify-center pointer-events-none bg-black/40 backdrop-blur-[2px] transition-opacity duration-300">
+        <div className="flex flex-col items-center justify-center gap-3 scale-75 md:scale-90 select-none">
+          <Loader />
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-zinc-400 uppercase mt-[-10px]">
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+            <span>Loading MANZAR 21.0...</span>
           </div>
         </div>
       </div>

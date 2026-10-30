@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  compiler: {
+    styledComponents: true,
+  },
   transpilePackages: ['three', '@react-three/fiber', '@react-three/drei', 'three-stdlib'],
   images: {
     remotePatterns: [
