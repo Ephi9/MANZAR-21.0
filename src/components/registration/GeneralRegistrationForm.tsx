@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
 import { signInWithGooglePopup } from '@/lib/firebase';
@@ -14,7 +13,6 @@ interface Props {
 }
 
 export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }: Props) {
-  const router = useRouter();
   const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);

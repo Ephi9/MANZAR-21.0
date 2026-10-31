@@ -165,6 +165,14 @@ export async function cancelRegistration(id: string, userId: string) {
  * Idempotent & race-condition safe: returns existing registration if already registered.
  */
 export async function ensureFestivalRegistration(userId: string, attendeeType?: string) {
+  if (attendeeType) {
+    const college = attendeeType === 'alumni' ? 'ICT Mumbai Alumni' : 'Visiting College Student';
+    await prisma.user.update({
+      where: { id: userId },
+      data: { college },
+    }).catch(() => null);
+  }
+
   let event = await prisma.event.findFirst({
     where: {
       OR: [

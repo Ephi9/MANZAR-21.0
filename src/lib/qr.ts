@@ -44,7 +44,7 @@ export async function verifyQRToken(token: string) {
     }
     
     return { success: true, data: ticket };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Failed to verify ticket' };
   }
 }

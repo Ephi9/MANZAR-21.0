@@ -124,7 +124,8 @@ export async function GET(request: NextRequest) {
   // If Google OAuth Client ID is configured, redirect to Google OAuth consent
   if (clientId) {
     const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
-    const options = {
+    const state = searchParams.get('state') || searchParams.get('redirect') || searchParams.get('attendeeType') || '';
+    const options: Record<string, string> = {
       redirect_uri: redirectUri,
       client_id: clientId,
       access_type: 'offline',
@@ -135,13 +136,17 @@ export async function GET(request: NextRequest) {
         'https://www.googleapis.com/auth/userinfo.email',
       ].join(' '),
     };
+    if (state) options.state = state;
 
     const qs = new URLSearchParams(options);
     return NextResponse.redirect(`${rootUrl}?${qs.toString()}`);
   }
 
-  // If server-side OAuth is not configured, redirect back to login with notice
-  const loginUrl = new URL('/login', request.url);
-  loginUrl.searchParams.set('google_not_configured', '1');
-  return NextResponse.redirect(loginUrl);
+  // If server-side OAuth is not configured, redirect back to login or register with notice
+  const referer = request.headers.get('referer') || '';
+  const isRegister = referer.includes('/register') || searchParams.get('attendeeType') || searchParams.get('state') === 'register';
+  const returnPath = isRegister ? '/register' : '/login';
+  const returnUrl = new URL(returnPath, request.url);
+  returnUrl.searchParams.set('google_not_configured', '1');
+  return NextResponse.redirect(returnUrl);
 }

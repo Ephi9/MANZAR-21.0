@@ -183,7 +183,7 @@ function StageFloorPlane() {
   );
 }
 
-export function Merch3DCanvas() {
+export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
   const [mounted, setMounted] = useState(false);
   const [hasWebGL, setHasWebGL] = useState(true);
 
@@ -217,7 +217,7 @@ export function Merch3DCanvas() {
           alpha: true,
         }}
       >
-        <DynamicStageLighting />
+        <DynamicStageLighting intensity={intensity} />
         <VolumetricStageBeams />
         <FloatingFestivalParticles count={140} />
         <StageFloorPlane />

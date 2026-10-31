@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
@@ -33,12 +33,32 @@ interface Props {
 }
 
 export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect') || '/dashboard';
   const urlError = searchParams.get('error');
+  const googleNotConfigured = searchParams.get('google_not_configured');
 
-  const [serverError, setServerError] = useState<string | null>(null);
+  const getInitialError = () => {
+    if (googleNotConfigured) {
+      return 'Google OAuth is not configured on this environment. Please sign up or sign in using email and password.';
+    }
+    if (!urlError) return null;
+    const decoded = decodeURIComponent(urlError);
+    switch (decoded) {
+      case 'google_auth_failed':
+        return 'Google authentication could not be completed. Please try again or use email and password.';
+      case 'google_token_failed':
+        return 'Could not exchange credentials with Google. Please try again.';
+      case 'no_email_from_google':
+        return 'Your Google account did not return a verified email address.';
+      case 'google_error':
+        return 'An error occurred during Google sign in. Please try again.';
+      default:
+        return decoded;
+    }
+  };
+
+  const [serverError, setServerError] = useState<string | null>(getInitialError());
   const [googleLoading, setGoogleLoading] = useState(false);
 
   // Pre-Register Action (for Sign Up)

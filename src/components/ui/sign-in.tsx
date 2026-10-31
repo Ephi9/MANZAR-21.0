@@ -100,7 +100,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
     if (onGoogleSignIn) {
       onGoogleSignIn(category);
     } else {
-      window.location.href = '/api/auth/google';
+      window.location.href = `/api/auth/google?attendeeType=${category}`;
     }
   };
 

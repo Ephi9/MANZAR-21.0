@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { Suspense } from 'react';
 import { PreRegistrationLoginForm } from '@/features/auth/components/PreRegistrationLoginForm';
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  return <PreRegistrationLoginForm initialMode="signup" />;
+  return (
+    <Suspense fallback={<div className="min-h-screen w-full flex items-center justify-center bg-background text-zinc-500 font-mono text-sm">Loading registration...</div>}>
+      <PreRegistrationLoginForm initialMode="signup" />
+    </Suspense>
+  );
 }

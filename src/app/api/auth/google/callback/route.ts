@@ -7,6 +7,7 @@ import crypto from 'crypto';
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
+  const state = searchParams.get('state') || '';
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://manzar21.me';
   const redirectUri = `${appUrl}/api/auth/google/callback`;
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -54,6 +55,9 @@ export async function GET(request: NextRequest) {
       where: { email: { equals: email, mode: 'insensitive' } },
     });
 
+    const isAlumni = state === 'alumni';
+    const college = isAlumni ? 'ICT Mumbai Alumni' : 'Visiting College Student';
+
     if (!user) {
       const dummyPasswordHash = `oauth_google_${crypto.randomBytes(16).toString('hex')}`;
       user = await prisma.user.create({
@@ -62,17 +66,20 @@ export async function GET(request: NextRequest) {
           name,
           role: 'STUDENT',
           passwordHash: dummyPasswordHash,
-          college: 'Visiting College Student',
+          college,
         },
       });
     }
 
     // 4. Ensure festival registration and ticket pass
-    await ensureFestivalRegistration(user.id).catch(console.error);
+    await ensureFestivalRegistration(user.id, state).catch(console.error);
 
     // 5. Create session and redirect
     await createSession(user.id, user.role as any);
-    const destination = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+    let destination = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+    if (user.role !== 'ADMIN' && state.startsWith('/') && !state.startsWith('//')) {
+      destination = state;
+    }
     return NextResponse.redirect(new URL(destination, request.url));
   } catch (error) {
     console.error('Google OAuth callback error:', error);

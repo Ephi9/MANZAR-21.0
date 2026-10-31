@@ -42,7 +42,7 @@ export async function verifyGoogleToken(idToken: string): Promise<VerifiedGoogle
         };
       }
     }
-  } catch (err) {
+  } catch {
     // Network or lookup error, attempt Jose JWKS fallback
   }
 
