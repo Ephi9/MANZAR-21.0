@@ -65,9 +65,9 @@ export function HeroSection() {
       {/* 4. Bottom Vignette (Seamless continuation into subsequent dark sections) */}
       <div className="absolute inset-x-0 bottom-0 h-28 sm:h-36 z-[2] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent" />
 
-      {/* 5. Subtle Red/Pink Ambient Halo Behind Hero Branding */}
+      {/* 5. Subtle Warm Amber Ambient Halo Behind Hero Branding */}
       <div 
-        className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-[#FF007A]/15 blur-[140px] pointer-events-none z-[2]" 
+        className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-amber-500/12 blur-[140px] pointer-events-none z-[2]" 
         aria-hidden="true" 
       />
 
@@ -126,10 +126,14 @@ export function HeroSection() {
           >
             <Link
               href="/events"
-              className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-4.5 rounded-xl bg-gradient-to-r from-[#FF3030] to-[#FF007A] text-white text-xs sm:text-sm font-extrabold uppercase tracking-widest transition-all duration-300 shadow-[0_4px_25px_rgba(255,0,122,0.35)] hover:shadow-[0_6px_35px_rgba(255,0,122,0.55)] hover:scale-[1.02] active:scale-[0.98] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FF007A] focus:ring-offset-2 focus:ring-offset-black"
+              className="relative inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-4.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] active:bg-white/[0.20] text-white text-xs sm:text-sm font-extrabold uppercase tracking-widest transition-all duration-300 backdrop-blur-xl border border-white/20 hover:border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_12px_40px_0_rgba(255,255,255,0.12),inset_0_1px_2px_0_rgba(255,255,255,0.35)] hover:scale-[1.02] active:scale-[0.98] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-black overflow-hidden"
             >
-              <span>EXPLORE EVENTS</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              {/* Subtle glass reflection highlight sweep */}
+              <div 
+                className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" 
+              />
+              <span className="relative z-10">EXPLORE EVENTS</span>
+              <ArrowRight className="w-4 h-4 relative z-10 transition-transform duration-300 group-hover:translate-x-1.5" />
             </Link>
           </motion.div>
 
