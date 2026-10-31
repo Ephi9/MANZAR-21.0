@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -28,10 +28,10 @@ interface HolographicBeamsProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const HolographicBeams = ({
   className,
-  density = 16,
+  density = 30,
   speed = 1,
   aberration = 2.5,
-  opacity = 40,
+  opacity = 50,
   style,
   ...props
 }: HolographicBeamsProps) => {
@@ -150,7 +150,7 @@ const HolographicBeams = ({
   return (
     <div
       ref={containerRef}
-      className={cn("absolute inset-0 z-0 overflow-hidden bg-black", className)}
+      className={cn("absolute inset-0 z-0 overflow-hidden bg-black pointer-events-none", className)}
       style={style}
       {...props}
     >
@@ -169,9 +169,10 @@ const HolographicBeams = ({
       />
       
       {/* Vignette */}
-      <div className="absolute inset-0 z-20 bg-[radial-gradient(circle_at_center,transparent_0%,#000_100%)]" />
+      <div className="absolute inset-0 z-20 bg-[radial-gradient(circle_at_center,transparent_0%,#000_100%)] pointer-events-none" />
     </div>
   );
 };
 
+export { HolographicBeams };
 export default HolographicBeams;

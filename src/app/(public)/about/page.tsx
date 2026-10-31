@@ -1,3 +1,4 @@
+import HolographicBeams from '@/components/ui/beams-background';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -42,6 +43,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-black text-white selection:bg-amber-400 selection:text-black">
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0">
+        <HolographicBeams density={20} speed={0.6} aberration={2} opacity={35} className="absolute inset-0" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[500px] bg-gradient-to-b from-indigo-900/20 via-purple-900/10 to-transparent blur-[120px]" />
         <div className="absolute bottom-1/3 right-0 w-[40vw] h-[400px] bg-amber-500/10 blur-[140px]" />
       </div>
