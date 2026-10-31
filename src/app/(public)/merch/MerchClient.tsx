@@ -19,7 +19,7 @@ import { MerchFeatures } from '@/components/merch/MerchFeatures';
 import { MerchReviewsSection } from '@/components/merch/MerchReviewsSection';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { MerchMobileActionBar } from '@/components/merch/MerchMobileActionBar';
-import { ShoppingBag, Ruler, Sparkles, Filter, ArrowDown, Search } from 'lucide-react';
+import { ShoppingBag, Ruler, Filter, ArrowDown, Search } from 'lucide-react';
 
 // Dynamic import with ssr: false ensures WebGL canvas initializes cleanly on client
 const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), {
@@ -209,22 +209,6 @@ export function MerchClient() {
           aria-hidden="true"
         />
 
-        {/* Hero Header Typography */}
-        <div className="relative z-20 flex flex-col items-center text-center max-w-3xl mx-auto mb-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-widest text-orange-400 mb-3 shadow-lg">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>MANZAR 21.0 OFFICIAL DROP</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-heading tracking-tight text-white uppercase">
-            Festival Streetwear
-          </h1>
-
-          <p className="mt-3 text-xs sm:text-sm text-zinc-300 max-w-xl leading-relaxed">
-            Drag, tilt, and lift the 3 flagship festival pieces on the interactive rail. Zero advance
-            payment — reserve your piece now and collect at the ICT Mumbai Merch Lounge.
-          </p>
-        </div>
 
         {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
         <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-2">
