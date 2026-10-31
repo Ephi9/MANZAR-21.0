@@ -353,7 +353,7 @@ export function MerchCartDrawer({
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-left text-[11px] text-zinc-400 space-y-1 font-mono">
+                  <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-left text-[11px] text-zinc-400 space-y-1 font-mono">
                     <p>📍 Desk: MANZAR Lounge, Main Foyer, ICT Mumbai</p>
                     <p>💳 Payment: Cash / UPI (GPay, PhonePe, Paytm) upon handover</p>
                     <p>🎁 Free stickers & pin pack included in your parcel</p>
@@ -413,7 +413,7 @@ export function MerchCartDrawer({
                   {items.map((item) => (
                     <div
                       key={`${item.product.id}-${item.size}`}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3"
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/2 p-3"
                     >
                       {/* Image Thumbnail */}
                       <div className="relative h-16 w-14 shrink-0 rounded-lg border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
@@ -530,7 +530,7 @@ export function MerchCartDrawer({
                 </div>
 
                 {/* Price Breakdown */}
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 font-mono text-xs space-y-2">
+                <div className="rounded-xl border border-white/10 bg-white/2 p-4 font-mono text-xs space-y-2">
                   <div className="flex justify-between text-zinc-400">
                     <span>Subtotal</span>
                     <span className="text-white">₹{subtotal}</span>

@@ -151,7 +151,7 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {currentChart.map((row) => (
-                    <tr key={row.size} className="hover:bg-white/[0.02]">
+                    <tr key={row.size} className="hover:bg-white/2">
                       <td className="p-3 font-bold text-white text-sm">{row.size}</td>
                       <td className="p-3 text-zinc-300">
                         {unit === 'inches' ? `${row.chestInches}"` : `${row.chestCm} cm`}
@@ -172,7 +172,7 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
             </div>
 
             {/* Measuring Tips */}
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs space-y-2">
+            <div className="mt-5 rounded-xl border border-white/10 bg-white/2 p-4 text-xs space-y-2">
               <h4 className="font-bold text-white flex items-center gap-1.5 font-mono">
                 <Sparkles className="w-3.5 h-3.5 text-orange-400" />
                 <span>How To Measure Your Best Fitting Garment:</span>

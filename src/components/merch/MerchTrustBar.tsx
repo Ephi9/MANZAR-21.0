@@ -35,7 +35,7 @@ export function MerchTrustBar() {
           return (
             <div
               key={index}
-              className="flex items-center gap-3.5 rounded-xl border border-white/5 bg-white/[0.02] p-3 sm:p-4 transition-all duration-200 hover:border-orange-500/30 hover:bg-orange-500/[0.04]"
+              className="flex items-center gap-3.5 rounded-xl border border-white/5 bg-white/2 p-3 sm:p-4 transition-all duration-200 hover:border-orange-500/30 hover:bg-orange-500/4"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400 border border-orange-500/20">
                 <Icon className="h-5 w-5" />
