@@ -41,8 +41,17 @@ interface SignInPageProps {
   initialMode?: AuthMode;
   heroImageSrc?: string;
   testimonials?: Testimonial[];
-  onSubmit?: (data: { email: string; password: string; category: 'other_college' | 'alumni'; mode: AuthMode }) => void;
-  onGoogleSignIn?: (category: 'other_college' | 'alumni') => void;
+  onSubmit?: (data: {
+    email: string;
+    password: string;
+    category: 'other_college' | 'alumni';
+    mode: AuthMode;
+    instituteName?: string;
+  }) => void;
+  onGoogleSignIn?: (data: {
+    category: 'other_college' | 'alumni';
+    instituteName?: string;
+  }) => void;
   onResetPassword?: () => void;
   isLoading?: boolean;
   errorMessage?: string | null;
@@ -52,20 +61,20 @@ interface SignInPageProps {
 // --- SUB-COMPONENTS ---
 
 const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-all duration-200 focus-within:border-amber-400/70 focus-within:bg-amber-500/10 focus-within:shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+  <div className="rounded-xl sm:rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-all duration-200 focus-within:border-amber-400/70 focus-within:bg-amber-500/10 focus-within:shadow-[0_0_15px_rgba(245,158,11,0.15)]">
     {children}
   </div>
 );
 
 const TestimonialCard = ({ testimonial, delay }: { testimonial: Testimonial; delay: string }) => (
   <div
-    className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white/10 p-5 w-64 shadow-2xl transition-transform duration-200 hover:scale-[1.02]`}
+    className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white/10 p-4 sm:p-5 w-60 sm:w-64 shadow-2xl transition-transform duration-200 hover:scale-[1.02]`}
   >
-    <img src={testimonial.avatarSrc} className="h-10 w-10 object-cover rounded-2xl" alt={testimonial.name} />
-    <div className="text-sm leading-snug">
+    <img src={testimonial.avatarSrc} className="h-9 w-9 sm:h-10 sm:w-10 object-cover rounded-2xl" alt={testimonial.name} />
+    <div className="text-xs sm:text-sm leading-snug">
       <p className="flex items-center gap-1 font-medium text-white">{testimonial.name}</p>
-      <p className="text-muted-foreground text-xs">{testimonial.handle}</p>
-      <p className="mt-1 text-foreground/80 text-xs">{testimonial.text}</p>
+      <p className="text-muted-foreground text-[10px] sm:text-xs">{testimonial.handle}</p>
+      <p className="mt-1 text-foreground/80 text-[11px] sm:text-xs">{testimonial.text}</p>
     </div>
   </div>
 );
@@ -86,36 +95,62 @@ export const SignInPage: React.FC<SignInPageProps> = ({
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [instituteName, setInstituteName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [clientError, setClientError] = useState<string | null>(null);
+
+  const activeError = clientError || errorMessage;
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setClientError(null);
+
+    if (mode === 'signup' && category === 'other_college' && !instituteName.trim()) {
+      setClientError('Please enter your Institute Name.');
+      return;
+    }
+
     if (onSubmit) {
-      onSubmit({ email, password, category, mode });
+      onSubmit({ email, password, category, mode, instituteName: instituteName.trim() });
     }
   };
 
   const handleGoogleClick = () => {
+    setClientError(null);
+
+    // Mandate attendee type & institute name before continuing with Google
+    if (category === 'other_college' && !instituteName.trim()) {
+      if (mode === 'signin') {
+        setMode('signup');
+      }
+      setClientError('Please enter your Institute Name and confirm your Attendee Type before continuing with Google.');
+      return;
+    }
+
     if (onGoogleSignIn) {
-      onGoogleSignIn(category);
+      onGoogleSignIn({ category, instituteName: instituteName.trim() });
     } else {
-      window.location.href = `/api/auth/google?attendeeType=${category}`;
+      const params = new URLSearchParams({
+        attendeeType: category,
+        ...(category === 'other_college' && instituteName.trim() ? { instituteName: instituteName.trim() } : {}),
+      });
+      window.location.href = `/api/auth/google?${params.toString()}`;
     }
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row font-sans w-full bg-background text-foreground selection:bg-amber-500 selection:text-black">
-      {/* Left column: auth form */}
-      <section className="flex-1 flex items-center justify-center p-6 sm:p-10 md:p-12 overflow-y-auto">
-        <div className="w-full max-w-md my-auto space-y-6">
+    <div className="min-h-[100dvh] md:h-screen md:max-h-screen md:overflow-hidden flex flex-col md:flex-row font-sans w-full bg-background text-foreground selection:bg-amber-500 selection:text-black">
+      {/* Left column: auth form with dynamic auto-fit scaling */}
+      <section className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 md:p-5 lg:p-6 [@media(min-height:860px)]:p-8 [@media(max-height:720px)]:p-3 [@media(max-height:640px)]:p-2 h-full overflow-y-auto">
+        <div className="w-full max-w-[420px] m-auto py-1 sm:py-2 space-y-2 sm:space-y-2.5 [@media(min-height:860px)]:space-y-3.5 [@media(max-height:720px)]:space-y-1.5 [@media(max-height:640px)]:space-y-1">
           {/* Header Title */}
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-mono uppercase tracking-widest">
+          <div className="space-y-0.5 sm:space-y-1 [@media(min-height:860px)]:space-y-1.5">
+            <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
               {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Attendee & Admin Portal'}
             </div>
-            <h1 className="animate-element animate-delay-50 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            <h1 className="animate-element animate-delay-50 text-xl sm:text-2xl lg:text-3xl [@media(min-height:860px)]:text-4xl font-extrabold tracking-tight leading-tight">
               {mode === 'signup' ? (
                 <>
                   Join <span className="text-[var(--manzar-primary,#ea580c)]">MANZAR 21.0</span>
@@ -126,7 +161,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 </>
               )}
             </h1>
-            <p className="animate-element animate-delay-100 text-sm text-muted-foreground leading-relaxed">
+            <p className="animate-element animate-delay-100 text-[11px] sm:text-xs [@media(min-height:860px)]:text-sm text-muted-foreground leading-snug">
               {mode === 'signup'
                 ? 'Pre-register with your login credentials to reserve passes and receive priority updates.'
                 : 'Sign in to access your festival dashboard, QR passes, and event schedule.'}
@@ -134,11 +169,14 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           </div>
 
           {/* Mode Switcher Tabs: Sign Up vs Sign In */}
-          <div className="animate-element animate-delay-150 flex p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
+          <div className="animate-element animate-delay-150 flex p-0.5 rounded-xl border border-border bg-foreground/5 backdrop-blur-sm">
             <button
               type="button"
-              onClick={() => setMode('signup')}
-              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+              onClick={() => {
+                setMode('signup');
+                setClientError(null);
+              }}
+              className={`flex-1 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold font-mono rounded-lg transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 mode === 'signup'
                   ? 'bg-amber-500 text-black shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -148,8 +186,11 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setMode('signin')}
-              className={`flex-1 py-2.5 text-xs font-bold font-mono rounded-xl transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+              onClick={() => {
+                setMode('signin');
+                setClientError(null);
+              }}
+              className={`flex-1 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold font-mono rounded-lg transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 mode === 'signin'
                   ? 'bg-amber-500 text-black shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -160,36 +201,39 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           </div>
 
           {/* Error Message Alert */}
-          {errorMessage && (
-            <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2.5">
+          {activeError && (
+            <div className="p-2 sm:p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] sm:text-xs flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
-              <span>{errorMessage}</span>
+              <span className="leading-tight">{activeError}</span>
             </div>
           )}
 
           {/* Google Error Message Alert */}
           {googleErrorMessage && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1">
-              <div className="flex items-center gap-2 font-bold font-mono uppercase text-[11px]">
-                <Info size={14} className="text-amber-400 shrink-0" />
+            <div className="p-2 sm:p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] sm:text-xs space-y-1">
+              <div className="flex items-center gap-2 font-bold font-mono uppercase text-[10px]">
+                <Info size={12} className="text-amber-400 shrink-0" />
                 <span>Google Sign-In Setup Note</span>
               </div>
-              <p className="text-zinc-300 leading-relaxed">{googleErrorMessage}</p>
+              <p className="text-zinc-300 leading-snug text-[10px] sm:text-[11px]">{googleErrorMessage}</p>
             </div>
           )}
 
-          <form className="space-y-4" onSubmit={handleFormSubmit}>
+          <form className="space-y-1.5 sm:space-y-2 [@media(min-height:860px)]:space-y-2.5 [@media(max-height:720px)]:space-y-1.5 [@media(max-height:640px)]:space-y-1" onSubmit={handleFormSubmit} noValidate>
             {/* Additional Field for Sign Up / Pre-Register: Attendee Type */}
             {mode === 'signup' && (
-              <div className="animate-element animate-delay-200 space-y-1.5">
-                <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="animate-element animate-delay-200 space-y-0.5 sm:space-y-1">
+                <label className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                   Attendee Type <span className="text-amber-500">*</span>
                 </label>
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm">
+                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-xl border border-border bg-foreground/5 backdrop-blur-sm">
                   <button
                     type="button"
-                    onClick={() => setCategory('other_college')}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                    onClick={() => {
+                      setCategory('other_college');
+                      if (clientError) setClientError(null);
+                    }}
+                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'other_college'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -199,8 +243,11 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setCategory('alumni')}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                    onClick={() => {
+                      setCategory('alumni');
+                      if (clientError) setClientError(null);
+                    }}
+                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'alumni'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -212,9 +259,37 @@ export const SignInPage: React.FC<SignInPageProps> = ({
               </div>
             )}
 
+            {/* Institute Name: Revealed if opted "Other Student" */}
+            {mode === 'signup' && category === 'other_college' && (
+              <div className="animate-element space-y-0.5 sm:space-y-1">
+                <label className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+                  <span>
+                    Institute Name <span className="text-amber-500">*</span>
+                  </span>
+                  <span className="text-[9px] text-amber-400/80 font-normal capitalize">
+                    Required for student delegate
+                  </span>
+                </label>
+                <GlassInputWrapper>
+                  <input
+                    name="instituteName"
+                    type="text"
+                    required={category === 'other_college'}
+                    placeholder="Enter your college / institute name"
+                    value={instituteName}
+                    onChange={(e) => {
+                      setInstituteName(e.target.value);
+                      if (clientError) setClientError(null);
+                    }}
+                    className="w-full bg-transparent text-xs sm:text-sm p-2 sm:p-2.5 rounded-xl focus:outline-none placeholder:text-zinc-600 text-foreground"
+                  />
+                </GlassInputWrapper>
+              </div>
+            )}
+
             {/* Email Address */}
-            <div className="animate-element animate-delay-250 space-y-1.5">
-              <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="animate-element animate-delay-250 space-y-0.5 sm:space-y-1">
+              <label className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                 Email Address <span className="text-amber-500">*</span>
               </label>
               <GlassInputWrapper>
@@ -225,15 +300,15 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent text-sm p-4 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-foreground"
+                  className="w-full bg-transparent text-xs sm:text-sm p-2 sm:p-2.5 rounded-xl focus:outline-none placeholder:text-zinc-600 text-foreground"
                 />
               </GlassInputWrapper>
             </div>
 
-            {/* Password */}
-            <div className="animate-element animate-delay-300 space-y-1.5">
-              <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                Password <span className="text-amber-500">*</span>
+            {/* Password: Title updated to "Create Password" for signup */}
+            <div className="animate-element animate-delay-300 space-y-0.5 sm:space-y-1">
+              <label className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                {mode === 'signup' ? 'Create Password' : 'Password'} <span className="text-amber-500">*</span>
               </label>
               <GlassInputWrapper>
                 <div className="relative flex items-center">
@@ -241,27 +316,27 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     name="password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder={mode === 'signup' ? 'Minimum 6 characters' : 'Enter your password'}
+                    placeholder={mode === 'signup' ? 'Create a secure password (min 6 chars)' : 'Enter your password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm p-4 pr-12 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-foreground"
+                    className="w-full bg-transparent text-xs sm:text-sm p-2 sm:p-2.5 pr-9 rounded-xl focus:outline-none placeholder:text-zinc-600 text-foreground"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    className="absolute right-2.5 sm:right-3 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </GlassInputWrapper>
             </div>
 
             {/* Options */}
-            <div className="animate-element animate-delay-350 flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" name="rememberMe" defaultChecked className="rounded border-zinc-700 accent-amber-500" />
+            <div className="animate-element animate-delay-350 flex items-center justify-between text-[10px] sm:text-[11px] pt-0.5">
+              <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" name="rememberMe" defaultChecked className="rounded border-zinc-700 accent-amber-500 w-3 h-3" />
                 <span className="text-foreground/80">Keep me signed in</span>
               </label>
               {mode === 'signin' && onResetPassword && (
@@ -279,15 +354,15 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2">
+            <div className="pt-0.5 sm:pt-1">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="animate-element animate-delay-400 btn-elastic w-full rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black py-4 font-bold text-sm shadow-lg shadow-orange-500/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider active:scale-[0.98]"
+                className="animate-element animate-delay-400 btn-elastic w-full rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black py-2 sm:py-2.5 font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider active:scale-[0.98]"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                    <span className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
                     <span>Processing...</span>
                   </span>
                 ) : (
@@ -298,9 +373,9 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           </form>
 
           {/* Social Divider */}
-          <div className="animate-element animate-delay-450 relative flex items-center justify-center py-2">
+          <div className="animate-element animate-delay-450 relative flex items-center justify-center py-0.5 sm:py-1">
             <span className="w-full border-t border-border"></span>
-            <span className="px-4 text-xs font-mono uppercase text-muted-foreground bg-background absolute">
+            <span className="px-2.5 text-[9px] sm:text-[10px] font-mono uppercase text-muted-foreground bg-background absolute">
               Or continue with
             </span>
           </div>
@@ -309,20 +384,23 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <button
             type="button"
             onClick={handleGoogleClick}
-            className="animate-element animate-delay-500 btn-elastic w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-3.5 hover:bg-secondary cursor-pointer text-sm font-medium active:scale-[0.98]"
+            className="animate-element animate-delay-500 btn-elastic w-full flex items-center justify-center gap-2 border border-border rounded-xl py-2 sm:py-2.5 hover:bg-secondary cursor-pointer text-xs sm:text-sm font-medium active:scale-[0.98]"
           >
             <GoogleIcon />
             <span>Continue with Google</span>
           </button>
 
           {/* Bottom Switcher Link */}
-          <p className="animate-element animate-delay-550 text-center text-xs text-muted-foreground font-mono">
+          <p className="animate-element animate-delay-550 text-center text-[10px] sm:text-[11px] text-muted-foreground font-mono">
             {mode === 'signup' ? (
               <>
                 Already have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => setMode('signin')}
+                  onClick={() => {
+                    setMode('signin');
+                    setClientError(null);
+                  }}
                   className="text-amber-400 hover:underline font-bold transition-colors cursor-pointer"
                 >
                   Sign In here
@@ -333,7 +411,10 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 New to MANZAR?{' '}
                 <button
                   type="button"
-                  onClick={() => setMode('signup')}
+                  onClick={() => {
+                    setMode('signup');
+                    setClientError(null);
+                  }}
                   className="text-amber-400 hover:underline font-bold transition-colors cursor-pointer"
                 >
                   Sign Up &amp; Pre-Register
@@ -344,17 +425,17 @@ export const SignInPage: React.FC<SignInPageProps> = ({
         </div>
       </section>
 
-      {/* Right column: hero image + testimonials */}
+      {/* Right column: atmospheric hero image with dynamic height */}
       {heroImageSrc && (
-        <section className="hidden md:flex flex-1 relative p-4 lg:p-6 items-center justify-center">
+        <section className="hidden md:flex flex-1 relative p-3 sm:p-4 lg:p-6 items-center justify-center h-full max-h-[100dvh]">
           <div
-            className="animate-slide-right animate-delay-200 absolute inset-4 lg:inset-6 rounded-3xl bg-cover bg-center overflow-hidden border border-white/10 shadow-2xl"
+            className="animate-slide-right animate-delay-200 absolute inset-3 sm:inset-4 lg:inset-6 rounded-3xl bg-cover bg-center overflow-hidden border border-white/10 shadow-2xl"
             style={{ backgroundImage: `url(${heroImageSrc})` }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/30 backdrop-blur-[1px]" />
           </div>
           {testimonials.length > 0 && (
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4 px-6 w-full justify-center z-10">
+            <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 flex gap-3 px-4 sm:px-6 w-full justify-center z-10">
               <TestimonialCard testimonial={testimonials[0]} delay="animate-delay-400" />
               {testimonials[1] && (
                 <div className="hidden xl:flex">

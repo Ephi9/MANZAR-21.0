@@ -39,9 +39,14 @@ export async function POST(request: NextRequest) {
     const email = verified.email;
     const name = verified.name || body.name || email.split('@')[0];
     const attendeeType = body.attendeeType === 'alumni' ? 'alumni' : 'other_college';
+    const instituteName =
+      typeof body.instituteName === 'string' && body.instituteName.trim()
+        ? body.instituteName.trim()
+        : null;
     const collegeLabel =
-      body.college ||
-      (attendeeType === 'alumni' ? 'ICT Mumbai Alumni' : 'Visiting College Student');
+      attendeeType === 'alumni'
+        ? 'ICT Mumbai Alumni'
+        : (instituteName || body.college || 'Visiting College Student');
 
     // 2. Find or create user
     let user = await prisma.user.findFirst({
@@ -70,15 +75,19 @@ export async function POST(request: NextRequest) {
           role: 'STUDENT',
           passwordHash: dummyPasswordHash,
           college: collegeLabel,
+          instituteName: attendeeType === 'other_college' ? instituteName : null,
+          attendeeType,
         },
       });
     } else {
-      // Update name/college if improved details provided
+      // Update name/college/instituteName/attendeeType if improved details provided
       user = await prisma.user.update({
         where: { id: user.id },
         data: {
           name: name || user.name,
-          college: user.college || collegeLabel,
+          college: user.role === 'ADMIN' ? user.college : (instituteName || user.college || collegeLabel),
+          instituteName: (attendeeType === 'other_college' && instituteName) ? instituteName : user.instituteName,
+          attendeeType: user.role === 'ADMIN' ? user.attendeeType : (attendeeType || user.attendeeType),
         },
       });
     }
@@ -124,7 +133,13 @@ export async function GET(request: NextRequest) {
   // If Google OAuth Client ID is configured, redirect to Google OAuth consent
   if (clientId) {
     const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
-    const state = searchParams.get('state') || searchParams.get('redirect') || searchParams.get('attendeeType') || '';
+    const attendeeType = searchParams.get('attendeeType') || 'other_college';
+    const instituteName = searchParams.get('instituteName') || '';
+    const redirectUrl = searchParams.get('redirect') || searchParams.get('state') || '/dashboard';
+    const state = Buffer.from(
+      JSON.stringify({ attendeeType, instituteName, redirect: redirectUrl })
+    ).toString('base64url');
+
     const options: Record<string, string> = {
       redirect_uri: redirectUri,
       client_id: clientId,
@@ -136,7 +151,7 @@ export async function GET(request: NextRequest) {
         'https://www.googleapis.com/auth/userinfo.email',
       ].join(' '),
     };
-    if (state) options.state = state;
+    options.state = state;
 
     const qs = new URLSearchParams(options);
     return NextResponse.redirect(`${rootUrl}?${qs.toString()}`);

@@ -14,12 +14,14 @@ export const preRegisterSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
   category: z.enum(['alumni', 'other_college']).default('other_college'),
+  instituteName: z.string().optional(),
 });
 
 /**
  * Unified Pre-Registration & Login Action
  * Authenticates existing delegates/admins, or creates a new delegate account
- * using the login credentials along with the single Attendee Category field (Alumni or Other Student).
+ * using the login credentials along with Attendee Category (Alumni or Other Student)
+ * and Institute Name (when Other Student is chosen).
  */
 export const preRegisterAction = actionClient
   .schema(preRegisterSchema)
@@ -48,6 +50,18 @@ export const preRegisterAction = actionClient
         throw new Error('Invalid password for existing account.');
       }
 
+      const cleanInstitute = data.instituteName?.trim();
+      if (data.category || cleanInstitute) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            ...(data.category ? { attendeeType: data.category } : {}),
+            ...(data.category === 'other_college' && cleanInstitute ? { instituteName: cleanInstitute, college: cleanInstitute } : {}),
+            ...(data.category === 'alumni' ? { college: 'ICT Mumbai Alumni' } : {}),
+          },
+        }).catch(() => null);
+      }
+
       await ensureFestivalRegistration(user.id, data.category).catch(console.error);
 
       const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
@@ -57,9 +71,14 @@ export const preRegisterAction = actionClient
       return { success: true, redirectPath };
     }
 
-    // New delegate -> create account with login credentials + category
+    // New delegate -> create account with login credentials + category + instituteName
     if (data.password.length < 6) {
       throw new Error('Password must be at least 6 characters for new registration.');
+    }
+
+    const cleanInstitute = data.instituteName?.trim() || null;
+    if (data.category === 'other_college' && !cleanInstitute) {
+      throw new Error('Please enter your Institute Name.');
     }
 
     const hashedPassword = await bcryptjs.hash(data.password, 10);
@@ -71,7 +90,7 @@ export const preRegisterAction = actionClient
     const collegeLabel =
       data.category === 'alumni'
         ? 'ICT Mumbai Alumni'
-        : 'Visiting College Student';
+        : (cleanInstitute || 'Visiting College Student');
 
     user = await prisma.user.create({
       data: {
@@ -79,6 +98,8 @@ export const preRegisterAction = actionClient
         email,
         passwordHash: hashedPassword,
         college: collegeLabel,
+        instituteName: data.category === 'other_college' ? cleanInstitute : null,
+        attendeeType: data.category,
         role: 'STUDENT',
       },
     });
@@ -110,7 +131,9 @@ export const registerAction = actionClient
         email: data.email,
         phone: data.phone,
         passwordHash: hashedPassword,
-        college: data.college || 'Institute of Chemical Technology, Mumbai',
+        college: data.college || data.instituteName || 'Institute of Chemical Technology, Mumbai',
+        instituteName: data.instituteName || null,
+        attendeeType: data.attendeeType || null,
         role: 'STUDENT',
       },
     });

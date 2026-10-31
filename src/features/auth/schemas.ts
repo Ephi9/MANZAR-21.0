@@ -11,4 +11,6 @@ export const registerSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian mobile number'),
   password: z.string().min(8, 'Password must be at least 8 characters').max(100, 'Password must be at most 100 characters'),
   college: z.string().optional(),
+  instituteName: z.string().optional(),
+  attendeeType: z.string().optional(),
 });

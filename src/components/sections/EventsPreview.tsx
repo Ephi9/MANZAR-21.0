@@ -9,7 +9,6 @@ export async function EventsPreview() {
   const activeLineupEvents = [
     allEvents.find((e: any) => e.slug === 'orientation-21'),
     allEvents.find((e: any) => e.slug === 'manzar-main-event'),
-    allEvents.find((e: any) => e.slug === 'camp-21'),
   ].filter(Boolean);
 
   // Specific 3 archive events requested: Bollywood Night, Camp, and Belladonna

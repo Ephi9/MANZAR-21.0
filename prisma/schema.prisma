@@ -54,6 +54,8 @@ model User {
   name             String
   phone            String?
   college          String           @default("Institute of Chemical Technology, Mumbai")
+  instituteName    String?
+  attendeeType     String?
   role             UserRole         @default(STUDENT)
   passwordHash     String
   createdAt        DateTime         @default(now())

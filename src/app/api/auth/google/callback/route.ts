@@ -50,13 +50,35 @@ export async function GET(request: NextRequest) {
     const email = profile.email.toLowerCase().trim();
     const name = profile.name || email.split('@')[0];
 
-    // 3. Find or create user
+    // 3. Decode state to retrieve mandated attendeeType and instituteName
+    let attendeeType = 'other_college';
+    let instituteName: string | null = null;
+    let redirectUrl = '/dashboard';
+
+    if (state) {
+      try {
+        const decoded = JSON.parse(Buffer.from(state, 'base64url').toString('utf-8'));
+        if (decoded.attendeeType) attendeeType = decoded.attendeeType;
+        if (decoded.instituteName) instituteName = decoded.instituteName;
+        if (decoded.redirect) redirectUrl = decoded.redirect;
+      } catch {
+        if (state === 'alumni') {
+          attendeeType = 'alumni';
+        } else if (state.startsWith('/') && !state.startsWith('//')) {
+          redirectUrl = state;
+        }
+      }
+    }
+
+    const isAlumni = attendeeType === 'alumni';
+    const college = isAlumni
+      ? 'ICT Mumbai Alumni'
+      : (instituteName || 'Visiting College Student');
+
+    // 4. Find or create user
     let user = await prisma.user.findFirst({
       where: { email: { equals: email, mode: 'insensitive' } },
     });
-
-    const isAlumni = state === 'alumni';
-    const college = isAlumni ? 'ICT Mumbai Alumni' : 'Visiting College Student';
 
     if (!user) {
       const dummyPasswordHash = `oauth_google_${crypto.randomBytes(16).toString('hex')}`;
@@ -67,19 +89,29 @@ export async function GET(request: NextRequest) {
           role: 'STUDENT',
           passwordHash: dummyPasswordHash,
           college,
+          instituteName: isAlumni ? null : instituteName,
+          attendeeType,
+        },
+      });
+    } else {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          name: name || user.name,
+          college: user.role === 'ADMIN' ? user.college : (instituteName || user.college || college),
+          instituteName: (!isAlumni && instituteName) ? instituteName : user.instituteName,
+          attendeeType: user.role === 'ADMIN' ? user.attendeeType : (attendeeType || user.attendeeType),
         },
       });
     }
 
-    // 4. Ensure festival registration and ticket pass
-    await ensureFestivalRegistration(user.id, state).catch(console.error);
+    // 5. Ensure festival registration and ticket pass
+    await ensureFestivalRegistration(user.id, attendeeType).catch(console.error);
 
-    // 5. Create session and redirect
+    // 6. Create session and redirect
     await createSession(user.id, user.role as any);
-    let destination = user.role === 'ADMIN' ? '/admin' : '/dashboard';
-    if (user.role !== 'ADMIN' && state.startsWith('/') && !state.startsWith('//')) {
-      destination = state;
-    }
+    let destination = user.role === 'ADMIN' ? '/admin' : redirectUrl;
+    if (user.role === 'ADMIN') destination = '/admin';
     return NextResponse.redirect(new URL(destination, request.url));
   } catch (error) {
     console.error('Google OAuth callback error:', error);

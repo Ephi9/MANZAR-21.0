@@ -149,7 +149,7 @@ export function RegisterForm() {
             <Input
               {...register('password')}
               type="password"
-              placeholder="Password"
+              placeholder="Create Password"
               className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
             />
             {password && (

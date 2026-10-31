@@ -7,26 +7,8 @@ import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
 import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
 
-const testimonials: Testimonial[] = [
-  {
-    avatarSrc: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop',
-    name: 'Priya Sharma',
-    handle: '@priyaict',
-    text: 'MANZAR was an unforgettable experience. The energy, the performances — truly legendary!',
-  },
-  {
-    avatarSrc: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop',
-    name: 'Arjun Mehta',
-    handle: '@arjunm',
-    text: 'Registering for MANZAR was seamless. The platform made managing events a breeze.',
-  },
-  {
-    avatarSrc: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop',
-    name: 'Sneha Patil',
-    handle: '@snehapatil',
-    text: 'From workshops to the grand finale — MANZAR 21.0 delivered on every front.',
-  },
-];
+// Testimonials removed per design requirement
+const testimonials: Testimonial[] = [];
 
 interface Props {
   initialMode?: AuthMode;
@@ -94,11 +76,13 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     password,
     category,
     mode,
+    instituteName,
   }: {
     email: string;
     password: string;
     category: 'other_college' | 'alumni';
     mode: AuthMode;
+    instituteName?: string;
   }) => {
     setServerError(null);
 
@@ -109,7 +93,12 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     }
 
     if (mode === 'signup') {
-      executeRegister({ email: cleanEmail, password, category });
+      const cleanInstitute = instituteName?.trim();
+      if (category === 'other_college' && !cleanInstitute) {
+        setServerError('Please enter your Institute Name.');
+        return;
+      }
+      executeRegister({ email: cleanEmail, password, category, instituteName: cleanInstitute });
     } else {
       executeLogin({ identifier: cleanEmail, password });
     }
@@ -119,15 +108,35 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
    * Google Sign In Handler
    * Attempts Firebase popup first; if popup is closed or credentials absent in local dev,
    * offers seamless 1-click fallback to complete authentication and create ticket pass.
+   * Mandates attendee type and institute name.
    */
-  const handleGoogleSignIn = async (category: 'other_college' | 'alumni' = 'other_college') => {
+  const handleGoogleSignIn = async ({
+    category = 'other_college',
+    instituteName = '',
+  }: {
+    category: 'other_college' | 'alumni';
+    instituteName?: string;
+  }) => {
     setServerError(null);
+
+    const cleanInstitute = instituteName?.trim() || '';
+    if (category === 'other_college' && !cleanInstitute) {
+      setServerError('Please enter your Institute Name before continuing with Google.');
+      return;
+    }
+
     setGoogleLoading(true);
+
+    const googleParams = new URLSearchParams({
+      attendeeType: category,
+      redirect: redirectUrl,
+      ...(cleanInstitute ? { instituteName: cleanInstitute } : {}),
+    });
 
     try {
       // 1. If Firebase is not configured, directly redirect to Google OAuth 2.0
       if (!isFirebaseConfigured) {
-        window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
+        window.location.href = `/api/auth/google?${googleParams.toString()}`;
         return;
       }
 
@@ -142,6 +151,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
           body: JSON.stringify({
             idToken: fbResult.idToken,
             attendeeType: category,
+            instituteName: cleanInstitute,
           }),
         });
 
@@ -154,11 +164,11 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
         }
       } else {
         // If Firebase popup was cancelled or failed, seamlessly fallback to Google OAuth
-        window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
+        window.location.href = `/api/auth/google?${googleParams.toString()}`;
       }
     } catch (err: any) {
       console.error('Google sign in error:', err);
-      window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
+      window.location.href = `/api/auth/google?${googleParams.toString()}`;
     } finally {
       setGoogleLoading(false);
     }

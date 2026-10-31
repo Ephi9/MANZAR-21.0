@@ -21,7 +21,6 @@ export const ACTIVE_LINEUP_SLUG_ORDER = [
   'joy-of-giving',
   'orientation-21',
   'manzar-main-event',
-  'camp-21',
   'mangrove-cleanup',
   'beach-cleanup-21',
 ];
@@ -41,7 +40,11 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
       slugLower.includes('nritya') ||
       titleLower.includes('nritya') ||
       slugLower.includes('vogue') ||
-      titleLower.includes('vogue')
+      titleLower.includes('vogue') ||
+      slugLower === 'camp-21' ||
+      slugLower === 'camp' ||
+      item.id === 'evt-camp-21' ||
+      (titleLower.includes('camp') && item.category?.slug === 'camp')
     ) {
       continue;
     }

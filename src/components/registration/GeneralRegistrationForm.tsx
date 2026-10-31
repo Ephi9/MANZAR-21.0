@@ -14,6 +14,7 @@ interface Props {
 
 export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }: Props) {
   const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [instituteName, setInstituteName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -41,23 +42,42 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
     const formData = new FormData(e.currentTarget);
     const email = (formData.get('email') as string)?.trim().toLowerCase();
     const password = formData.get('password') as string;
+    const cleanInstitute = (formData.get('instituteName') as string)?.trim() || instituteName.trim();
 
     if (!email || !password) {
       setServerError('Please enter both email and password.');
       return;
     }
 
-    execute({ email, password, category });
+    if (category === 'other_college' && !cleanInstitute) {
+      setServerError('Please enter your Institute Name.');
+      return;
+    }
+
+    execute({ email, password, category, instituteName: cleanInstitute });
   };
 
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
     setServerError(null);
+
+    const cleanInstitute = instituteName.trim();
+    if (category === 'other_college' && !cleanInstitute) {
+      setServerError('Please enter your Institute Name before continuing with Google.');
+      return;
+    }
+
     setGoogleLoading(true);
+
+    const googleParams = new URLSearchParams({
+      attendeeType: category,
+      ...(cleanInstitute ? { instituteName: cleanInstitute } : {}),
+    });
+
     try {
       if (!isFirebaseConfigured) {
-        window.location.href = `/api/auth/google?attendeeType=${category}`;
+        window.location.href = `/api/auth/google?${googleParams.toString()}`;
         return;
       }
       const fbResult = await signInWithGooglePopup();
@@ -68,6 +88,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           body: JSON.stringify({
             idToken: fbResult.idToken,
             attendeeType: category,
+            instituteName: cleanInstitute,
           }),
         });
         const data = await res.json();
@@ -82,11 +103,11 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           setServerError(data.error || 'Failed to authenticate via Google.');
         }
       } else {
-        window.location.href = `/api/auth/google?attendeeType=${category}`;
+        window.location.href = `/api/auth/google?${googleParams.toString()}`;
       }
     } catch (err: any) {
       console.error('Google sign-in error:', err);
-      window.location.href = `/api/auth/google?attendeeType=${category}`;
+      window.location.href = `/api/auth/google?${googleParams.toString()}`;
     } finally {
       setGoogleLoading(false);
     }
@@ -179,6 +200,27 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           </div>
         </div>
 
+        {/* Institute Name (Revealed if 'Other Student' selected) */}
+        {category === 'other_college' && (
+          <div className="space-y-1.5">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-between">
+              <span>Institute Name <span className="text-amber-400">*</span></span>
+              <span className="text-[10px] text-amber-400/80 font-normal">Required for other student</span>
+            </label>
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-colors focus-within:border-amber-400/70 focus-within:bg-amber-500/10">
+              <input
+                name="instituteName"
+                type="text"
+                required={category === 'other_college'}
+                placeholder="Enter your college / university name"
+                value={instituteName}
+                onChange={(e) => setInstituteName(e.target.value)}
+                className="w-full bg-transparent text-sm p-3.5 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-white"
+              />
+            </div>
+          </div>
+        )}
+
         {/* Email Address */}
         <div className="space-y-1.5">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
@@ -196,11 +238,12 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           </div>
         </div>
 
-        {/* Password */}
+        {/* Password (Updated to Create Password) */}
         <div className="space-y-1.5">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-amber-400" />
-            <span>Password</span>
+            <span>Create Password</span>
+            <span className="text-amber-400">*</span>
           </label>
           <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-colors focus-within:border-amber-400/70 focus-within:bg-amber-500/10">
             <div className="relative flex items-center">
@@ -208,7 +251,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 required
-                placeholder="Enter your password"
+                placeholder="Create a secure password (min 6 chars)"
                 className="w-full bg-transparent text-sm p-3.5 pr-12 rounded-2xl focus:outline-none placeholder:text-zinc-600 text-white"
               />
               <button

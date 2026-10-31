@@ -166,11 +166,23 @@ export async function cancelRegistration(id: string, userId: string) {
  */
 export async function ensureFestivalRegistration(userId: string, attendeeType?: string) {
   if (attendeeType) {
-    const college = attendeeType === 'alumni' ? 'ICT Mumbai Alumni' : 'Visiting College Student';
-    await prisma.user.update({
+    const existingUser = await prisma.user.findUnique({
       where: { id: userId },
-      data: { college },
-    }).catch(() => null);
+      select: { college: true, instituteName: true, role: true },
+    });
+    if (existingUser?.role !== 'ADMIN') {
+      const isGeneric = !existingUser?.college || existingUser.college === 'Visiting College Student' || existingUser.college === 'Institute of Chemical Technology, Mumbai';
+      const newCollege = attendeeType === 'alumni'
+        ? 'ICT Mumbai Alumni'
+        : (existingUser?.instituteName || (isGeneric ? 'Visiting College Student' : existingUser?.college));
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          attendeeType,
+          college: newCollege,
+        },
+      }).catch(() => null);
+    }
   }
 
   let event = await prisma.event.findFirst({
