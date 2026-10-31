@@ -4,8 +4,22 @@ import * as React from 'react';
 import dynamic from 'next/dynamic';
 import ClothingRailHero from '@/components/ui/product-rail-gallery';
 import { RAIL_DEMO_ITEMS } from '@/components/ui/product-rail-demo';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Check, X } from 'lucide-react';
+import {
+  MERCH_PRODUCTS,
+  MerchProduct,
+} from '@/data/merch-data';
+import { MerchTicker } from '@/components/merch/MerchTicker';
+import { MerchTrustBar } from '@/components/merch/MerchTrustBar';
+import { MerchProductCard } from '@/components/merch/MerchProductCard';
+import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
+import { MerchBundleOffer } from '@/components/merch/MerchBundleOffer';
+import { MerchCartDrawer, CartItem } from '@/components/merch/MerchCartDrawer';
+import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
+import { MerchFeatures } from '@/components/merch/MerchFeatures';
+import { MerchReviewsSection } from '@/components/merch/MerchReviewsSection';
+import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
+import { MerchMobileActionBar } from '@/components/merch/MerchMobileActionBar';
+import { ShoppingBag, Ruler, Sparkles, Filter, ArrowDown, Search } from 'lucide-react';
 
 // Dynamic import with ssr: false ensures WebGL canvas initializes cleanly on client
 const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), {
@@ -14,207 +28,440 @@ const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), 
 
 export function MerchClient() {
   const [selectedPiece, setSelectedPiece] = React.useState<string | null>(null);
-  const [isPreorderOpen, setIsPreorderOpen] = React.useState(false);
-  const [selectedSize, setSelectedSize] = React.useState('L');
-  const [isSubmitted, setIsSubmitted] = React.useState(false);
-  const [formData, setFormData] = React.useState({ name: '', roll: '', email: '', phone: '' });
+  const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = React.useState(false);
+  const [quickViewProduct, setQuickViewProduct] = React.useState<MerchProduct | null>(null);
+  const [quickViewInitialSize, setQuickViewInitialSize] = React.useState<string>('L');
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = React.useState(false);
+  const [wishlist, setWishlist] = React.useState<Set<string>>(new Set());
 
-  const activeItem = React.useMemo(() => {
-    return RAIL_DEMO_ITEMS.find((it) => it.id === selectedPiece) ?? RAIL_DEMO_ITEMS[0];
-  }, [selectedPiece]);
+  // Filter & Sort state
+  const [categoryFilter, setCategoryFilter] = React.useState<'all' | 'tees' | 'hoodies'>('all');
+  const [sortBy, setSortBy] = React.useState<'featured' | 'price-asc' | 'price-desc' | 'discount'>('featured');
+  const [searchQuery, setSearchQuery] = React.useState('');
 
-  const handleOpenPreorder = (item = activeItem) => {
-    setSelectedPiece(item.id);
-    setIsSubmitted(false);
-    setIsPreorderOpen(true);
+  // Hydrate cart & wishlist from localStorage on client
+  React.useEffect(() => {
+    try {
+      const savedWishlist = localStorage.getItem('manzar_merch_wishlist');
+      if (savedWishlist) {
+        setWishlist(new Set(JSON.parse(savedWishlist)));
+      }
+      const savedCart = localStorage.getItem('manzar_merch_cart');
+      if (savedCart) {
+        setCartItems(JSON.parse(savedCart));
+      }
+    } catch {}
+  }, []);
+
+  // Cart operations with atomic functional updates
+  const handleAddToCart = (product: MerchProduct, size: string, quantity = 1) => {
+    setCartItems((prev) => {
+      const existingIndex = prev.findIndex(
+        (it) => it.product.id === product.id && it.size === size
+      );
+      let updated: CartItem[];
+      if (existingIndex > -1) {
+        updated = [...prev];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+        };
+      } else {
+        updated = [...prev, { product, size, quantity }];
+      }
+      try {
+        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setIsPreorderOpen(false);
-      setIsSubmitted(false);
-    }, 2400);
+  const handleUpdateQuantity = (productId: string, size: string, quantity: number) => {
+    setCartItems((prev) => {
+      const updated = prev.map((item) => {
+        if (item.product.id === productId && item.size === size) {
+          return { ...item, quantity };
+        }
+        return item;
+      });
+      try {
+        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
   };
+
+  const handleRemoveFromCart = (productId: string, size: string) => {
+    setCartItems((prev) => {
+      const updated = prev.filter(
+        (it) => !(it.product.id === productId && it.size === size)
+      );
+      try {
+        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
+
+  const handleClearCart = () => {
+    setCartItems([]);
+    try {
+      localStorage.removeItem('manzar_merch_cart');
+    } catch {}
+  };
+
+  const handleAddBundle = (items: { product: MerchProduct; size: string; quantity: number }[]) => {
+    setCartItems((prev) => {
+      const updated = [...prev];
+      items.forEach((item) => {
+        const existingIndex = updated.findIndex(
+          (it) => it.product.id === item.product.id && it.size === item.size
+        );
+        if (existingIndex > -1) {
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: updated[existingIndex].quantity + item.quantity,
+          };
+        } else {
+          updated.push({ product: item.product, size: item.size, quantity: item.quantity });
+        }
+      });
+      try {
+        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+    setIsCartOpen(true);
+  };
+
+  const handleToggleWishlist = (productId: string) => {
+    setWishlist((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      try {
+        localStorage.setItem('manzar_merch_wishlist', JSON.stringify(Array.from(next)));
+      } catch {}
+      return next;
+    });
+  };
+
+  const scrollToCatalog = () => {
+    const el = document.getElementById('drops');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  // Filtered & Sorted products
+  const filteredProducts = React.useMemo(() => {
+    let list = [...MERCH_PRODUCTS];
+
+    if (categoryFilter !== 'all') {
+      list = list.filter((p) => p.category === categoryFilter);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.tagline.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.categoryLabel.toLowerCase().includes(q)
+      );
+    }
+
+    if (sortBy === 'price-asc') {
+      list.sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      list.sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'discount') {
+      list.sort((a, b) => b.originalPrice - b.price - (a.originalPrice - a.price));
+    }
+
+    return list;
+  }, [categoryFilter, sortBy, searchQuery]);
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-hidden bg-[#08090C] text-white pt-16 pb-4 sm:pt-20 sm:pb-6 select-none">
-      {/* Full-scene transparent WebGL Canvas (Cursor-tracking light & floating 3D dust particles) */}
-      <Merch3DCanvas />
-
-      {/* Atmospheric Stage Vignettes */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#08090C] via-[#08090C]/60 to-transparent z-[2]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent z-[2]"
-        aria-hidden="true"
-      />
-
-      {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
-      <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-auto">
-        <ClothingRailHero
-          items={RAIL_DEMO_ITEMS}
-          hanger="wood"
-          caption="Brush along the rail, slide a hanger, lift a piece to see the back."
-          autoplay={true}
-          onOpenChange={(idx) => {
-            if (idx !== null && RAIL_DEMO_ITEMS[idx]) {
-              setSelectedPiece(RAIL_DEMO_ITEMS[idx].id);
-            }
-          }}
-          action={
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleOpenPreorder()}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-2.5 text-sm font-semibold text-black shadow-lg shadow-white/10 outline-none transition-all duration-200 hover:bg-neutral-200 hover:scale-105 active:scale-95 cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Shop the edit</span>
-              </button>
-            </div>
-          }
-        />
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#08090C] text-white">
+      {/* Top Scrolling Marquee Ticker */}
+      <div className="pt-16 sm:pt-20">
+        <MerchTicker />
       </div>
 
-      {/* Pre-order Interest Modal */}
-      <AnimatePresence>
-        {isPreorderOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsPreorderOpen(false)}
-              className="fixed inset-0 bg-black/80 backdrop-blur-md"
-            />
+      {/* 1. HERO SECTION: 3D Clothing Rail & Stage */}
+      <section className="relative flex flex-col items-center justify-center pt-8 pb-12 px-4 overflow-hidden">
+        {/* Full-scene transparent WebGL Canvas (Cursor-tracking light & floating 3D dust particles) */}
+        <Merch3DCanvas />
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 16 }}
-              className="relative w-full max-w-lg rounded-2xl bg-[#0f1117] border border-white/15 p-6 sm:p-8 shadow-2xl text-white z-10"
-            >
+        {/* Stage Vignettes */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#08090C] via-[#08090C]/60 to-transparent z-[2]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent z-[2]"
+          aria-hidden="true"
+        />
+
+        {/* Hero Header Typography */}
+        <div className="relative z-20 flex flex-col items-center text-center max-w-3xl mx-auto mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-widest text-orange-400 mb-3 shadow-lg">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>MANZAR 21.0 OFFICIAL DROP</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-heading tracking-tight text-white uppercase">
+            Festival Streetwear
+          </h1>
+
+          <p className="mt-3 text-xs sm:text-sm text-zinc-300 max-w-xl leading-relaxed">
+            Drag, tilt, and lift the 3 flagship festival pieces on the interactive rail. Zero advance
+            payment — reserve your piece now and collect at the ICT Mumbai Merch Lounge.
+          </p>
+        </div>
+
+        {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
+        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-2">
+          <ClothingRailHero
+            items={RAIL_DEMO_ITEMS}
+            hanger="wood"
+            caption="Brush along the rail, slide a hanger, lift a piece to see the back."
+            autoplay={true}
+            onOpenChange={(idx) => {
+              if (idx !== null && RAIL_DEMO_ITEMS[idx]) {
+                setSelectedPiece(RAIL_DEMO_ITEMS[idx].id);
+              }
+            }}
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={scrollToCatalog}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-2.5 text-sm font-semibold text-black shadow-lg shadow-white/10 outline-none transition-all duration-200 hover:bg-neutral-200 hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Shop the edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSizeGuideOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:bg-white/10 hover:border-white/40 cursor-pointer"
+                >
+                  <Ruler className="w-4 h-4 text-orange-400" />
+                  <span>Fit & Size Guide</span>
+                </button>
+              </div>
+            }
+          />
+        </div>
+
+        {selectedPiece && (
+          <p className="relative z-20 text-[11px] font-mono text-orange-400/90 mt-1">
+            Focus on rail: {MERCH_PRODUCTS.find((p) => p.id === selectedPiece)?.name ?? 'Selected Drop'}
+          </p>
+        )}
+
+        {/* Scroll Indicator */}
+        <button
+          type="button"
+          onClick={scrollToCatalog}
+          className="relative z-20 mt-4 flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
+        >
+          <span>Explore All 3 Drops Below</span>
+          <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+        </button>
+      </section>
+
+      {/* 2. VALUE PROPOSITIONS STRIP */}
+      <MerchTrustBar />
+
+      {/* 3. PRODUCT CATALOG DROPS SECTION */}
+      <section id="drops" className="relative z-10 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-24">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-400 font-bold mb-1">
+              <span>EXCLUSIVE LINEUP</span>
+              <span className="text-white/30">✦</span>
+              <span>3 LIMITED PIECES</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-heading">
+              The 21.0 Collection
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md">
+              Each piece is crafted from premium ring-spun cotton and heavy fleece with custom festival typography.
+            </p>
+          </div>
+
+          {/* Filter Tabs & Sort Dropdown */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Category Pills */}
+            <div className="flex items-center rounded-xl bg-white/5 p-1 border border-white/10 font-mono text-xs">
               <button
                 type="button"
-                onClick={() => setIsPreorderOpen(false)}
-                className="absolute right-5 top-5 p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
-                aria-label="Close modal"
+                onClick={() => setCategoryFilter('all')}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
+                  categoryFilter === 'all'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
               >
-                <X className="w-5 h-5" />
+                All Drops ({MERCH_PRODUCTS.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('tees')}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
+                  categoryFilter === 'tees'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Tees (2)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('hoodies')}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
+                  categoryFilter === 'hoodies'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Hoodies (1)
+              </button>
+            </div>
 
-              {isSubmitted ? (
-                <div className="py-8 text-center flex flex-col items-center">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mb-4">
-                    <Check className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-2xl font-bold font-stencil">RESERVATION CONFIRMED</h3>
-                  <p className="mt-2 text-sm text-zinc-400 max-w-xs">
-                    Your {activeItem.name} ({selectedSize}) has been reserved. Details have been sent to your email.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <h3 className="text-2xl font-bold text-white font-stencil">{activeItem.name}</h3>
-                    {activeItem.description && (
-                      <p className="text-sm text-zinc-400 mt-1 leading-relaxed">{activeItem.description}</p>
-                    )}
-                    <div className="mt-2.5 flex items-baseline gap-2.5 font-mono">
-                      <span className="text-2xl font-bold text-white">{activeItem.tag}</span>
-                      {activeItem.originalPrice && (
-                        <span className="text-sm text-zinc-400 line-through">{activeItem.originalPrice}</span>
-                      )}
-                      {activeItem.discount && (
-                        <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
-                          {activeItem.discount}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+            {/* Sort Dropdown */}
+            <div className="flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 border border-white/10 text-xs font-mono text-zinc-300">
+              <Filter className="w-3.5 h-3.5 text-zinc-500" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                aria-label="Sort collection drops"
+                className="bg-transparent text-white focus:outline-none cursor-pointer"
+              >
+                <option value="featured" className="bg-[#0f1118]">
+                  Featured Lineup
+                </option>
+                <option value="price-asc" className="bg-[#0f1118]">
+                  Price: Low to High
+                </option>
+                <option value="price-desc" className="bg-[#0f1118]">
+                  Price: High to Low
+                </option>
+                <option value="discount" className="bg-[#0f1118]">
+                  Biggest Discount
+                </option>
+              </select>
+            </div>
 
-                  {/* Size Selector */}
-                  <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">
-                      Select Size
-                    </label>
-                    <div className="grid grid-cols-5 gap-2">
-                      {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() => setSelectedSize(sz)}
-                          className={`py-2 rounded-lg font-mono text-xs font-bold transition-all ${
-                            selectedSize === sz
-                              ? 'bg-white text-black ring-2 ring-white shadow-md'
-                              : 'bg-white/5 border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white'
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+            {/* Search Input */}
+            <div className="flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 border border-white/10 text-xs font-mono text-zinc-300">
+              <Search className="w-3.5 h-3.5 text-zinc-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search collection..."
+                aria-label="Search collection"
+                className="bg-transparent text-white placeholder-zinc-500 focus:outline-none w-28 sm:w-36 text-xs"
+              />
+            </div>
+          </div>
+        </div>
 
-                  {/* Contact Inputs */}
-                  <div className="space-y-3 pt-1">
-                    <div>
-                      <label className="block text-[11px] font-mono text-zinc-400 mb-1">Full Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Aryan Sharma"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white/40"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-mono text-zinc-400 mb-1">Email ID</label>
-                        <input
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="student@ictmumbai.edu.in"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white/40"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-mono text-zinc-400 mb-1">Phone Number</label>
-                        <input
-                          type="tel"
-                          required
-                          value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder="+91 98765 43210"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white/40"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 rounded-xl bg-white text-black font-bold text-sm uppercase tracking-widest transition-all duration-300 hover:bg-zinc-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer mt-2"
-                  >
-                    Confirm Drop Reservation
-                  </button>
-
-                  <p className="text-[10px] text-center text-zinc-500 font-mono">
-                    Zero upfront charge · Pay & pick up at the MANZAR Merchandise Lounge, ICT Mumbai.
-                  </p>
-                </form>
-              )}
-            </motion.div>
+        {/* 3 Products Grid or Empty Search State */}
+        {filteredProducts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
+            <div className="h-14 w-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 mb-3">
+              <Search className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white font-heading">
+              No matching drops found
+            </h3>
+            <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+              We couldn&apos;t find any merchandise matching &ldquo;{searchQuery}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCategoryFilter('all');
+                setSearchQuery('');
+              }}
+              className="mt-4 px-4 py-2 rounded-xl bg-white text-black text-xs font-bold hover:bg-zinc-200 transition-colors cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            {filteredProducts.map((product) => (
+              <MerchProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={(prod, size) => handleAddToCart(prod, size, 1)}
+                onQuickView={(prod, initialSize) => {
+                  setQuickViewInitialSize(initialSize || 'L');
+                  setQuickViewProduct(prod);
+                }}
+                isWishlisted={wishlist.has(product.id)}
+                onToggleWishlist={handleToggleWishlist}
+              />
+            ))}
           </div>
         )}
-      </AnimatePresence>
+      </section>
+
+      {/* 4. FESTIVAL POWER PACK COMBO DEAL */}
+      <MerchBundleOffer onAddBundle={handleAddBundle} />
+
+      {/* 5. CRAFT & MATERIAL HIGHLIGHTS */}
+      <MerchFeatures />
+
+      {/* 6. VERIFIED STUDENT REVIEWS & HYPE WALL */}
+      <MerchReviewsSection />
+
+      {/* 7. FREQUENTLY ASKED QUESTIONS */}
+      <MerchFaqSection />
+
+      {/* MODALS & DRAWERS */}
+      {/* Quick View PDP Modal */}
+      <MerchQuickViewModal
+        product={quickViewProduct}
+        initialSize={quickViewInitialSize}
+        onClose={() => setQuickViewProduct(null)}
+        onAddToCart={(prod, size, qty) => handleAddToCart(prod, size, qty)}
+      />
+
+      {/* Comprehensive Size Guide Modal */}
+      <MerchSizeGuideModal
+        isOpen={isSizeGuideOpen}
+        onClose={() => setIsSizeGuideOpen(false)}
+      />
+
+      {/* Slide-out Cart & Checkout Drawer */}
+      <MerchCartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cartItems}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveFromCart}
+        onClearCart={handleClearCart}
+      />
+
+      {/* Floating Cart Button & Mobile Sticky Bar */}
+      <MerchMobileActionBar
+        cartItems={cartItems}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+      />
     </div>
   );
 }

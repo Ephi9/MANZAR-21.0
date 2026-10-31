@@ -70,6 +70,7 @@ export function HeroSection() {
     // Track playback to crossfade smoothly between poster and video with zero ghosting
     const handlePlaying = () => {
       setIsVideoPlaying(true);
+      if (video) video.playbackRate = 0.65;
     };
 
     video.addEventListener('playing', handlePlaying);
@@ -78,8 +79,8 @@ export function HeroSection() {
       setIsVideoPlaying(true);
     }
 
-    // Gentle cinematic speed calibration for extra smoothness
-    video.playbackRate = 0.95;
+    // Cinematic slow-motion playback calibration for extra smoothness
+    video.playbackRate = 0.65;
     video.play().catch(() => {
       // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
     });
@@ -98,7 +99,7 @@ export function HeroSection() {
           ? '/assets/manzar21/hero-video-desktop.mp4'
           : '/assets/manzar21/hero-video-mobile.mp4';
         video.load();
-        video.playbackRate = 0.95;
+        video.playbackRate = 0.65;
         video.play().catch(() => {});
       }
     };
@@ -143,7 +144,7 @@ export function HeroSection() {
               priority
               quality={90}
               sizes="100vw"
-              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
+              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
             />
           </div>
           <div className="block md:hidden w-full h-full relative">
@@ -154,7 +155,7 @@ export function HeroSection() {
               priority
               quality={90}
               sizes="100vw"
-              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
+              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.98] contrast-[1.04] saturate-[1.08]"
             />
           </div>
         </div>
@@ -167,7 +168,15 @@ export function HeroSection() {
           playsInline
           preload="auto"
           poster="/assets/manzar21/hero-poster-desktop.jpg"
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-85 transition-opacity duration-1000 filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
+          onLoadedData={() => {
+            if (videoRef.current) videoRef.current.playbackRate = 0.65;
+          }}
+          onRateChange={() => {
+            if (videoRef.current && videoRef.current.playbackRate !== 0.65) {
+              videoRef.current.playbackRate = 0.65;
+            }
+          }}
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-100 transition-opacity duration-1000 filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
         >
           {/* Desktop surfing video (1920x1080) */}
           <source
@@ -184,29 +193,62 @@ export function HeroSection() {
           {/* Universal fallback */}
           <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
         </video>
-        {/* Cinematic atmospheric depth overlay */}
-        <div className="absolute inset-0 bg-[#08090C]/25 pointer-events-none" />
+        {/* Cinematic atmospheric depth overlay (Desktop only - mobile keeps pure video visibility) */}
+        <div className="hidden md:block absolute inset-0 bg-[#08090C]/20 pointer-events-none" />
       </div>
 
-      {/* 2. Left-Side Readability Gradient Shield */}
-      {/* Protects text legibility on left while keeping visuals vibrant across the screen */}
+      {/* 2. Left-Side Readability & Video Blend Gradient Shield (Desktop only; on mobile text is directly inside the video) */}
       <div
-        className="absolute inset-0 z-[1] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/90 via-55% to-[#08090C]/40 lg:bg-gradient-to-r lg:from-[#08090C] lg:via-[#08090C]/90 lg:via-50% lg:to-transparent lg:to-80%"
+        className="hidden md:block absolute inset-0 z-[1] pointer-events-none md:bg-gradient-to-r md:from-[#08090C]/70 md:via-[#08090C]/40 md:via-40% md:to-transparent md:to-75%"
       />
 
-      {/* 3. Top Vignette (Soft dark foundation for floating navbar clearance) */}
-      <div className="absolute inset-x-0 top-0 h-28 sm:h-32 z-[2] pointer-events-none bg-gradient-to-b from-black/85 via-black/40 to-transparent" />
+      {/* 3. Top Vignette (Soft dark foundation for floating navbar clearance on desktop) */}
+      <div className="hidden md:block absolute inset-x-0 top-0 h-28 sm:h-32 z-[2] pointer-events-none bg-gradient-to-b from-black/80 via-black/35 to-transparent" />
 
-      {/* 4. Bottom Vignette (Seamless continuation into subsequent dark sections) */}
-      <div className="absolute inset-x-0 bottom-0 h-24 sm:h-32 z-[2] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent" />
+      {/* 4. Bottom Vignette (Desktop continuation into subsequent dark sections) */}
+      <div className="hidden md:block absolute inset-x-0 bottom-0 h-24 sm:h-32 z-[2] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/70 to-transparent" />
 
-      {/* 5. Subtle Warm Amber Ambient Halo Behind Hero Branding */}
+      {/* 5. Directional stage lighting background wash matching video light source & physics (Origin: top-right stage lights beaming diagonally down-left across the text) */}
       <div
-        className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-72 sm:w-80 h-72 sm:h-80 rounded-full bg-amber-500/12 blur-[130px] pointer-events-none z-[2]"
+        className="hidden md:block absolute inset-0 pointer-events-none z-[2] overflow-hidden"
         aria-hidden="true"
-      />
+      >
+        {/* Volumetric cyan/blue spotlight beam wash matching video angle (~130deg) */}
+        <div
+          className="absolute -top-24 -right-16 w-[130%] h-[125%] pointer-events-none mix-blend-screen opacity-80"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 18%, rgba(56,189,248,0.24) 0%, rgba(96,165,250,0.14) 30%, rgba(244,63,94,0.10) 50%, rgba(245,158,11,0.06) 68%, transparent 80%)',
+          }}
+        />
+        {/* Warm amber stage bounce glow */}
+        <div className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-72 sm:w-80 h-72 sm:h-80 rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
+      </div>
 
-      {/* 6. Main Content Area */}
+      {/* 6. Physical Stage Light Reflection OVER Text on Left (Origin: Top-Right Stage Lights beaming at ~130deg across typography) */}
+      <div
+        className="hidden md:block absolute inset-0 pointer-events-none z-20 overflow-hidden"
+        aria-hidden="true"
+      >
+        {/* Specular light streak casting reflection directly over typography container on the left */}
+        <div
+          className="absolute top-1/6 left-0 w-full max-w-4xl h-[520px] pointer-events-none mix-blend-screen opacity-65 blur-2xl"
+          style={{
+            background:
+              'linear-gradient(130deg, transparent 10%, rgba(56,189,248,0.20) 36%, rgba(244,63,94,0.10) 55%, rgba(245,158,11,0.07) 72%, transparent 88%)',
+          }}
+        />
+        {/* Specular glint focused across the MANZAR header letters */}
+        <div
+          className="absolute top-1/4 left-8 sm:left-16 lg:left-24 w-96 h-48 pointer-events-none mix-blend-screen opacity-50 blur-xl"
+          style={{
+            background:
+              'radial-gradient(ellipse at 40% 50%, rgba(56,189,248,0.22) 0%, rgba(244,63,94,0.10) 45%, transparent 75%)',
+          }}
+        />
+      </div>
+
+      {/* 7. Main Content Area */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-14 flex flex-col justify-center">
         <motion.div
           variants={containerVariants}
@@ -215,27 +257,27 @@ export function HeroSection() {
           className="w-full max-w-2xl lg:max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-4.5 lg:space-y-5"
         >
 
-          {/* Manzar 21.0 - Bold Stencil Fest Identity with Dynamic Fluid Scaling */}
+          {/* Manzar 21.0 - Authentic Saira Stencil Fest Identity (Clean stencil cuts, boldness removed matching reference) */}
           <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left select-none">
             <h1 className="flex flex-col items-start text-left leading-[0.92] tracking-tight">
-              <span className="font-stencil stencil-bold text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)]">
-                Manzar
+              <span className="font-stencil text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white/95 uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_14px_rgba(56,189,248,0.28)]">
+                MANZAR
               </span>
-              <span className="font-stencil stencil-bold text-[clamp(1.75rem,3.2vw,3.25rem)] font-normal tracking-widest text-amber-400 drop-shadow-[0_8px_30px_rgba(245,158,11,0.45)] mt-0.5">
+              <span className="font-stencil text-[clamp(1.75rem,3.2vw,3.25rem)] font-normal tracking-widest text-amber-400 drop-shadow-[0_8px_30px_rgba(245,158,11,0.50)] drop-shadow-[2px_-2px_12px_rgba(251,191,36,0.30)] mt-0.5">
                 21.0
               </span>
             </h1>
           </motion.div>
 
-          {/* Three Opening Statements in Anton (Dynamic Fluid Scaling & Commanding Balance) */}
+          {/* Three Opening Statements in Anton (Dynamic Fluid Scaling & Light Reflection) */}
           <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left space-y-0.5 sm:space-y-1 pt-0.5">
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
               FEEL THE ADRENALINE.
             </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
               EMBRACE THE CHAOS.
             </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
               IGNITE THE SPIRIT.
             </h2>
           </motion.div>
