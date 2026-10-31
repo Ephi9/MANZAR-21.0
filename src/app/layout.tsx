@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Space_Grotesk, Inter, Saira_Stencil } from 'next/font/google';
+import { Space_Grotesk, Inter, Saira_Stencil, Anton, Syne } from 'next/font/google';
 import './globals.css';
 import { ClientProviders } from '@/components/providers/ClientProviders';
 
@@ -29,6 +29,20 @@ const sairaStencil = Saira_Stencil({
   display: 'swap',
 });
 
+const anton = Anton({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-anton',
+  display: 'swap',
+});
+
+const syne = Syne({
+  subsets: ['latin'],
+  weight: ['800'],
+  variable: '--font-syne',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'MANZAR 21.0 | Institute of Chemical Technology, Mumbai',
   description: 'Where moments become memories. An immersive cultural festival platform.',
@@ -40,7 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${spaceGrotesk.variable} ${inter.variable} ${sairaStencil.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark ${spaceGrotesk.variable} ${inter.variable} ${sairaStencil.variable} ${anton.variable} ${syne.variable}`}
+      suppressHydrationWarning
+    >
       <body className="antialiased min-h-screen bg-black text-white font-body selection:bg-indigo-500 selection:text-white relative">
         <ClientProviders>
           {children}

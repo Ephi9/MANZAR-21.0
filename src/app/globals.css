@@ -84,6 +84,14 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-stencil), sans-serif;
 }
 
+.font-anton {
+  font-family: var(--font-anton), sans-serif;
+}
+
+.font-syne {
+  font-family: var(--font-syne), sans-serif;
+}
+
 .font-instrument-serif {
   font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
 }
