@@ -13,17 +13,30 @@ export function HeroSection() {
       className="relative w-full min-h-[580px] sm:min-h-[660px] lg:min-h-[820px] xl:min-h-[860px] h-[100svh] max-h-[1020px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
-      {/* 1. Primary Full-Width Concert Background Image */}
+      {/* 1. Primary Full-Width Dynamic Video Background with Image Fallback */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <Image
-          src="/assets/manzar21/hero-background.jpg"
-          alt="MANZAR 21.0 Live Concert Arena"
-          fill
-          priority
-          quality={92}
-          sizes="100vw"
-          className="object-cover object-[72%_center] sm:object-[76%_center] md:object-[80%_center] lg:object-[82%_center] xl:object-right select-none"
-        />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster="/assets/manzar21/hero-background.jpg"
+          className="absolute inset-0 w-full h-full object-cover object-[72%_center] sm:object-[76%_center] md:object-[80%_center] lg:object-[82%_center] xl:object-right select-none opacity-80"
+        >
+          <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
+          <Image
+            src="/assets/manzar21/hero-background.jpg"
+            alt="MANZAR 21.0 Live Concert Arena"
+            fill
+            priority
+            quality={92}
+            sizes="100vw"
+            className="object-cover object-[72%_center] sm:object-[76%_center] md:object-[80%_center] lg:object-[82%_center] xl:object-right select-none"
+          />
+        </video>
+        {/* Soft atmospheric overlay */}
+        <div className="absolute inset-0 bg-[#08090C]/30 pointer-events-none" />
       </div>
 
       {/* 2. Left-Side Readability Gradient Shield */}
@@ -108,8 +121,6 @@ export function HeroSection() {
 
         </div>
       </div>
-
-
     </section>
   );
 }
