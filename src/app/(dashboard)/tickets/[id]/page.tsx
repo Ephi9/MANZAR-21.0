@@ -28,15 +28,25 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
     console.warn('Error fetching ticket from database:', err);
   }
 
+  const rawTitle = dbTicket?.registration?.event?.title || '';
+  const title = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
+    ? 'Manzar Night'
+    : rawTitle;
+
+  const rawVenue = dbTicket?.registration?.event?.venue || '';
+  const venue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
+    ? 'Dublin Square, Phoenix Marketcity Kurla'
+    : rawVenue;
+
   const ticketData = {
     id: dbTicket?.id || id,
     ticketCode: dbTicket?.ticketCode || `MNZ21-${id.substring(0, 6).toUpperCase()}`,
     status: dbTicket?.status || 'VALID',
     event: {
-      title: dbTicket?.registration?.event?.title || 'MANZAR 21.0 Festival Entry Pass',
-      date: dbTicket?.registration?.event?.startDate || new Date('2026-10-15T10:00:00Z'),
-      time: '10:30 AM IST',
-      venue: dbTicket?.registration?.event?.venue || 'ICT Campus, Matunga, Mumbai',
+      title,
+      date: dbTicket?.registration?.event?.startDate || new Date('2027-01-23T18:00:00Z'),
+      time: '06:00 PM IST',
+      venue,
     },
     user: {
       name: dbTicket?.registration?.user?.name || 'Festival Delegate',

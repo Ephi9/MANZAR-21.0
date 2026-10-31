@@ -176,9 +176,13 @@ export async function ensureFestivalRegistration(userId: string, attendeeType?: 
   let event = await prisma.event.findFirst({
     where: {
       OR: [
+        { title: { contains: 'Manzar Night', mode: 'insensitive' } },
         { slug: 'manzar-main-event' },
         { isCurrentTenure: true },
       ],
+    },
+    orderBy: {
+      startDate: 'desc',
     },
   });
 
@@ -189,13 +193,14 @@ export async function ensureFestivalRegistration(userId: string, attendeeType?: 
   if (!event) {
     event = await prisma.event.create({
       data: {
-        title: 'MANZAR 21.0 Cultural Festival',
+        title: 'Manzar Night',
         slug: 'manzar-main-event',
-        description: 'Official MANZAR 21.0 Cultural Festival Entry Pass & Star Nights',
+        description: 'Official MANZAR 21.0 Concert Pass & Festival Entry',
         status: 'PUBLISHED',
-        venue: 'ICT Main Football Arena, Mumbai',
-        startDate: new Date('2027-02-14T04:30:00.000Z'),
-        endDate: new Date('2027-02-16T17:00:00.000Z'),
+        venue: 'Dublin Square, Phoenix Marketcity Kurla',
+        startDate: new Date('2027-01-23T18:00:00.000Z'),
+        endDate: new Date('2027-01-25T23:00:00.000Z'),
+        coverImage: '/images/ict-mumbai-concert.jpg',
         capacity: 5000,
         registrationFee: 0,
         isCurrentTenure: true,

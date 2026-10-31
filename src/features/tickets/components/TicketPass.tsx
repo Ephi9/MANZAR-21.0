@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { generateTicketQRData } from '../service'; // Assume client wrapper or pre-fetched data
+import React from 'react';
 import Image from 'next/image';
+import { Calendar, MapPin, Sparkles, Printer } from 'lucide-react';
 
 interface TicketPassProps {
   ticket: {
@@ -20,54 +20,119 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
     window.print();
   };
 
+  const concertBackground = '/images/ict-mumbai-concert.jpg';
+  const rawTitle = ticket.event.title || '';
+  const displayTitle = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
+    ? 'Manzar Night'
+    : rawTitle;
+
+  const rawVenue = ticket.event.venue || '';
+  const displayVenue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
+    ? 'Dublin Square, Phoenix Marketcity Kurla'
+    : rawVenue;
+
+  const displayDate = 'JAN 2027';
+
   return (
-    <div className="flex flex-col items-center p-6 bg-neutral-900 rounded-xl shadow-2xl max-w-md w-full border border-neutral-800 print:bg-white print:border-none print:shadow-none print:text-black">
-      {/* Ticket Header */}
-      <div className="w-full text-center border-b border-neutral-800 pb-4 mb-4 border-dashed print:border-neutral-300">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-[var(--manzar-primary)] to-purple-500 bg-clip-text text-transparent print:text-black">MANZAR 21.0</h2>
-        <p className="text-neutral-400 text-sm">Institute of Chemical Technology, Mumbai</p>
+    <div className="relative flex flex-col items-center p-6 sm:p-8 bg-neutral-950 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.95)] max-w-md w-full border border-amber-500/35 overflow-hidden print:bg-white print:border-none print:shadow-none print:text-black">
+      {/* Stunning concert background image */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden print:hidden select-none">
+        <Image
+          src={concertBackground}
+          alt="MANZAR Concert Atmosphere"
+          fill
+          priority
+          sizes="(max-width: 640px) 100vw, 450px"
+          className="object-cover object-center brightness-[0.28] saturate-[1.3] scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/80 to-black/95" />
+        <div className="absolute top-0 inset-x-0 h-36 bg-amber-500/15 blur-2xl" />
       </div>
 
-      {/* Event Details */}
-      <div className="w-full mb-6">
-        <h3 className="text-xl font-bold text-white print:text-black mb-1">{ticket.event.title}</h3>
-        <p className="text-neutral-300 print:text-neutral-700 font-medium">{ticket.user.name}</p>
-        
-        <div className="grid grid-cols-2 gap-4 mt-4 text-sm text-neutral-400 print:text-neutral-600">
-          <div>
-            <span className="block text-xs uppercase tracking-wider text-neutral-500">Date</span>
-            <span className="font-semibold">{new Date(ticket.event.date).toLocaleDateString()}</span>
+      {/* Ticket Content */}
+      <div className="relative z-10 w-full flex flex-col items-center">
+        {/* Ticket Header */}
+        <div className="w-full text-center border-b border-amber-500/25 pb-4 mb-5 border-dashed print:border-neutral-300">
+          <div className="flex items-center justify-center gap-1.5 text-amber-400 font-mono text-[11px] tracking-widest uppercase mb-1">
+            <Sparkles size={12} />
+            <span>OFFICIAL FESTIVAL CONCERT PASS</span>
           </div>
-          <div>
-            <span className="block text-xs uppercase tracking-wider text-neutral-500">Time</span>
-            <span className="font-semibold">{ticket.event.time}</span>
+          <h2 className="text-3xl font-normal font-stencil tracking-wider bg-gradient-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent print:text-black">
+            MANZAR 21.0
+          </h2>
+          <p className="text-neutral-400 text-xs font-mono tracking-wide">
+            Institute of Chemical Technology, Mumbai
+          </p>
+        </div>
+
+        {/* Event Details */}
+        <div className="w-full mb-6 text-left">
+          <div className="flex items-baseline justify-between mb-1 gap-2">
+            <h3 className="text-2xl font-black text-white print:text-black tracking-tight font-heading">
+              {displayTitle}
+            </h3>
+            <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              VIP ENTRY
+            </span>
           </div>
-          <div className="col-span-2">
-            <span className="block text-xs uppercase tracking-wider text-neutral-500">Venue</span>
-            <span className="font-semibold">{ticket.event.venue}</span>
+          <p className="text-neutral-300 print:text-neutral-700 text-sm font-medium">
+            Attendee: <span className="text-white font-bold">{ticket.user.name}</span>
+          </p>
+
+          <div className="grid grid-cols-2 gap-2.5 mt-4 text-xs text-neutral-300 print:text-neutral-600 font-mono">
+            <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
+              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Date</span>
+              <span className="font-bold text-white text-sm">{displayDate}</span>
+            </div>
+            <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
+              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Time</span>
+              <span className="font-semibold text-white">{ticket.event.time || '06:00 PM IST'}</span>
+            </div>
+            <div className="col-span-2 p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
+              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Venue</span>
+              <span className="font-semibold text-white leading-snug">{displayVenue}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* QR Section */}
-      <div className="w-full flex flex-col items-center bg-white p-4 rounded-lg relative print:p-0 print:bg-transparent">
-        {ticket.status === 'CHECKED_IN' && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-lg backdrop-blur-sm z-10 print:hidden">
-            <span className="text-green-500 font-bold text-xl border-4 border-green-500 px-4 py-2 rounded-lg transform -rotate-12 uppercase tracking-widest">Used</span>
+        {/* QR Section */}
+        <div className="w-full flex flex-col items-center bg-white p-5 rounded-2xl relative shadow-2xl print:p-0 print:bg-transparent">
+          {ticket.status === 'CHECKED_IN' && (
+            <div className="absolute inset-0 bg-black/70 flex items-center justify-center rounded-2xl backdrop-blur-sm z-10 print:hidden">
+              <span className="text-emerald-400 font-bold text-xl border-4 border-emerald-400 px-4 py-2 rounded-lg transform -rotate-12 uppercase tracking-widest font-mono">
+                CHECKED IN
+              </span>
+            </div>
+          )}
+          {qrDataUrl ? (
+            <Image
+              src={qrDataUrl}
+              alt="Gate Entry QR"
+              width={220}
+              height={220}
+              className="w-48 h-48 object-contain"
+            />
+          ) : (
+            <div className="w-48 h-48 flex items-center justify-center bg-neutral-100 rounded-lg text-neutral-400 font-mono text-xs">
+              Generating Secure QR...
+            </div>
+          )}
+          <div className="mt-3 px-3 py-1 rounded bg-black/5 border border-black/10">
+            <p className="text-black font-mono font-bold text-xs tracking-widest">{ticket.ticketCode}</p>
           </div>
-        )}
-        <Image src={qrDataUrl} alt="Ticket QR" width={200} height={200} className="w-48 h-48 object-contain" />
-        <p className="mt-3 text-black font-mono text-xs tracking-widest">{ticket.ticketCode}</p>
-      </div>
+        </div>
 
-      {/* Actions */}
-      <div className="w-full mt-6 flex justify-center gap-4 print:hidden">
-        <button 
-          onClick={handlePrint}
-          className="px-6 py-2 bg-neutral-800 text-white rounded-lg hover:bg-neutral-700 transition-colors"
-        >
-          Print / PDF
-        </button>
+        {/* Actions */}
+        <div className="w-full mt-6 flex justify-center gap-4 print:hidden">
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <Printer size={14} />
+            <span>Download / Print Pass</span>
+          </button>
+        </div>
       </div>
     </div>
   );
