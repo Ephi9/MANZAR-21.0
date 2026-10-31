@@ -245,12 +245,12 @@ export function HeroSection() {
         className="hidden md:block absolute inset-0 pointer-events-none z-[2] overflow-hidden"
         aria-hidden="true"
       >
-        {/* Volumetric cyan/blue spotlight beam wash matching video angle (~130deg) */}
+        {/* Volumetric red/crimson spotlight beam wash matching video angle (~130deg) */}
         <div
           className="absolute -top-24 -right-16 w-[130%] h-[125%] pointer-events-none mix-blend-screen opacity-80"
           style={{
             background:
-              'radial-gradient(circle at 82% 18%, rgba(56,189,248,0.24) 0%, rgba(96,165,250,0.14) 30%, rgba(244,63,94,0.10) 50%, rgba(245,158,11,0.06) 68%, transparent 80%)',
+              'radial-gradient(circle at 80% 16%, rgba(244,63,94,0.22) 0%, rgba(225,29,72,0.14) 30%, rgba(245,158,11,0.08) 52%, transparent 75%)',
           }}
         />
         {/* Warm amber stage bounce glow */}
@@ -267,7 +267,7 @@ export function HeroSection() {
           className="absolute top-1/6 left-0 w-full max-w-4xl h-[520px] pointer-events-none mix-blend-screen opacity-65 blur-2xl"
           style={{
             background:
-              'linear-gradient(130deg, transparent 10%, rgba(56,189,248,0.20) 36%, rgba(244,63,94,0.10) 55%, rgba(245,158,11,0.07) 72%, transparent 88%)',
+              'linear-gradient(130deg, transparent 10%, rgba(244,63,94,0.18) 36%, rgba(245,158,11,0.09) 55%, transparent 88%)',
           }}
         />
         {/* Specular glint focused across the MANZAR header letters */}
@@ -275,7 +275,7 @@ export function HeroSection() {
           className="absolute top-1/4 left-8 sm:left-16 lg:left-24 w-96 h-48 pointer-events-none mix-blend-screen opacity-50 blur-xl"
           style={{
             background:
-              'radial-gradient(ellipse at 40% 50%, rgba(56,189,248,0.22) 0%, rgba(244,63,94,0.10) 45%, transparent 75%)',
+              'radial-gradient(ellipse at 40% 50%, rgba(255,255,255,0.18) 0%, rgba(244,63,94,0.12) 45%, transparent 75%)',
           }}
         />
       </div>
@@ -292,7 +292,7 @@ export function HeroSection() {
           {/* Manzar 21.0 - Authentic Saira Stencil Fest Identity (Clean stencil cuts, boldness removed matching reference) */}
           <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left select-none">
             <h1 className="flex flex-col items-start text-left leading-[0.92] tracking-tight">
-              <span className="font-stencil text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white/95 uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_14px_rgba(56,189,248,0.28)]">
+              <span className="font-stencil text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white/95 uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_14px_rgba(244,63,94,0.24)]">
                 MANZAR
               </span>
               <span className="font-stencil text-[clamp(1.75rem,3.2vw,3.25rem)] font-normal tracking-widest text-amber-400 drop-shadow-[0_8px_30px_rgba(245,158,11,0.50)] drop-shadow-[2px_-2px_12px_rgba(251,191,36,0.30)] mt-0.5">
@@ -303,13 +303,13 @@ export function HeroSection() {
 
           {/* Three Opening Statements in Anton (Dynamic Fluid Scaling & Light Reflection) */}
           <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left space-y-0.5 sm:space-y-1 pt-0.5">
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
               FEEL THE ADRENALINE.
             </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
               EMBRACE THE CHAOS.
             </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(56,189,248,0.18)]">
+            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
               IGNITE THE SPIRIT.
             </h2>
           </motion.div>
