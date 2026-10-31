@@ -70,7 +70,10 @@ export function HeroSection() {
     // Track playback to crossfade smoothly between poster and video with zero ghosting
     const handlePlaying = () => {
       setIsVideoPlaying(true);
-      if (video) video.playbackRate = 0.65;
+      if (video) {
+        const isDesk = window.matchMedia('(min-width: 768px)').matches;
+        video.playbackRate = isDesk ? 1.0 : 0.75;
+      }
     };
 
     video.addEventListener('playing', handlePlaying);
@@ -80,7 +83,8 @@ export function HeroSection() {
     }
 
     // Cinematic slow-motion playback calibration for extra smoothness
-    video.playbackRate = 0.65;
+    const isInitialDesktop = mediaQuery.matches;
+    video.playbackRate = isInitialDesktop ? 1.0 : 0.75;
     video.play().catch(() => {
       // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
     });
@@ -99,7 +103,7 @@ export function HeroSection() {
           ? '/assets/manzar21/hero-video-desktop.mp4'
           : '/assets/manzar21/hero-video-mobile.mp4';
         video.load();
-        video.playbackRate = 0.65;
+        video.playbackRate = isDesktop ? 1.0 : 0.75;
         video.play().catch(() => {});
       }
     };
@@ -169,11 +173,18 @@ export function HeroSection() {
           preload="auto"
           poster="/assets/manzar21/hero-poster-desktop.jpg"
           onLoadedData={() => {
-            if (videoRef.current) videoRef.current.playbackRate = 0.65;
+            if (videoRef.current) {
+              const isDesk = window.matchMedia('(min-width: 768px)').matches;
+              videoRef.current.playbackRate = isDesk ? 1.0 : 0.75;
+            }
           }}
           onRateChange={() => {
-            if (videoRef.current && videoRef.current.playbackRate !== 0.65) {
-              videoRef.current.playbackRate = 0.65;
+            if (videoRef.current) {
+              const isDesk = window.matchMedia('(min-width: 768px)').matches;
+              const targetRate = isDesk ? 1.0 : 0.75;
+              if (videoRef.current.playbackRate !== targetRate) {
+                videoRef.current.playbackRate = targetRate;
+              }
             }
           }}
           className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-100 transition-opacity duration-1000 filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
@@ -197,10 +208,31 @@ export function HeroSection() {
         <div className="hidden md:block absolute inset-0 bg-[#08090C]/20 pointer-events-none" />
       </div>
 
-      {/* 2. Left-Side Readability & Video Blend Gradient Shield (Desktop only; on mobile text is directly inside the video) */}
+      {/* 2. Left-Side Readability & Video Blend Shield with Slight Gaussian Blur (Desktop only; on mobile text is directly inside the video) */}
+      {/* Black moderate opacity gradation with gaussian blur behind text on left, fading to transparent until midway (50%) for pristine aesthetic */}
       <div
-        className="hidden md:block absolute inset-0 z-[1] pointer-events-none md:bg-gradient-to-r md:from-[#08090C]/70 md:via-[#08090C]/40 md:via-40% md:to-transparent md:to-75%"
-      />
+        className="hidden md:block absolute inset-0 z-[1] pointer-events-none overflow-hidden"
+        aria-hidden="true"
+      >
+        {/* Soft Gaussian blur layer gently masked from left (blur active) to midway (transparent / crisp video) */}
+        <div
+          className="absolute inset-0 backdrop-blur-[6px] pointer-events-none"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.40) 34%, rgba(0,0,0,0) 50%)',
+            maskImage:
+              'linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.40) 34%, rgba(0,0,0,0) 50%)',
+          }}
+        />
+        {/* Black moderate opacity gradation from dark to transparent from left to right until midway (50%) */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to right, rgba(8,9,12,0.76) 0%, rgba(8,9,12,0.58) 18%, rgba(8,9,12,0.30) 32%, rgba(8,9,12,0.08) 42%, transparent 50%)',
+          }}
+        />
+      </div>
 
       {/* 3. Top Vignette (Soft dark foundation for floating navbar clearance on desktop) */}
       <div className="hidden md:block absolute inset-x-0 top-0 h-28 sm:h-32 z-[2] pointer-events-none bg-gradient-to-b from-black/80 via-black/35 to-transparent" />
