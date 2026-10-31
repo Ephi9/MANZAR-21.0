@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
-import { signInWithGooglePopup } from '@/lib/firebase';
+import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
 
 interface Props {
@@ -56,6 +56,10 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
     setServerError(null);
     setGoogleLoading(true);
     try {
+      if (!isFirebaseConfigured) {
+        window.location.href = `/api/auth/google?attendeeType=${category}`;
+        return;
+      }
       const fbResult = await signInWithGooglePopup();
       if (fbResult.success && fbResult.idToken) {
         const res = await fetch('/api/auth/google', {
@@ -78,11 +82,11 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           setServerError(data.error || 'Failed to authenticate via Google.');
         }
       } else {
-        setServerError(fbResult.error || 'Google sign-in could not be completed. Please use Email and Password.');
+        window.location.href = `/api/auth/google?attendeeType=${category}`;
       }
     } catch (err: any) {
       console.error('Google sign-in error:', err);
-      setServerError('Could not complete Google authentication.');
+      window.location.href = `/api/auth/google?attendeeType=${category}`;
     } finally {
       setGoogleLoading(false);
     }

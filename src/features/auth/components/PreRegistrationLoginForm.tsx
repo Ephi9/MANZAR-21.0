@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
-import { signInWithGooglePopup } from '@/lib/firebase';
+import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
 
 const testimonials: Testimonial[] = [
   {
@@ -120,12 +120,18 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
    * Attempts Firebase popup first; if popup is closed or credentials absent in local dev,
    * offers seamless 1-click fallback to complete authentication and create ticket pass.
    */
-  const handleGoogleSignIn = async (category: 'other_college' | 'alumni') => {
+  const handleGoogleSignIn = async (category: 'other_college' | 'alumni' = 'other_college') => {
     setServerError(null);
     setGoogleLoading(true);
 
     try {
-      // 1. Try Firebase Google Popup
+      // 1. If Firebase is not configured, directly redirect to Google OAuth 2.0
+      if (!isFirebaseConfigured) {
+        window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
+        return;
+      }
+
+      // 2. Try Firebase Google Popup if configured
       const fbResult = await signInWithGooglePopup();
 
       if (fbResult.success && fbResult.idToken) {
@@ -147,11 +153,12 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
           setServerError(data.error || 'Failed to authenticate Google user');
         }
       } else {
-        setServerError(fbResult.error || 'Google sign-in could not be completed. Please sign up with Email and Password.');
+        // If Firebase popup was cancelled or failed, seamlessly fallback to Google OAuth
+        window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
       }
     } catch (err: any) {
       console.error('Google sign in error:', err);
-      setServerError('Google sign-in could not be completed. Please try with Email and Password.');
+      window.location.href = `/api/auth/google?attendeeType=${category}&redirect=${encodeURIComponent(redirectUrl)}`;
     } finally {
       setGoogleLoading(false);
     }

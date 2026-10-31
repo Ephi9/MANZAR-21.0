@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-  const redirectUri = `${appUrl}/api/auth/google/callback`;
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appUrl}/api/auth/google/callback`;
 
   // If Google OAuth Client ID is configured, redirect to Google OAuth consent
   if (clientId) {
