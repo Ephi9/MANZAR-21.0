@@ -1,48 +1,62 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
 export function HeroSection() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      // Gentle cinematic speed calibration for extra smoothness
+      videoRef.current.playbackRate = 0.95;
+      videoRef.current.play().catch(() => {
+        // Handled silently if browser power-save mode prevents autoplay
+      });
+    }
+  }, []);
+
   return (
     <section 
       id="hero"
-      className="relative w-full min-h-[580px] sm:min-h-[660px] lg:min-h-[820px] xl:min-h-[860px] h-[100svh] max-h-[1020px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
+      className="relative w-full min-h-[580px] sm:min-h-[660px] lg:min-h-[820px] xl:min-h-[860px] h-[100svh] max-h-[1080px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
-      {/* 1. Primary Full-Width Dynamic Video Background with Image Fallback */}
+      {/* 1. Cinematic Full-Width 1080p Video Background with Max Scaling & Smooth Seamless Loop */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
           preload="auto"
           poster="/assets/manzar21/hero-background.jpg"
-          className="absolute inset-0 w-full h-full object-cover object-[72%_center] sm:object-[76%_center] md:object-[80%_center] lg:object-[82%_center] xl:object-right select-none opacity-80"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-85 transition-opacity duration-1000 filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
         >
           <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
+          {/* Static fallback if video cannot play */}
           <Image
             src="/assets/manzar21/hero-background.jpg"
             alt="MANZAR 21.0 Live Concert Arena"
             fill
             priority
-            quality={92}
+            quality={95}
             sizes="100vw"
-            className="object-cover object-[72%_center] sm:object-[76%_center] md:object-[80%_center] lg:object-[82%_center] xl:object-right select-none"
+            className="object-cover object-center select-none"
           />
         </video>
-        {/* Soft atmospheric overlay */}
-        <div className="absolute inset-0 bg-[#08090C]/30 pointer-events-none" />
+        {/* Cinematic atmospheric depth overlay */}
+        <div className="absolute inset-0 bg-[#08090C]/25 pointer-events-none" />
       </div>
 
       {/* 2. Left-Side Readability Gradient Shield */}
-      {/* Protects text legibility on left while keeping stage & performer vibrant on right */}
+      {/* Protects text legibility on left while keeping visuals vibrant across the screen */}
       <div 
-        className="absolute inset-0 z-[1] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/85 via-55% to-[#08090C]/40 lg:bg-gradient-to-r lg:from-[#08090C] lg:via-[#08090C]/90 lg:via-42% lg:to-transparent lg:to-75%" 
+        className="absolute inset-0 z-[1] pointer-events-none bg-gradient-to-t from-[#08090C] via-[#08090C]/85 via-55% to-[#08090C]/40 lg:bg-gradient-to-r lg:from-[#08090C] lg:via-[#08090C]/85 lg:via-45% lg:to-transparent lg:to-75%" 
       />
 
       {/* 3. Top Vignette (Soft dark foundation for floating navbar clearance) */}
@@ -53,7 +67,7 @@ export function HeroSection() {
 
       {/* 5. Subtle Red/Pink Ambient Halo Behind Hero Branding */}
       <div 
-        className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-[#FF007A]/12 blur-[140px] pointer-events-none z-[2]" 
+        className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-[#FF007A]/15 blur-[140px] pointer-events-none z-[2]" 
         aria-hidden="true" 
       />
 
