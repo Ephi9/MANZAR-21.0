@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -31,15 +31,92 @@ const itemVariants = {
 
 export function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
   useEffect(() => {
-    if (videoRef.current) {
-      // Gentle cinematic speed calibration for extra smoothness
-      videoRef.current.playbackRate = 0.95;
-      videoRef.current.play().catch(() => {
-        // Handled silently if browser power-save mode prevents autoplay
-      });
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Force muted & playsInline for guaranteed mobile & desktop autoplay across WebKit/iOS and Blink
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+
+    // Sync poster and video source based on viewport
+    const syncSource = (isDesktop: boolean) => {
+      const targetPoster = isDesktop
+        ? '/assets/manzar21/hero-poster-desktop.jpg'
+        : '/assets/manzar21/hero-poster-mobile.jpg';
+      const targetSrc = isDesktop
+        ? '/assets/manzar21/hero-video-desktop.mp4'
+        : '/assets/manzar21/hero-video-mobile.mp4';
+
+      if (video.poster !== targetPoster) {
+        video.poster = targetPoster;
+      }
+
+      // If the browser (like WebKit/Safari) ignored <source media="...">, currentSrc will mismatch
+      if (video.currentSrc && !video.currentSrc.includes(isDesktop ? 'hero-video-desktop' : 'hero-video-mobile')) {
+        video.src = targetSrc;
+        video.load();
+      }
+    };
+
+    // Initial synchronization on mount
+    syncSource(mediaQuery.matches);
+
+    // Track playback to crossfade smoothly between poster and video with zero ghosting
+    const handlePlaying = () => {
+      setIsVideoPlaying(true);
+    };
+
+    video.addEventListener('playing', handlePlaying);
+
+    if (!video.paused && video.currentTime > 0) {
+      setIsVideoPlaying(true);
     }
+
+    // Gentle cinematic speed calibration for extra smoothness
+    video.playbackRate = 0.95;
+    video.play().catch(() => {
+      // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
+    });
+
+    let lastIsDesktop = mediaQuery.matches;
+
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches !== lastIsDesktop) {
+        lastIsDesktop = e.matches;
+        setIsVideoPlaying(false);
+        const isDesktop = e.matches;
+        video.poster = isDesktop
+          ? '/assets/manzar21/hero-poster-desktop.jpg'
+          : '/assets/manzar21/hero-poster-mobile.jpg';
+        video.src = isDesktop
+          ? '/assets/manzar21/hero-video-desktop.mp4'
+          : '/assets/manzar21/hero-video-mobile.mp4';
+        video.load();
+        video.playbackRate = 0.95;
+        video.play().catch(() => {});
+      }
+    };
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleMediaChange);
+    } else {
+      mediaQuery.addListener(handleMediaChange);
+    }
+
+    return () => {
+      video.removeEventListener('playing', handlePlaying);
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', handleMediaChange);
+      } else {
+        mediaQuery.removeListener(handleMediaChange);
+      }
+    };
   }, []);
 
   return (
@@ -48,8 +125,40 @@ export function HeroSection() {
       className="relative w-full min-h-[100svh] h-auto lg:h-[100svh] max-h-[1080px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
-      {/* 1. Cinematic Full-Width Video Background with Max Scaling & Seamless Loop */}
+      {/* 1. Cinematic Full-Width Responsive Video Background with Max Scaling & Seamless Loop */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        {/* Responsive poster image fallback: Zero layout shift, instant LCP paint */}
+        {/* Fades out seamlessly when video begins playback to eliminate static ghosting */}
+        <div
+          data-testid="hero-poster-fallback"
+          className={`absolute inset-0 -z-10 overflow-hidden transition-opacity duration-1000 ease-out ${
+            isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <div className="hidden md:block w-full h-full relative">
+            <Image
+              src="/assets/manzar21/hero-poster-desktop.jpg"
+              alt="MANZAR 21.0 Live Concert Arena"
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
+            />
+          </div>
+          <div className="block md:hidden w-full h-full relative">
+            <Image
+              src="/assets/manzar21/hero-poster-mobile.jpg"
+              alt="MANZAR 21.0 Live Concert Arena Mobile"
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
+            />
+          </div>
+        </div>
+
         <video
           ref={videoRef}
           autoPlay
@@ -57,20 +166,23 @@ export function HeroSection() {
           muted
           playsInline
           preload="auto"
-          poster="/assets/manzar21/hero-background.jpg"
+          poster="/assets/manzar21/hero-poster-desktop.jpg"
           className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-85 transition-opacity duration-1000 filter brightness-[0.92] contrast-[1.08] saturate-[1.12]"
         >
-          <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
-          {/* Static fallback if video cannot play */}
-          <Image
-            src="/assets/manzar21/hero-background.jpg"
-            alt="MANZAR 21.0 Live Concert Arena"
-            fill
-            priority
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center select-none"
+          {/* Desktop surfing video (1920x1080) */}
+          <source
+            src="/assets/manzar21/hero-video-desktop.mp4"
+            type="video/mp4"
+            media="(min-width: 768px)"
           />
+          {/* Mobile user video (1080x1920 portrait) */}
+          <source
+            src="/assets/manzar21/hero-video-mobile.mp4"
+            type="video/mp4"
+            media="(max-width: 767px)"
+          />
+          {/* Universal fallback */}
+          <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
         </video>
         {/* Cinematic atmospheric depth overlay */}
         <div className="absolute inset-0 bg-[#08090C]/25 pointer-events-none" />
