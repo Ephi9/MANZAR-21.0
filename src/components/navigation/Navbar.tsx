@@ -17,7 +17,6 @@ const navLinks = [
   { name: 'Schedule', href: '/schedule' },
   { name: 'Merch', href: '/merch' },
   { name: 'Gallery', href: '/gallery' },
-  { name: 'Verify', href: '/verify' },
   { name: 'About', href: '/about' },
 ];
 
@@ -27,6 +26,7 @@ export function Navbar({ user }: NavbarProps) {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
   const lastYRef = React.useRef(0);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -38,7 +38,20 @@ export function Navbar({ user }: NavbarProps) {
   });
 
   const handleLogout = async () => {
-    await logoutAction();
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await fetch('/api/auth/session', { method: 'DELETE' });
+    } catch {
+      // ignore network errors
+    }
+    try {
+      await logoutAction();
+    } catch {
+      // safe-action ignore
+    }
+    document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+    window.location.href = '/';
   };
 
   // Remove top bar when in awaaz page
@@ -57,11 +70,11 @@ export function Navbar({ user }: NavbarProps) {
         transition={{ duration: 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10"
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between pointer-events-auto">
-          {/* Brand Logo & Title */}
+        <div className="relative max-w-7xl mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
+          {/* Brand Logo & Title (Top-Left) */}
           <Link
             href="/"
-            className="inline-flex items-center gap-3 group"
+            className="inline-flex items-center gap-3 group z-10 shrink-0"
             aria-label="MANZAR Home"
           >
             <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 bg-black/60 shadow-[0_0_15px_rgba(245,158,11,0.25)] group-hover:scale-105 group-hover:border-amber-400/70 transition-all">
@@ -74,19 +87,19 @@ export function Navbar({ user }: NavbarProps) {
               />
             </div>
             {!isHomePage && (
-              <div className="hidden sm:flex items-baseline gap-1.5">
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none font-heading">
+              <div className="hidden sm:flex items-baseline gap-1.5 font-stencil">
+                <span className="text-xl sm:text-2xl font-normal tracking-wider text-white group-hover:text-amber-300 transition-colors leading-none">
                   MANZAR
                 </span>
-                <span className="text-xs sm:text-sm font-bold tracking-wider text-amber-400 font-mono leading-none">
+                <span className="text-xs sm:text-sm font-normal tracking-widest text-amber-400 leading-none">
                   21.0
                 </span>
               </div>
             )}
           </Link>
 
-          {/* Prompted Centered Frosted Glass Pill Navigation */}
-          <nav className="hidden md:flex items-center gap-2">
+          {/* Mathematically Centered Frosted Glass Pill Navigation */}
+          <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
             <div className="flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
               {navLinks.map((link) => {
                 const isActive =
@@ -130,9 +143,9 @@ export function Navbar({ user }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Right Action: User Profile Pill */}
-          <div className="hidden md:flex items-center gap-3">
-            {user && (
+          {/* Right Action: User Profile Pill or Login Button */}
+          <div className="hidden md:flex items-center gap-3 z-10 shrink-0">
+            {user ? (
               <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
                 <span className="text-xs font-medium text-slate-200 font-sans">
                   {user.name}
@@ -153,17 +166,41 @@ export function Navbar({ user }: NavbarProps) {
                   </Link>
                 )}
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="text-xs text-slate-400 hover:text-white transition-colors"
+                  disabled={isLoggingOut}
+                  className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Logout
+                  {isLoggingOut ? 'Logging out...' : 'Logout'}
                 </button>
               </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-bold uppercase tracking-wider font-mono shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              >
+                <span>Login</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+              </Link>
             )}
           </div>
 
           {/* Mobile Right Controls: Circular Frosted Glass Toggle */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 md:hidden z-10 shrink-0">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"
@@ -195,6 +232,7 @@ export function Navbar({ user }: NavbarProps) {
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
         user={user}
+        onLogout={handleLogout}
       />
     </>
   );

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { decrypt } from '@/lib/session';
+import { decrypt, deleteSession } from '@/lib/session';
 import { prisma } from '@/lib/db';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
 
@@ -38,5 +38,14 @@ export async function GET() {
     return NextResponse.json({ user });
   } catch {
     return NextResponse.json({ user: null }, { status: 500 });
+  }
+}
+
+export async function DELETE() {
+  try {
+    await deleteSession();
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ success: false }, { status: 500 });
   }
 }

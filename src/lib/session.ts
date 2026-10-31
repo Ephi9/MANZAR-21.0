@@ -56,6 +56,11 @@ export async function deleteSession() {
     name: SESSION_COOKIE_NAME,
     path: '/',
   });
+  cookieStore.set(SESSION_COOKIE_NAME, '', {
+    path: '/',
+    expires: new Date(0),
+    maxAge: 0,
+  });
 }
 
 export async function updateSession() {

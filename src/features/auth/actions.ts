@@ -173,5 +173,6 @@ export const loginAction = actionClient
 export const logoutAction = actionClient
   .action(async () => {
     await deleteSession();
-    redirect('/');
+    revalidatePath('/', 'layout');
+    return { success: true };
   });
