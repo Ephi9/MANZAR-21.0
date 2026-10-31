@@ -4,7 +4,7 @@ import { PreRegistrationLoginForm } from '@/features/auth/components/PreRegistra
 
 export const metadata: Metadata = {
   title: 'Sign In | MANZAR 21.0',
-  description: 'Sign in to your MANZAR 21.0 festival delegate or admin account.',
+  description: 'Sign in to your MANZAR 21.0 festival delegate account.',
 };
 
 export default function LoginPage() {

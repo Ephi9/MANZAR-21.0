@@ -148,7 +148,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <div className="space-y-0.5 sm:space-y-1 [@media(min-height:860px)]:space-y-1.5">
             <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Attendee & Admin Portal'}
+              {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Official Delegate Portal'}
             </div>
             <h1 className="animate-element animate-delay-50 text-xl sm:text-2xl lg:text-3xl [@media(min-height:860px)]:text-4xl font-extrabold tracking-tight leading-tight">
               {mode === 'signup' ? (

@@ -17,7 +17,7 @@ export const authProvider: AuthProvider = {
     }
     return {
       success: true,
-      redirectTo: '/login',
+      redirectTo: '/admin',
     };
   },
 
@@ -27,7 +27,7 @@ export const authProvider: AuthProvider = {
       if (!res.ok) {
         return {
           authenticated: false,
-          redirectTo: '/login',
+          redirectTo: '/admin',
           logout: true,
         };
       }
@@ -37,13 +37,13 @@ export const authProvider: AuthProvider = {
       }
       return {
         authenticated: false,
-        redirectTo: '/login',
+        redirectTo: '/admin',
         logout: true,
       };
     } catch {
       return {
         authenticated: false,
-        redirectTo: '/login',
+        redirectTo: '/admin',
         logout: true,
       };
     }
@@ -53,7 +53,7 @@ export const authProvider: AuthProvider = {
     if (error?.statusCode === 401 || error?.status === 401) {
       return {
         logout: true,
-        redirectTo: '/login',
+        redirectTo: '/admin',
         error,
       };
     }

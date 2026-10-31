@@ -48,6 +48,19 @@ async function main() {
     },
   });
 
+  const masterAdminHash = await bcrypt.hash('ICTmumbai_26', 10);
+  await prisma.user.create({
+    data: {
+      name: 'MANZAR Administrator',
+      username: 'admin@manzar21',
+      email: 'admin@manzar21',
+      phone: null,
+      college: 'Institute of Chemical Technology, Mumbai',
+      role: UserRole.ADMIN,
+      passwordHash: masterAdminHash,
+    },
+  });
+
   const shreeya = await prisma.user.create({
     data: {
       name: 'Shreeya Giripunje',

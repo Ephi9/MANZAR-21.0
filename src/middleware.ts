@@ -68,16 +68,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
-  // Require auth for protected routes
+  // ── Admin Route Isolation ───────────────────────────────────────────────────
+  // Admin access can only be strictly done through the URL (/admin)
+  // Direct access to /admin opens the dedicated UID & PWD login gate.
+  // Any sub-routes (/admin/events, etc.) require an active ADMIN session or redirect to /admin.
+  if (pathname.startsWith('/admin')) {
+    if (!session || session.role !== 'ADMIN') {
+      if (pathname === '/admin') {
+        return NextResponse.next();
+      }
+      return NextResponse.redirect(new URL('/admin', request.url));
+    }
+    return NextResponse.next();
+  }
+  // ────────────────────────────────────────────────────────────────────────────
+
+  // Require auth for other protected routes (e.g. /dashboard)
   if (!isPublicRoute && !session) {
     const url = new URL('/login', request.url);
     url.searchParams.set('redirect', pathname);
     return NextResponse.redirect(url);
-  }
-  
-  // Check admin role
-  if (pathname.startsWith('/admin') && session?.role !== 'ADMIN') {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
   return NextResponse.next();

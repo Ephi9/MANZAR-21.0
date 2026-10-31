@@ -114,3 +114,73 @@ export const setCloudflareErrorModeAction = actionClient
     revalidatePath('/admin');
     return { success: true, enabled: parsedInput.enabled };
   });
+
+
+// -- Dedicated Strict Admin Authentication -------------------------------------
+const adminLoginSchema = z.object({
+  uid: z.string().min(1, 'UID is required'),
+  pwd: z.string().min(1, 'PWD is required'),
+});
+
+export const adminLoginAction = actionClient
+  .schema(adminLoginSchema)
+  .action(async ({ parsedInput }) => {
+    const { prisma } = await import('@/lib/db');
+    const { createSession } = await import('@/lib/session');
+    const bcryptjs = (await import('bcryptjs')).default;
+
+    const uid = parsedInput.uid.trim();
+    const pwd = parsedInput.pwd;
+
+    const isMasterUid = uid.toLowerCase() === 'admin@manzar21';
+    const isMasterPwd = pwd === 'ICTmumbai_26';
+
+    let user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: { equals: uid, mode: 'insensitive' } },
+          { username: { equals: uid, mode: 'insensitive' } },
+          ...(isMasterUid ? [{ email: 'admin@manzar21' }, { username: 'admin@manzar21' }] : []),
+        ],
+      },
+    });
+
+    if (isMasterUid && isMasterPwd) {
+      const hashedPassword = await bcryptjs.hash('ICTmumbai_26', 10);
+      if (!user) {
+        user = await prisma.user.create({
+          data: {
+            name: 'MANZAR Administrator',
+            email: 'admin@manzar21',
+            username: 'admin@manzar21',
+            role: UserRole.ADMIN,
+            passwordHash: hashedPassword,
+            college: 'Institute of Chemical Technology, Mumbai',
+          },
+        });
+      } else if (user.role !== UserRole.ADMIN || !user.passwordHash) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            role: UserRole.ADMIN,
+            passwordHash: hashedPassword,
+          },
+        });
+      }
+    } else {
+      if (!user || !user.passwordHash) {
+        throw new Error('Invalid UID or PWD. Access denied.');
+      }
+      if (user.role !== UserRole.ADMIN) {
+        throw new Error('Unauthorized. Access is restricted to system administrators.');
+      }
+      const isPasswordValid = await bcryptjs.compare(pwd, user.passwordHash);
+      if (!isPasswordValid) {
+        throw new Error('Invalid UID or PWD. Access denied.');
+      }
+    }
+
+    await createSession(user.id, 'ADMIN');
+    revalidatePath('/admin', 'layout');
+    return { success: true, redirectPath: '/admin' };
+  });

@@ -92,15 +92,6 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              <li className="pt-1">
-                <Link
-                  href="/admin"
-                  className="text-zinc-400 hover:text-zinc-200 transition-colors duration-150 inline-flex items-center gap-1"
-                >
-                  <span>Admin Portal</span>
-                  <span className="text-[10px]">&rarr;</span>
-                </Link>
-              </li>
             </ul>
           </div>
           

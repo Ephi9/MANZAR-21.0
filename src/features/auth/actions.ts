@@ -10,7 +10,7 @@ import { revalidatePath } from 'next/cache';
 import { ensureFestivalRegistration } from '@/features/registration/service';
 import { z } from 'zod';
 
-export const preRegisterSchema = z.object({
+const preRegisterSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
   category: z.enum(['alumni', 'other_college']).default('other_college'),
@@ -44,6 +44,9 @@ export const preRegisterAction = actionClient
     }
 
     if (user && user.passwordHash) {
+      if (user.role === 'ADMIN') {
+        throw new Error('Admin sign-in is disabled on the delegate portal. Access the Admin Console directly at /admin.');
+      }
       // Existing user -> check password
       const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
       if (!isPasswordValid) {
@@ -64,7 +67,7 @@ export const preRegisterAction = actionClient
 
       await ensureFestivalRegistration(user.id, data.category).catch(console.error);
 
-      const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+      const redirectPath = '/dashboard';
       await createSession(user.id, user.role as any);
       revalidatePath('/');
       revalidatePath('/admin/registrations');
@@ -174,6 +177,10 @@ export const loginAction = actionClient
       throw new Error('Invalid email or password');
     }
 
+    if (user.role === 'ADMIN') {
+      throw new Error('Admin sign-in is disabled on the delegate portal. Access the Admin Console directly at /admin.');
+    }
+
     const isPasswordValid = await bcryptjs.compare(data.password, user.passwordHash);
 
     if (!isPasswordValid) {
@@ -184,7 +191,7 @@ export const loginAction = actionClient
       await ensureFestivalRegistration(user.id).catch(console.error);
     }
 
-    const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+    const redirectPath = '/dashboard';
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');
