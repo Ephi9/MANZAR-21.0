@@ -9,13 +9,11 @@ import {
   MerchProduct,
 } from '@/data/merch-data';
 import { MerchTicker } from '@/components/merch/MerchTicker';
-import { MerchTrustBar } from '@/components/merch/MerchTrustBar';
 import { MerchProductCard } from '@/components/merch/MerchProductCard';
 import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
 import { MerchBundleOffer } from '@/components/merch/MerchBundleOffer';
 import { MerchCartDrawer, CartItem } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
-import { MerchFeatures } from '@/components/merch/MerchFeatures';
 import { MerchReviewsSection } from '@/components/merch/MerchReviewsSection';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { MerchMobileActionBar } from '@/components/merch/MerchMobileActionBar';
@@ -151,9 +149,14 @@ export function MerchClient() {
   };
 
   const scrollToCatalog = () => {
-    const el = document.getElementById('drops');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    const lenis = typeof window !== 'undefined' ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.scrollTo === 'function') {
+      lenis.scrollTo('#drops', { offset: -70 });
+    } else {
+      const el = document.getElementById('drops');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   };
 
@@ -189,8 +192,26 @@ export function MerchClient() {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#08090C] text-white">
+      {/* Dark Checkered Grid Background */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 select-none"
+        style={{
+          backgroundColor: '#08090C',
+          backgroundImage: `
+            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            repeating-conic-gradient(rgba(255, 255, 255, 0.015) 0% 25%, transparent 0% 50%)
+          `,
+          backgroundSize: '32px 32px, 32px 32px, 64px 64px',
+        }}
+        aria-hidden="true"
+      >
+        {/* Soft radial depth vignette to focus attention on content */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#08090C_90%)]" />
+      </div>
+
       {/* Top Scrolling Marquee Ticker */}
-      <div className="pt-16 sm:pt-20">
+      <div className="relative z-10 pt-16 sm:pt-20">
         <MerchTicker />
       </div>
 
@@ -262,10 +283,7 @@ export function MerchClient() {
         </button>
       </section>
 
-      {/* 2. VALUE PROPOSITIONS STRIP */}
-      <MerchTrustBar />
-
-      {/* 3. PRODUCT CATALOG DROPS SECTION */}
+      {/* 2. PRODUCT CATALOG DROPS SECTION */}
       <section id="drops" className="relative z-10 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-24">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
@@ -283,45 +301,8 @@ export function MerchClient() {
             </p>
           </div>
 
-          {/* Filter Tabs & Sort Dropdown */}
+          {/* Sort & Search Controls */}
           <div className="flex flex-wrap items-center gap-3">
-            {/* Category Pills */}
-            <div className="flex items-center rounded-xl bg-white/5 p-1 border border-white/10 font-mono text-xs">
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                  categoryFilter === 'all'
-                    ? 'bg-white text-black shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                All Drops ({MERCH_PRODUCTS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('tees')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                  categoryFilter === 'tees'
-                    ? 'bg-white text-black shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Tees (2)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('hoodies')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                  categoryFilter === 'hoodies'
-                    ? 'bg-white text-black shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Hoodies (1)
-              </button>
-            </div>
-
             {/* Sort Dropdown */}
             <div className="flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 border border-white/10 text-xs font-mono text-zinc-300">
               <Filter className="w-3.5 h-3.5 text-zinc-500" />
@@ -403,16 +384,13 @@ export function MerchClient() {
         )}
       </section>
 
-      {/* 4. FESTIVAL POWER PACK COMBO DEAL */}
+      {/* 3. FESTIVAL POWER PACK COMBO DEAL */}
       <MerchBundleOffer onAddBundle={handleAddBundle} />
 
-      {/* 5. CRAFT & MATERIAL HIGHLIGHTS */}
-      <MerchFeatures />
-
-      {/* 6. VERIFIED STUDENT REVIEWS & HYPE WALL */}
+      {/* 4. VERIFIED STUDENT REVIEWS & HYPE WALL */}
       <MerchReviewsSection />
 
-      {/* 7. FREQUENTLY ASKED QUESTIONS */}
+      {/* 5. FREQUENTLY ASKED QUESTIONS */}
       <MerchFaqSection />
 
       {/* MODALS & DRAWERS */}
@@ -440,11 +418,10 @@ export function MerchClient() {
         onClearCart={handleClearCart}
       />
 
-      {/* Floating Cart Button & Mobile Sticky Bar */}
+      {/* Pinned Bottom-Right Floating Cart Button */}
       <MerchMobileActionBar
         cartItems={cartItems}
         onOpenCart={() => setIsCartOpen(true)}
-        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
       />
     </div>
   );

@@ -13,14 +13,13 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(dropsSection.getByRole('heading', { name: 'Graphic Tee · Electric Noir' })).toBeVisible();
     await expect(dropsSection.getByRole('heading', { name: 'Signature Hoodie · MANZAR Stencil' })).toBeVisible();
 
-    // Fabric GSM metrics
-    const gsmBadges = page.locator('text=/240 GSM|400 GSM/');
+    // Fabric GSM metrics (180 GSM standard for tees, 400 GSM for hoodie)
+    const gsmBadges = page.locator('text=/180 GSM|400 GSM/');
     await expect(gsmBadges.first()).toBeVisible();
 
-    // Value propositions trust bar with exact match
-    await expect(page.getByText('Zero Upfront Payment', { exact: true })).toBeVisible();
-    await expect(page.getByText('Free Campus Pickup', { exact: true })).toBeVisible();
-    await expect(page.getByText('On-Spot Size Exchange', { exact: true })).toBeVisible();
+    // Verify removed trust bar sections are cleanly removed as requested
+    await expect(page.getByText('Zero Upfront Payment', { exact: true })).not.toBeVisible();
+    await expect(page.getByText('Free Collector Goodies', { exact: true })).not.toBeVisible();
   });
 
   test('interactive angle switching works on product card', async ({ page }) => {
@@ -112,7 +111,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await addTeeBtn.click();
 
     // Open cart drawer
-    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i });
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag|shopping cart/i });
     await bagBtn.click();
 
     const couponInput = page.getByRole('textbox', { name: 'Coupon Code' });
@@ -146,7 +145,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await addTeeBtn.click();
 
     // Open bag
-    await page.getByRole('button', { name: /Open festival merch bag/i }).click();
+    await page.getByRole('button', { name: /Open festival merch bag|shopping cart/i }).click();
 
     // Fill reservation form
     await page.locator('input[placeholder="e.g. Aryan Sharma"]').fill('Rohan Verma');

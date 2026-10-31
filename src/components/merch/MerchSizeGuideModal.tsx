@@ -100,7 +100,7 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
                       : 'bg-white/5 text-zinc-400 hover:text-white'
                   }`}
                 >
-                  Oversized Tees (240 GSM)
+                  Oversized Tees (180 GSM)
                 </button>
                 <button
                   type="button"
