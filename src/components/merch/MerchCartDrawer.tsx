@@ -628,7 +628,7 @@ export function MerchCartDrawer({
                       </div>
 
                       <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-left text-[11px] text-zinc-400 space-y-1 font-mono">
-                        <p>📍 Collection: MANZAR Merch Desk, Main Foyer, ICT Mumbai</p>
+                        <p>📍 Collection: Pickup at ICT or Porter by yourself</p>
                         <p>✅ Saved to your account: Revisit this drawer anytime to see this pass</p>
                         <p>🎁 Collectible sticker pack &amp; metal pin included in parcel</p>
                       </div>
@@ -882,7 +882,7 @@ export function MerchCartDrawer({
                       )}
 
                       <div className="flex justify-between text-zinc-400">
-                        <span>ICT Mumbai Merch Desk Pickup</span>
+                        <span>Pickup at ICT or Porter by yourself</span>
                         <span className="text-emerald-400 font-bold">FREE (₹0)</span>
                       </div>
 
@@ -960,7 +960,7 @@ export function MerchCartDrawer({
 
                         <div>
                           <label className="block text-[11px] font-mono text-zinc-400 mb-1">
-                            Preferred Pickup Day
+                            Preferred Pickup Day (at ICT or via Porter)
                           </label>
                           <select
                             value={formData.pickupDay}
@@ -1307,7 +1307,7 @@ export function MerchCartDrawer({
 
                           {/* Instructions */}
                           <div className="rounded-lg bg-black/40 border border-white/5 p-2 text-[10px] text-zinc-400">
-                            📍 Show this pass at ICT Mumbai Main Foyer Merch Desk to collect your drop parcel.
+                            📍 Collection: Pickup at ICT or Porter by yourself (present pass ID to collect drop parcel).
                           </div>
                         </div>
                       );
