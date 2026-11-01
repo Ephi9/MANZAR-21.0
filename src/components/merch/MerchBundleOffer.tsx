@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Sparkles, Plus, Gift, Check, ShoppingBag } from 'lucide-react';
-import { MERCH_PRODUCTS, MerchProduct } from '@/data/merch-data';
+import { MERCH_PRODUCTS, MerchProduct, FESTIVAL_HOODIE_PRODUCT } from '@/data/merch-data';
 
 interface MerchBundleOfferProps {
   onAddBundle: (
@@ -12,20 +12,27 @@ interface MerchBundleOfferProps {
 }
 
 export function MerchBundleOffer({ onAddBundle }: MerchBundleOfferProps) {
-  const hoodie = MERCH_PRODUCTS.find((p) => p.id === 'hoodie-heather')!;
-  const [selectedTeeId, setSelectedTeeId] = useState<string>('bone-tee');
+  const hoodie = MERCH_PRODUCTS.find((p) => p.id === 'hoodie-heather') ?? FESTIVAL_HOODIE_PRODUCT;
+  const availableTees = MERCH_PRODUCTS.filter((p) => p.category === 'tees');
+  const defaultTeeId = availableTees[0]?.id ?? 'bone-tee';
+
+  const [selectedTeeId, setSelectedTeeId] = useState<string>(defaultTeeId);
   const [hoodieSize, setHoodieSize] = useState<string>('L');
   const [teeSize, setTeeSize] = useState<string>('L');
   const [isAdded, setIsAdded] = useState(false);
 
-  const selectedTee = MERCH_PRODUCTS.find((p) => p.id === selectedTeeId)!;
+  const selectedTee =
+    MERCH_PRODUCTS.find((p) => p.id === selectedTeeId) ??
+    availableTees[0] ??
+    hoodie;
 
-  const originalTotal = hoodie.originalPrice + selectedTee.originalPrice; // 1299 + 699 = 1998
-  const bundleRegularPrice = hoodie.price + selectedTee.price; // 649 + 489 = 1138
+  const originalTotal = (hoodie?.originalPrice ?? 1299) + (selectedTee?.originalPrice ?? 1149); // 1299 + 1149 = 2448
+  const bundleRegularPrice = (hoodie?.price ?? 649) + (selectedTee?.price ?? 489); // 649 + 489 = 1138
   const bundlePrice = 989; // Extra ₹149 combo savings!
-  const totalSavings = originalTotal - bundlePrice; // 1998 - 989 = 1009 savings!
+  const totalSavings = originalTotal - bundlePrice; // 2448 - 989 = 1459 savings!
 
   const handleAddBundle = () => {
+    if (!hoodie || !selectedTee) return;
     onAddBundle([
       { product: hoodie, size: hoodieSize, quantity: 1 },
       { product: selectedTee, size: teeSize, quantity: 1 },
@@ -109,38 +116,29 @@ export function MerchBundleOffer({ onAddBundle }: MerchBundleOfferProps) {
               <div className="flex flex-col items-center">
                 <div className="relative h-28 w-24 sm:h-36 sm:w-28 rounded-xl border border-white/10 bg-black/40 p-2 overflow-hidden flex items-center justify-center">
                   <Image
-                    src={selectedTee.images.front}
-                    alt={selectedTee.name}
+                    src={selectedTee?.images?.front ?? '/merch/white-rendezvous-front.jpg'}
+                    alt={selectedTee?.name ?? 'MANZAR Tee'}
                     fill
                     sizes="120px"
                     className="object-contain p-1"
                   />
                 </div>
-                <div className="flex gap-1 mt-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTeeId('bone-tee')}
-                    aria-label="Select Resonance Bone Tee for combo"
-                    className={`h-4 w-4 rounded-full border cursor-pointer ${
-                      selectedTeeId === 'bone-tee'
-                        ? 'border-white ring-1 ring-white'
-                        : 'border-white/30'
-                    }`}
-                    style={{ backgroundColor: '#EFEBE2' }}
-                    title="Resonance Bone"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTeeId('cc-graphic')}
-                    aria-label="Select Electric Noir Tee for combo"
-                    className={`h-4 w-4 rounded-full border cursor-pointer ${
-                      selectedTeeId === 'cc-graphic'
-                        ? 'border-white ring-1 ring-white'
-                        : 'border-white/30'
-                    }`}
-                    style={{ backgroundColor: '#101214' }}
-                    title="Electric Noir"
-                  />
+                <div className="flex gap-1.5 mt-1">
+                  {availableTees.map((tee) => (
+                    <button
+                      key={tee.id}
+                      type="button"
+                      onClick={() => setSelectedTeeId(tee.id)}
+                      aria-label={`Select ${tee.name} for combo`}
+                      className={`h-4 w-4 rounded-full border cursor-pointer transition-transform ${
+                        selectedTeeId === tee.id
+                          ? 'border-white ring-1 ring-white scale-110'
+                          : 'border-white/30 hover:border-white/60'
+                      }`}
+                      style={{ backgroundColor: tee.colorHex }}
+                      title={tee.name}
+                    />
+                  ))}
                 </div>
                 <select
                   value={teeSize}

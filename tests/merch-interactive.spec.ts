@@ -11,7 +11,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     const dropsSection = page.locator('#drops');
     await expect(dropsSection.getByRole('heading', { name: 'Heavyweight Tee · Resonance Bone' })).toBeVisible();
     await expect(dropsSection.getByRole('heading', { name: 'Graphic Tee · Electric Noir' })).toBeVisible();
-    await expect(dropsSection.getByRole('heading', { name: 'Signature Hoodie · MANZAR Stencil' })).toBeVisible();
+    await expect(dropsSection.getByRole('heading', { name: 'Graphic Tee · Vague Prism' })).toBeVisible();
 
     // Fabric GSM metrics (180 GSM standard for tees, 400 GSM for hoodie)
     const gsmBadges = page.locator('text=/180 GSM|400 GSM/');
@@ -184,9 +184,9 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     const searchInput = page.getByRole('textbox', { name: 'Search collection' });
     const dropsSection = page.locator('#drops');
 
-    // Search for "hoodie"
-    await searchInput.fill('hoodie');
-    await expect(dropsSection.getByRole('heading', { name: 'Signature Hoodie · MANZAR Stencil' })).toBeVisible();
+    // Search for "vague"
+    await searchInput.fill('vague');
+    await expect(dropsSection.getByRole('heading', { name: 'Graphic Tee · Vague Prism' })).toBeVisible();
     await expect(dropsSection.getByRole('heading', { name: 'Heavyweight Tee · Resonance Bone' })).not.toBeVisible();
 
     // Search for non-existent item
@@ -197,7 +197,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     const resetBtn = page.getByRole('button', { name: 'Reset Filters' });
     await resetBtn.click();
     await expect(dropsSection.getByRole('heading', { name: 'Heavyweight Tee · Resonance Bone' })).toBeVisible();
-    await expect(dropsSection.getByRole('heading', { name: 'Signature Hoodie · MANZAR Stencil' })).toBeVisible();
+    await expect(dropsSection.getByRole('heading', { name: 'Graphic Tee · Vague Prism' })).toBeVisible();
   });
 
   test('user can switch to My Pre-Orders tab and search by email to retrieve past orders', async ({ page }) => {
@@ -219,6 +219,6 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await page.getByRole('button', { name: 'Find' }).click();
 
     // Wait for search to complete (shows either order or no pre-orders message)
-    await expect(page.locator('text=/MNZ-21-|No pre-orders recorded yet/')).toBeVisible();
+    await expect(page.locator('text=/MNZ-21-|No pre-orders recorded yet/').first()).toBeVisible();
   });
 });
