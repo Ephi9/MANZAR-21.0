@@ -12,11 +12,11 @@ import { MerchTicker } from '@/components/merch/MerchTicker';
 import { MerchProductCard } from '@/components/merch/MerchProductCard';
 import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
 import { MerchBundleOffer } from '@/components/merch/MerchBundleOffer';
-import { MerchCartDrawer, CartItem } from '@/components/merch/MerchCartDrawer';
+import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
 import { MerchReviewsSection } from '@/components/merch/MerchReviewsSection';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
-import { MerchMobileActionBar } from '@/components/merch/MerchMobileActionBar';
+import { useMerchCart } from '@/components/merch/MerchCartContext';
 import { ShoppingBag, Ruler, Filter, ArrowDown, Search } from 'lucide-react';
 
 // Dynamic import with ssr: false ensures WebGL canvas initializes cleanly on client
@@ -25,9 +25,18 @@ const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), 
 });
 
 export function MerchClient() {
+  const {
+    cartItems,
+    isCartOpen,
+    setIsCartOpen,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    addBundle,
+  } = useMerchCart();
+
   const [selectedPiece, setSelectedPiece] = React.useState<string | null>(null);
-  const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = React.useState(false);
   const [quickViewProduct, setQuickViewProduct] = React.useState<MerchProduct | null>(null);
   const [quickViewInitialSize, setQuickViewInitialSize] = React.useState<string>('L');
   const [isSizeGuideOpen, setIsSizeGuideOpen] = React.useState(false);
@@ -38,100 +47,15 @@ export function MerchClient() {
   const [sortBy, setSortBy] = React.useState<'featured' | 'price-asc' | 'price-desc' | 'discount'>('featured');
   const [searchQuery, setSearchQuery] = React.useState('');
 
-  // Hydrate cart & wishlist from localStorage on client
+  // Hydrate wishlist from localStorage on client
   React.useEffect(() => {
     try {
       const savedWishlist = localStorage.getItem('manzar_merch_wishlist');
       if (savedWishlist) {
         setWishlist(new Set(JSON.parse(savedWishlist)));
       }
-      const savedCart = localStorage.getItem('manzar_merch_cart');
-      if (savedCart) {
-        setCartItems(JSON.parse(savedCart));
-      }
     } catch {}
   }, []);
-
-  // Cart operations with atomic functional updates
-  const handleAddToCart = (product: MerchProduct, size: string, quantity = 1) => {
-    setCartItems((prev) => {
-      const existingIndex = prev.findIndex(
-        (it) => it.product.id === product.id && it.size === size
-      );
-      let updated: CartItem[];
-      if (existingIndex > -1) {
-        updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
-        };
-      } else {
-        updated = [...prev, { product, size, quantity }];
-      }
-      try {
-        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleUpdateQuantity = (productId: string, size: string, quantity: number) => {
-    setCartItems((prev) => {
-      const updated = prev.map((item) => {
-        if (item.product.id === productId && item.size === size) {
-          return { ...item, quantity };
-        }
-        return item;
-      });
-      try {
-        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleRemoveFromCart = (productId: string, size: string) => {
-    setCartItems((prev) => {
-      const updated = prev.filter(
-        (it) => !(it.product.id === productId && it.size === size)
-      );
-      try {
-        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleClearCart = () => {
-    setCartItems([]);
-    try {
-      localStorage.removeItem('manzar_merch_cart');
-    } catch {}
-  };
-
-  const handleAddBundle = (items: { product: MerchProduct; size: string; quantity: number }[]) => {
-    setCartItems((prev) => {
-      const updated = [...prev];
-      items.forEach((item) => {
-        const existingIndex = updated.findIndex(
-          (it) => it.product.id === item.product.id && it.size === item.size
-        );
-        if (existingIndex > -1) {
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: updated[existingIndex].quantity + item.quantity,
-          };
-        } else {
-          updated.push({ product: item.product, size: item.size, quantity: item.quantity });
-        }
-      });
-      try {
-        localStorage.setItem('manzar_merch_cart', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-    setIsCartOpen(true);
-  };
 
   const handleToggleWishlist = (productId: string) => {
     setWishlist((prev) => {
@@ -371,7 +295,7 @@ export function MerchClient() {
               <MerchProductCard
                 key={product.id}
                 product={product}
-                onAddToCart={(prod, size) => handleAddToCart(prod, size, 1)}
+                onAddToCart={(prod, size) => addToCart(prod, size, 1)}
                 onQuickView={(prod, initialSize) => {
                   setQuickViewInitialSize(initialSize || 'L');
                   setQuickViewProduct(prod);
@@ -385,7 +309,7 @@ export function MerchClient() {
       </section>
 
       {/* 3. FESTIVAL POWER PACK COMBO DEAL */}
-      <MerchBundleOffer onAddBundle={handleAddBundle} />
+      <MerchBundleOffer onAddBundle={addBundle} />
 
       {/* 4. VERIFIED STUDENT REVIEWS & HYPE WALL */}
       <MerchReviewsSection />
@@ -399,7 +323,7 @@ export function MerchClient() {
         product={quickViewProduct}
         initialSize={quickViewInitialSize}
         onClose={() => setQuickViewProduct(null)}
-        onAddToCart={(prod, size, qty) => handleAddToCart(prod, size, qty)}
+        onAddToCart={(prod, size, qty) => addToCart(prod, size, qty)}
       />
 
       {/* Comprehensive Size Guide Modal */}
@@ -413,15 +337,9 @@ export function MerchClient() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveFromCart}
-        onClearCart={handleClearCart}
-      />
-
-      {/* Pinned Bottom-Right Floating Cart Button */}
-      <MerchMobileActionBar
-        cartItems={cartItems}
-        onOpenCart={() => setIsCartOpen(true)}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeFromCart}
+        onClearCart={clearCart}
       />
     </div>
   );

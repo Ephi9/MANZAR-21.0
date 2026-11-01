@@ -248,7 +248,7 @@ export function MerchProductCard({
             )}
           </button>
           <p className="mt-1.5 text-[10px] text-center text-zinc-500 font-mono">
-            Zero upfront fee · Pay at ICT Lounge
+            Pre-Order Online · Festival Pickup at ICT Lounge
           </p>
         </div>
       </div>

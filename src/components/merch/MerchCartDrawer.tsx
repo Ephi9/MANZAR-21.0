@@ -106,10 +106,7 @@ export function MerchCartDrawer({
   }, []);
 
   // 1. Calculate Subtotal
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
   // 2. Automatic Festival Power Pack Combo Discount (Hoodie + Tee pair = -₹149 each)
   const hoodieCount = items
@@ -258,7 +255,8 @@ export function MerchCartDrawer({
                       Ready For Fest Pickup!
                     </h4>
                     <p className="text-xs text-zinc-400 mt-1 max-w-xs mx-auto">
-                      Hey <strong className="text-white">{reservationPass.name}</strong>, your drop is allocated at the ICT Mumbai Merch Lounge.
+                      Hey <strong className="text-white">{reservationPass.name}</strong>, your drop
+                      is allocated at the ICT Mumbai Merch Lounge.
                     </p>
                   </div>
 
@@ -299,13 +297,17 @@ export function MerchCartDrawer({
                       </div>
                       <div>
                         <span className="text-[10px] text-zinc-500 block">PICKUP WINDOW:</span>
-                        <span className="font-bold truncate block">{reservationPass.pickupDay}</span>
+                        <span className="font-bold truncate block">
+                          {reservationPass.pickupDay}
+                        </span>
                       </div>
                     </div>
 
                     {/* Reserved Pieces */}
                     <div className="space-y-1.5">
-                      <span className="text-[10px] text-zinc-400 block font-bold">RESERVED ALLOCATION:</span>
+                      <span className="text-[10px] text-zinc-400 block font-bold">
+                        RESERVED ALLOCATION:
+                      </span>
                       {reservationPass.items.map((it, idx) => (
                         <div key={idx} className="flex justify-between text-zinc-200 text-[11px]">
                           <span className="truncate max-w-[210px]">
@@ -332,7 +334,7 @@ export function MerchCartDrawer({
 
                     {/* Total */}
                     <div className="pt-2 border-t border-white/10 flex justify-between items-baseline">
-                      <span className="text-[11px] text-zinc-400">TOTAL DUE AT DESK:</span>
+                      <span className="text-[11px] text-zinc-400">TOTAL ORDER AMOUNT:</span>
                       <span className="text-xl font-bold text-white font-mono">
                         ₹{reservationPass.total}
                       </span>
@@ -341,11 +343,11 @@ export function MerchCartDrawer({
                     {/* Stylized Barcode Graphic */}
                     <div className="mt-2 pt-3 border-t border-dashed border-white/15 text-center">
                       <div className="flex justify-center gap-1 h-8 items-end opacity-75">
-                        {[14, 26, 18, 32, 14, 28, 20, 32, 10, 26, 18, 28, 14, 30, 22, 16, 28, 24].map(
-                          (h, i) => (
-                            <div key={i} className="w-1 bg-white" style={{ height: `${h}px` }} />
-                          )
-                        )}
+                        {[
+                          14, 26, 18, 32, 14, 28, 20, 32, 10, 26, 18, 28, 14, 30, 22, 16, 28, 24,
+                        ].map((h, i) => (
+                          <div key={i} className="w-1 bg-white" style={{ height: `${h}px` }} />
+                        ))}
                       </div>
                       <span className="text-[9px] text-zinc-500 tracking-widest block mt-1.5">
                         DESK BARCODE · ICT MUMBAI MAIN FOYER
@@ -354,8 +356,8 @@ export function MerchCartDrawer({
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-left text-[11px] text-zinc-400 space-y-1 font-mono">
-                    <p>📍 Desk: MANZAR Lounge, Main Foyer, ICT Mumbai</p>
-                    <p>💳 Payment: Cash / UPI (GPay, PhonePe, Paytm) upon handover</p>
+                    <p>📍 Collection Desk: MANZAR Lounge, Main Foyer, ICT Mumbai</p>
+                    <p>✅ Order Confirmed: Present this digital pass at the counter to collect your pieces</p>
                     <p>🎁 Free stickers & pin pack included in your parcel</p>
                   </div>
                 </div>
@@ -395,7 +397,8 @@ export function MerchCartDrawer({
                 </div>
                 <h4 className="text-lg font-bold text-white">Your bag is empty</h4>
                 <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-                  Explore our 3 exclusive festival streetwear drops and reserve your piece before the limited allocation fills up.
+                  Explore our 3 exclusive festival streetwear drops and reserve your piece before
+                  the limited allocation fills up.
                 </p>
                 <button
                   type="button"
@@ -428,7 +431,9 @@ export function MerchCartDrawer({
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-xs font-bold text-white truncate">{item.product.name}</h4>
+                        <h4 className="text-xs font-bold text-white truncate">
+                          {item.product.name}
+                        </h4>
                         <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-zinc-400">
                           <span className="rounded bg-white/10 px-1.5 py-0.2 text-white">
                             Size {item.size}
@@ -513,8 +518,11 @@ export function MerchCartDrawer({
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>
                           {appliedCoupon === 'MANZAR10' && "Code 'MANZAR10' Applied (10% Off)!"}
-                          {appliedCoupon === 'ICTIAN' && "Code 'ICTIAN' Applied (15% Student Special)!"}
-                          {appliedCoupon === 'FESTIVAL50' && "Code 'FESTIVAL50' Applied (₹50 Flat Off)!"}
+                          {appliedCoupon === 'ICTIAN' &&
+                            "Code 'ICTIAN' Applied (15% Student Special)!"}
+                          {appliedCoupon === 'FESTIVAL50' &&
+                            "Code 'FESTIVAL50' Applied (₹50 Flat Off)!"}
+                          wa{' '}
                         </span>
                       </div>
                       <button
@@ -561,7 +569,7 @@ export function MerchCartDrawer({
                   </div>
 
                   <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-bold text-white">
-                    <span>Total Payable on Collection</span>
+                    <span>Total Order Amount</span>
                     <span className="text-orange-400 text-base">₹{finalTotal}</span>
                   </div>
                 </div>
@@ -570,7 +578,7 @@ export function MerchCartDrawer({
                 <form onSubmit={handleConfirmReservation} className="space-y-3 pt-2">
                   <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-300 font-bold">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span>Lounge Collection Registration (Zero Upfront Charge)</span>
+                    <span>Pre-Order & Festival Pickup Registration</span>
                   </div>
 
                   <div>
@@ -657,7 +665,7 @@ export function MerchCartDrawer({
                     className="w-full mt-2 py-3.5 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl disabled:opacity-50"
                   >
                     {isSubmitting ? (
-                      <span>Reserving Priority Allocation...</span>
+                      <span>Processing Pre-Order...</span>
                     ) : (
                       <>
                         <span>Confirm Festival Reservation</span>
@@ -667,7 +675,7 @@ export function MerchCartDrawer({
                   </button>
 
                   <p className="text-[10px] text-center text-zinc-500 font-mono">
-                    Zero upfront charge · Instant digital pass generated
+                    Secure Pre-Order · Collect with digital pass at ICT Mumbai Merch Lounge
                   </p>
                 </form>
               </div>

@@ -527,7 +527,7 @@ export function MerchQuickViewModal({
 
                 <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-zinc-500 font-mono">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Zero advance fee · Collect & Pay at ICT Mumbai Campus Lounge</span>
+                  <span>Pre-Order Online · Pickup with Digital Pass at ICT Lounge</span>
                 </div>
               </div>
             </div>

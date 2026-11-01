@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { getCurrentUser } from '@/features/auth/dal';
+import { MerchCartProvider } from '@/components/merch/MerchCartContext';
 
 export default async function PublicLayout({
   children,
@@ -16,10 +17,12 @@ export default async function PublicLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <Navbar user={user ? { name: user.name, role: user.role } : null} />
-      <main className="flex-1">{children}</main>
-      <Footer />
-    </div>
+    <MerchCartProvider>
+      <div className="flex flex-col min-h-screen">
+        <Navbar user={user ? { name: user.name, role: user.role } : null} />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </div>
+    </MerchCartProvider>
   );
 }

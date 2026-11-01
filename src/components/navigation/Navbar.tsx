@@ -5,8 +5,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { ShoppingBag } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { logoutAction } from '@/features/auth/actions';
+import { useMerchCart } from '@/components/merch/MerchCartContext';
 
 export interface NavbarProps {
   user?: { name: string; role: string } | null;
@@ -23,6 +25,8 @@ const navLinks = [
 export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
   const isHomePage = pathname === '/';
+  const isMerchPage = pathname === '/merch' || pathname.startsWith('/merch/');
+  const { totalItems, totalPrice, openCart } = useMerchCart();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
@@ -30,6 +34,7 @@ export function Navbar({ user }: NavbarProps) {
   const lastYRef = React.useRef(0);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
+    if (isMerchPage) return; // Keep top navbar fixed and visible on merch page so cart remains pinned at top right
     const difference = y - lastYRef.current;
     if (Math.abs(difference) > 50) {
       setHidden(difference > 0 && y > 100);
@@ -66,7 +71,7 @@ export function Navbar({ user }: NavbarProps) {
           visible: { y: 0, opacity: 1 },
           hidden: { y: '-120%', opacity: 0 },
         }}
-        animate={hidden ? 'hidden' : 'visible'}
+        animate={hidden && !isMerchPage ? 'hidden' : 'visible'}
         transition={{ duration: 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10"
       >
@@ -143,8 +148,42 @@ export function Navbar({ user }: NavbarProps) {
             </div>
           </nav>
 
-          {/* Right Action: User Profile Pill or Login Button */}
+          {/* Right Action: Merch Cart Button (on /merch) + User Profile Pill or Login Button */}
           <div className="hidden md:flex items-center gap-3 z-10 shrink-0">
+            {isMerchPage && (
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={
+                  totalItems > 0
+                    ? `Open festival merch bag, ${totalItems} items, total ₹${totalPrice}`
+                    : 'Open festival merch bag'
+                }
+                data-testid="navbar-merch-cart"
+                className="group relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-mono font-bold text-white backdrop-blur-md shadow-lg transition-all duration-200 hover:bg-white/20 hover:border-white/40 hover:scale-105 active:scale-95 cursor-pointer"
+              >
+                <div className="relative flex items-center justify-center">
+                  <ShoppingBag className="w-4 h-4 text-white transition-transform duration-200 group-hover:rotate-[-6deg]" />
+                  {totalItems > 0 && (
+                    <span className="absolute -top-1.5 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-orange-600 px-1 text-[9px] font-mono font-bold text-white shadow">
+                      {totalItems}
+                    </span>
+                  )}
+                </div>
+                <span>
+                  {totalItems > 0 ? (
+                    <span className="flex items-center gap-1.5 font-mono">
+                      <span>Bag</span>
+                      <span className="text-zinc-400">·</span>
+                      <span className="text-orange-400 font-bold">₹{totalPrice}</span>
+                    </span>
+                  ) : (
+                    <span>Cart</span>
+                  )}
+                </span>
+              </button>
+            )}
+
             {user ? (
               <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
                 <span className="text-xs font-medium text-slate-200 font-sans">
@@ -199,8 +238,36 @@ export function Navbar({ user }: NavbarProps) {
             )}
           </div>
 
-          {/* Mobile Right Controls: Circular Frosted Glass Toggle */}
+          {/* Mobile Right Controls: Merch Cart Button (on /merch) + Circular Frosted Glass Toggle */}
           <div className="flex items-center gap-2 md:hidden z-10 shrink-0">
+            {isMerchPage && (
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={
+                  totalItems > 0
+                    ? `Open festival merch bag, ${totalItems} items, total ₹${totalPrice}`
+                    : 'Open festival merch bag'
+                }
+                data-testid="navbar-merch-cart-mobile"
+                className="relative inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-mono font-bold text-white backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+              >
+                <div className="relative flex items-center justify-center">
+                  <ShoppingBag className="w-4 h-4 text-white" />
+                  {totalItems > 0 && (
+                    <span className="absolute -top-1.5 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-orange-600 px-1 text-[8px] font-mono font-bold text-white shadow">
+                      {totalItems}
+                    </span>
+                  )}
+                </div>
+                {totalItems > 0 && (
+                  <span className="text-orange-400 font-mono text-[11px] font-bold">
+                    ₹{totalPrice}
+                  </span>
+                )}
+              </button>
+            )}
+
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"

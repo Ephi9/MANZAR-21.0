@@ -252,7 +252,7 @@ export const MERCH_REVIEWS: ReviewItem[] = [
     batch: "Class of '25",
     rating: 4.8,
     comment:
-      'Loved that we can pre-reserve with zero advance payment and pick up at the lounge during fest day 1. Super smooth experience.',
+      'Loved the smooth pre-order process. Locked in my piece early and collected it directly at the ICT lounge on fest day 1. Super smooth experience.',
     date: '1 week ago',
     verified: true,
     productName: 'Signature Hoodie · MANZAR Stencil',
@@ -261,9 +261,9 @@ export const MERCH_REVIEWS: ReviewItem[] = [
 
 export const MERCH_FAQS = [
   {
-    question: 'How does the festival pre-reservation work?',
+    question: 'How does festival merch pre-order & pickup work?',
     answer:
-      'You can select your pieces and reserve them online with zero upfront payment. Your size and piece are held in our reserve inventory. You simply walk up to the MANZAR Merch Lounge at the ICT Mumbai Main Foyer during the festival dates, show your Reservation Pass, and pay via UPI or Cash upon collection.',
+      'Select your pieces and place your pre-order online to lock in your drop. You receive an instant Digital Order Pass with your unique Pass ID. During MANZAR festival dates, head to the official Merch Lounge at the ICT Mumbai Main Foyer, present your pass at the collection desk, and pick up your pieces.',
   },
   {
     question: 'Can I try on or exchange my size at the counter?',

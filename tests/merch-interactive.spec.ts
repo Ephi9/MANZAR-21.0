@@ -111,7 +111,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await addTeeBtn.click();
 
     // Open cart drawer
-    const bagBtn = page.getByRole('button', { name: /Open festival merch bag|shopping cart/i });
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
     await bagBtn.click();
 
     const couponInput = page.getByRole('textbox', { name: 'Coupon Code' });
@@ -145,7 +145,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await addTeeBtn.click();
 
     // Open bag
-    await page.getByRole('button', { name: /Open festival merch bag|shopping cart/i }).click();
+    await page.getByRole('button', { name: /Open festival merch bag/i }).first().click();
 
     // Fill reservation form
     await page.locator('input[placeholder="e.g. Aryan Sharma"]').fill('Rohan Verma');
