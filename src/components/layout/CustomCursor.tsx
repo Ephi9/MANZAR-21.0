@@ -238,7 +238,7 @@ export function CustomCursor() {
 
       // Frame-rate independent exponential dampening (MacBook trackpad physics)
       // At 60Hz: ~0.37 lerp factor; at 120Hz ProMotion: ~0.21 lerp factor
-      const lambda = 28;
+      const lambda = 55;
       const lerpFactor = 1 - Math.exp(-lambda * dt);
 
       currentPos.current.x += (targetX - currentPos.current.x) * lerpFactor;

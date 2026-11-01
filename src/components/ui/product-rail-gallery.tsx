@@ -60,14 +60,14 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
 const VB_W = 200;
 const VB_H = 310;
 const ASPECT = VB_W / VB_H;
-const HOOK_TOP = 4;
-const RAIL_R = 4.6;
+const HOOK_TOP = 5.5;
+const RAIL_R = 7.5;
 const REST = -70;
 const PERSPECTIVE = 1100;
 const GAP = 0.035;
-const MAX_H = 400;
-const MIN_WIDE_H = 200;
-const CAROUSEL_H = 340;
+const MAX_H = 460;
+const MIN_WIDE_H = 220;
+const CAROUSEL_H = 380;
 const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
 
 type Tone = { d: string; t: number };
@@ -357,8 +357,8 @@ function Defs({ uid }: { uid: string }) {
   );
 }
 
-const HOOK = "M100,36 L100,-0.4 C100,-3.4 102.2,-4.2 103.9,-2.8 C104.9,-2 105.4,-1.2 105.6,-0.2";
-const HOOK_HI = "M99.5,30 L99.5,-0.2 C99.5,-2.4 101,-3.2 102.4,-2.6";
+const HOOK = "M100,36 L100,-1 C100,-5.2 103.5,-6.4 106.8,-4.2 C108.4,-2.8 109.2,-1.2 109.5,-0.2";
+const HOOK_HI = "M99.5,30 L99.5,-0.8 C99.5,-3.8 102,-4.8 104.5,-3.6";
 const BAR = "M38,57 Q70,38 100,36 Q130,38 162,57";
 const BAR_HI = "M40,54.5 Q71,35.5 100,33.5 Q129,35.5 160,54.5";
 
@@ -592,11 +592,13 @@ export function ClothingRailHero({
 
       // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-      // Reserve ~280px for navbar, ticker, stable caption, and action buttons to prevent screen cut-off
-      const maxAvailableH = Math.max(160, (vh - 280) / 1.15);
-      const maxAllowedH = Math.min(270, maxAvailableH);
+      // Reserve ~230px for navbar, ticker, stable caption, and action buttons
+      const maxAvailableH = Math.max(200, (vh - 230) / 1.08);
+      const maxAllowedH = Math.min(MAX_H, maxAvailableH);
 
-      const h = carousel ? Math.min(CAROUSEL_H, Math.max(180, width * 0.78)) : Math.min(maxAllowedH, fit);
+      const h = carousel
+        ? Math.min(CAROUSEL_H, Math.max(240, Math.min(maxAvailableH, width * 0.84)))
+        : Math.min(maxAllowedH, Math.max(340, Math.min(fit, maxAllowedH)));
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5 ? old : { width, h: Math.round(h), carousel }));
     };
     measure(stage.clientWidth);
@@ -932,8 +934,8 @@ export function ClothingRailHero({
   const current = active === null ? null : items[active];
   const h = size.h;
   const boxW = h * ASPECT;
-  const railY = Math.round(h * 0.07) + 10;
-  const railR = Math.max(3, Math.round((RAIL_R / VB_H) * h * 10) / 10);
+  const railY = Math.round(h * 0.07) + 12;
+  const railR = Math.max(6, Math.round((RAIL_R / VB_H) * h * 10) / 10);
   const bottom = count ? Math.max(...items.map((item) => (item.image ? VB_H : SIDE[item.kind ?? "tee"].hem + 8))) / VB_H : 1;
 
   return (
@@ -980,27 +982,27 @@ export function ClothingRailHero({
           }}
         >
           {/* Warm ambient under-rail shadow */}
-          <div className="absolute inset-x-0 h-4 rounded-full bg-amber-950/30 blur-[6px]" style={{ top: railR * 2 }} />
+          <div className="absolute inset-x-0 h-6 rounded-full bg-amber-950/45 blur-[8px]" style={{ top: railR * 2 }} />
           {/* Matte hardwood cylinder base gradient */}
           <div
             className="absolute inset-0 rounded-full"
             style={{
-              background: "linear-gradient(to bottom, #8f572a 0%, #76451e 28%, #5a3214 60%, #43220b 82%, #241205 100%)",
-              boxShadow: "inset 0 1px 0.5px rgba(255,210,160,0.18), inset 0 -1.5px 1px rgba(0,0,0,0.65), 0 4px 12px rgba(0,0,0,0.75)",
+              background: "linear-gradient(to bottom, #9b5e30 0%, #824c22 25%, #643816 55%, #4b260e 80%, #291506 100%)",
+              boxShadow: "inset 0 1.5px 1px rgba(255,215,170,0.25), inset 0 -2px 1.5px rgba(0,0,0,0.7), 0 6px 16px rgba(0,0,0,0.8)",
             }}
           />
           {/* Longitudinal wood fibers & fine grain pattern */}
           <div
-            className="absolute inset-0 rounded-full opacity-60 mix-blend-multiply"
+            className="absolute inset-0 rounded-full opacity-65 mix-blend-multiply"
             style={{
-              background: "repeating-linear-gradient(0deg, rgba(28,12,3,0.5) 0px, transparent 1px, transparent 2.5px, rgba(120,68,26,0.3) 3.5px, transparent 5px)",
+              background: "repeating-linear-gradient(0deg, rgba(28,12,3,0.5) 0px, transparent 1.5px, transparent 3px, rgba(120,68,26,0.35) 4.5px, transparent 6px)",
             }}
           />
           {/* Organic transverse wood grain rings and knots */}
           <div
-            className="absolute inset-0 rounded-full opacity-45 mix-blend-overlay"
+            className="absolute inset-0 rounded-full opacity-50 mix-blend-overlay"
             style={{
-              background: "repeating-linear-gradient(90deg, transparent 0 35px, rgba(30,12,3,0.4) 38px, transparent 44px, rgba(210,140,75,0.25) 88px, transparent 94px, rgba(18,7,2,0.5) 150px, transparent 156px)",
+              background: "repeating-linear-gradient(90deg, transparent 0 40px, rgba(30,12,3,0.45) 44px, transparent 50px, rgba(210,140,75,0.3) 100px, transparent 106px, rgba(18,7,2,0.55) 170px, transparent 176px)",
             }}
           />
         </div>
