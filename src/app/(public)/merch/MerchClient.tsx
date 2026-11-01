@@ -36,7 +36,6 @@ export function MerchClient() {
     addBundle,
   } = useMerchCart();
 
-  const [selectedPiece, setSelectedPiece] = React.useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = React.useState<MerchProduct | null>(null);
   const [quickViewInitialSize, setQuickViewInitialSize] = React.useState<string>('L');
   const [isSizeGuideOpen, setIsSizeGuideOpen] = React.useState(false);
@@ -135,12 +134,12 @@ export function MerchClient() {
       </div>
 
       {/* Top Scrolling Marquee Ticker */}
-      <div className="relative z-10 pt-16 sm:pt-20">
+      <div className="relative z-10 pt-14 sm:pt-16">
         <MerchTicker />
       </div>
 
       {/* 1. HERO SECTION: 3D Clothing Rail & Stage */}
-      <section className="relative flex flex-col items-center justify-center pt-8 pb-12 px-4 overflow-hidden">
+      <section className="relative flex flex-col items-center justify-center pt-2 pb-4 px-4 overflow-hidden min-h-[calc(100vh-4.25rem)]">
         {/* Full-scene transparent WebGL Canvas (Cursor-tracking light & floating 3D dust particles) */}
         <Merch3DCanvas />
 
@@ -156,17 +155,12 @@ export function MerchClient() {
 
 
         {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
-        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-2">
+        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-1">
           <ClothingRailHero
             items={RAIL_DEMO_ITEMS}
             hanger="wood"
             caption="Brush along the rail, slide a hanger, lift a piece to see the back."
             autoplay={true}
-            onOpenChange={(idx) => {
-              if (idx !== null && RAIL_DEMO_ITEMS[idx]) {
-                setSelectedPiece(RAIL_DEMO_ITEMS[idx].id);
-              }
-            }}
             action={
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
@@ -190,17 +184,11 @@ export function MerchClient() {
           />
         </div>
 
-        {selectedPiece && (
-          <p className="relative z-20 text-[11px] font-mono text-orange-400/90 mt-1">
-            Focus on rail: {MERCH_PRODUCTS.find((p) => p.id === selectedPiece)?.name ?? 'Selected Drop'}
-          </p>
-        )}
-
         {/* Scroll Indicator */}
         <button
           type="button"
           onClick={scrollToCatalog}
-          className="relative z-20 mt-4 flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          className="relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
         >
           <span>Explore All 3 Drops Below</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" />

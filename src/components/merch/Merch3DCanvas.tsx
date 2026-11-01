@@ -126,62 +126,7 @@ function FloatingFestivalParticles({ count = 120 }: { count?: number }) {
   );
 }
 
-// 3. Volumetric Overhead Stage Light Beams
-function VolumetricStageBeams() {
-  const groupRef = useRef<THREE.Group>(null);
 
-  useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    // Very subtle sway of lighting cones
-    const time = state.clock.elapsedTime;
-    groupRef.current.rotation.z = Math.sin(time * 0.4) * 0.02;
-    
-    // Subtle reaction to mouse
-    easing.damp(groupRef.current.position, 'x', state.pointer.x * 0.3, 0.4, delta);
-  });
-
-  // 3 Light positions matching the 3 garments on the rail
-  const beamPositions: [number, number, number][] = [
-    [-2.6, 4.2, -1.2],
-    [0, 4.5, -1.0],
-    [2.6, 4.2, -1.2],
-  ];
-
-  return (
-    <group ref={groupRef}>
-      {beamPositions.map((pos, idx) => (
-        <group key={idx} position={pos} rotation={[0.1, 0, (idx - 1) * -0.06]}>
-          <mesh position={[0, -2.5, 0]}>
-            <cylinderGeometry args={[0.2, 1.8, 5.5, 24, 1, true]} />
-            <meshBasicMaterial
-              color={idx === 1 ? '#ffffff' : idx === 0 ? '#ffedd5' : '#e0e7ff'}
-              transparent
-              opacity={0.035}
-              side={THREE.DoubleSide}
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-            />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-// 4. Contact Floor Shadow Plane
-function StageFloorPlane() {
-  return (
-    <mesh position={[0, -3.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[26, 14]} />
-      <meshBasicMaterial
-        color="#040507"
-        transparent
-        opacity={0.7}
-        depthWrite={false}
-      />
-    </mesh>
-  );
-}
 
 export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
   const [mounted, setMounted] = useState(false);
@@ -218,9 +163,7 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
         }}
       >
         <DynamicStageLighting intensity={intensity} />
-        <VolumetricStageBeams />
         <FloatingFestivalParticles count={140} />
-        <StageFloorPlane />
       </Canvas>
     </div>
   );

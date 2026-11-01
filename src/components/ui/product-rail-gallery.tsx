@@ -592,11 +592,11 @@ export function ClothingRailHero({
 
       // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-      // Reserve ~230px for navbar, item caption, action button, and breathing room
-      const maxAvailableH = Math.max(180, (vh - 230) / 1.15);
-      const maxAllowedH = Math.min(MAX_H, maxAvailableH);
+      // Reserve ~280px for navbar, ticker, stable caption, and action buttons to prevent screen cut-off
+      const maxAvailableH = Math.max(160, (vh - 280) / 1.15);
+      const maxAllowedH = Math.min(270, maxAvailableH);
 
-      const h = carousel ? Math.min(CAROUSEL_H, Math.max(200, width * 0.86)) : Math.min(maxAllowedH, fit);
+      const h = carousel ? Math.min(CAROUSEL_H, Math.max(180, width * 0.78)) : Math.min(maxAllowedH, fit);
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5 ? old : { width, h: Math.round(h), carousel }));
     };
     measure(stage.clientWidth);
@@ -1081,14 +1081,23 @@ export function ClothingRailHero({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-3 px-6 pt-2 pb-4 text-center">
-        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem] flex flex-col items-center justify-center">
-          <p key={current?.id ?? "caption"} className="animate-in fade-in text-sm font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current && (
-            <div className="mt-1 flex items-center justify-center gap-2 font-mono">
-              <span className="text-sm font-bold text-white">{current.tag}</span>
+      <div className="relative z-10 flex flex-col items-center gap-2 px-4 pt-1 pb-2 text-center">
+        <div
+          id={`${uid}-caption`}
+          aria-live="polite"
+          className="h-12 sm:h-14 flex flex-col items-center justify-center text-center overflow-hidden"
+        >
+          <p
+            key={current?.id ?? "caption"}
+            className="animate-in fade-in text-xs sm:text-sm font-semibold text-white tracking-wide truncate max-w-[90vw] [animation-duration:250ms] motion-reduce:animate-none"
+          >
+            {current ? current.name : caption}
+          </p>
+          {current ? (
+            <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
+              <span className="font-bold text-white">{current.tag}</span>
               {current.originalPrice && (
-                <span className="text-xs text-zinc-400 line-through">{current.originalPrice}</span>
+                <span className="text-[11px] text-zinc-400 line-through">{current.originalPrice}</span>
               )}
               {current.discount && (
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
@@ -1096,8 +1105,9 @@ export function ClothingRailHero({
                 </span>
               )}
             </div>
+          ) : (
+            <span className="text-[11px] font-mono text-zinc-500 mt-0.5">Click or drag a hanger to inspect</span>
           )}
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[44ch] text-[13px] leading-relaxed text-zinc-400">{current.description}</p>}
         </div>
         {action}
       </div>

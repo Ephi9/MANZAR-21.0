@@ -217,10 +217,10 @@ export function MerchCartDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#0f1118] border-l border-white/10 text-white shadow-2xl overflow-y-auto"
+            className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#0f1118] border-l border-white/10 text-white shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 p-5">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 p-5">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-orange-400" />
                 <h3 className="text-lg font-bold font-heading text-white">Festival Merch Bag</h3>
@@ -242,7 +242,7 @@ export function MerchCartDrawer({
             {/* Content Area */}
             {reservationPass ? (
               /* Success Digital Pass Card */
-              <div className="flex-1 p-5 space-y-5 flex flex-col justify-between text-center overflow-y-auto">
+              <div className="flex-1 p-5 pb-8 space-y-5 flex flex-col justify-between text-center overflow-y-auto overscroll-contain">
                 <div className="space-y-4">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
                     <Check className="h-7 w-7" />
@@ -410,7 +410,7 @@ export function MerchCartDrawer({
               </div>
             ) : (
               /* Items & Checkout Form */
-              <div className="flex-1 p-5 space-y-5 overflow-y-auto">
+              <div className="flex-1 p-5 pb-8 space-y-5 overflow-y-auto overscroll-contain">
                 {/* Item List */}
                 <div className="space-y-3">
                   {items.map((item) => (

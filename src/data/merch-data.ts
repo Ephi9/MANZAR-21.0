@@ -61,8 +61,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     colorName: 'Resonance Ecru / Bone',
     colorHex: '#EFEBE2',
     price: 489,
-    originalPrice: 699,
-    discountBadge: '30% OFF',
+    originalPrice: 1149,
+    discountBadge: '57% OFF',
     rating: 4.9,
     reviewsCount: 142,
     images: {
@@ -107,8 +107,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     colorName: 'Pitch Noir Washed Black',
     colorHex: '#101214',
     price: 489,
-    originalPrice: 699,
-    discountBadge: '30% OFF',
+    originalPrice: 1149,
+    discountBadge: '57% OFF',
     rating: 4.8,
     reviewsCount: 98,
     images: {
