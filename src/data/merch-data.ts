@@ -55,7 +55,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   {
     id: 'bone-tee',
     name: 'Heavyweight Tee · Resonance Bone',
-    tagline: 'High Voltage State Of Mind',
+    tagline: 'Rendezvous × Leave The Noise Out',
     category: 'tees',
     categoryLabel: 'Oversized Streetwear Tee',
     colorName: 'Resonance Ecru / Bone',
@@ -74,10 +74,11 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     fit: 'Relaxed Oversized Drop-Shoulder Fit',
     fabric: '180 GSM 100% Super-Combed Ring-Spun Cotton',
     description:
-      "Crafted with breathable 180 GSM ecru cotton, featuring the iconic 'HIGH VOLTAGE STATE OF MIND' chest stamp and the crowd-favorite 'WHERE THE BEAT DROPS, THE WORLD STOPS' back anthem. Pre-shrunk and bio-washed for an ultra-soft hand feel with lasting streetwear drape.",
+      "Crafted with breathable 180 GSM ecru cotton, featuring the iconic 'RENDEZVOUS' dictionary definition chest patch on the front and the crowd-favorite 'LEAVE THE NOISE OUT' Caravaggio Renaissance reflection poster print across the back. Pre-shrunk and bio-washed for lasting streetwear drape.",
     features: [
       '180 GSM breathable premium single jersey (exclusive standard)',
-      'Crack-resistant high-density screenprint',
+      "Front: 'RENDEZVOUS' definition graphic print with dance silhouette",
+      "Back: 'LEAVE THE NOISE OUT' Caravaggio fine-art print",
       'Thick 1-inch ribbed crewneck collar',
       'Twin-needle reinforced hems & drop shoulder',
       'ICT Mumbai Festival 2026 Commemorative Edition',
@@ -101,7 +102,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   {
     id: 'cc-graphic',
     name: 'Graphic Tee · Electric Noir',
-    tagline: 'Synthetic Lights · Raw Electricity',
+    tagline: 'Rendezvous × Leave The Noise Out',
     category: 'tees',
     categoryLabel: 'Boxy Fit Graphic Tee',
     colorName: 'Pitch Noir Washed Black',
@@ -120,13 +121,14 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     fit: 'Boxy Streetwear Fit with Relaxed Chest',
     fabric: '180 GSM 100% Cotton Washed Jersey (Vintage Fade Finish)',
     description:
-      "Washed black jersey with 'SYNTHETIC LIGHTS · RAW ELECTRICITY' chest motif and 'VOLUME UP. REALITY DOWN.' back graphic. Treated with specialized vintage mineral wash for broken-in softness from day one.",
+      "Washed black jersey featuring the 'RENDEZVOUS' dictionary definition chest graphic on the front and the iconic 'LEAVE THE NOISE OUT' Caravaggio Renaissance reflection poster across the back. Treated with specialized vintage mineral wash for broken-in softness from day one.",
     features: [
       '180 GSM breathable mineral-washed cotton (exclusive standard)',
-      'High-contrast puff and plastisol typography',
+      "Front: 'RENDEZVOUS' definition graphic print with dance silhouette",
+      "Back: 'LEAVE THE NOISE OUT' Caravaggio fine-art print",
       'Taped neck and reinforced shoulder seams',
       'Custom woven MANZAR 21.0 hem label',
-      'Glows subtly under festival UV blacklight',
+      'ICT Mumbai Festival 2026 Commemorative Edition',
     ],
     careInstructions: [
       'Gentle machine wash inside out',
