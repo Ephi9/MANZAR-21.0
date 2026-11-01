@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { verifySession } from '@/features/auth/dal';
 import { getUserRegistrations, ensureFestivalRegistration } from '@/features/registration/service';
 import { redirect } from 'next/navigation';
-import { Ticket, Calendar, MapPin, CheckCircle, Clock, AlertTriangle, ArrowRight, Sparkles } from 'lucide-react';
+import { prisma } from '@/lib/db';
+import { Ticket, Calendar, MapPin, CheckCircle, Clock, AlertTriangle, ArrowRight, Sparkles, ShoppingBag } from 'lucide-react';
 
 export default async function DashboardPage() {
   const session = await verifySession();
@@ -21,6 +22,16 @@ export default async function DashboardPage() {
     registrations = await getUserRegistrations(session.userId);
   } catch (err) {
     console.warn('Could not fetch registrations:', err);
+  }
+
+  let merchOrders: any[] = [];
+  try {
+    merchOrders = await prisma.merchOrder.findMany({
+      where: { userId: session.userId },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.warn('Could not fetch merch orders:', err);
   }
 
   return (
@@ -161,6 +172,87 @@ export default async function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Merch Pre-Orders Section */}
+      {merchOrders.length > 0 && (
+        <div className="space-y-4 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-orange-400" />
+              <h2 className="text-xl font-bold text-white font-heading">Festival Merchandise Pre-Orders</h2>
+            </div>
+            <Link
+              href="/merch"
+              className="text-xs font-mono text-orange-400 hover:underline inline-flex items-center gap-1"
+            >
+              <span>Visit Merch Desk</span>
+              <ArrowRight size={12} />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {merchOrders.map((order: any) => {
+              const itemsList = Array.isArray(order.items) ? order.items : [];
+              const isVerified = order.status === 'VERIFIED';
+              const isCollected = order.status === 'COLLECTED';
+
+              return (
+                <div
+                  key={order.id}
+                  className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 font-mono text-xs space-y-3 relative overflow-hidden"
+                >
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <div>
+                      <span className="text-[10px] text-zinc-500 block">COLLECTION PASS</span>
+                      <span className="font-bold text-base text-orange-400 tracking-wider">
+                        {order.orderNumber}
+                      </span>
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                        isVerified
+                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                          : isCollected
+                          ? 'bg-blue-500/20 text-blue-400 border-blue-500/40'
+                          : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      }`}
+                    >
+                      {isVerified
+                        ? '✓ Verified'
+                        : isCollected
+                        ? 'Collected'
+                        : 'Verification Pending'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="text-[10px] text-zinc-500 block">RESERVED PIECES:</span>
+                    {itemsList.map((it: any, idx: number) => (
+                      <div key={idx} className="flex justify-between text-zinc-300 text-[11px]">
+                        <span className="truncate max-w-[180px]">
+                          {it.product?.name || 'T-Shirt'} (Size {it.size}) × {it.quantity}
+                        </span>
+                        <span className="font-bold">
+                          ₹{(it.product?.price || 0) * (it.quantity || 1)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-between items-baseline pt-2 border-t border-white/10 text-zinc-400">
+                    <span>Total Paid via UPI:</span>
+                    <span className="text-base font-bold text-white">₹{order.totalAmount}</span>
+                  </div>
+
+                  <div className="rounded-lg bg-black/40 border border-white/5 p-2 text-[10px] text-zinc-400">
+                    📍 Pickup: {order.pickupDay} · Main Foyer Merch Lounge
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

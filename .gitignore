@@ -38,3 +38,7 @@ next-env.d.ts
 
 # IDE
 .vscode/
+
+# uploaded payment receipts
+public/uploads/merch-receipts/*
+!public/uploads/merch-receipts/.gitkeep

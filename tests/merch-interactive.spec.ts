@@ -153,6 +153,18 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await page.locator('input[placeholder="+91 98765 43210"]').fill('+91 98200 12345');
     await page.locator('input[placeholder="student@ictmumbai.edu.in"]').fill('rohan@ictmumbai.edu.in');
 
+    // Verify QR code is displayed
+    await expect(page.locator('img[alt="MANZAR 21.0 UPI Payment QR Code"]')).toBeVisible();
+
+    // Upload payment screenshot proof
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({
+      name: 'payment-proof.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+    });
+    await expect(page.getByText('Screenshot Attached')).toBeVisible();
+
     // Submit reservation
     const confirmBtn = page.getByRole('button', { name: /Confirm Festival Reservation/i });
     await confirmBtn.click();
@@ -186,5 +198,27 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await resetBtn.click();
     await expect(dropsSection.getByRole('heading', { name: 'Heavyweight Tee · Resonance Bone' })).toBeVisible();
     await expect(dropsSection.getByRole('heading', { name: 'Signature Hoodie · MANZAR Stencil' })).toBeVisible();
+  });
+
+  test('user can switch to My Pre-Orders tab and search by email to retrieve past orders', async ({ page }) => {
+    // Open bag drawer
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
+    await bagBtn.click();
+
+    // Switch to "My Pre-Orders" tab
+    const myOrdersTab = page.getByRole('button', { name: /My Pre-Orders/i });
+    await expect(myOrdersTab).toBeVisible();
+    await myOrdersTab.click();
+
+    await expect(page.getByRole('heading', { name: 'Your Pre-Orders' })).toBeVisible();
+
+    // Look up by email
+    const emailSearch = page.locator('input[placeholder="Or search by your order email..."]');
+    await expect(emailSearch).toBeVisible();
+    await emailSearch.fill('rohan@ictmumbai.edu.in');
+    await page.getByRole('button', { name: 'Find' }).click();
+
+    // Wait for search to complete (shows either order or no pre-orders message)
+    await expect(page.locator('text=/MNZ-21-|No pre-orders recorded yet/')).toBeVisible();
   });
 });
