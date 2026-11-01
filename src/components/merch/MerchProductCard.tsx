@@ -248,7 +248,7 @@ export function MerchProductCard({
             )}
           </button>
           <p className="mt-1.5 text-[10px] text-center text-zinc-500 font-mono">
-            Pre-Order Online · Festival Pickup at ICT Lounge
+            Pre-Order Online · Pickup at ICT or Porter by yourself
           </p>
         </div>
       </div>

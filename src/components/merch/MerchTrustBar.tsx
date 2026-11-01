@@ -7,13 +7,13 @@ export function MerchTrustBar() {
   const trustPoints = [
     {
       icon: ShieldCheck,
-      title: 'Zero Upfront Payment',
-      subtitle: 'Reserve online, pay at fest counter',
+      title: 'Online Pre-Order',
+      subtitle: 'Scan QR & upload proof to reserve',
     },
     {
       icon: Truck,
-      title: 'Free Campus Pickup',
-      subtitle: 'ICT Mumbai Main Foyer Lounge',
+      title: 'Campus / Porter Pickup',
+      subtitle: 'Pickup at ICT or Porter by yourself',
     },
     {
       icon: RefreshCw,

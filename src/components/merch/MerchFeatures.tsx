@@ -7,8 +7,8 @@ export function MerchFeatures() {
   const features = [
     {
       icon: Layers,
-      title: '240 – 400 GSM Heavyweight',
-      desc: 'Engineered with high-density yarn that holds an architectural drop without clinging or feeling transparent.',
+      title: '180 GSM Exclusive Weight',
+      desc: 'Engineered with premium 180 GSM combed cotton that holds an architectural streetwear drop without clinging.',
     },
     {
       icon: Sparkles,
@@ -22,8 +22,8 @@ export function MerchFeatures() {
     },
     {
       icon: MapPin,
-      title: 'ICT Mumbai Campus Pickup',
-      desc: 'Zero shipping delays or missing couriers. Pick up directly at the Main Foyer Merch Desk with your digital reservation pass.',
+      title: 'Pickup at ICT or Porter by yourself',
+      desc: 'Pick up directly at the ICT Lounge or arrange a Porter delivery by yourself with your digital reservation pass.',
     },
   ];
 

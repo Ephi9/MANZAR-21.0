@@ -7,7 +7,7 @@ import { Sparkles, Flame, ShieldCheck, Ticket } from 'lucide-react';
 export function MerchTicker() {
   const announcements = [
     { text: 'MANZAR 21.0 OFFICIAL DROP', icon: Flame },
-    { text: 'PRE-ORDER ONLINE · FESTIVAL PICKUP AT ICT MUMBAI LOUNGE', icon: ShieldCheck },
+    { text: 'PRE-ORDER ONLINE · PICKUP AT ICT OR PORTER BY YOURSELF', icon: ShieldCheck },
     { text: 'USE CODE: MANZAR10 FOR EXTRA 10% OFF', icon: Ticket },
     { text: 'FREE COLLECTIBLE STICKER PACK WITH EVERY DROP', icon: Sparkles },
     { text: 'LIMITED 500 PIECE COMMEMORATIVE RUN', icon: Flame },

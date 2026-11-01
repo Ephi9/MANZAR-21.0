@@ -318,7 +318,7 @@ export const MERCH_FAQS = [
   {
     question: 'How does festival merch pre-order & pickup work?',
     answer:
-      'Select your pieces and place your pre-order online to lock in your drop. You receive an instant Digital Order Pass with your unique Pass ID. During MANZAR festival dates, head to the official Merch Lounge at the ICT Mumbai Main Foyer, present your pass at the collection desk, and pick up your pieces.',
+      'Select your pieces and place your pre-order online with UPI payment verification to lock in your drop. You receive an instant Digital Order Pass with your unique Pass ID. For fulfillment, choose pickup at ICT or Porter by yourself to collect your pieces with your pass ID.',
   },
   {
     question: 'Can I try on or exchange my size at the counter?',
