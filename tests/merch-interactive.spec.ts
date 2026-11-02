@@ -64,23 +64,25 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
   });
 
   test('size guide modal opens, switches units (inches/cm), and closes via Escape', async ({ page }) => {
-    const sizeGuideBtn = page.getByRole('button', { name: 'Fit & Size Guide' });
+    const sizeGuideBtn = page.getByRole('button', { name: 'Fit & Size Guide' }).first();
+    await sizeGuideBtn.scrollIntoViewIfNeeded();
     await sizeGuideBtn.click();
 
-    await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).toBeVisible();
+    const sizeModal = page.getByRole('dialog', { name: 'MANZAR 21.0 Streetwear Size Guide' });
+    await expect(sizeModal).toBeVisible();
 
     // Verify exclusively 180 GSM tees
-    await expect(page.getByText(/180 GSM Exclusive Standard/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Heavy Fleece Hoodies/i })).not.toBeVisible();
+    await expect(sizeModal.getByText(/180 GSM Exclusive Standard/i)).toBeVisible();
+    await expect(sizeModal.getByRole('button', { name: /Heavy Fleece Hoodies/i })).not.toBeVisible();
 
     // Switch to CM
-    const cmBtn = page.getByRole('button', { name: 'CM' });
+    const cmBtn = sizeModal.getByRole('button', { name: 'CM' });
     await cmBtn.click();
-    await expect(page.getByText('102 cm')).toBeVisible();
+    await expect(sizeModal.getByText(/102 cm/i).first()).toBeVisible();
 
     // Escape closes size guide
     await page.keyboard.press('Escape');
-    await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).not.toBeVisible();
+    await expect(sizeModal).not.toBeVisible();
   });
 
   test('combo section is removed from merchandise page as requested', async ({ page }) => {

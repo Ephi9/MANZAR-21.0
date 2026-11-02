@@ -105,6 +105,7 @@ export function MerchCartDrawer({
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const [copiedPassId, setCopiedPassId] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
   // Customer contact & pickup details
   const [formData, setFormData] = useState({
@@ -347,6 +348,12 @@ export function MerchCartDrawer({
     navigator.clipboard.writeText(reservationPass.passId);
     setCopiedPassId(true);
     setTimeout(() => setCopiedPassId(false), 2000);
+  };
+
+  const handleCopyUpi = () => {
+    navigator.clipboard.writeText('6006014704@ptsbi');
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2000);
   };
 
   const handleClearPass = () => {
@@ -844,23 +851,39 @@ export function MerchCartDrawer({
                               </div>
 
                               {/* High-Resolution QR Container */}
-                              <div className="flex items-center gap-3 bg-black/60 border border-white/10 p-2 rounded-xl">
-                                <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-white p-1.5 rounded-lg shadow-md border border-orange-500/40">
+                              <div className="flex items-center gap-3 bg-black/60 border border-white/10 p-2.5 rounded-xl">
+                                <div className="relative w-24 h-32 sm:w-28 sm:h-36 shrink-0 bg-white p-1 rounded-lg shadow-md border border-orange-500/40 overflow-hidden">
                                   <Image
                                     src="/merch/payment-qr.png"
-                                    alt="MANZAR 21.0 UPI Payment QR Code"
+                                    alt="Paytm UPI Payment QR - Arnav Gupta"
                                     fill
-                                    sizes="112px"
+                                    sizes="120px"
                                     className="object-contain"
                                     priority
                                   />
                                 </div>
-                                <div className="flex-1 min-w-0 space-y-1 font-mono text-[11px]">
-                                  <p className="text-zinc-300 leading-snug">
-                                    Scan with <strong className="text-white">GPay, PhonePe, Paytm, BHIM</strong>
-                                  </p>
-                                  <p className="text-zinc-500 text-[10px]">Instant booking verification</p>
-                                  <div className="pt-0.5">
+                                <div className="flex-1 min-w-0 space-y-1.5 font-mono text-[11px]">
+                                  <div>
+                                    <span className="text-[10px] text-zinc-400 block uppercase tracking-wider">Payee</span>
+                                    <span className="text-white font-bold text-xs truncate block">Arnav Gupta</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-[10px] text-zinc-400 block uppercase tracking-wider">UPI ID</span>
+                                    <button
+                                      type="button"
+                                      onClick={handleCopyUpi}
+                                      className="inline-flex items-center gap-1.5 text-orange-400 hover:text-orange-300 font-bold text-[10px] sm:text-[11px] bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded cursor-pointer transition-colors max-w-full"
+                                    >
+                                      <span className="truncate">6006014704@ptsbi</span>
+                                      {copiedUpi ? (
+                                        <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                      ) : (
+                                        <Copy className="w-3 h-3 text-orange-400 shrink-0" />
+                                      )}
+                                    </button>
+                                  </div>
+                                  <div className="pt-0.5 flex items-baseline gap-1.5">
+                                    <span className="text-[10px] text-zinc-400">Total:</span>
                                     <span className="text-orange-400 font-extrabold text-sm sm:text-base">₹{finalTotal}</span>
                                   </div>
                                 </div>
