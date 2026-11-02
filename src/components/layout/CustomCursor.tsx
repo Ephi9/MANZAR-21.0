@@ -119,6 +119,13 @@ export function CustomCursor() {
     isEnabledRef.current = true;
     document.documentElement.classList.add('has-custom-cursor');
 
+    const ensureAnimationRunning = () => {
+      if (!requestRef.current && isVisibleRef.current && !document.hidden) {
+        lastTimeRef.current = 0;
+        requestRef.current = requestAnimationFrame(render);
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') {
         isVisibleRef.current = false;
@@ -140,6 +147,7 @@ export function CustomCursor() {
       mouse.current.x = e.clientX;
       mouse.current.y = e.clientY;
       isVisibleRef.current = true;
+      ensureAnimationRunning();
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -148,10 +156,12 @@ export function CustomCursor() {
       // Instant snap on click to eliminate perception of lag
       currentPos.current.x = e.clientX;
       currentPos.current.y = e.clientY;
+      ensureAnimationRunning();
     };
 
     const onPointerUp = () => {
       isMouseDownRef.current = false;
+      ensureAnimationRunning();
     };
 
     const updateHoverTarget = (target: HTMLElement | null) => {
@@ -182,17 +192,20 @@ export function CustomCursor() {
     const onPointerOver = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
       updateHoverTarget(e.target as HTMLElement | null);
+      ensureAnimationRunning();
     };
 
-    let scrollRafId: number | null = null;
+    let scrollThrottleTimeout: number | null = null;
     const onScrollOrWheel = () => {
-      if (!isVisibleRef.current || scrollRafId !== null) return;
-      scrollRafId = requestAnimationFrame(() => {
-        scrollRafId = null;
+      if (!isVisibleRef.current) return;
+      ensureAnimationRunning();
+      if (scrollThrottleTimeout !== null) return;
+      scrollThrottleTimeout = window.setTimeout(() => {
+        scrollThrottleTimeout = null;
         if (!isVisibleRef.current) return;
         const el = document.elementFromPoint(mouse.current.x, mouse.current.y) as HTMLElement | null;
         updateHoverTarget(el);
-      });
+      }, 150);
     };
 
     const onDocumentMouseLeave = () => {
@@ -200,6 +213,10 @@ export function CustomCursor() {
       isHoveringRef.current = false;
       isMouseDownRef.current = false;
       badgeContentRef.current = '';
+      if (requestRef.current) {
+        cancelAnimationFrame(requestRef.current);
+        requestRef.current = null;
+      }
     };
 
     const onDocumentMouseEnter = (e: MouseEvent) => {
@@ -210,11 +227,27 @@ export function CustomCursor() {
         currentPos.current.x = e.clientX;
         currentPos.current.y = e.clientY;
       }
+      ensureAnimationRunning();
     };
 
     const onTouchStart = () => {
       isVisibleRef.current = false;
       document.documentElement.classList.remove('has-custom-cursor');
+      if (requestRef.current) {
+        cancelAnimationFrame(requestRef.current);
+        requestRef.current = null;
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (requestRef.current) {
+          cancelAnimationFrame(requestRef.current);
+          requestRef.current = null;
+        }
+      } else if (isVisibleRef.current) {
+        ensureAnimationRunning();
+      }
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -225,6 +258,7 @@ export function CustomCursor() {
     window.addEventListener('wheel', onScrollOrWheel, { passive: true });
     document.addEventListener('mouseleave', onDocumentMouseLeave);
     document.addEventListener('mouseenter', onDocumentMouseEnter);
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('touchstart', onTouchStart, { passive: true });
 
     // Extreme Smoothness Animation Loop (Frame-rate independent exponential physics)
@@ -246,12 +280,29 @@ export function CustomCursor() {
 
       // Velocity-based micro banking tilt (gentle ±8° banking during rapid cursor swipes)
       const dx = targetX - currentPos.current.x;
+      const dy = targetY - currentPos.current.y;
       const targetTilt = isHoveringRef.current ? 0 : Math.max(-8, Math.min(8, dx * 0.18));
       currentTilt.current += (targetTilt - currentTilt.current) * 0.22;
 
       // Tactile scale feedback: Normal 1.0, Hover 1.06, Click/Active 0.90
       const targetScale = isMouseDownRef.current ? 0.90 : isHoveringRef.current ? 1.06 : 1.0;
       currentScale.current += (targetScale - currentScale.current) * 0.28;
+
+      const dTilt = targetTilt - currentTilt.current;
+      const dScale = targetScale - currentScale.current;
+
+      const isSettled =
+        Math.abs(dx) < 0.1 &&
+        Math.abs(dy) < 0.1 &&
+        Math.abs(dTilt) < 0.05 &&
+        Math.abs(dScale) < 0.01;
+
+      if (isSettled) {
+        currentPos.current.x = targetX;
+        currentPos.current.y = targetY;
+        currentTilt.current = targetTilt;
+        currentScale.current = targetScale;
+      }
 
       // Apply transform directly to container element
       if (containerRef.current) {
@@ -280,15 +331,18 @@ export function CustomCursor() {
         }
       }
 
-      requestRef.current = requestAnimationFrame(render);
+      if (isSettled || !isVisibleRef.current || (typeof document !== 'undefined' && document.hidden)) {
+        requestRef.current = null;
+        lastTimeRef.current = 0;
+      } else {
+        requestRef.current = requestAnimationFrame(render);
+      }
     };
-
-    requestRef.current = requestAnimationFrame(render);
 
     return () => {
       document.documentElement.classList.remove('has-custom-cursor');
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
-      if (scrollRafId) cancelAnimationFrame(scrollRafId);
+      if (scrollThrottleTimeout) clearTimeout(scrollThrottleTimeout);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
@@ -297,6 +351,7 @@ export function CustomCursor() {
       window.removeEventListener('wheel', onScrollOrWheel);
       document.removeEventListener('mouseleave', onDocumentMouseLeave);
       document.removeEventListener('mouseenter', onDocumentMouseEnter);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('touchstart', onTouchStart);
     };
   }, []);
