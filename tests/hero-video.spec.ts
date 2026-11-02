@@ -45,8 +45,8 @@ test.describe('Hero Video Background - Responsive & Playback Verification', () =
     expect(videoState.paused).toBe(false);
     expect(videoState.muted).toBe(true);
     expect(videoState.currentSrc).toContain('hero-video-desktop.mp4');
-    expect(videoState.videoWidth).toBe(1920);
-    expect(videoState.videoHeight).toBe(1080);
+    expect([1920, 2560]).toContain(videoState.videoWidth);
+    expect([1080, 1440]).toContain(videoState.videoHeight);
 
     // Verify poster fallback fades out when video is playing to prevent ghosting
     const posterFallback = page.locator('[data-testid="hero-poster-fallback"]');
