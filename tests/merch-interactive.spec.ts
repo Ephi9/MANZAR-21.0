@@ -134,7 +134,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await page.locator('input[placeholder="student@ictmumbai.edu.in"]').fill('rohan@ictmumbai.edu.in');
 
     // Verify QR code is displayed
-    await expect(page.locator('img[alt="MANZAR 21.0 UPI Payment QR Code"]')).toBeVisible();
+    await expect(page.locator('img[alt*="Payment QR Code"]')).toBeVisible();
 
     // Upload payment screenshot proof
     const fileInput = page.locator('input[type="file"]');
