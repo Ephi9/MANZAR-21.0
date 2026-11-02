@@ -6,6 +6,17 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(page).toHaveTitle(/Merchandise|MANZAR/i);
   });
 
+  test.afterAll(async () => {
+    try {
+      const { PrismaClient } = await import('@prisma/client');
+      const prisma = new PrismaClient();
+      await prisma.merchOrder.deleteMany({
+        where: { customerEmail: 'rohan@ictmumbai.edu.in' },
+      });
+      await prisma.$disconnect();
+    } catch {}
+  });
+
   test('renders 3 product lineup with prices, GSM metrics, and badges', async ({ page }) => {
     // 3 Product card headings
     const dropsSection = page.locator('#drops');
