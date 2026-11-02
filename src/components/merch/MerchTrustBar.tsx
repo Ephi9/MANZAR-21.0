@@ -17,13 +17,13 @@ export function MerchTrustBar() {
     },
     {
       icon: RefreshCw,
-      title: 'On-Spot Size Exchange',
-      subtitle: 'Try it on before you finalize',
+      title: 'Direct Festival Booking',
+      subtitle: 'Immediate confirmation with pass ID',
     },
     {
       icon: Gift,
-      title: 'Free Collector Goodies',
-      subtitle: 'Holographic stickers with each piece',
+      title: 'Official Fest Drop',
+      subtitle: 'Commemorative ICT 2026 edition',
     },
   ];
 

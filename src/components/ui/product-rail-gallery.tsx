@@ -273,8 +273,10 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function lambert(angle: number) {
-  const r = (angle * Math.PI) / 180;
-  const diffuse = Math.max(0, Math.sin(r) * 0.42 + Math.cos(r) * 0.91);
+  const norm = Math.abs((((angle % 360) + 360) % 360) - 180);
+  const eff = norm === 0 ? 0 : (norm < 90 ? norm : angle);
+  const r = (eff * Math.PI) / 180;
+  const diffuse = Math.max(0, Math.sin(r) * 0.42 + Math.abs(Math.cos(r)) * 0.91);
   return 0.66 + 0.34 * diffuse;
 }
 
@@ -553,7 +555,8 @@ export function ClothingRailHero({
   const tags = React.useRef([] as (HTMLSpanElement | null)[]);
   const sim = React.useRef(emptySim());
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
-  const [active, setActive] = React.useState(null as number | null);
+  const [active, setActive] = React.useState<number | null>(0);
+  const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('front');
   const [focusIndex, setFocusIndex] = React.useState(0);
   const [openIndex, setOpenIndex] = React.useState(null as number | null);
   const [reduced, setReduced] = React.useState(false);
@@ -563,8 +566,8 @@ export function ClothingRailHero({
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
-  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
-  live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths };
+  const live = React.useRef({ active: 0 as number | null, activeAngle: 'front' as 'front' | 'back' | 'side', size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
+  live.current = { ...live.current, active, activeAngle, size, reduced, count, openIndex, sideWidths };
 
   const carouselIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
 
@@ -754,7 +757,10 @@ export function ClothingRailHero({
     const fresh = s.x.length !== count;
     for (let i = 0; i < count; i++) {
       s.tx[i] = (xs[i] ?? 0) + (size.carousel ? pointer.current.swipe : 0);
-      s.tturn[i] = i === front ? 0 : REST;
+      const targetAngle = i === front
+        ? (activeAngle === 'back' ? 180 : activeAngle === 'side' ? REST : 0)
+        : REST;
+      s.tturn[i] = targetAngle;
       if (fresh || reduced) {
         s.x[i] = s.tx[i] ?? 0; s.vx[i] = 0; s.px[i] = 0;
         s.turn[i] = s.tturn[i] ?? REST; s.vturn[i] = 0;
@@ -763,7 +769,7 @@ export function ClothingRailHero({
     }
     if (fresh) { s.x.length = count; for (let i = 0; i < count; i++) paint(i); }
     kick();
-  }, [size, active, count, reduced, targets, paint, kick]);
+  }, [size, active, activeAngle, count, reduced, targets, paint, kick]);
 
   const brushed = React.useRef(false);
   React.useEffect(() => {
@@ -782,7 +788,7 @@ export function ClothingRailHero({
     slots.current[index]?.focus({ preventScroll: true });
   }, [openIndex, lifted]);
 
-  const choose = React.useCallback((index: number | null) => {
+  const choose = React.useCallback((index: number | null, angle: 'front' | 'back' | 'side' = 'front') => {
     setActive((old) => {
       if (old === index) return old;
       if (index !== null) { impulse(index - 1, -30); impulse(index + 1, 30); }
@@ -790,32 +796,74 @@ export function ClothingRailHero({
       if (index !== null) live.current.carouselIndex = index;
       return index;
     });
+    if (index !== null) {
+      setActiveAngle(angle);
+    }
   }, [impulse]);
 
-  const stop = React.useCallback(() => setPlaying(false), []);
+  const resumeTimer = React.useRef<number | null>(null);
+  const pauseAutoplay = React.useCallback(() => {
+    setPlaying(false);
+    if (!autoplay) return;
+    if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => {
+      if (live.current.openIndex === null) {
+        setPlaying(true);
+      }
+    }, 4500);
+  }, [autoplay]);
+
+  const stop = pauseAutoplay;
+
+  React.useEffect(() => {
+    return () => {
+      if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
-    const first = window.setTimeout(function advance() {
-      const current = live.current.active;
-      choose(current === null ? 0 : (current + 1) % live.current.count);
-      timer = window.setTimeout(advance, interval);
-    }, active === null ? 1100 : interval);
-    let timer = first;
+    let timer: number;
+    const advance = () => {
+      const curActive = live.current.active;
+      if (curActive === null) {
+        choose(0, 'front');
+        timer = window.setTimeout(advance, 2600);
+        return;
+      }
+      const curAngle = live.current.activeAngle;
+      if (curAngle === 'front') {
+        setActiveAngle('back');
+        timer = window.setTimeout(advance, 2600);
+      } else if (curAngle === 'back') {
+        setActiveAngle('side');
+        timer = window.setTimeout(advance, 1800);
+      } else {
+        const next = (curActive + 1) % live.current.count;
+        choose(next, 'front');
+        timer = window.setTimeout(advance, 2600);
+      }
+    };
+    timer = window.setTimeout(advance, 2600);
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, openIndex, count, interval, size.width, choose, active]);
+  }, [playing, reduced, openIndex, count, interval, size.width, choose, active, activeAngle]);
 
   const open = React.useCallback((index: number) => {
-    stop();
+    setPlaying(false);
+    if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
     setActive(index);
     setOpenIndex(index);
     onOpenChange?.(index);
-  }, [onOpenChange, stop]);
+  }, [onOpenChange]);
 
   const close = React.useCallback(() => {
     setOpenIndex(null);
+    if (autoplay) {
+      if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
+      resumeTimer.current = window.setTimeout(() => setPlaying(true), 1500);
+    }
     onOpenChange?.(null);
-  }, [onOpenChange]);
+  }, [onOpenChange, autoplay]);
 
   function nearest(clientX: number, clientY: number) {
     const stage = stageRef.current;
@@ -1087,7 +1135,7 @@ export function ClothingRailHero({
         <div
           id={`${uid}-caption`}
           aria-live="polite"
-          className="h-12 sm:h-14 flex flex-col items-center justify-center text-center overflow-hidden"
+          className="min-h-[3.75rem] flex flex-col items-center justify-center text-center"
         >
           <p
             key={current?.id ?? "caption"}
@@ -1096,17 +1144,39 @@ export function ClothingRailHero({
             {current ? current.name : caption}
           </p>
           {current ? (
-            <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
-              <span className="font-bold text-white">{current.tag}</span>
-              {current.originalPrice && (
-                <span className="text-[11px] text-zinc-400 line-through">{current.originalPrice}</span>
-              )}
-              {current.discount && (
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                  {current.discount}
-                </span>
-              )}
-            </div>
+            <>
+              <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
+                <span className="font-bold text-white">{current.tag}</span>
+                {current.originalPrice && (
+                  <span className="text-[11px] text-zinc-400 line-through">{current.originalPrice}</span>
+                )}
+                {current.discount && (
+                  <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                    {current.discount}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 flex items-center justify-center gap-1.5" role="group" aria-label="Garment display angle">
+                {(["front", "back", "side"] as const).map((angleKey) => (
+                  <button
+                    key={angleKey}
+                    type="button"
+                    onClick={() => {
+                      stop();
+                      setActiveAngle(angleKey);
+                    }}
+                    aria-pressed={activeAngle === angleKey}
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                      activeAngle === angleKey
+                        ? "bg-white text-black font-bold shadow-md scale-105"
+                        : "border border-white/15 bg-white/5 text-zinc-400 hover:text-white hover:border-white/30"
+                    }`}
+                  >
+                    {angleKey}
+                  </button>
+                ))}
+              </div>
+            </>
           ) : (
             <span className="text-[11px] font-mono text-zinc-500 mt-0.5">Click or drag a hanger to inspect</span>
           )}

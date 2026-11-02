@@ -84,59 +84,27 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).not.toBeVisible();
   });
 
-  test('festival power pack bundle adds hoodie + tee with combo discount to cart', async ({ page }) => {
-    // Wait for bundle heading to be visible and attached
-    const bundleHeading = page.getByRole('heading', { name: 'THE 21.0 FESTIVAL POWER PACK' });
-    await expect(bundleHeading).toBeVisible();
-    await bundleHeading.scrollIntoViewIfNeeded();
-
-    const reserveComboBtn = page.getByRole('button', { name: /Reserve Combo Pack/i });
-    await reserveComboBtn.click();
-
-    // Cart drawer should open automatically
-    const cartDialog = page.getByRole('dialog', { name: 'Festival Merchandise Bag' });
-    await expect(cartDialog).toBeVisible();
-
-    // Check combo discount (-₹149) line item
-    await expect(cartDialog.getByText(/Festival Combo Pack \(1× Pair\)/i)).toBeVisible();
-    await expect(cartDialog.getByText('-₹149')).toBeVisible();
-
-    // Verify payable in cart dialog is ₹989
-    await expect(cartDialog.getByText('₹989').first()).toBeVisible();
+  test('combo section is removed from merchandise page as requested', async ({ page }) => {
+    // Ensure combo bundle heading is not visible on page
+    await expect(page.getByRole('heading', { name: 'THE 21.0 FESTIVAL POWER PACK' })).not.toBeVisible();
+    await expect(page.getByText('Reserve Combo Pack')).not.toBeVisible();
   });
 
-  test('applies coupon codes correctly (MANZAR10 10%, ICTIAN 15%, FESTIVAL50 ₹50)', async ({ page }) => {
+  test('verifies coupon is removed from cart drawer and price is ₹280 with 53% discount', async ({ page }) => {
     // Add one tee
     const addTeeBtn = page.getByRole('button', { name: /Reserve Drop \(Size L\)/i }).first();
     await addTeeBtn.click();
 
-    // Open cart drawer
+    // Open cart modal/drawer
     const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
     await bagBtn.click();
 
-    const couponInput = page.getByRole('textbox', { name: 'Coupon Code' });
-    const applyBtn = page.getByRole('button', { name: 'Apply' });
+    // Verify coupon code input is removed
+    await expect(page.getByRole('textbox', { name: 'Coupon Code' })).not.toBeVisible();
+    await expect(page.getByText('Apply Coupon')).not.toBeVisible();
 
-    // Test MANZAR10
-    await couponInput.fill('MANZAR10');
-    await applyBtn.click();
-    await expect(page.getByText(/Code 'MANZAR10' Applied/i)).toBeVisible();
-
-    // Remove coupon
-    await page.getByRole('button', { name: 'Remove coupon' }).click();
-
-    // Test ICTIAN
-    await couponInput.fill('ICTIAN');
-    await applyBtn.click();
-    await expect(page.getByText(/Code 'ICTIAN' Applied/i)).toBeVisible();
-
-    // Remove coupon
-    await page.getByRole('button', { name: 'Remove coupon' }).click();
-
-    // Test FESTIVAL50
-    await couponInput.fill('FESTIVAL50');
-    await applyBtn.click();
-    await expect(page.getByText(/Code 'FESTIVAL50' Applied/i)).toBeVisible();
+    // Verify updated price is ₹280 with 53% discount
+    await expect(page.getByText('₹280').first()).toBeVisible();
   });
 
   test('complete reservation flow generates digital pass with Pass ID and barcode', async ({ page }) => {
@@ -172,7 +140,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     // Digital pass card
     await expect(page.getByText('Ready For Fest Pickup!')).toBeVisible();
     await expect(page.getByText('OFFICIAL PASS ID')).toBeVisible();
-    await expect(page.getByText(/MNZ-21-\d+/)).toBeVisible();
+    await expect(page.getByText(/MNZ-21-\d+/).first()).toBeVisible();
     await expect(page.getByText('DESK BARCODE · ICT MUMBAI MAIN FOYER')).toBeVisible();
 
     // Copy Pass ID
@@ -220,5 +188,84 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
 
     // Wait for search to complete (shows either order or no pre-orders message)
     await expect(page.locator('text=/MNZ-21-|No pre-orders recorded yet/').first()).toBeVisible();
+  });
+
+  test('clothing rail displays active item immediately with price ₹280 and auto-flips front/back/side', async ({ page }) => {
+    // 1. Initial active piece is displayed immediately on load
+    await expect(page.getByText('Heavyweight Tee · Resonance Bone').first()).toBeVisible();
+    await expect(page.getByText('53% OFF').first()).toBeVisible();
+    await expect(page.getByText('₹280').first()).toBeVisible();
+
+    // 2. Garment angle controls are present
+    const angleGroup = page.getByRole('group', { name: 'Garment display angle' });
+    await expect(angleGroup).toBeVisible();
+    const frontBtn = angleGroup.getByRole('button', { name: 'front' });
+    const backBtn = angleGroup.getByRole('button', { name: 'back' });
+    const sideBtn = angleGroup.getByRole('button', { name: 'side' });
+
+    await expect(frontBtn).toBeVisible();
+    await expect(backBtn).toBeVisible();
+    await expect(sideBtn).toBeVisible();
+
+    // Verify initial state is front
+    await expect(frontBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Test clicking back angle
+    await backBtn.click();
+    await expect(backBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Test clicking side angle
+    await sideBtn.click();
+    await expect(sideBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Test returning to front
+    await frontBtn.click();
+    await expect(frontBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('size guide and FAQ have zero references to on-spot exchanges', async ({ page }) => {
+    // 1. Check FAQ section
+    await expect(page.getByRole('heading', { name: 'Frequently Asked Questions' })).toBeVisible();
+    await expect(page.getByText(/Can I try on or exchange/i)).not.toBeVisible();
+    await expect(page.getByText(/exchange buffer at the counter/i)).not.toBeVisible();
+
+    // 2. Check Size Guide modal
+    const sizeGuideBtn = page.getByRole('button', { name: /Fit & Size Guide/i }).first();
+    await sizeGuideBtn.click();
+    await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).toBeVisible();
+
+    // Verify no exchange promise in size guide
+    await expect(page.getByText(/exchange inventory at the ICT Mumbai Fest Lounge/i)).not.toBeVisible();
+    await expect(page.getByText(/oversized streetwear fit/i)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).not.toBeVisible();
+  });
+
+  test('desktop cart layout renders in a single non-scrollable page with pickup and UPI QR payment', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Add item to bag
+    const addTeeBtn = page.getByRole('button', { name: /Reserve Drop \(Size L\)/i }).first();
+    await addTeeBtn.click();
+
+    // Open cart modal
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
+    await bagBtn.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Festival Merchandise Bag' });
+    await expect(dialog).toBeVisible();
+
+    // Both Left Panel (Items & Summary) and Right Panel (Pickup & UPI QR) should be visible simultaneously
+    await expect(dialog.getByText('Reserved Items (1)')).toBeVisible();
+    await expect(dialog.getByText('Total Payable Amount')).toBeVisible();
+    await expect(dialog.getByText('1. Pickup Details')).toBeVisible();
+    await expect(dialog.getByText('2. Scan & Pay UPI')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Upload Payment Screenshot/i })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Confirm Festival Reservation/i })).toBeVisible();
+
+    // Verify modal does not cause body or window scrolling
+    const bodyOverflow = await page.evaluate(() => document.body.style.overflow);
+    expect(bodyOverflow).toBe('hidden');
   });
 });

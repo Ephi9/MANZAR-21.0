@@ -190,10 +190,10 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
               </div>
             </div>
 
-            {/* Guarantee */}
+            {/* Size Fit Assurance */}
             <div className="mt-4 flex items-center gap-2 text-[11px] text-zinc-400 font-mono">
               <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Unsure about your size? We keep exchange inventory at the ICT Mumbai Fest Lounge!</span>
+              <span>Use the measurements above to ensure your preferred oversized streetwear fit!</span>
             </div>
           </motion.div>
         </div>

@@ -11,7 +11,6 @@ import {
 import { MerchTicker } from '@/components/merch/MerchTicker';
 import { MerchProductCard } from '@/components/merch/MerchProductCard';
 import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
-import { MerchBundleOffer } from '@/components/merch/MerchBundleOffer';
 import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
@@ -32,7 +31,6 @@ export function MerchClient() {
     updateQuantity,
     removeFromCart,
     clearCart,
-    addBundle,
   } = useMerchCart();
 
   const [quickViewProduct, setQuickViewProduct] = React.useState<MerchProduct | null>(null);
@@ -295,10 +293,7 @@ export function MerchClient() {
         )}
       </section>
 
-      {/* 3. FESTIVAL POWER PACK COMBO DEAL */}
-      <MerchBundleOffer onAddBundle={addBundle} />
-
-      {/* 4. FREQUENTLY ASKED QUESTIONS */}
+      {/* 3. FREQUENTLY ASKED QUESTIONS */}
       <MerchFaqSection />
 
       {/* MODALS & DRAWERS */}

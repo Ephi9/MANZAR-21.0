@@ -20,6 +20,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node ./node_modules/next/dist/bin/next start -p 3000',
+    cwd: __dirname,
     url: 'http://localhost:3000',
     reuseExistingServer: true,
     timeout: 120 * 1000,
