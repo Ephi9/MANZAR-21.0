@@ -855,7 +855,7 @@ export function MerchCartDrawer({
                                 <div className="relative w-24 h-32 sm:w-28 sm:h-36 shrink-0 bg-white p-1 rounded-lg shadow-md border border-orange-500/40 overflow-hidden">
                                   <Image
                                     src="/merch/payment-qr.png"
-                                    alt="Paytm UPI Payment QR - Arnav Gupta"
+                                    alt="MANZAR 21.0 UPI Payment QR Code - Arnav Gupta"
                                     fill
                                     sizes="120px"
                                     className="object-contain"
