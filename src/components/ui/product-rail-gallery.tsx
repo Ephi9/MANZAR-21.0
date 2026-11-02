@@ -554,6 +554,8 @@ export function ClothingRailHero({
   const shadows = React.useRef([] as (HTMLSpanElement | null)[]);
   const tags = React.useRef([] as (HTMLSpanElement | null)[]);
   const sim = React.useRef(emptySim());
+  const inViewRef = React.useRef(true);
+  const lastPainted = React.useRef<{ x: number; swing: number; angle: number; lag: number; shade: number; tag: number }[]>([]);
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
   const [active, setActive] = React.useState<number | null>(0);
   const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('front');
@@ -630,15 +632,36 @@ export function ClothingRailHero({
     return feet.map((f) => { const x = cursor + f / 2; cursor += f; return x; });
   }, [items, sideWidths]);
 
-  const paint = React.useCallback((i: number) => {
+  const paint = React.useCallback((i: number, force = false) => {
     const s = sim.current;
     const { h } = live.current.size;
     const w = h * ASPECT;
     const slot = slots.current[i];
     if (!slot) return;
+    const x = (s.x[i] ?? 0) - w / 2;
     const angle = s.turn[i] ?? REST;
     const swing = s.swing[i] ?? 0;
-    slot.style.transform = `translate3d(${((s.x[i] ?? 0) - w / 2).toFixed(2)}px,0,0)`;
+    const lag = clamp(-(s.vswing[i] ?? 0) * 0.018, -5, 5);
+    const shade = 1 - lambert(angle);
+    const tagVal = s.tag[i] ?? 0;
+
+    const prev = lastPainted.current[i];
+    if (
+      !force &&
+      prev &&
+      Math.abs(x - prev.x) < 0.08 &&
+      Math.abs(swing - prev.swing) < 0.03 &&
+      Math.abs(angle - prev.angle) < 0.05 &&
+      Math.abs(lag - prev.lag) < 0.03 &&
+      Math.abs(shade - prev.shade) < 0.02 &&
+      Math.abs(tagVal - prev.tag) < 0.05
+    ) {
+      return;
+    }
+
+    lastPainted.current[i] = { x, swing, angle, lag, shade, tag: tagVal };
+
+    slot.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
     const sw = swings.current[i];
     if (sw) sw.style.transform = `rotate(${swing.toFixed(3)}deg)`;
     const e = clamp(1 - angle / REST, 0, 1);
@@ -652,18 +675,26 @@ export function ClothingRailHero({
       sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
       sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84).toFixed(2)}deg)`;
     }
-    const lag = clamp(-(s.vswing[i] ?? 0) * 0.018, -5, 5);
     const dr = drapes.current[i];
-    if (dr) dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
+    if (dr && (!prev || Math.abs(lag - prev.lag) >= 0.03)) {
+      dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
+    }
     const sh = shades.current[i];
-    if (sh) sh.style.setProperty("--shade", (1 - lambert(angle)).toFixed(3));
+    if (sh && (!prev || Math.abs(shade - prev.shade) >= 0.02)) {
+      sh.style.setProperty("--shade", shade.toFixed(3));
+    }
     const shadow = shadows.current[i];
     if (shadow) shadow.style.transform = `translate3d(${(w * 0.05).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
     const tag = tags.current[i];
-    if (tag) tag.style.transform = `rotate(${(-12 + (s.tag[i] ?? 0)).toFixed(2)}deg)`;
+    if (tag) tag.style.transform = `rotate(${(-12 + tagVal).toFixed(2)}deg)`;
   }, []);
 
   const step = React.useCallback((now: number) => {
+    if (!inViewRef.current || (typeof document !== "undefined" && document.hidden)) {
+      sim.current.raf = 0;
+      sim.current.last = 0;
+      return;
+    }
     const s = sim.current;
     const n = live.current.count;
     const dt = s.last ? Math.min(0.034, (now - s.last) / 1000) : 1 / 60;
@@ -729,14 +760,15 @@ export function ClothingRailHero({
     if (busy) s.raf = requestAnimationFrame(step);
     else {
       s.raf = 0; s.last = 0;
-      for (let i = 0; i < n; i++) { if (now > s.free) s.x[i] = s.tx[i] ?? 0; s.swing[i] = 0; s.vswing[i] = 0; s.tag[i] = 0; s.vtag[i] = 0; paint(i); }
+      for (let i = 0; i < n; i++) { if (now > s.free) s.x[i] = s.tx[i] ?? 0; s.swing[i] = 0; s.vswing[i] = 0; s.tag[i] = 0; s.vtag[i] = 0; paint(i, true); }
     }
   }, [paint]);
 
   const kick = React.useCallback(() => {
     const s = sim.current;
+    if (!inViewRef.current || (typeof document !== "undefined" && document.hidden)) return;
     if (live.current.reduced) {
-      for (let i = 0; i < live.current.count; i++) { s.x[i] = s.tx[i] ?? 0; s.turn[i] = s.tturn[i] ?? REST; s.vx[i] = 0; s.vturn[i] = 0; s.swing[i] = 0; s.vswing[i] = 0; paint(i); }
+      for (let i = 0; i < live.current.count; i++) { s.x[i] = s.tx[i] ?? 0; s.turn[i] = s.tturn[i] ?? REST; s.vx[i] = 0; s.vturn[i] = 0; s.swing[i] = 0; s.vswing[i] = 0; paint(i, true); }
       return;
     }
     if (!s.raf) { s.last = 0; s.raf = requestAnimationFrame(step); }
@@ -822,9 +854,53 @@ export function ClothingRailHero({
   }, []);
 
   React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          inViewRef.current = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            kick();
+          } else {
+            if (sim.current.raf) {
+              cancelAnimationFrame(sim.current.raf);
+              sim.current.raf = 0;
+            }
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(stage);
+
+    const onVis = () => {
+      if (document.hidden) {
+        if (sim.current.raf) {
+          cancelAnimationFrame(sim.current.raf);
+          sim.current.raf = 0;
+        }
+      } else if (inViewRef.current) {
+        kick();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [kick]);
+
+  React.useEffect(() => {
     if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
     let timer: number;
     const advance = () => {
+      if (!inViewRef.current || (typeof document !== "undefined" && document.hidden)) {
+        timer = window.setTimeout(advance, 2000);
+        return;
+      }
       const curActive = live.current.active;
       if (curActive === null) {
         choose(0, 'front');
@@ -1073,22 +1149,22 @@ export function ClothingRailHero({
               aria-label={item.name}
               aria-describedby={`${uid}-caption`}
               aria-pressed={turned}
-              className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring will-change-transform"
               style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${((sim.current.x[i] ?? 0) - boxW / 2).toFixed(2)}px,0,0)` }}
               onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
               onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
             >
-              <span ref={(node) => { swings.current[i] = node; }} className="absolute inset-0" style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}>
+              <span ref={(node) => { swings.current[i] = node; }} className="absolute inset-0 will-change-transform" style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ filter: `blur(${Math.max(3, h * 0.022).toFixed(1)}px)` }}>
-                  <span ref={(node) => { shadows.current[i] = node; }} className={`absolute block bg-black opacity-[0.16] dark:opacity-60 ${item.image ? photoBox : "inset-0"}`} style={{ WebkitMask: `${mask} top center / contain no-repeat`, mask: `${mask} top center / contain no-repeat` }} />
+                  <span ref={(node) => { shadows.current[i] = node; }} className={`absolute block bg-black opacity-[0.16] dark:opacity-60 will-change-transform ${item.image ? photoBox : "inset-0"}`} style={{ WebkitMask: `${mask} top center / contain no-repeat`, mask: `${mask} top center / contain no-repeat` }} />
                 </span>
                 {(item.sideImage || !item.image) && (
-                  <span ref={(node) => { sides.current[i] = node; }} data-face="side" className="absolute inset-0" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(0deg)` }}>
+                  <span ref={(node) => { sides.current[i] = node; }} data-face="side" className="absolute inset-0 will-change-transform" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(0deg)` }}>
                     <SideHanger uid={uid} material={hanger} />
                     {item.sideImage ? <Photo src={item.sideImage} alt="" full={hanger === "none"} /> : <SideArt uid={uid} kind={kind} color={color} trim={trim} />}
                   </span>
                 )}
-                <span ref={(node) => { turns.current[i] = node; }} data-turn className="absolute inset-0 rounded-lg [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST}deg)`, opacity: item.image && !item.sideImage ? 1 : 0 }}>
+                <span ref={(node) => { turns.current[i] = node; }} data-turn className="absolute inset-0 rounded-lg [transform-style:preserve-3d] will-change-transform" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST}deg)`, opacity: item.image && !item.sideImage ? 1 : 0 }}>
                   {(["front", "back"] as const).map((side) => (
                     <span key={side} data-face={side} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: side === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
                       <Hanger uid={uid} side={side} kind={item.image ? null : kind} material={hanger} />

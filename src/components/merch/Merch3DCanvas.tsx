@@ -129,8 +129,11 @@ function FloatingFestivalParticles({ count = 120 }: { count?: number }) {
 
 
 export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [hasWebGL, setHasWebGL] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     try {
@@ -140,8 +143,48 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
     } catch {
       setHasWebGL(false);
     }
+
+    if (typeof window !== 'undefined') {
+      setIsMobile(window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+    }
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    let inView = true;
+    let notHidden = !document.hidden;
+
+    const updateVisibility = () => {
+      setIsVisible(inView && notHidden);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          inView = entry.isIntersecting;
+        }
+        updateVisibility();
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(el);
+
+    const handleVisibilityChange = () => {
+      notHidden = !document.hidden;
+      updateVisibility();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [mounted, hasWebGL]);
 
   if (!mounted || !hasWebGL) {
     return null;
@@ -149,6 +192,7 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
 
   return (
     <div
+      ref={containerRef}
       className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden"
       aria-hidden="true"
     >
@@ -156,6 +200,7 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
         className="pointer-events-none h-full w-full"
         camera={{ position: [0, 0, 5], fov: 46 }}
         dpr={[1, 1.5]}
+        frameloop={isVisible ? 'always' : 'never'}
         gl={{
           powerPreference: 'default',
           antialias: true,
@@ -163,10 +208,11 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
         }}
       >
         <DynamicStageLighting intensity={intensity} />
-        <FloatingFestivalParticles count={140} />
+        <FloatingFestivalParticles count={isMobile ? 55 : 100} />
       </Canvas>
     </div>
   );
 }
 
 export default Merch3DCanvas;
+
