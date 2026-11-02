@@ -18,6 +18,7 @@ import {
   Plus,
   ChevronRight,
   User as UserIcon,
+  ShoppingBag,
 } from 'lucide-react';
 
 interface NavItem {
@@ -47,6 +48,7 @@ const navigationGroups: NavGroup[] = [
       { name: 'Registrations', href: '/admin/registrations', icon: Users },
       { name: 'Gate Check-In', href: '/admin/check-in', icon: ScanLine, badge: 'Live' },
       { name: 'Payments & Orders', href: '/admin/payments', icon: CreditCard },
+      { name: 'Merchandise Orders', href: '/admin/merch', icon: ShoppingBag },
     ],
   },
 ];
@@ -78,6 +80,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     if (pathname === '/admin/registrations') return { title: 'Registrations', section: 'Operations' };
     if (pathname === '/admin/check-in') return { title: 'Gate Check-In', section: 'Operations' };
     if (pathname === '/admin/payments') return { title: 'Payments & Revenue', section: 'Finance' };
+    if (pathname === '/admin/merch') return { title: 'Merchandise Orders', section: 'Operations' };
     return { title: 'Console', section: 'Admin' };
   };
 

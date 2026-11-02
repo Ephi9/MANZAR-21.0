@@ -110,6 +110,27 @@ export async function getPaymentsAdmin() {
   }
 }
 
+export async function getMerchOrdersAdmin() {
+  try {
+    return await prisma.merchOrder.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.warn('DB not connected during prerender:', err);
+    return [];
+  }
+}
+
+export async function updateMerchOrderStatusAdmin(id: string, status: any) {
+  return await prisma.merchOrder.update({
+    where: { id },
+    data: { status },
+  });
+}
+
 export async function getAuditLogsAdmin(limit: number = 100) {
   try {
     return await prisma.auditLog.findMany({

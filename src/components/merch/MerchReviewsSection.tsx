@@ -5,12 +5,12 @@ import { Star, CheckCircle, Quote, Sparkles } from 'lucide-react';
 import { MERCH_REVIEWS } from '@/data/merch-data';
 
 export function MerchReviewsSection() {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'hoodie' | 'bone' | 'noir'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'bone' | 'noir' | 'vague'>('all');
 
   const filteredReviews = MERCH_REVIEWS.filter((rev) => {
-    if (activeFilter === 'hoodie') return rev.productName.includes('Hoodie');
     if (activeFilter === 'bone') return rev.productName.includes('Bone');
     if (activeFilter === 'noir') return rev.productName.includes('Noir');
+    if (activeFilter === 'vague') return rev.productName.includes('Vague');
     return true;
   });
 
@@ -61,17 +61,6 @@ export function MerchReviewsSection() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveFilter('hoodie')}
-          className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-            activeFilter === 'hoodie'
-              ? 'bg-white text-black shadow'
-              : 'bg-white/5 border border-white/10 text-zinc-400 hover:text-white'
-          }`}
-        >
-          Stencil Hoodie (2)
-        </button>
-        <button
-          type="button"
           onClick={() => setActiveFilter('bone')}
           className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
             activeFilter === 'bone'
@@ -79,7 +68,7 @@ export function MerchReviewsSection() {
               : 'bg-white/5 border border-white/10 text-zinc-400 hover:text-white'
           }`}
         >
-          Resonance Bone Tee (1)
+          Resonance Bone Tee (2)
         </button>
         <button
           type="button"
@@ -91,6 +80,17 @@ export function MerchReviewsSection() {
           }`}
         >
           Electric Noir Tee (1)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveFilter('vague')}
+          className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+            activeFilter === 'vague'
+              ? 'bg-white text-black shadow'
+              : 'bg-white/5 border border-white/10 text-zinc-400 hover:text-white'
+          }`}
+        >
+          Vague Prism Tee (1)
         </button>
       </div>
 

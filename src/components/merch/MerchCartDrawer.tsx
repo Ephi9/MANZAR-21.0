@@ -112,7 +112,7 @@ export function MerchCartDrawer({
     roll: '',
     email: '',
     phone: '',
-    pickupDay: 'Day 1 (Feb 12) - Opening Ceremony',
+    pickupDay: 'Pickup at ICT or Porter by yourself',
   });
 
   // Payment proof screenshot & transaction ref
@@ -511,7 +511,7 @@ export function MerchCartDrawer({
                               <span className="font-bold truncate block">{reservationPass.roll}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-zinc-500 block">PICKUP WINDOW:</span>
+                              <span className="text-[10px] text-zinc-500 block">FULFILLMENT:</span>
                               <span className="font-bold truncate block">{reservationPass.pickupDay}</span>
                             </div>
                           </div>
@@ -822,17 +822,12 @@ export function MerchCartDrawer({
 
                               <div>
                                 <label className="block text-[10px] font-mono text-zinc-400 mb-1">
-                                  Preferred Pickup Day
+                                  Fulfillment Mode
                                 </label>
-                                <select
-                                  value={formData.pickupDay}
-                                  onChange={(e) => setFormData({ ...formData, pickupDay: e.target.value })}
-                                  className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-orange-500 cursor-pointer"
-                                >
-                                  <option value="Day 1 (Feb 12) - Opening Ceremony">Day 1 (Feb 12) - Opening Ceremony</option>
-                                  <option value="Day 2 (Feb 13) - Competitions & Pro Nite">Day 2 (Feb 13) - Competitions &amp; Pro Nite</option>
-                                  <option value="Day 3 (Feb 14) - Grand Finale">Day 3 (Feb 14) - Grand Finale</option>
-                                </select>
+                                <div className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-orange-400 text-xs font-mono font-medium flex items-center gap-1.5">
+                                  <span>📍</span>
+                                  <span className="text-zinc-200">Pickup at ICT or Porter by yourself</span>
+                                </div>
                               </div>
                             </div>
 
@@ -962,7 +957,7 @@ export function MerchCartDrawer({
                                 <span>Verifying &amp; Saving Pre-Order...</span>
                               ) : (
                                 <>
-                                  <span>Confirm Festival Reservation &amp; Payment Proof</span>
+                                  <span>Confirm Pre-Order</span>
                                   <ArrowRight className="w-4 h-4" />
                                 </>
                               )}
@@ -1098,7 +1093,7 @@ export function MerchCartDrawer({
                             </div>
 
                             <div className="flex justify-between text-[11px] text-zinc-300">
-                              <span className="text-zinc-500">Pickup Window:</span>
+                              <span className="text-zinc-500">Fulfillment:</span>
                               <span className="font-bold text-white">{order.pickupDay}</span>
                             </div>
 

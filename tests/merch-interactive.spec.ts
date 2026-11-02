@@ -69,15 +69,14 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
 
     await expect(page.getByText('MANZAR 21.0 Streetwear Size Guide')).toBeVisible();
 
+    // Verify exclusively 180 GSM tees
+    await expect(page.getByText(/180 GSM Exclusive Standard/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Heavy Fleece Hoodies/i })).not.toBeVisible();
+
     // Switch to CM
     const cmBtn = page.getByRole('button', { name: 'CM' });
     await cmBtn.click();
     await expect(page.getByText('102 cm')).toBeVisible();
-
-    // Switch to Hoodies
-    const hoodiesTab = page.getByRole('button', { name: /Heavy Fleece Hoodies/i });
-    await hoodiesTab.click();
-    await expect(page.getByText('107 cm')).toBeVisible();
 
     // Escape closes size guide
     await page.keyboard.press('Escape');
@@ -134,7 +133,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(page.getByText('Screenshot Attached')).toBeVisible();
 
     // Submit reservation
-    const confirmBtn = page.getByRole('button', { name: /Confirm Festival Reservation/i });
+    const confirmBtn = page.getByRole('button', { name: /Confirm Pre-?Order/i });
     await confirmBtn.click();
 
     // Digital pass card
@@ -262,7 +261,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(dialog.getByText('1. Pickup Details')).toBeVisible();
     await expect(dialog.getByText('2. Scan & Pay UPI')).toBeVisible();
     await expect(dialog.getByRole('button', { name: /Upload Payment Screenshot/i })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: /Confirm Festival Reservation/i })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Confirm Pre-?Order/i })).toBeVisible();
 
     // Verify modal does not cause body or window scrolling
     const bodyOverflow = await page.evaluate(() => document.body.style.overflow);

@@ -1,6 +1,7 @@
 import { getPaymentsAdmin } from "@/features/admin/service";
 import { format } from "date-fns";
-import { CreditCard, CheckCircle2, Clock, XCircle, IndianRupee } from "lucide-react";
+import Link from "next/link";
+import { CreditCard, CheckCircle2, Clock, XCircle, IndianRupee, ShoppingBag } from "lucide-react";
 
 export default async function PaymentsPage() {
   const rawPayments = await getPaymentsAdmin().catch(() => []);
@@ -66,6 +67,24 @@ export default async function PaymentsPage() {
             Delegate ticket transactions, payment gateway logs, and festival revenues.
           </p>
         </div>
+      </div>
+
+      {/* Switcher Navigation */}
+      <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+        <Link
+          href="/admin/payments"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white border border-slate-700"
+        >
+          <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+          <span>Ticket Payments</span>
+        </Link>
+        <Link
+          href="/admin/merch"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors border border-transparent"
+        >
+          <ShoppingBag className="w-3.5 h-3.5 text-orange-400" />
+          <span>Merchandise Orders & Proofs</span>
+        </Link>
       </div>
 
       {/* KPI Cards */}

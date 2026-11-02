@@ -271,10 +271,10 @@ export const MERCH_REVIEWS: ReviewItem[] = [
     batch: "Class of '25",
     rating: 5,
     comment:
-      'The 400 GSM hoodie is unreal quality. You usually pay ₹2,500+ for something this heavy on Represent or Souled Store. Best fest merch ICT has ever dropped.',
+      'The Electric Noir tee with the "Leave The Noise Out" Caravaggio Narcissus back print has that legit high-end streetwear vibe. 180 GSM cotton has great drape and feels super breathable even in crowded auditorium nights.',
     date: '2 days ago',
     verified: true,
-    productName: 'Signature Hoodie · MANZAR Stencil',
+    productName: 'Graphic Tee · Electric Noir',
   },
   {
     id: 'rev-2',
@@ -283,7 +283,7 @@ export const MERCH_REVIEWS: ReviewItem[] = [
     batch: "Class of '26",
     rating: 5,
     comment:
-      "Picked the Resonance Bone tee in size L for an oversized fit. The ecru tone is clean, neck ribbing doesn't sag, and print looks fire in daylight.",
+      "Picked the Resonance Bone tee in size L for an oversized fit. The ecru tone is super clean, 180 GSM neck ribbing doesn't sag, and the Rendezvous back graphic looks fire in daylight.",
     date: '3 days ago',
     verified: true,
     productName: 'Heavyweight Tee · Resonance Bone',
@@ -295,10 +295,10 @@ export const MERCH_REVIEWS: ReviewItem[] = [
     batch: "Class of '24",
     rating: 5,
     comment:
-      'Electric Noir graphic tee has that legit acid wash vibe. Fabric has great drape and feels super breathable even in crowded auditorium nights.',
+      'The Vague Prism tee is easily the cleanest festival drop this year. The surrealist iridescent prism artwork on washed pitch noir jersey is super sharp and stays soft on the skin.',
     date: '5 days ago',
     verified: true,
-    productName: 'Graphic Tee · Electric Noir',
+    productName: 'Graphic Tee · Vague Prism',
   },
   {
     id: 'rev-4',
@@ -307,10 +307,10 @@ export const MERCH_REVIEWS: ReviewItem[] = [
     batch: "Class of '25",
     rating: 4.8,
     comment:
-      'Loved the smooth pre-order process. Locked in my piece early and collected it directly at the ICT lounge on fest day 1. Super smooth experience.',
+      'Loved the smooth pre-order process. Locked in my Resonance Bone tee early at ₹280 and collected it directly at the ICT lounge on fest day 1 with my Pass ID. Super smooth experience.',
     date: '1 week ago',
     verified: true,
-    productName: 'Signature Hoodie · MANZAR Stencil',
+    productName: 'Heavyweight Tee · Resonance Bone',
   },
 ];
 

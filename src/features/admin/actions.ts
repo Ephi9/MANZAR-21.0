@@ -37,6 +37,19 @@ export const deleteEventAction = actionClient
     return { success: true };
   });
   
+export const updateMerchOrderStatusAction = actionClient
+  .schema(z.object({
+    id: z.string(),
+    status: z.enum(['PENDING', 'VERIFIED', 'COLLECTED', 'CANCELLED']),
+  }))
+  .action(async ({ parsedInput }) => {
+    const updated = await adminService.updateMerchOrderStatusAdmin(parsedInput.id, parsedInput.status);
+    revalidatePath('/admin/merch');
+    revalidatePath('/admin/payments');
+    revalidatePath('/dashboard');
+    return { success: true, order: updated };
+  });
+
 export const updateUserRoleAction = actionClient
   .schema(z.object({ userId: z.string(), role: z.nativeEnum(UserRole) }))
   .action(async ({ parsedInput }) => {

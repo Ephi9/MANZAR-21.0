@@ -13,6 +13,7 @@ import { MerchProductCard } from '@/components/merch/MerchProductCard';
 import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
 import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
+import { MerchReviewsSection } from '@/components/merch/MerchReviewsSection';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
 import { ShoppingBag, Ruler, Filter, ArrowDown, Search } from 'lucide-react';
@@ -293,7 +294,10 @@ export function MerchClient() {
         )}
       </section>
 
-      {/* 3. FREQUENTLY ASKED QUESTIONS */}
+      {/* 3. COMMUNITY REVIEWS */}
+      <MerchReviewsSection />
+
+      {/* 4. FREQUENTLY ASKED QUESTIONS */}
       <MerchFaqSection />
 
       {/* MODALS & DRAWERS */}

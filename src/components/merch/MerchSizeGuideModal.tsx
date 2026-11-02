@@ -88,31 +88,12 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
               All pieces are intentionally cut with a modern relaxed streetwear silhouette. If you prefer a snug fit, consider sizing down one step.
             </p>
 
-            {/* Category Toggle & Unit Toggle */}
+            {/* Category Badge & Unit Toggle */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div className="flex gap-2 font-mono text-xs">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('tees')}
-                  className={`px-4 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    selectedCategory === 'tees'
-                      ? 'bg-white text-black shadow-sm'
-                      : 'bg-white/5 text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Oversized Tees (180 GSM)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('hoodies')}
-                  className={`px-4 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    selectedCategory === 'hoodies'
-                      ? 'bg-white text-black shadow-sm'
-                      : 'bg-white/5 text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Heavy Fleece Hoodies (400 GSM)
-                </button>
+                <div className="px-4 py-1.5 rounded-lg font-bold bg-white text-black shadow-sm flex items-center gap-1.5">
+                  <span>Oversized Tees (180 GSM Exclusive Standard)</span>
+                </div>
               </div>
 
               <div className="flex items-center rounded-lg bg-white/5 p-0.5 border border-white/10 font-mono text-xs">
