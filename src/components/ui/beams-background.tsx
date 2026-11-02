@@ -49,7 +49,14 @@ const HolographicBeams = ({
     let width = container.offsetWidth;
     let height = container.offsetHeight;
     let time = 0;
-    let animationFrameId: number;
+    let animationFrameId: number = 0;
+    let isVisible = true;
+    let isTabVisible = !document.hidden;
+
+    const isMobile =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches);
+    const effDensity = Math.min(density, isMobile ? 14 : 24);
 
     // --- NOISE GENERATOR (Sine Superposition) ---
     // A cheap way to get smooth, organic noise without a heavy library
@@ -62,21 +69,22 @@ const HolographicBeams = ({
     };
 
     const resize = () => {
+      if (!container || !canvas) return;
       width = container.offsetWidth;
       height = container.offsetHeight;
-      canvas.width = width;
-      canvas.height = height;
+      if (width > 0 && height > 0 && (canvas.width !== width || canvas.height !== height)) {
+        canvas.width = width;
+        canvas.height = height;
+      }
     };
 
     const drawBeam = (x: number, t: number, color: string, widthMod: number) => {
       // Calculate height based on noise
-      // We use different noise offsets for "chaotic" look
       const n = noise(x, t * 0.5);
       
       // Beam Geometry
-      // We want them to fade out at the top, like spotlights
       const beamHeight = height * (0.6 + n * 0.4); 
-      const beamWidth = (width / density) * widthMod;
+      const beamWidth = (width / effDensity) * widthMod;
 
       const gradient = ctx.createLinearGradient(x, height, x, height - beamHeight);
       gradient.addColorStop(0, color); // Base
@@ -93,19 +101,23 @@ const HolographicBeams = ({
     };
 
     const draw = () => {
+      if (!isVisible || !isTabVisible) {
+        animationFrameId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
       
       // Enable additive blending for that "Hologram" glowing look
-      ctx.globalCompositeOperation = "screen"; // 'screen' prevents over-exposure compared to 'lighter'
+      ctx.globalCompositeOperation = "screen";
 
       time += 0.01 * speed;
-      const beamWidth = width / density;
+      const beamWidth = width / effDensity;
 
-      for (let i = 0; i <= density; i++) {
+      for (let i = 0; i <= effDensity; i++) {
         const x = i * beamWidth;
         
         // 1. RED CHANNEL (Shifted Left)
-        // We use slightly different time and phase to separate the colors
         const rAlpha = (opacity / 100) * (0.5 + 0.5 * Math.cos(i * 0.5 + time));
         drawBeam(
             x - aberration, 
@@ -124,7 +136,6 @@ const HolographicBeams = ({
         );
 
         // 3. GREEN/WHITE CHANNEL (Center - Structure)
-        // This is the "Core" of the beam
         const coreAlpha = (opacity / 100) * (0.6 + 0.4 * Math.sin(i * 0.3 - time));
         drawBeam(
             x, 
@@ -137,13 +148,52 @@ const HolographicBeams = ({
       animationFrameId = requestAnimationFrame(draw);
     };
 
-    window.addEventListener("resize", resize);
+    const startAnimation = () => {
+      if (!animationFrameId && isVisible && isTabVisible) {
+        animationFrameId = requestAnimationFrame(draw);
+      }
+    };
+
+    // Visibility management: Pause rendering completely when offscreen or tab is backgrounded
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisible = entry.isIntersecting;
+          }
+          if (isVisible && isTabVisible) {
+            startAnimation();
+          } else if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = 0;
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(container);
+    }
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isVisible && isTabVisible) {
+        startAnimation();
+      } else if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    window.addEventListener("resize", resize, { passive: true });
     resize();
-    draw();
+    startAnimation();
 
     return () => {
       window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (observer) observer.disconnect();
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [density, speed, aberration, opacity]);
 

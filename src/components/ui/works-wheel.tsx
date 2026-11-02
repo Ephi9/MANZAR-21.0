@@ -172,6 +172,9 @@ export function WorksWheel({
     };
   }, [stage, count]);
 
+  const runningRef = React.useRef(false);
+  const kickRef = React.useRef<() => void>(() => {});
+
   // One pass per frame: ease toward the target, then write every transform.
   React.useEffect(() => {
     if (!stage.h) return;
@@ -179,9 +182,9 @@ export function WorksWheel({
     const { ringR, ringScale, drumR, bow } = metrics;
 
     const draw = () => {
-      frame = requestAnimationFrame(draw);
       const gap = target.current - turn.current;
-      if (Math.abs(gap) < 0.0005) turn.current = target.current;
+      const isSettled = Math.abs(gap) < 0.0005;
+      if (isSettled) turn.current = target.current;
       else turn.current += gap * (reduced ? 1 : EASE);
 
       const t = turn.current;
@@ -222,15 +225,47 @@ export function WorksWheel({
       if (titleRef.current) titleRef.current.style.opacity = String(m);
       const near = clamp(Math.round(pos), 0, last);
       setActive((prev) => (prev === near ? prev : near));
+
+      if (isSettled || (typeof document !== 'undefined' && document.hidden)) {
+        runningRef.current = false;
+        frame = 0;
+      } else {
+        frame = requestAnimationFrame(draw);
+      }
     };
 
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    const kick = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (!runningRef.current) {
+        runningRef.current = true;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    kickRef.current = kick;
+
+    kick();
+
+    const onVis = () => {
+      if (document.hidden) {
+        if (frame) cancelAnimationFrame(frame);
+        runningRef.current = false;
+      } else {
+        kick();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      if (frame) cancelAnimationFrame(frame);
+      runningRef.current = false;
+    };
   }, [metrics, stage.h, count, last, reduced]);
 
   const to = React.useCallback(
     (next: number) => {
       target.current = clamp(next, 0, last + 1);
+      kickRef.current();
     },
     [last],
   );

@@ -245,7 +245,7 @@ export default async function DashboardPage() {
                   </div>
 
                   <div className="rounded-lg bg-black/40 border border-white/5 p-2 text-[10px] text-zinc-400">
-                    📍 Pickup: {order.pickupDay} · Main Foyer Merch Lounge
+                    📍 Fulfillment: {order.pickupDay}
                   </div>
                 </div>
               );
