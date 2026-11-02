@@ -342,16 +342,15 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Pickup Day Filter */}
+          {/* Fulfillment Mode Filter */}
           <select
             value={pickupDayFilter}
             onChange={(e) => setPickupDayFilter(e.target.value)}
             className="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-lg px-2.5 py-1.5 font-mono focus:outline-none focus:border-orange-500"
           >
-            <option value="ALL">All Pickup Windows</option>
-            <option value="Day 1">Day 1 (Opening)</option>
-            <option value="Day 2">Day 2 (Competitions)</option>
-            <option value="Day 3">Day 3 (Grand Finale)</option>
+            <option value="ALL">All Fulfillment Modes</option>
+            <option value="ICT">Pickup at ICT</option>
+            <option value="Porter">Porter</option>
           </select>
 
           {/* Search Input */}
@@ -388,7 +387,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                 <th className="px-4 py-3 font-medium">Allocation</th>
                 <th className="px-4 py-3 font-medium">Amount</th>
                 <th className="px-4 py-3 font-medium">Payment Screenshot</th>
-                <th className="px-4 py-3 font-medium">Pickup Window</th>
+                <th className="px-4 py-3 font-medium">Fulfillment Mode</th>
                 <th className="px-4 py-3 font-medium">Status &amp; Actions</th>
               </tr>
             </thead>

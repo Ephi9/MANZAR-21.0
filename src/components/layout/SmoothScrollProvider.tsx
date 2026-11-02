@@ -37,6 +37,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         (window as any).__lenis = lenisRef.current.lenis;
       }
       lenisRef.current.lenis.scrollTo(0, { immediate: true });
+      // Ensure ScrollTrigger measures fresh layout bounds on route transitions
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
     }
   }, [pathname]);
 
@@ -53,8 +57,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         duration: 0.85,
         lerp: 0.09,
         smoothWheel: true,
-        wheelMultiplier: 1.05,
-        touchMultiplier: 1.5,
+        wheelMultiplier: 1.0,
+        syncTouch: false,
+        touchMultiplier: 1.0,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       }}
       onScroll={ScrollTrigger.update}

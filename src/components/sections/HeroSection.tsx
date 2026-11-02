@@ -30,6 +30,7 @@ const itemVariants = {
 };
 
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
@@ -89,6 +90,37 @@ export function HeroSection() {
       // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
     });
 
+    // Pause video playback when hero section is offscreen to preserve GPU/CPU decode bandwidth
+    const section = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (section && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !document.hidden) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(section);
+    }
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        const rect = section?.getBoundingClientRect();
+        if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
+          video.play().catch(() => {});
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     let lastIsDesktop = mediaQuery.matches;
 
     const handleMediaChange = (e: MediaQueryListEvent) => {
@@ -116,6 +148,10 @@ export function HeroSection() {
 
     return () => {
       video.removeEventListener('playing', handlePlaying);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (observer) {
+        observer.disconnect();
+      }
       if (mediaQuery.removeEventListener) {
         mediaQuery.removeEventListener('change', handleMediaChange);
       } else {
@@ -127,6 +163,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
+      ref={sectionRef}
       className="relative w-full min-h-[100svh] h-auto lg:h-[100svh] max-h-[1080px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
@@ -170,7 +207,7 @@ export function HeroSection() {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           poster="/assets/manzar21/hero-poster-desktop.jpg"
           onLoadedData={() => {
             if (videoRef.current) {

@@ -577,7 +577,6 @@ export function MerchCartDrawer({
 
                         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-left text-xs text-zinc-400 space-y-1 font-mono">
                           <p>📍 Fulfillment: Pickup at ICT or Porter by yourself</p>
-                          <p>📅 Schedule: {reservationPass.pickupDay}</p>
                           <p>⚡ Show Pass ID <span className="text-orange-400 font-bold">{reservationPass.passId}</span> at desk</p>
                         </div>
 
