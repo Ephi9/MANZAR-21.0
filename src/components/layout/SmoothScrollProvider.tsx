@@ -32,12 +32,20 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, [prefersReducedMotion]);
 
   React.useEffect(() => {
-    if (lenisRef.current?.lenis) {
+    const lenis = lenisRef.current?.lenis;
+    if (lenis) {
       if (typeof window !== 'undefined') {
-        (window as any).__lenis = lenisRef.current.lenis;
+        (window as any).__lenis = lenis;
       }
-      lenisRef.current.lenis.scrollTo(0, { immediate: true });
-      // Ensure ScrollTrigger measures fresh layout bounds on route transitions
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const targetEl = document.querySelector(window.location.hash);
+        if (targetEl) {
+          lenis.scrollTo(targetEl, { immediate: true });
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+          return;
+        }
+      }
+      lenis.scrollTo(0, { immediate: true });
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
       });

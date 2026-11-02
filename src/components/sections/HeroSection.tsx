@@ -219,12 +219,12 @@ export function HeroSection() {
             if (videoRef.current) {
               const isDesk = window.matchMedia('(min-width: 768px)').matches;
               const targetRate = isDesk ? 1.0 : 0.75;
-              if (videoRef.current.playbackRate !== targetRate) {
+              if (Math.abs(videoRef.current.playbackRate - targetRate) > 0.02) {
                 videoRef.current.playbackRate = targetRate;
               }
             }
           }}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-100 transition-opacity duration-1000 filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-100 transition-opacity duration-1000 md:filter md:brightness-[0.96] md:contrast-[1.06] md:saturate-[1.10]"
         >
           {/* Desktop surfing video (1920x1080) */}
           <source

@@ -32,7 +32,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
         duration: 0.28,
         ease: [0.22, 1, 0.36, 1], // Smooth Apple-style cubic-bezier
       }}
-      className="w-full h-full flex flex-col flex-1"
+      className="w-full h-full flex flex-col flex-1 transform-gpu will-change-[opacity]"
     >
       {children}
     </motion.div>

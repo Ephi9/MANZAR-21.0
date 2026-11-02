@@ -9,14 +9,19 @@ interface Merch3DCanvasProps {
   intensity?: number;
 }
 
+interface DynamicStageLightingProps {
+  intensity?: number;
+  isMobile?: boolean;
+}
+
 // 1. Dynamic Stage Spotlight tracking mouse cursor across the page
-function DynamicStageLighting({ intensity = 1 }: { intensity?: number }) {
+function DynamicStageLighting({ intensity = 1, isMobile = false }: DynamicStageLightingProps) {
   const followLightRef = useRef<THREE.PointLight>(null);
   const leftAccentRef = useRef<THREE.PointLight>(null);
   const rightAccentRef = useRef<THREE.PointLight>(null);
 
   useFrame((state, delta) => {
-    if (followLightRef.current) {
+    if (followLightRef.current && !isMobile) {
       // Smoothly track mouse cursor in normalized viewport space
       const targetX = state.pointer.x * 6.5;
       const targetY = state.pointer.y * 3.0 + 1.2;
@@ -98,10 +103,9 @@ function FloatingFestivalParticles({ count = 120 }: { count?: number }) {
     const time = state.clock.elapsedTime;
     
     // Slow organic drifting
-    pointsRef.current.rotation.y = time * 0.015;
     pointsRef.current.position.y = Math.sin(time * 0.25) * 0.15;
     
-    // Slight mouse tilt parallax
+    // Slight mouse tilt parallax and continuous drifting
     const targetTiltX = state.pointer.y * 0.08;
     const targetTiltY = state.pointer.x * 0.12;
     easing.dampE(pointsRef.current.rotation, [targetTiltX, time * 0.015 + targetTiltY, 0], 0.3, delta);
@@ -144,10 +148,17 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
       setHasWebGL(false);
     }
 
-    if (typeof window !== 'undefined') {
-      setIsMobile(window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
-    }
+    const checkMobile = () => {
+      if (typeof window !== 'undefined') {
+        setIsMobile(window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+      }
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile, { passive: true });
     setMounted(true);
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
   }, []);
 
   useEffect(() => {
@@ -199,16 +210,16 @@ export function Merch3DCanvas({ intensity = 1 }: Merch3DCanvasProps = {}) {
       <Canvas
         className="pointer-events-none h-full w-full"
         camera={{ position: [0, 0, 5], fov: 46 }}
-        dpr={[1, 1.5]}
+        dpr={[1, isMobile ? 1.2 : 1.5]}
         frameloop={isVisible ? 'always' : 'never'}
         gl={{
-          powerPreference: 'default',
-          antialias: true,
+          powerPreference: 'low-power',
+          antialias: false,
           alpha: true,
         }}
       >
-        <DynamicStageLighting intensity={intensity} />
-        <FloatingFestivalParticles count={isMobile ? 55 : 100} />
+        <DynamicStageLighting intensity={intensity} isMobile={isMobile} />
+        <FloatingFestivalParticles count={isMobile ? 35 : 75} />
       </Canvas>
     </div>
   );

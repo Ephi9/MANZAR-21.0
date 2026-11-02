@@ -106,7 +106,7 @@ export function EventsPageClient({ initialEvents }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {currentTenureEvents.map((event) => (
-                <motion.div key={event.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <motion.div key={event.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                   <EventPreviewCard event={event} />
                 </motion.div>
               ))}
@@ -129,7 +129,7 @@ export function EventsPageClient({ initialEvents }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {legacyEvents.map((event) => (
-                <motion.div key={event.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <motion.div key={event.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                   <EventPreviewCard event={event} />
                 </motion.div>
               ))}

@@ -234,8 +234,9 @@ export function WorksWheel({
       }
     };
 
+    let inView = true;
     const kick = () => {
-      if (typeof document !== 'undefined' && document.hidden) return;
+      if ((typeof document !== 'undefined' && document.hidden) || !inView) return;
       if (!runningRef.current) {
         runningRef.current = true;
         frame = requestAnimationFrame(draw);
@@ -245,17 +246,39 @@ export function WorksWheel({
 
     kick();
 
+    let observer: IntersectionObserver | null = null;
+    const stageEl = stageRef.current;
+    if (stageEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            inView = entry.isIntersecting;
+          }
+          if (inView && !document.hidden) {
+            kick();
+          } else if (frame) {
+            cancelAnimationFrame(frame);
+            runningRef.current = false;
+            frame = 0;
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(stageEl);
+    }
+
     const onVis = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
         runningRef.current = false;
-      } else {
+      } else if (inView) {
         kick();
       }
     };
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
+      if (observer) observer.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       if (frame) cancelAnimationFrame(frame);
       runningRef.current = false;

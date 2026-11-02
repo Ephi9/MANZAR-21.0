@@ -73,7 +73,7 @@ export function Navbar({ user }: NavbarProps) {
         }}
         animate={hidden && !isMerchPage ? 'hidden' : 'visible'}
         transition={{ duration: 0.35, ease: 'easeInOut' }}
-        className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10"
+        className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10 transform-gpu will-change-transform"
       >
         <div className="relative max-w-7xl mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
           {/* Brand Logo & Title (Top-Left) */}

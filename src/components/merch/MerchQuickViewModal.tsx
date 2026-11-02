@@ -117,6 +117,7 @@ export function MerchQuickViewModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="quick-view-title"
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
         >
           {/* Backdrop */}
@@ -134,6 +135,7 @@ export function MerchQuickViewModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+            data-lenis-prevent
             className="relative w-full max-w-4xl rounded-2xl border border-white/15 bg-[#0f1118] p-5 sm:p-8 text-white shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
           >
             {/* Close Button */}

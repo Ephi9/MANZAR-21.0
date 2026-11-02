@@ -75,6 +75,7 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
           initial={{ opacity: 0, scale: 0.95, y: -20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -20 }}
+          data-lenis-prevent
           className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-10"
         >
           {/* Search Header */}

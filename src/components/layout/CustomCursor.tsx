@@ -365,7 +365,11 @@ export function CustomCursor() {
           __html: `
         html.has-custom-cursor,
         html.has-custom-cursor body,
-        html.has-custom-cursor * {
+        html.has-custom-cursor a,
+        html.has-custom-cursor button,
+        html.has-custom-cursor [role="button"],
+        html.has-custom-cursor [role="tab"],
+        html.has-custom-cursor .cursor-pointer {
           cursor: none !important;
         }
         html.has-custom-cursor input,

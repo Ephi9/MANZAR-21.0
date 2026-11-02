@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { getCurrentUser } from '@/features/auth/dal';
+import { verifySession } from '@/features/auth/dal';
+import { prisma } from '@/lib/db';
 import { MerchCartProvider } from '@/components/merch/MerchCartContext';
 
 export default async function PublicLayout({
@@ -10,9 +11,14 @@ export default async function PublicLayout({
 }) {
   let user = null;
   try {
-    user = await getCurrentUser();
+    const session = await verifySession();
+    if (session.isAuth && session.userId) {
+      user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { name: true, role: true },
+      });
+    }
   } catch {
-    // Unauthenticated visitors are allowed on public pages
     user = null;
   }
 

@@ -412,6 +412,7 @@ export function MerchCartDrawer({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+            data-lenis-prevent
             className="relative z-10 flex h-full w-full lg:h-[92vh] lg:max-h-[850px] lg:max-w-5xl xl:max-w-6xl flex-col bg-[#0b0d13] border border-white/10 text-white shadow-2xl lg:rounded-3xl overflow-hidden"
           >
             {/* Top Bar with Navigation Tabs and Close Button */}

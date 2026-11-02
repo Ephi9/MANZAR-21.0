@@ -100,11 +100,22 @@ const HolographicBeams = ({
       ctx.fill();
     };
 
-    const draw = () => {
+    let lastDrawTime = 0;
+    const targetFps = isMobile ? 30 : 60;
+    const frameInterval = 1000 / targetFps;
+
+    const draw = (now: number) => {
       if (!isVisible || !isTabVisible) {
         animationFrameId = 0;
         return;
       }
+
+      animationFrameId = requestAnimationFrame(draw);
+
+      if (now - lastDrawTime < frameInterval - 1) {
+        return;
+      }
+      lastDrawTime = now;
 
       ctx.clearRect(0, 0, width, height);
       
@@ -144,8 +155,6 @@ const HolographicBeams = ({
             0.8 // Thinner core
         );
       }
-
-      animationFrameId = requestAnimationFrame(draw);
     };
 
     const startAnimation = () => {
@@ -206,7 +215,7 @@ const HolographicBeams = ({
     >
       <canvas 
         ref={canvasRef} 
-        className="block w-full h-full filter blur-[4px]" // Slight blur to merge the RGB channels
+        className="block w-full h-full filter blur-[4px] transform-gpu will-change-transform" // Slight blur to merge the RGB channels
       />
       
       {/* Texture Overlay (Scanlines) for extra Holographic feel */}

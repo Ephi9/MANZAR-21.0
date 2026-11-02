@@ -75,6 +75,7 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
       {isOpen && (
         <motion.div
           data-testid="mobile-menu"
+          data-lenis-prevent
           initial={{ opacity: 0, y: '-100%' }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: '-100%' }}

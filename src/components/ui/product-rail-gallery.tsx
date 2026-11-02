@@ -556,6 +556,16 @@ export function ClothingRailHero({
   const sim = React.useRef(emptySim());
   const inViewRef = React.useRef(true);
   const lastPainted = React.useRef<{ x: number; swing: number; angle: number; lag: number; shade: number; tag: number }[]>([]);
+  const stageBoxRef = React.useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+  const getStageBox = React.useCallback(() => {
+    if (stageBoxRef.current) return stageBoxRef.current;
+    const stage = stageRef.current;
+    if (!stage) return null;
+    const r = stage.getBoundingClientRect();
+    const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+    stageBoxRef.current = box;
+    return box;
+  }, []);
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
   const [active, setActive] = React.useState<number | null>(0);
   const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('front');
@@ -661,32 +671,42 @@ export function ClothingRailHero({
 
     lastPainted.current[i] = { x, swing, angle, lag, shade, tag: tagVal };
 
-    slot.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    if (!prev || force || Math.abs(x - prev.x) >= 0.08) {
+      slot.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    }
     const sw = swings.current[i];
-    if (sw) sw.style.transform = `rotate(${swing.toFixed(3)}deg)`;
+    if (sw && (!prev || force || Math.abs(swing - prev.swing) >= 0.03)) {
+      sw.style.transform = `rotate(${swing.toFixed(3)}deg)`;
+    }
     const e = clamp(1 - angle / REST, 0, 1);
     const tu = turns.current[i];
     const sd = sides.current[i];
-    if (tu) {
-      tu.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${angle.toFixed(2)}deg)`;
-      tu.style.opacity = sd ? clamp((e - 0.44) / 0.12, 0, 1).toFixed(3) : "1";
-    }
-    if (sd) {
-      sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
-      sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84).toFixed(2)}deg)`;
+    if (!prev || force || Math.abs(angle - prev.angle) >= 0.05) {
+      if (tu) {
+        tu.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${angle.toFixed(2)}deg)`;
+        tu.style.opacity = sd ? clamp((e - 0.44) / 0.12, 0, 1).toFixed(3) : "1";
+      }
+      if (sd) {
+        sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
+        sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84).toFixed(2)}deg)`;
+      }
+      const shadow = shadows.current[i];
+      if (shadow) {
+        shadow.style.transform = `translate3d(${(w * 0.05).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
+      }
     }
     const dr = drapes.current[i];
-    if (dr && (!prev || Math.abs(lag - prev.lag) >= 0.03)) {
+    if (dr && (!prev || force || Math.abs(lag - prev.lag) >= 0.03)) {
       dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
     }
     const sh = shades.current[i];
-    if (sh && (!prev || Math.abs(shade - prev.shade) >= 0.02)) {
+    if (sh && (!prev || force || Math.abs(shade - prev.shade) >= 0.02)) {
       sh.style.setProperty("--shade", shade.toFixed(3));
     }
-    const shadow = shadows.current[i];
-    if (shadow) shadow.style.transform = `translate3d(${(w * 0.05).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
     const tag = tags.current[i];
-    if (tag) tag.style.transform = `rotate(${(-12 + tagVal).toFixed(2)}deg)`;
+    if (tag && (!prev || force || Math.abs(tagVal - prev.tag) >= 0.05)) {
+      tag.style.transform = `rotate(${(-12 + tagVal).toFixed(2)}deg)`;
+    }
   }, []);
 
   const step = React.useCallback((now: number) => {
@@ -754,7 +774,16 @@ export function ClothingRailHero({
     }
     for (let i = 0; i < n; i++) {
       paint(i);
-      if (Math.abs((s.vx[i] ?? 0)) > 0.4 || (now > s.free && Math.abs((s.x[i] ?? 0) - (s.tx[i] ?? 0)) > 0.25) || Math.abs((s.turn[i] ?? 0) - (s.tturn[i] ?? 0)) > 0.05 || Math.abs(s.vturn[i] ?? 0) > 0.05 || Math.abs(s.swing[i] ?? 0) > 0.02 || Math.abs(s.vswing[i] ?? 0) > 0.05 || Math.abs((s.tag[i] ?? 0)) > 0.05 || Math.abs(s.vtag[i] ?? 0) > 0.08) busy = true;
+      if (
+        Math.abs((s.vx[i] ?? 0)) > 0.4 ||
+        (now > s.free && Math.abs((s.x[i] ?? 0) - (s.tx[i] ?? 0)) > 0.25) ||
+        Math.abs((s.turn[i] ?? 0) - (s.tturn[i] ?? 0)) > 0.05 ||
+        Math.abs(s.vturn[i] ?? 0) > 0.05 ||
+        Math.abs(s.swing[i] ?? 0) > 0.06 ||
+        Math.abs(s.vswing[i] ?? 0) > 0.08 ||
+        Math.abs((s.tag[i] ?? 0)) > 0.08 ||
+        Math.abs(s.vtag[i] ?? 0) > 0.1
+      ) busy = true;
     }
     if (s.drag >= 0 || now < s.free) busy = true;
     if (busy) s.raf = requestAnimationFrame(step);
@@ -887,41 +916,63 @@ export function ClothingRailHero({
     };
     document.addEventListener("visibilitychange", onVis);
 
+    const onScroll = () => {
+      stageBoxRef.current = null;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [kick]);
 
   React.useEffect(() => {
     if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
-    let timer: number;
+    let timer: number | null = null;
+    const scheduleNext = (delay: number) => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(advance, delay);
+    };
     const advance = () => {
       if (!inViewRef.current || (typeof document !== "undefined" && document.hidden)) {
-        timer = window.setTimeout(advance, 2000);
+        timer = null;
         return;
       }
       const curActive = live.current.active;
       if (curActive === null) {
         choose(0, 'front');
-        timer = window.setTimeout(advance, 2600);
+        scheduleNext(2600);
         return;
       }
       const curAngle = live.current.activeAngle;
       if (curAngle === 'front') {
         setActiveAngle('back');
-        timer = window.setTimeout(advance, 2600);
+        scheduleNext(2600);
       } else if (curAngle === 'back') {
         setActiveAngle('side');
-        timer = window.setTimeout(advance, 1800);
+        scheduleNext(1800);
       } else {
         const next = (curActive + 1) % live.current.count;
         choose(next, 'front');
-        timer = window.setTimeout(advance, 2600);
+        scheduleNext(2600);
       }
     };
-    timer = window.setTimeout(advance, 2600);
-    return () => window.clearTimeout(timer);
+
+    scheduleNext(2600);
+
+    const resumeOnVisible = () => {
+      if (inViewRef.current && !document.hidden && !timer) {
+        scheduleNext(1200);
+      }
+    };
+    document.addEventListener("visibilitychange", resumeOnVisible);
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resumeOnVisible);
+    };
   }, [playing, reduced, openIndex, count, interval, size.width, choose, active, activeAngle]);
 
   const open = React.useCallback((index: number) => {
@@ -941,10 +992,9 @@ export function ClothingRailHero({
     onOpenChange?.(null);
   }, [onOpenChange, autoplay]);
 
-  function nearest(clientX: number, clientY: number) {
-    const stage = stageRef.current;
-    if (!stage) return null;
-    const box = stage.getBoundingClientRect();
+  function nearest(clientX: number, clientY: number, customBox?: { left: number; top: number } | null) {
+    const box = customBox ?? getStageBox();
+    if (!box) return null;
     const x = clientX - box.left;
     const y = clientY - box.top;
     const { h } = live.current.size;
@@ -964,6 +1014,7 @@ export function ClothingRailHero({
     const p = pointer.current;
     const s = sim.current;
     const stage = stageRef.current;
+    const box = getStageBox();
     if (p.id === event.pointerId && stage) {
       const dx = event.clientX - p.x;
       const now = performance.now();
@@ -973,7 +1024,8 @@ export function ClothingRailHero({
         if (stage.isConnected) stage.setPointerCapture(event.pointerId);
         if (!live.current.size.carousel && p.index >= 0) {
           s.drag = p.index;
-          s.grab = (event.clientX - stage.getBoundingClientRect().left) - (s.x[p.index] ?? 0);
+          const leftOffset = box ? box.left : stage.getBoundingClientRect().left;
+          s.grab = (event.clientX - leftOffset) - (s.x[p.index] ?? 0);
         }
       }
       if (p.moved) {
@@ -981,7 +1033,8 @@ export function ClothingRailHero({
         p.v = p.v * 0.6 + v * 0.4;
         p.lastX = event.clientX; p.lastT = now;
         if (s.drag >= 0) {
-          const x = event.clientX - stage.getBoundingClientRect().left - s.grab;
+          const leftOffset = box ? box.left : stage.getBoundingClientRect().left;
+          const x = event.clientX - leftOffset - s.grab;
           s.vx[s.drag] = p.v * 1000;
           s.x[s.drag] = x;
           s.free = now + 900;
@@ -996,10 +1049,9 @@ export function ClothingRailHero({
       return;
     }
     if (event.pointerType !== "mouse" || live.current.size.carousel || live.current.openIndex !== null) return;
-    const hit = nearest(event.clientX, event.clientY);
+    const hit = nearest(event.clientX, event.clientY, box);
     const current = live.current.active;
     if (current !== null && hit !== current) {
-      const box = stage?.getBoundingClientRect();
       const keep = box ? Math.abs(event.clientX - box.left - (s.x[current] ?? 0)) < footprint(live.current.size.h, 0) / 2 + 14 : false;
       if (keep && (hit === null || Math.abs(event.clientY - (box?.top ?? 0)) < live.current.size.h + 40)) return;
     }
@@ -1008,7 +1060,8 @@ export function ClothingRailHero({
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.button !== 0) return;
-    const hit = nearest(event.clientX, event.clientY);
+    const box = getStageBox();
+    const hit = nearest(event.clientX, event.clientY, box);
     const now = performance.now();
     pendingOpen.current = -1;
     pointer.current = { id: event.pointerId, index: hit ?? -1, x: event.clientX, y: event.clientY, t: now, moved: false, kind: event.pointerType, swipe: 0, lastX: event.clientX, lastT: now, v: 0 };
