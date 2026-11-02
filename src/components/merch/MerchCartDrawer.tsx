@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -123,6 +124,11 @@ export function MerchCartDrawer({
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reservationPass, setReservationPass] = useState<ReservationPassData | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // File input ref for clicking upload
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -388,7 +394,9 @@ export function MerchCartDrawer({
     }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div
@@ -416,31 +424,31 @@ export function MerchCartDrawer({
             className="relative z-10 flex h-full w-full lg:h-[92vh] lg:max-h-[850px] lg:max-w-5xl xl:max-w-6xl flex-col bg-[#0b0d13] border border-white/10 text-white shadow-2xl lg:rounded-3xl overflow-hidden"
           >
             {/* Top Bar with Navigation Tabs and Close Button */}
-            <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0e1017] px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400">
-                  <ShoppingBag className="w-4 h-4" />
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0e1017] px-3 py-2 sm:px-6 sm:py-3">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400">
+                  <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold font-heading text-white">MANZAR 21.0 Bag</h3>
-                  <p className="text-[10px] sm:text-[11px] text-zinc-400 font-mono">Festival Pre-Order Desk · ICT Mumbai</p>
+                  <h3 className="text-xs sm:text-base font-bold font-heading text-white">MANZAR 21.0 Bag</h3>
+                  <p className="text-[9px] sm:text-[11px] text-zinc-400 font-mono">Festival Pre-Order Desk · ICT Mumbai</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3">
                 {/* Tabs */}
-                <div className="flex rounded-xl bg-white/5 p-1 border border-white/10">
+                <div className="flex rounded-lg sm:rounded-xl bg-white/5 p-0.5 sm:p-1 border border-white/10">
                   <button
                     type="button"
                     onClick={() => setActiveTab('bag')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'bag'
                         ? 'bg-orange-500 text-black shadow-sm'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     <span>Bag</span>
-                    <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
+                    <span className={`rounded-full px-1.5 py-0.2 text-[9px] sm:text-[10px] font-mono ${
                       activeTab === 'bag' ? 'bg-black/20 text-black' : 'bg-white/10 text-zinc-300'
                     }`}>
                       {items.reduce((acc, i) => acc + i.quantity, 0)}
@@ -449,7 +457,7 @@ export function MerchCartDrawer({
                   <button
                     type="button"
                     onClick={() => setActiveTab('my-orders')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'my-orders'
                         ? 'bg-orange-500 text-black shadow-sm'
                         : 'text-zinc-400 hover:text-white'
@@ -457,7 +465,7 @@ export function MerchCartDrawer({
                   >
                     <span>My Pre-Orders</span>
                     {userOrders.length > 0 && (
-                      <span className="rounded-full bg-emerald-500/30 text-emerald-300 px-1.5 py-0.2 text-[10px] font-mono">
+                      <span className="rounded-full bg-emerald-500/30 text-emerald-300 px-1.5 py-0.2 text-[9px] sm:text-[10px] font-mono">
                         {userOrders.length}
                       </span>
                     )}
@@ -469,10 +477,10 @@ export function MerchCartDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 sm:px-3 py-1.5 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-xs font-mono"
+                  className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 sm:px-3 py-1 sm:py-1.5 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-xs font-mono"
                 >
                   <span className="hidden sm:inline">Close</span>
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
               </div>
             </div>
@@ -640,35 +648,35 @@ export function MerchCartDrawer({
                     </div>
                   </div>
                 ) : (
-                  /* Single non-scrollable page layout for desktop, fluid on mobile */
-                  <div className="h-full overflow-y-auto lg:overflow-hidden p-4 sm:p-5 lg:p-6">
-                    <div className="h-full grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-6 items-stretch">
+                  /* Single non-scrollable page layout for desktop, fluid compact on mobile */
+                  <div className="h-full overflow-y-auto lg:overflow-hidden p-2 sm:p-4 lg:p-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3 lg:gap-5 xl:gap-6 items-stretch lg:h-full">
                       {/* Left Column: Items & Summary (5 columns on desktop) */}
-                      <div className="lg:col-span-5 flex flex-col gap-3.5 lg:h-full lg:overflow-hidden">
+                      <div className="lg:col-span-5 flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full lg:overflow-hidden">
                         {currentUser ? (
-                          <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-xs font-mono text-emerald-300 shrink-0">
-                            <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400" />
-                            <div className="min-w-0 flex-1 truncate">
+                          <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-1.5 sm:p-2.5 text-xs font-mono text-emerald-300 shrink-0">
+                            <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-emerald-400" />
+                            <div className="min-w-0 flex-1 truncate text-[11px] sm:text-xs">
                               <span className="font-bold">Linked:</span> {currentUser.name} ({currentUser.email})
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-2.5 text-xs font-mono text-zinc-300 shrink-0">
-                            <span className="text-[11px] text-zinc-400">Guest Checkout</span>
-                            <Link href="/login?redirect=/merch" className="text-orange-400 font-bold hover:underline text-[11px]">
+                          <div className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-1.5 sm:p-2.5 text-xs font-mono text-zinc-300 shrink-0">
+                            <span className="text-[10px] sm:text-[11px] text-zinc-400">Guest Checkout</span>
+                            <Link href="/login?redirect=/merch" className="text-orange-400 font-bold hover:underline text-[10px] sm:text-[11px]">
                               Sign In / Link →
                             </Link>
                           </div>
                         )}
 
                         {/* Items in Bag List */}
-                        <div className="space-y-2 flex-1 lg:overflow-y-auto pr-1">
-                          <div className="flex items-center justify-between text-xs font-mono text-zinc-400 pb-1">
+                        <div className="space-y-1 sm:space-y-2 lg:flex-1 lg:overflow-y-auto pr-1">
+                          <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono text-zinc-400 pb-0.5">
                             <span>Reserved Items ({items.reduce((acc, i) => acc + i.quantity, 0)})</span>
                             <button
                               type="button"
                               onClick={onClearCart}
-                              className="text-[11px] text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
+                              className="text-[10px] sm:text-[11px] text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
                             >
                               Clear
                             </button>
@@ -677,45 +685,45 @@ export function MerchCartDrawer({
                           {items.map((item) => (
                             <div
                               key={`${item.product.id}-${item.size}`}
-                              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-2.5"
+                              className="flex items-center gap-2 sm:gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-1.5 sm:p-2.5"
                             >
-                              <div className="relative h-14 w-12 shrink-0 rounded-lg border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
+                              <div className="relative h-10 w-9 sm:h-14 sm:w-12 shrink-0 rounded-lg border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
                                 <Image
                                   src={item.product.images.front}
                                   alt={item.product.name}
                                   fill
                                   sizes="50px"
-                                  className="object-contain p-1"
+                                  className="object-contain p-0.5 sm:p-1"
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-xs font-bold text-white truncate">
+                                <h4 className="text-[11px] sm:text-xs font-bold text-white truncate">
                                   {item.product.name}
                                 </h4>
-                                <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-zinc-400">
-                                  <span className="rounded bg-white/10 px-1.5 py-0.2 text-white text-[10px]">
+                                <div className="flex items-center gap-2 mt-0.5 text-[10px] sm:text-[11px] font-mono text-zinc-400">
+                                  <span className="rounded bg-white/10 px-1 py-0.2 text-white text-[9px] sm:text-[10px]">
                                     Size {item.size}
                                   </span>
                                   <span className="text-emerald-400 font-bold">₹{item.product.price}</span>
                                   {item.product.originalPrice && (
-                                    <span className="line-through text-zinc-500 text-[10px]">₹{item.product.originalPrice}</span>
+                                    <span className="line-through text-zinc-500 text-[9px] sm:text-[10px]">₹{item.product.originalPrice}</span>
                                   )}
                                 </div>
-                                <div className="flex items-center gap-2 mt-1.5 font-mono text-xs">
+                                <div className="flex items-center gap-2 mt-0.5 sm:mt-1 font-mono text-xs">
                                   <button
                                     type="button"
                                     onClick={() => onUpdateQuantity(item.product.id, item.size, Math.max(1, item.quantity - 1))}
                                     aria-label={`Decrease quantity of ${item.product.name}`}
-                                    className="h-5 w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
+                                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
                                   >
                                     -
                                   </button>
-                                  <span className="w-4 text-center text-white text-xs">{item.quantity}</span>
+                                  <span className="w-3 text-center text-white text-[11px] sm:text-xs">{item.quantity}</span>
                                   <button
                                     type="button"
                                     onClick={() => onUpdateQuantity(item.product.id, item.size, Math.min(5, item.quantity + 1))}
                                     aria-label={`Increase quantity of ${item.product.name}`}
-                                    className="h-5 w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
+                                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
                                   >
                                     +
                                   </button>
@@ -725,22 +733,22 @@ export function MerchCartDrawer({
                                 type="button"
                                 onClick={() => onRemoveItem(item.product.id, item.size)}
                                 aria-label={`Remove ${item.product.name} size ${item.size} from bag`}
-                                className="p-1.5 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
+                                className="p-1 sm:p-1.5 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               </button>
                             </div>
                           ))}
                         </div>
 
                         {/* Order Summary Breakdown (Coupon removed) */}
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5 font-mono text-xs space-y-2 shrink-0">
-                          <div className="flex justify-between text-zinc-400">
+                        <div className="rounded-xl lg:rounded-2xl border border-white/10 bg-white/[0.02] p-2 sm:p-3.5 font-mono text-xs space-y-1 sm:space-y-2 shrink-0">
+                          <div className="flex justify-between text-zinc-400 text-[10px] sm:text-xs">
                             <span>Subtotal</span>
                             <span className="text-white font-bold">₹{subtotal}</span>
                           </div>
                           {comboDiscount > 0 && (
-                            <div className="flex justify-between text-emerald-400 font-semibold">
+                            <div className="flex justify-between text-emerald-400 font-semibold text-[10px] sm:text-xs">
                               <span className="inline-flex items-center gap-1">
                                 <Gift className="w-3.5 h-3.5" />
                                 Festival Combo Pack ({comboCount}× Pair)
@@ -748,45 +756,44 @@ export function MerchCartDrawer({
                               <span>-₹{comboDiscount}</span>
                             </div>
                           )}
-                          <div className="flex justify-between text-zinc-400">
+                          <div className="flex justify-between text-zinc-400 text-[10px] sm:text-xs">
                             <span>Fulfillment at Counter / Porter</span>
                             <span className="text-emerald-400 font-bold">FREE (₹0)</span>
                           </div>
-                          <div className="border-t border-white/10 pt-2 flex justify-between items-baseline text-sm font-bold text-white">
+                          <div className="border-t border-white/10 pt-1 sm:pt-2 flex justify-between items-baseline text-xs sm:text-sm font-bold text-white">
                             <span>Total Payable Amount</span>
-                            <span className="text-orange-400 text-lg font-extrabold">₹{finalTotal}</span>
+                            <span className="text-orange-400 text-sm sm:text-lg font-extrabold">₹{finalTotal}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* Right Column: Fast Registration & UPI QR Payment Form (7 columns on desktop) */}
                       <div className="lg:col-span-7 flex flex-col justify-between lg:h-full lg:overflow-y-auto pr-1">
-                        <form onSubmit={handleConfirmReservation} className="flex flex-col gap-3.5 h-full justify-between">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+                        <form onSubmit={handleConfirmReservation} className="flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full justify-between">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 lg:gap-3.5 items-start">
                             {/* Panel 1: Customer Pickup Details */}
-                            <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
-                              <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-200 font-bold border-b border-white/5 pb-2">
-                                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-white/10 bg-white/[0.02] p-2 sm:p-3.5">
+                              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-zinc-200 font-bold border-b border-white/5 pb-1">
+                                <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
                                 <span>1. Pickup Details</span>
                               </div>
 
-                              <div>
-                                <label className="block text-[10px] font-mono text-zinc-400 mb-1">
-                                  Full Name *
-                                </label>
-                                <input
-                                  type="text"
-                                  required
-                                  value={formData.name}
-                                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                  placeholder="e.g. Aryan Sharma"
-                                  className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-xs focus:outline-none focus:border-orange-500"
-                                />
-                              </div>
-
-                              <div className="grid grid-cols-2 gap-2">
+                              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                 <div>
-                                  <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                    Full Name *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    placeholder="e.g. Aryan Sharma"
+                                    className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     Roll / College *
                                   </label>
                                   <input
@@ -795,11 +802,14 @@ export function MerchCartDrawer({
                                     value={formData.roll}
                                     onChange={(e) => setFormData({ ...formData, roll: e.target.value })}
                                     placeholder="22CHEM045 or College"
-                                    className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-xs focus:outline-none focus:border-orange-500"
+                                    className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
                                 </div>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                 <div>
-                                  <label className="block text-[10px] font-mono text-zinc-400 mb-1">
+                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     WhatsApp *
                                   </label>
                                   <input
@@ -808,83 +818,79 @@ export function MerchCartDrawer({
                                     value={formData.phone}
                                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                     placeholder="+91 98765 43210"
-                                    className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-xs focus:outline-none focus:border-orange-500"
+                                    className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                    Email Address *
+                                  </label>
+                                  <input
+                                    type="email"
+                                    required
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    placeholder="student@ictmumbai.edu.in"
+                                    className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
                                 </div>
                               </div>
 
                               <div>
-                                <label className="block text-[10px] font-mono text-zinc-400 mb-1">
-                                  Email Address *
-                                </label>
-                                <input
-                                  type="email"
-                                  required
-                                  value={formData.email}
-                                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                  placeholder="student@ictmumbai.edu.in"
-                                  className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-xs focus:outline-none focus:border-orange-500"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] font-mono text-zinc-400 mb-1">
-                                  Fulfillment Mode
-                                </label>
-                                <div className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-orange-400 text-xs font-mono font-medium flex items-center gap-1.5">
+                                <div className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-orange-400 text-[10px] sm:text-[11px] font-mono font-medium flex items-center gap-1.5">
                                   <span>📍</span>
-                                  <span className="text-zinc-200">Pickup at ICT or Porter by yourself</span>
+                                  <span className="text-zinc-200 truncate">Pickup at ICT or Porter by yourself</span>
                                 </div>
                               </div>
                             </div>
 
                             {/* Panel 2: UPI QR Payment & Screenshot Proof */}
-                            <div className="space-y-2.5 rounded-2xl border border-orange-500/30 bg-gradient-to-b from-orange-500/10 via-black/40 to-black/80 p-3.5">
-                              <div className="flex items-center justify-between border-b border-orange-500/20 pb-2">
-                                <div className="flex items-center gap-1.5 text-xs font-mono text-orange-400 font-bold">
-                                  <QrCode className="w-4 h-4" />
+                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-orange-500/30 bg-gradient-to-b from-orange-500/10 via-black/40 to-black/80 p-2 sm:p-3.5">
+                              <div className="flex items-center justify-between border-b border-orange-500/20 pb-1">
+                                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-orange-400 font-bold">
+                                  <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                   <span>2. Scan &amp; Pay UPI</span>
                                 </div>
-                                <span className="text-[10px] font-mono text-orange-300 font-bold bg-orange-500/20 border border-orange-500/40 px-2 py-0.5 rounded">
+                                <span className="text-[9px] sm:text-[10px] font-mono text-orange-300 font-bold bg-orange-500/20 border border-orange-500/40 px-1.5 sm:px-2 py-0.5 rounded">
                                   Pay ₹{finalTotal}
                                 </span>
                               </div>
 
                               {/* High-Resolution QR Container */}
-                              <div className="flex items-center gap-3 bg-black/60 border border-white/10 p-2.5 rounded-xl">
-                                <div className="relative w-24 h-32 sm:w-28 sm:h-36 shrink-0 bg-white p-1 rounded-lg shadow-md border border-orange-500/40 overflow-hidden">
+                              <div className="flex items-center gap-2 sm:gap-3 bg-black/60 border border-white/10 p-1.5 sm:p-2.5 rounded-xl">
+                                <div className="relative w-18 h-22 sm:w-24 sm:h-28 shrink-0 bg-white p-1 rounded-lg shadow-md border border-orange-500/40 overflow-hidden">
                                   <Image
                                     src="/merch/payment-qr.png"
                                     alt="MANZAR 21.0 UPI Payment QR Code - Arnav Gupta"
                                     fill
-                                    sizes="120px"
+                                    sizes="100px"
                                     className="object-contain"
                                     priority
                                   />
                                 </div>
-                                <div className="flex-1 min-w-0 space-y-1.5 font-mono text-[11px]">
+                                <div className="flex-1 min-w-0 space-y-0.5 sm:space-y-1 font-mono text-[10px] sm:text-[11px]">
                                   <div>
-                                    <span className="text-[10px] text-zinc-400 block uppercase tracking-wider">Payee</span>
-                                    <span className="text-white font-bold text-xs truncate block">Arnav Gupta</span>
+                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">Payee</span>
+                                    <span className="text-white font-bold text-[11px] sm:text-xs truncate block">Arnav Gupta</span>
                                   </div>
                                   <div>
-                                    <span className="text-[10px] text-zinc-400 block uppercase tracking-wider">UPI ID</span>
+                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">UPI ID</span>
                                     <button
                                       type="button"
                                       onClick={handleCopyUpi}
-                                      className="inline-flex items-center gap-1.5 text-orange-400 hover:text-orange-300 font-bold text-[10px] sm:text-[11px] bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded cursor-pointer transition-colors max-w-full"
+                                      className="inline-flex items-center gap-1 text-orange-400 hover:text-orange-300 font-bold text-[9px] sm:text-[11px] bg-orange-500/10 border border-orange-500/30 px-1.5 py-0.5 rounded cursor-pointer transition-colors max-w-full"
                                     >
                                       <span className="truncate">6006014704@ptsbi</span>
                                       {copiedUpi ? (
-                                        <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                        <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400 shrink-0" />
                                       ) : (
-                                        <Copy className="w-3 h-3 text-orange-400 shrink-0" />
+                                        <Copy className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-orange-400 shrink-0" />
                                       )}
                                     </button>
                                   </div>
                                   <div className="pt-0.5 flex items-baseline gap-1.5">
-                                    <span className="text-[10px] text-zinc-400">Total:</span>
-                                    <span className="text-orange-400 font-extrabold text-sm sm:text-base">₹{finalTotal}</span>
+                                    <span className="text-[9px] sm:text-[10px] text-zinc-400">Total:</span>
+                                    <span className="text-orange-400 font-extrabold text-xs sm:text-base">₹{finalTotal}</span>
                                   </div>
                                 </div>
                               </div>
@@ -903,18 +909,18 @@ export function MerchCartDrawer({
                                 />
 
                                 {screenshotPreview ? (
-                                  <div className="relative rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2 flex items-center gap-2.5">
-                                    <div className="relative h-10 w-10 shrink-0 rounded-lg border border-emerald-500/30 overflow-hidden bg-black/60">
+                                  <div className="relative rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-1.5 sm:p-2 flex items-center gap-2">
+                                    <div className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg border border-emerald-500/30 overflow-hidden bg-black/60">
                                       <Image
                                         src={screenshotPreview}
                                         alt="Payment Proof Screenshot"
                                         fill
-                                        sizes="40px"
+                                        sizes="36px"
                                         className="object-cover"
                                       />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                      <div className="flex items-center gap-1 text-emerald-400 text-[11px] font-bold font-mono">
+                                      <div className="flex items-center gap-1 text-emerald-400 text-[10px] sm:text-[11px] font-bold font-mono">
                                         <Check className="w-3 h-3" />
                                         <span>Screenshot Attached</span>
                                       </div>
@@ -923,7 +929,7 @@ export function MerchCartDrawer({
                                         onClick={() => fileInputRef.current?.click()}
                                         className="text-[10px] text-orange-400 hover:underline font-mono"
                                       >
-                                        Change Screenshot
+                                        Change
                                       </button>
                                     </div>
                                     <button
@@ -939,23 +945,23 @@ export function MerchCartDrawer({
                                   <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full border border-dashed border-white/20 hover:border-orange-500/60 rounded-xl p-2.5 text-center bg-black/40 hover:bg-white/[0.02] transition-all cursor-pointer flex items-center justify-center gap-2 group"
+                                    className="w-full border border-dashed border-white/20 hover:border-orange-500/60 rounded-xl p-2 text-center bg-black/40 hover:bg-white/[0.02] transition-all cursor-pointer flex items-center justify-center gap-2 group"
                                   >
-                                    <Upload className="w-4 h-4 text-zinc-400 group-hover:text-orange-400" />
-                                    <span className="text-xs font-mono font-bold text-zinc-200 group-hover:text-white">
+                                    <Upload className="w-3.5 h-3.5 text-zinc-400 group-hover:text-orange-400" />
+                                    <span className="text-[11px] font-mono font-bold text-zinc-200 group-hover:text-white">
                                       Upload Payment Screenshot
                                     </span>
                                   </button>
                                 )}
 
                                 {/* Optional UTR */}
-                                <div className="mt-1.5">
+                                <div className="mt-1">
                                   <input
                                     type="text"
                                     value={transactionRef}
                                     onChange={(e) => setTransactionRef(e.target.value)}
                                     placeholder="UPI Reference / UTR Number (Optional)"
-                                    className="w-full px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] font-mono focus:outline-none focus:border-orange-500"
+                                    className="w-full px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[10px] sm:text-[11px] font-mono focus:outline-none focus:border-orange-500"
                                   />
                                 </div>
                               </div>
@@ -970,11 +976,11 @@ export function MerchCartDrawer({
                           </div>
 
                           {/* Submit Confirmation Button */}
-                          <div className="space-y-1.5 pt-1">
+                          <div className="space-y-1 pt-1">
                             <button
                               type="submit"
                               disabled={isSubmitting || (!screenshotPreview && !screenshotFile)}
-                              className="w-full py-3 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="w-full py-2.5 sm:py-3 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               {isSubmitting ? (
                                 <span>Verifying &amp; Saving Pre-Order...</span>
@@ -985,7 +991,7 @@ export function MerchCartDrawer({
                                 </>
                               )}
                             </button>
-                            <p className="text-[10px] text-center text-zinc-500 font-mono">
+                            <p className="text-[9px] sm:text-[10px] text-center text-zinc-500 font-mono">
                               Instant digital pass generated · Linked to your delegate login
                             </p>
                           </div>
@@ -1175,7 +1181,8 @@ export function MerchCartDrawer({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
 
