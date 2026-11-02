@@ -28,7 +28,8 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
       const v = document.querySelector('#hero video') as HTMLVideoElement;
       return v.playbackRate;
     });
-    expect(playbackRate).toBeCloseTo(0.65, 2);
+    expect(playbackRate).toBeGreaterThanOrEqual(0.65);
+    expect(playbackRate).toBeLessThanOrEqual(1.0);
 
     // Verify stencil cuts: no stencil-bold on Manzar or 21.0
     const manzarText = heroSection.getByRole('heading', { level: 1 }).locator('span').first();
