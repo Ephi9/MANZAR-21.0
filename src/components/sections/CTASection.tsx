@@ -14,11 +14,6 @@ export function CTASection() {
       </div>
 
       <div className="relative max-w-4xl mx-auto text-center space-y-8 z-10">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-mono uppercase tracking-widest">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          Limited Early Passes
-        </div>
-
         <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-white tracking-tight font-heading leading-[1.08]">
           Ready to be part of <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-indigo-300">
