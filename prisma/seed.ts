@@ -36,7 +36,7 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
-  const admin = await prisma.user.create({
+  await prisma.user.create({
     data: {
       name: 'Admin Coordinator',
       username: 'admin',
@@ -77,7 +77,7 @@ async function main() {
     },
   });
 
-  const arnav = await prisma.user.create({
+  await prisma.user.create({
     data: {
       name: 'Arnav Gupta',
       username: 'arnav',
