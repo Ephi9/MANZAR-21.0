@@ -19,6 +19,39 @@ const PUBLIC_ROUTES = [
 
 const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/merch/', '/api/webhooks/', '/api/sheets/'];
 
+// In-memory cache for global Cloudflare error mode
+let cfEnabledCache = false;
+let cfLastFetchTime = 0;
+const CF_CACHE_TTL = 15000; // 15 seconds TTL to avoid DB/HTTP roundtrips on every request
+
+async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
+  const cookieVal = request.cookies.get('cf_error_mode')?.value;
+  if (cookieVal === '1') return true;
+
+  const now = Date.now();
+  if (now - cfLastFetchTime < CF_CACHE_TTL) {
+    return cfEnabledCache;
+  }
+
+  try {
+    const statusUrl = new URL('/api/maintenance/status', request.url);
+    const res = await fetch(statusUrl, {
+      headers: { 'x-internal': '1' },
+      signal: AbortSignal.timeout(2000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      cfEnabledCache = data?.enabled === true;
+      cfLastFetchTime = now;
+      return cfEnabledCache;
+    }
+  } catch {
+    // If request fails or times out, safely return the current cached value
+  }
+
+  return cfEnabledCache;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
@@ -31,21 +64,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  let session = null;
+  
+  if (sessionCookie) {
+    session = await decrypt(sessionCookie);
+  }
+
   // ── Cloudflare Error Mode ────────────────────────────────────────────────────
-  // Admin panel, the CF error route itself, and internal API routes always bypass
-  // so the admin can still toggle it off and the app keeps functioning.
+  // Admin panel, the CF error route itself, internal API routes, and logged-in admins
+  // always bypass so administrators can inspect and toggle without being locked out.
   const bypassCf =
+    session?.role === 'ADMIN' ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/__cf-error') ||
     pathname.startsWith('/api/');
 
   if (!bypassCf) {
-    // Read the CF mode flag from a cookie set by the toggle action.
-    // The server action sets `cf_error_mode=1` cookie on enable and clears it on disable.
-    // This avoids a DB round-trip on every request.
-    const cfMode = request.cookies.get('cf_error_mode')?.value;
-    if (cfMode === '1') {
-      // Rewrite to the internal error page — keeps URL intact so users see the original URL
+    const isCfEnabled = await checkGlobalCfMode(request);
+    if (isCfEnabled) {
+      // Rewrite to the internal error page — keeps URL intact so visitors see original URL
       return NextResponse.rewrite(new URL('/__cf-error', request.url));
     }
   }
@@ -53,13 +91,6 @@ export async function middleware(request: NextRequest) {
 
   const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || 
     PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
-
-  const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  let session = null;
-  
-  if (sessionCookie) {
-    session = await decrypt(sessionCookie);
-  }
 
   // Redirect to dashboard if logged in and trying to access login/register
   if (session && (pathname === '/login' || pathname === '/register')) {
