@@ -29,9 +29,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM ecru cotton with black & gold chest emblem and 'RENDEZVOUS' denim polygon back graphic.",
     ["180 GSM", "Oversized fit", "Rendezvous Back Graphic", "53% Festival Discount"],
-    "/merch/white-rendezvous-front.png",
-    "/merch/white-rendezvous-back.png",
-    "/merch/bone-side.webp",
+    "/assets/merchandise/white-rendezvous-front.png",
+    "/assets/merchandise/white-rendezvous-back.png",
+    "/assets/merchandise/bone-side.webp",
   ],
   [
     "cc-graphic",
@@ -43,9 +43,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM washed black jersey with gold chest crest and 'LEAVE THE NOISE OUT' Caravaggio back art.",
     ["180 GSM", "Boxy fit", "Caravaggio Narcissus Back", "53% Festival Discount"],
-    "/merch/black-noise-front.png",
-    "/merch/black-noise-back.png",
-    "/merch/cc-side.webp",
+    "/assets/merchandise/black-noise-front.png",
+    "/assets/merchandise/black-noise-back.png",
+    "/assets/merchandise/cc-side.webp",
   ],
   [
     "black-tee-vague",
@@ -57,9 +57,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM pitch noir washed jersey with gold chest crest and surrealist 'V A G U E' prism rock back art.",
     ["180 GSM", "Drop shoulder", "V A G U E Prism Back", "53% Festival Discount"],
-    "/merch/black-vague-front.png",
-    "/merch/black-vague-back.png",
-    "/merch/cc-side.webp",
+    "/assets/merchandise/black-vague-front.png",
+    "/assets/merchandise/black-vague-back.png",
+    "/assets/merchandise/cc-side.webp",
   ],
 ];
 

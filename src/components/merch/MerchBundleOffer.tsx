@@ -116,7 +116,7 @@ export function MerchBundleOffer({ onAddBundle }: MerchBundleOfferProps) {
               <div className="flex flex-col items-center">
                 <div className="relative h-28 w-24 sm:h-36 sm:w-28 rounded-xl border border-white/10 bg-black/40 p-2 overflow-hidden flex items-center justify-center">
                   <Image
-                    src={selectedTee?.images?.front ?? '/merch/white-rendezvous-front.jpg'}
+                    src={selectedTee?.images?.front ?? '/assets/merchandise/white-rendezvous-front.jpg'}
                     alt={selectedTee?.name ?? 'MANZAR Tee'}
                     fill
                     sizes="120px"
