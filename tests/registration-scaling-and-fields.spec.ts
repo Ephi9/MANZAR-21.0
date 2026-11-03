@@ -98,7 +98,10 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
   test('signup with email/password validates Institute Name when Other Student is selected', async ({ page }) => {
     await page.goto('/register');
 
-    // Fill email and password but leave Institute Name blank
+    // Fill name, email and password but leave Institute Name blank
+    if (await page.locator('input[name="name"]').count() > 0) {
+      await page.locator('input[name="name"]').fill('Rohan Sharma');
+    }
     await page.locator('input[name="email"]').fill('newstudent@testcollege.edu');
     await page.locator('input[name="password"]').fill('secret123');
 
