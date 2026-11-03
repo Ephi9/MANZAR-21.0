@@ -486,6 +486,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                                 alt={`Payment proof for ${order.orderNumber}`}
                                 fill
                                 sizes="48px"
+                                unoptimized
                                 className="object-cover group-hover:scale-105 transition-transform"
                               />
                             </div>
@@ -562,6 +563,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                     alt={`Proof for ${activeProofModal.orderNumber}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 600px"
+                    unoptimized
                     className="object-contain"
                   />
                 </div>
@@ -660,15 +662,24 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
               </div>
 
               <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                <a
-                  href={activeProofModal.paymentProofUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-orange-400 hover:underline"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activeProofModal.paymentProofUrl.startsWith('data:')) {
+                      const win = window.open();
+                      if (win) {
+                        win.document.write(`<title>Payment Screenshot - ${activeProofModal.orderNumber}</title><body style="margin:0;background:#0b0d13;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${activeProofModal.paymentProofUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
+                        win.document.close();
+                        return;
+                      }
+                    }
+                    window.open(activeProofModal.paymentProofUrl, '_blank');
+                  }}
+                  className="inline-flex items-center gap-1 text-xs text-orange-400 hover:underline cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open Full Screenshot</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveProofModal(null)}

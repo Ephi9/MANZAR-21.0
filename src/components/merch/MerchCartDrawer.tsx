@@ -230,7 +230,7 @@ export function MerchCartDrawer({
   // 3. Final payable amount (coupon removed)
   const finalTotal = Math.max(0, subtotal - comboDiscount);
 
-  // Handle Payment Screenshot Selection
+  // Handle Payment Screenshot Selection with client-side canvas compression
   const handleScreenshotChange = (file: File | null) => {
     setPaymentError(null);
     if (!file) {
@@ -244,8 +244,8 @@ export function MerchCartDrawer({
       return;
     }
 
-    if (file.size > 8 * 1024 * 1024) {
-      setPaymentError('Image size exceeds 8MB. Please upload a smaller screenshot.');
+    if (file.size > 20 * 1024 * 1024) {
+      setPaymentError('Image size exceeds 20MB. Please upload a smaller screenshot.');
       return;
     }
 
@@ -253,7 +253,47 @@ export function MerchCartDrawer({
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      setScreenshotPreview(e.target?.result as string);
+      const rawDataUrl = e.target?.result as string;
+      if (!rawDataUrl) return;
+
+      // Downsample large screenshots on a canvas to ~1200px max and export as JPEG
+      // to keep payload lightweight (~120KB) and prevent serverless timeouts
+      try {
+        const img = new window.Image();
+        img.onload = () => {
+          const MAX_DIM = 1200;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width > height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            setScreenshotPreview(compressedDataUrl);
+          } else {
+            setScreenshotPreview(rawDataUrl);
+          }
+        };
+        img.onerror = () => {
+          setScreenshotPreview(rawDataUrl);
+        };
+        img.src = rawDataUrl;
+      } catch {
+        setScreenshotPreview(rawDataUrl);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -288,7 +328,7 @@ export function MerchCartDrawer({
       };
 
       const formDataObj = new FormData();
-      if (screenshotFile) {
+      if (screenshotFile && screenshotFile.size < 2 * 1024 * 1024) {
         formDataObj.append('paymentScreenshot', screenshotFile);
       }
       formDataObj.append('orderData', JSON.stringify(orderPayload));
@@ -1148,15 +1188,24 @@ export function MerchCartDrawer({
                             {order.paymentProofUrl && (
                               <div className="pt-2 border-t border-white/5 flex items-center justify-between">
                                 <span className="text-[10px] text-zinc-500">Proof Screenshot:</span>
-                                <a
-                                  href={order.paymentProofUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] text-orange-400 hover:underline"
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (order.paymentProofUrl.startsWith('data:')) {
+                                      const win = window.open();
+                                      if (win) {
+                                        win.document.write(`<title>Receipt - ${order.orderNumber}</title><body style="margin:0;background:#0b0d13;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${order.paymentProofUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
+                                        win.document.close();
+                                        return;
+                                      }
+                                    }
+                                    window.open(order.paymentProofUrl, '_blank');
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[11px] text-orange-400 hover:underline cursor-pointer"
                                 >
                                   <Eye className="w-3 h-3" />
                                   <span>View Receipt</span>
-                                </a>
+                                </button>
                               </div>
                             )}
 

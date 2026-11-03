@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import path from 'path';
-import fs from 'fs/promises';
 import { decrypt } from '@/lib/session';
 import { prisma } from '@/lib/db';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
@@ -87,42 +85,24 @@ export async function POST(request: NextRequest) {
       const rawPayload = formData.get('orderData') as string | null;
 
       if (rawPayload) {
-        bodyData = JSON.parse(rawPayload);
+        try {
+          bodyData = JSON.parse(rawPayload);
+        } catch {}
       }
 
-      if (file && file.size > 0) {
-        const buffer = Buffer.from(await file.arrayBuffer());
-        const originalName = file.name || 'screenshot.png';
-        const ext = path.extname(originalName) || '.png';
-        const sanitizedExt = ext.replace(/[^a-zA-Z0-9.]/g, '') || '.png';
-        const fileName = `receipt-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}${sanitizedExt}`;
-
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'merch-receipts');
-        await fs.mkdir(uploadDir, { recursive: true });
-        const filePath = path.join(uploadDir, fileName);
-        await fs.writeFile(filePath, buffer);
-
-        paymentProofUrl = `/uploads/merch-receipts/${fileName}`;
-      } else if (bodyData.paymentProofBase64) {
+      // Prioritize client-provided optimized base64 string
+      if (bodyData.paymentProofBase64) {
         paymentProofUrl = bodyData.paymentProofBase64;
+      } else if (file && file.size > 0) {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const mimeType = file.type || 'image/png';
+        paymentProofUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
       }
     } else {
       // JSON body
       bodyData = await request.json();
       if (bodyData.paymentProofBase64) {
-        // If base64 dataUrl is provided, optionally save to disk or keep data URL
-        const base64Match = bodyData.paymentProofBase64.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/);
-        if (base64Match) {
-          const ext = `.${base64Match[1]}`;
-          const buffer = Buffer.from(base64Match[2], 'base64');
-          const fileName = `receipt-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}${ext}`;
-          const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'merch-receipts');
-          await fs.mkdir(uploadDir, { recursive: true });
-          await fs.writeFile(path.join(uploadDir, fileName), buffer);
-          paymentProofUrl = `/uploads/merch-receipts/${fileName}`;
-        } else {
-          paymentProofUrl = bodyData.paymentProofBase64;
-        }
+        paymentProofUrl = bodyData.paymentProofBase64;
       }
     }
 

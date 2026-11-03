@@ -48,7 +48,11 @@ async function main() {
     },
   });
 
-  const masterAdminHash = await bcrypt.hash('ICTmumbai_26', 10);
+  const masterAdminPassword =
+    process.env.MASTER_ADMIN_PASSWORD ||
+    process.env.ADMIN_SEED_PASSWORD ||
+    adminPassword;
+  const masterAdminHash = await bcrypt.hash(masterAdminPassword, 10);
   await prisma.user.create({
     data: {
       name: 'MANZAR Administrator',
