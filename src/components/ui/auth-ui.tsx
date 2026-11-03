@@ -264,7 +264,7 @@ const defaultSignInContent = {
   },
   quote: {
     text: 'Welcome Back! The journey continues.',
-    author: 'EaseMize UI',
+    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
   },
 };
 
@@ -274,8 +274,8 @@ const defaultSignUpContent = {
     alt: 'MANZAR 21.0 floating astronaut in space',
   },
   quote: {
-    text: 'Create an account. A new chapter awaits.',
-    author: 'EaseMize UI',
+    text: 'Ready to be part of MANZAR 21.0? Join thousands of others in the biggest cultural fest.',
+    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
   },
 };
 
