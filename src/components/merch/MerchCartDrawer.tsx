@@ -78,6 +78,47 @@ interface MerchCartDrawerProps {
   onClearCart: () => void;
 }
 
+/**
+ * Safely opens a payment proof screenshot without using deprecated document writing methods
+ * or exposing the window to Open Redirect / DOM XSS vulnerabilities.
+ */
+function openSafeScreenshot(url: string | null | undefined, title?: string) {
+  if (!url) return;
+  void title;
+
+  const trimmed = url.trim();
+  const isImageDataUri = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed);
+  const isSafeRelativePath = /^\/(uploads|images|proofs)\/[\w.-]+$/.test(trimmed) || (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\') && !trimmed.includes(':'));
+
+  if (!isImageDataUri && !isSafeRelativePath) {
+    console.warn('Rejected opening invalid or unsafe screenshot URL format.');
+    return;
+  }
+
+  if (isImageDataUri) {
+    try {
+      const [header, base64Data] = trimmed.split(',');
+      const mimeMatch = header.match(/:(.*?);/);
+      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: mimeType });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      return;
+    } catch (err) {
+      console.error('Failed to parse image data URI into blob:', err);
+    }
+  }
+
+  window.open(trimmed, '_blank', 'noopener,noreferrer');
+}
+
 export function MerchCartDrawer({
   isOpen,
   onClose,
@@ -299,7 +340,7 @@ export function MerchCartDrawer({
   };
 
   // Submit Pre-Order with Payment Proof to API & Database
-  const handleConfirmReservation = async (e: React.FormEvent) => {
+  const handleConfirmReservation = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPaymentError(null);
 
@@ -410,7 +451,7 @@ export function MerchCartDrawer({
   };
 
   // Email Lookup for Guests
-  const handleEmailLookup = async (e: React.FormEvent) => {
+  const handleEmailLookup = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLookupError(null);
     if (!lookupEmail.trim()) return;
@@ -461,7 +502,7 @@ export function MerchCartDrawer({
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             data-lenis-prevent
-            className="relative z-10 flex h-full w-full lg:h-[92vh] lg:max-h-[850px] lg:max-w-5xl xl:max-w-6xl flex-col bg-[#0b0d13] border border-white/10 text-white shadow-2xl lg:rounded-3xl overflow-hidden"
+            className="relative z-10 flex h-full w-full lg:h-[92vh] lg:max-h-212.5 lg:max-w-5xl xl:max-w-6xl flex-col bg-[#0b0d13] border border-white/10 text-white shadow-2xl lg:rounded-3xl overflow-hidden"
           >
             {/* Top Bar with Navigation Tabs and Close Button */}
             <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0e1017] px-3 py-2 sm:px-6 sm:py-3">
@@ -481,7 +522,7 @@ export function MerchCartDrawer({
                   <button
                     type="button"
                     onClick={() => setActiveTab('bag')}
-                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'bag'
                         ? 'bg-orange-500 text-black shadow-sm'
                         : 'text-zinc-400 hover:text-white'
@@ -497,7 +538,7 @@ export function MerchCartDrawer({
                   <button
                     type="button"
                     onClick={() => setActiveTab('my-orders')}
-                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'my-orders'
                         ? 'bg-orange-500 text-black shadow-sm'
                         : 'text-zinc-400 hover:text-white'
@@ -534,7 +575,7 @@ export function MerchCartDrawer({
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
                       {/* Left side: Digital Pass */}
                       <div className="lg:col-span-7">
-                        <div className="relative rounded-2xl border border-white/15 bg-gradient-to-b from-white/[0.08] to-black/80 p-5 text-left font-mono text-xs shadow-inner space-y-3 max-w-xl mx-auto">
+                        <div className="relative rounded-2xl border border-white/15 bg-linear-to-b from-white/8 to-black/80 p-5 text-left font-mono text-xs shadow-inner space-y-3 max-w-xl mx-auto">
                           <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div>
                               <span className="text-[10px] text-zinc-400 block">OFFICIAL PASS ID</span>
@@ -576,7 +617,7 @@ export function MerchCartDrawer({
                             <span className="text-[10px] text-zinc-400 block font-bold">RESERVED PIECES:</span>
                             {reservationPass.items.map((it, idx) => (
                               <div key={idx} className="flex justify-between text-zinc-200 text-[11px]">
-                                <span className="truncate max-w-[240px]">
+                                <span className="truncate max-w-60">
                                   {it.product.name} (Size {it.size}) × {it.quantity}
                                 </span>
                                 <span className="font-bold">₹{it.product.price * it.quantity}</span>
@@ -624,7 +665,7 @@ export function MerchCartDrawer({
                           Hey <strong className="text-white">{reservationPass.name}</strong>, your drop reservation is locked in. Show this pass ID at the collection counter on festival day.
                         </p>
 
-                        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-left text-xs text-zinc-400 space-y-1 font-mono">
+                        <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-left text-xs text-zinc-400 space-y-1 font-mono">
                           <p>📍 Fulfillment: Pickup at ICT or Porter by yourself</p>
                           <p>⚡ Show Pass ID <span className="text-orange-400 font-bold">{reservationPass.passId}</span> at desk</p>
                         </div>
@@ -725,7 +766,7 @@ export function MerchCartDrawer({
                           {items.map((item) => (
                             <div
                               key={`${item.product.id}-${item.size}`}
-                              className="flex items-center gap-2 sm:gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-1.5 sm:p-2.5"
+                              className="flex items-center gap-2 sm:gap-3 rounded-xl border border-white/10 bg-white/2 p-1.5 sm:p-2.5"
                             >
                               <div className="relative h-10 w-9 sm:h-14 sm:w-12 shrink-0 rounded-lg border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
                                 <Image
@@ -782,7 +823,7 @@ export function MerchCartDrawer({
                         </div>
 
                         {/* Order Summary Breakdown (Coupon removed) */}
-                        <div className="rounded-xl lg:rounded-2xl border border-white/10 bg-white/[0.02] p-2 sm:p-3.5 font-mono text-xs space-y-1 sm:space-y-2 shrink-0">
+                        <div className="rounded-xl lg:rounded-2xl border border-white/10 bg-white/2 p-2 sm:p-3.5 font-mono text-xs space-y-1 sm:space-y-2 shrink-0">
                           <div className="flex justify-between text-zinc-400 text-[10px] sm:text-xs">
                             <span>Subtotal</span>
                             <span className="text-white font-bold">₹{subtotal}</span>
@@ -812,7 +853,7 @@ export function MerchCartDrawer({
                         <form onSubmit={handleConfirmReservation} className="flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full justify-between">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 lg:gap-3.5 items-start">
                             {/* Panel 1: Customer Pickup Details */}
-                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-white/10 bg-white/[0.02] p-2 sm:p-3.5">
+                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-white/10 bg-white/2 p-2 sm:p-3.5">
                               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-zinc-200 font-bold border-b border-white/5 pb-1">
                                 <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
                                 <span>1. Pickup Details</span>
@@ -885,7 +926,7 @@ export function MerchCartDrawer({
                             </div>
 
                             {/* Panel 2: UPI QR Payment & Screenshot Proof */}
-                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-orange-500/30 bg-gradient-to-b from-orange-500/10 via-black/40 to-black/80 p-2 sm:p-3.5">
+                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-orange-500/30 bg-linear-to-b from-orange-500/10 via-black/40 to-black/80 p-2 sm:p-3.5">
                               <div className="flex items-center justify-between border-b border-orange-500/20 pb-1">
                                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-orange-400 font-bold">
                                   <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -985,7 +1026,7 @@ export function MerchCartDrawer({
                                   <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full border border-dashed border-white/20 hover:border-orange-500/60 rounded-xl p-2 text-center bg-black/40 hover:bg-white/[0.02] transition-all cursor-pointer flex items-center justify-center gap-2 group"
+                                    className="w-full border border-dashed border-white/20 hover:border-orange-500/60 rounded-xl p-2 text-center bg-black/40 hover:bg-white/2 transition-all cursor-pointer flex items-center justify-center gap-2 group"
                                   >
                                     <Upload className="w-3.5 h-3.5 text-zinc-400 group-hover:text-orange-400" />
                                     <span className="text-[11px] font-mono font-bold text-zinc-200 group-hover:text-white">
@@ -1055,7 +1096,7 @@ export function MerchCartDrawer({
                   </div>
 
                   {currentUser ? (
-                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs font-mono text-zinc-300 flex items-center justify-between">
+                    <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-xs font-mono text-zinc-300 flex items-center justify-between">
                       <div>
                         <span className="text-zinc-500 block text-[10px]">LOGGED IN AS</span>
                         <span className="font-bold text-white">{currentUser.name}</span>
@@ -1067,7 +1108,7 @@ export function MerchCartDrawer({
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs font-mono text-zinc-400 space-y-1.5">
+                      <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-xs font-mono text-zinc-400 space-y-1.5">
                         <p className="text-zinc-300 font-bold">Have an account?</p>
                         <p className="text-[11px]">
                           Sign in to view all pre-orders linked to your student/delegate ID.
@@ -1128,14 +1169,13 @@ export function MerchCartDrawer({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {userOrders.map((order) => {
                         const itemsList = Array.isArray(order.items) ? order.items : [];
-                        const isPending = order.status === 'PENDING';
                         const isVerified = order.status === 'VERIFIED';
                         const isCollected = order.status === 'COLLECTED';
 
                         return (
                           <div
                             key={order.id}
-                            className="rounded-2xl border border-white/15 bg-white/[0.02] p-4 space-y-3 font-mono text-xs"
+                            className="rounded-2xl border border-white/15 bg-white/2 p-4 space-y-3 font-mono text-xs"
                           >
                             <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                               <div>
@@ -1170,7 +1210,7 @@ export function MerchCartDrawer({
                               <span className="text-[10px] text-zinc-500 block">RESERVED ALLOCATION:</span>
                               {itemsList.map((it: any, idx: number) => (
                                 <div key={idx} className="flex justify-between text-zinc-300 text-[11px]">
-                                  <span className="truncate max-w-[210px]">
+                                  <span className="truncate max-w-52.5">
                                     {it.product?.name || 'T-Shirt'} (Size {it.size}) × {it.quantity}
                                   </span>
                                   <span className="font-bold">
@@ -1190,17 +1230,7 @@ export function MerchCartDrawer({
                                 <span className="text-[10px] text-zinc-500">Proof Screenshot:</span>
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    if (order.paymentProofUrl.startsWith('data:')) {
-                                      const win = window.open();
-                                      if (win) {
-                                        win.document.write(`<title>Receipt - ${order.orderNumber}</title><body style="margin:0;background:#0b0d13;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${order.paymentProofUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
-                                        win.document.close();
-                                        return;
-                                      }
-                                    }
-                                    window.open(order.paymentProofUrl, '_blank');
-                                  }}
+                                  onClick={() => openSafeScreenshot(order.paymentProofUrl, `Receipt - ${order.orderNumber}`)}
                                   className="inline-flex items-center gap-1 text-[11px] text-orange-400 hover:underline cursor-pointer"
                                 >
                                   <Eye className="w-3 h-3" />

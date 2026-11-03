@@ -24,6 +24,22 @@ let cfEnabledCache = false;
 let cfLastFetchTime = 0;
 const CF_CACHE_TTL = 15000; // 15 seconds TTL to avoid DB/HTTP roundtrips on every request
 
+const ALLOWED_INTERNAL_HOSTS = new Set([
+  'localhost',
+  '127.0.0.1',
+  'manzar21.me',
+  'www.manzar21.me',
+]);
+
+function isAllowedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return (
+    ALLOWED_INTERNAL_HOSTS.has(host) ||
+    host.endsWith('.manzar21.me') ||
+    host.endsWith('.vercel.app')
+  );
+}
+
 async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
   const cookieVal = request.cookies.get('cf_error_mode')?.value;
   if (cookieVal === '1') return true;
@@ -34,7 +50,37 @@ async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
   }
 
   try {
-    const statusUrl = new URL('/api/maintenance/status', request.url);
+    // Validate origin and host allowlist to prevent Server-Side Request Forgery (SSRF)
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+    let baseOrigin: string;
+
+    if (appUrl) {
+      const parsedAppUrl = new URL(appUrl);
+      if (
+        (parsedAppUrl.protocol === 'http:' || parsedAppUrl.protocol === 'https:') &&
+        isAllowedHost(parsedAppUrl.hostname)
+      ) {
+        baseOrigin = parsedAppUrl.origin;
+      } else {
+        baseOrigin = 'http://127.0.0.1:3000';
+      }
+    } else {
+      const reqUrl = request.nextUrl;
+      if (
+        (reqUrl.protocol === 'http:' || reqUrl.protocol === 'https:') &&
+        isAllowedHost(reqUrl.hostname)
+      ) {
+        baseOrigin = reqUrl.origin;
+      } else {
+        return cfEnabledCache;
+      }
+    }
+
+    const statusUrl = new URL('/api/maintenance/status', baseOrigin);
+    if (!isAllowedHost(statusUrl.hostname) || (statusUrl.protocol !== 'http:' && statusUrl.protocol !== 'https:')) {
+      return cfEnabledCache;
+    }
+
     const res = await fetch(statusUrl, {
       headers: { 'x-internal': '1' },
       signal: AbortSignal.timeout(2000),

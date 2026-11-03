@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, LogOut, LogIn, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,7 @@ const navLinks: NavLink[] = [
 
 export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   React.useEffect(() => {
     if (isOpen) {
@@ -64,8 +65,9 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
       onLogout();
     } else {
       fetch('/api/auth/session', { method: 'DELETE' }).finally(() => {
-        document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
-        window.location.href = '/';
+        document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; Secure; SameSite=Lax;';
+        router.push('/');
+        router.refresh();
       });
     }
   };
@@ -195,7 +197,7 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
                   <Link href="/login" onClick={onClose} className="w-full">
                     <Button
                       size="lg"
-                      className="w-full inline-flex items-center justify-center gap-2 text-base font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black shadow-[0_0_20px_rgba(245,158,11,0.3)] transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 text-base font-bold bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black shadow-[0_0_20px_rgba(245,158,11,0.3)] transition-all cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
                       <span>Sign In / Login</span>

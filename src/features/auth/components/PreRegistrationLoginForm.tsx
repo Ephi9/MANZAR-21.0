@@ -4,11 +4,24 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
-import { SignInPage, Testimonial, AuthMode } from '@/components/ui/sign-in';
+import { AuthUI } from '@/components/ui/auth-ui';
+type AuthMode = 'signin' | 'signup';
 import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
 
-// Testimonials removed per design requirement
-const testimonials: Testimonial[] = [];
+
+function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboard'): string {
+  if (!url || typeof url !== 'string') return fallback;
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('/') &&
+    !trimmed.startsWith('//') &&
+    !trimmed.startsWith('/\\') &&
+    !trimmed.includes(':')
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
 
 interface Props {
   initialMode?: AuthMode;
@@ -16,7 +29,7 @@ interface Props {
 
 export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect'), '/dashboard');
   const urlError = searchParams.get('error');
   const googleNotConfigured = searchParams.get('google_not_configured');
 
@@ -47,7 +60,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const { execute: executeRegister, isExecuting: isRegistering } = useAction(preRegisterAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        window.location.href = data.data?.redirectPath || redirectUrl;
+        window.location.href = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
       } else {
         setServerError('Registration failed. Please check your details.');
       }
@@ -61,7 +74,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const { execute: executeLogin, isExecuting: isLoggingIn } = useAction(loginAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        window.location.href = data.data?.redirectPath || redirectUrl;
+        window.location.href = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
       } else {
         setServerError('Login failed. Please check your credentials.');
       }
@@ -136,7 +149,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     try {
       // 1. If Firebase is not configured, directly redirect to Google OAuth 2.0
       if (!isFirebaseConfigured) {
-        window.location.href = `/api/auth/google?${googleParams.toString()}`;
+        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
         return;
       }
 
@@ -157,18 +170,18 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
 
         const data = await res.json();
         if (data.success) {
-          window.location.href = data.redirectPath || redirectUrl;
+          window.location.href = getSafeRedirectUrl(data.redirectPath, redirectUrl);
           return;
         } else {
           setServerError(data.error || 'Failed to authenticate Google user');
         }
       } else {
         // If Firebase popup was cancelled or failed, seamlessly fallback to Google OAuth
-        window.location.href = `/api/auth/google?${googleParams.toString()}`;
+        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
       }
     } catch (err: any) {
       console.error('Google sign in error:', err);
-      window.location.href = `/api/auth/google?${googleParams.toString()}`;
+      window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
     } finally {
       setGoogleLoading(false);
     }
@@ -178,11 +191,9 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
 
   return (
     <div className="relative w-full">
-      <SignInPage
+      <AuthUI
         initialMode={initialMode}
-        heroImageSrc="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&h=900&fit=crop"
-        testimonials={testimonials}
-        isLoading={isSubmitting}
+                isLoading={isSubmitting}
         errorMessage={serverError}
         onGoogleSignIn={handleGoogleSignIn}
         onSubmit={handleSubmit}

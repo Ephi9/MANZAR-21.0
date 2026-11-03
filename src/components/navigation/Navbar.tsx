@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
@@ -24,6 +24,7 @@ const navLinks = [
 
 export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isHomePage = pathname === '/';
   const isMerchPage = pathname === '/merch' || pathname.startsWith('/merch/');
   const { totalItems, totalPrice, openCart } = useMerchCart();
@@ -55,8 +56,9 @@ export function Navbar({ user }: NavbarProps) {
     } catch {
       // safe-action ignore
     }
-    document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
-    window.location.href = '/';
+    document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; Secure; SameSite=Lax;';
+    router.push('/');
+    router.refresh();
   };
 
   // Remove top bar when in awaaz page

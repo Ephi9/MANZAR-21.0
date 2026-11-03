@@ -78,6 +78,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "overrides": {
+    "qs": "^6.17.1",
     "@grpc/grpc-js": "^1.14.7",
     "postcss": "^8.5.28",
     "deepmerge-ts": "^8.0.2",

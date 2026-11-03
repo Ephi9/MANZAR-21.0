@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
   ShoppingBag,
   CreditCard,
   Search,
-  Filter,
   CheckCircle2,
   Clock,
   IndianRupee,
@@ -17,13 +16,8 @@ import {
   Download,
   X,
   ExternalLink,
-  ChevronDown,
-  AlertCircle,
   PackageCheck,
   Ban,
-  User,
-  Phone,
-  Calendar,
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 
@@ -66,6 +60,47 @@ export interface MerchOrderRecord {
 
 interface MerchAdminClientProps {
   initialOrders: MerchOrderRecord[];
+}
+
+/**
+ * Safely opens a payment proof screenshot without using deprecated document writing methods
+ * or exposing the window to Open Redirect / DOM XSS vulnerabilities.
+ */
+function openSafeScreenshot(url: string | null | undefined, title?: string) {
+  if (!url) return;
+  void title;
+
+  const trimmed = url.trim();
+  const isImageDataUri = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed);
+  const isSafeRelativePath = /^\/(uploads|images|proofs)\/[\w.-]+$/.test(trimmed) || (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\') && !trimmed.includes(':'));
+
+  if (!isImageDataUri && !isSafeRelativePath) {
+    console.warn('Rejected opening invalid or unsafe screenshot URL format.');
+    return;
+  }
+
+  if (isImageDataUri) {
+    try {
+      const [header, base64Data] = trimmed.split(',');
+      const mimeMatch = header.match(/:(.*?);/);
+      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: mimeType });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      return;
+    } catch (err) {
+      console.error('Failed to parse image data URI into blob:', err);
+    }
+  }
+
+  window.open(trimmed, '_blank', 'noopener,noreferrer');
 }
 
 export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
@@ -446,7 +481,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
 
                       {/* Reserved Pieces */}
                       <td className="px-4 py-3 align-top">
-                        <div className="space-y-1 max-w-[220px]">
+                        <div className="space-y-1 max-w-55">
                           {itemsList.map((it: any, idx: number) => (
                             <div key={idx} className="flex justify-between text-[11px] text-slate-300 font-mono">
                               <span className="truncate pr-1">
@@ -464,7 +499,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                       <td className="px-4 py-3 align-top font-mono">
                         <div className="text-sm font-bold text-white">₹{order.totalAmount}</div>
                         {order.transactionRef ? (
-                          <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[130px]" title={order.transactionRef}>
+                          <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-32.5" title={order.transactionRef}>
                             UTR: <span className="text-slate-300">{order.transactionRef}</span>
                           </div>
                         ) : (
@@ -555,9 +590,9 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
             className="relative flex flex-col md:flex-row w-full max-w-4xl max-h-[90vh] bg-[#0c0e14] border border-white/15 rounded-2xl overflow-hidden shadow-2xl"
           >
             {/* Left: Full image preview container */}
-            <div className="relative flex-1 bg-black/80 flex items-center justify-center min-h-[300px] md:min-h-[500px] p-4">
+            <div className="relative flex-1 bg-black/80 flex items-center justify-center min-h-75 md:min-h-125 p-4">
               {activeProofModal.paymentProofUrl ? (
-                <div className="relative w-full h-[400px] md:h-[520px]">
+                <div className="relative w-full h-100 md:h-130">
                   <Image
                     src={activeProofModal.paymentProofUrl}
                     alt={`Proof for ${activeProofModal.orderNumber}`}
@@ -592,7 +627,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                   </button>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+                <div className="rounded-xl border border-white/10 bg-white/2 p-3 space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Customer:</span>
                     <span className="text-white font-bold">{activeProofModal.customerName}</span>
@@ -603,7 +638,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">College:</span>
-                    <span className="text-slate-200 truncate max-w-[140px]">{activeProofModal.customerRoll}</span>
+                    <span className="text-slate-200 truncate max-w-35">{activeProofModal.customerRoll}</span>
                   </div>
                   <div className="border-t border-white/10 pt-2 flex justify-between items-baseline">
                     <span className="text-slate-400 font-bold">Payable Amount:</span>
@@ -664,17 +699,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
               <div className="pt-3 border-t border-white/10 flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (activeProofModal.paymentProofUrl.startsWith('data:')) {
-                      const win = window.open();
-                      if (win) {
-                        win.document.write(`<title>Payment Screenshot - ${activeProofModal.orderNumber}</title><body style="margin:0;background:#0b0d13;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${activeProofModal.paymentProofUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;" /></body>`);
-                        win.document.close();
-                        return;
-                      }
-                    }
-                    window.open(activeProofModal.paymentProofUrl, '_blank');
-                  }}
+                  onClick={() => openSafeScreenshot(activeProofModal.paymentProofUrl, `Payment Screenshot - ${activeProofModal.orderNumber}`)}
                   className="inline-flex items-center gap-1 text-xs text-orange-400 hover:underline cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />

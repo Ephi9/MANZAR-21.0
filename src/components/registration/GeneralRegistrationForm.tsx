@@ -6,6 +6,20 @@ import { preRegisterAction } from '@/features/auth/actions';
 import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
 
+function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboard'): string {
+  if (!url || typeof url !== 'string') return fallback;
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('/') &&
+    !trimmed.startsWith('//') &&
+    !trimmed.startsWith('/\\') &&
+    !trimmed.includes(':')
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 interface Props {
   onClose?: () => void;
   isModal?: boolean;
@@ -25,7 +39,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
         setSuccessMessage('Pre-registration verified! Redirecting to festival dashboard...');
         setTimeout(() => {
           if (onClose) onClose();
-          window.location.href = data.data?.redirectPath || '/dashboard';
+          window.location.href = getSafeRedirectUrl(data.data?.redirectPath, '/dashboard');
         }, 800);
       } else {
         setServerError('Authentication failed. Please check your details.');
@@ -77,7 +91,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
 
     try {
       if (!isFirebaseConfigured) {
-        window.location.href = `/api/auth/google?${googleParams.toString()}`;
+        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
         return;
       }
       const fbResult = await signInWithGooglePopup();
@@ -96,18 +110,18 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           setSuccessMessage('Google verification confirmed! Redirecting...');
           setTimeout(() => {
             if (onClose) onClose();
-            window.location.href = data.redirectPath || '/dashboard';
+            window.location.href = getSafeRedirectUrl(data.redirectPath, '/dashboard');
           }, 600);
           return;
         } else {
           setServerError(data.error || 'Failed to authenticate via Google.');
         }
       } else {
-        window.location.href = `/api/auth/google?${googleParams.toString()}`;
+        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
       }
     } catch (err: any) {
       console.error('Google sign-in error:', err);
-      window.location.href = `/api/auth/google?${googleParams.toString()}`;
+      window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
     } finally {
       setGoogleLoading(false);
     }
@@ -271,7 +285,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           <button
             type="submit"
             disabled={isExecuting || googleLoading}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-lg shadow-orange-500/25 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-4 rounded-2xl bg-linear-to-r from-amber-500 via-orange-500 to-amber-600 text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-lg shadow-orange-500/25 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
           >
             {isExecuting ? (
               <span className="flex items-center gap-2">

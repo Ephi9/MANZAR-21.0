@@ -1,43 +1,101 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useId } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useId, useEffect } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import * as LabelPrimitive from '@radix-ui/react-label';
-import { Typewriter } from '@/components/ui/typewriter-text';
 import { cva, type VariantProps } from 'class-variance-authority';
-import {
-  CheckCircle2,
-  User,
-  Phone,
-  Mail,
-  ArrowRight,
-  RotateCcw,
-  Compass,
-  Copy,
-  Check,
-  KeyRound,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  X,
-} from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { registerGeneralAttendeeAction } from '@/features/registration/guest-action';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 // ============================================================================
-// Radix UI Primitives & Styling
+// Typewriter Effect Component
+// ============================================================================
+
+export interface TypewriterProps {
+  text: string | string[];
+  speed?: number;
+  cursor?: string;
+  loop?: boolean;
+  deleteSpeed?: number;
+  delay?: number;
+  className?: string;
+}
+
+export function Typewriter({
+  text,
+  speed = 100,
+  cursor = '|',
+  loop = false,
+  deleteSpeed = 50,
+  delay = 1500,
+  className,
+}: TypewriterProps) {
+  const [displayText, setDisplayText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [textArrayIndex, setTextArrayIndex] = useState(0);
+
+  const textArray = Array.isArray(text) ? text : [text];
+  const currentText = textArray[textArrayIndex] || '';
+
+  useEffect(() => {
+    if (!currentText) return;
+
+    const timeout = setTimeout(
+      () => {
+        if (!isDeleting) {
+          if (currentIndex < currentText.length) {
+            setDisplayText((prev) => prev + currentText[currentIndex]);
+            setCurrentIndex((prev) => prev + 1);
+          } else if (loop) {
+            setTimeout(() => setIsDeleting(true), delay);
+          }
+        } else {
+          if (displayText.length > 0) {
+            setDisplayText((prev) => prev.slice(0, -1));
+          } else {
+            setIsDeleting(false);
+            setCurrentIndex(0);
+            setTextArrayIndex((prev) => (prev + 1) % textArray.length);
+          }
+        }
+      },
+      isDeleting ? deleteSpeed : speed
+    );
+
+    return () => clearTimeout(timeout);
+  }, [
+    currentIndex,
+    isDeleting,
+    currentText,
+    loop,
+    speed,
+    deleteSpeed,
+    delay,
+    displayText,
+    text,
+  ]);
+
+  return (
+    <span className={className}>
+      {displayText}
+      <span className="animate-pulse">{cursor}</span>
+    </span>
+  );
+}
+
+// ============================================================================
+// Radix & CVA UI Primitives
 // ============================================================================
 
 const labelVariants = cva(
-  'text-xs font-mono font-bold tracking-wider uppercase text-zinc-300'
+  'text-xs font-mono font-bold tracking-wider uppercase text-zinc-300 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
 );
 
 const Label = React.forwardRef<
@@ -54,25 +112,27 @@ const Label = React.forwardRef<
 Label.displayName = LabelPrimitive.Root.displayName;
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-bold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         gradient:
-          'bg-linear-to-r from-amber-400 via-amber-500 to-indigo-600 text-black hover:opacity-95 shadow-[0_0_25px_rgba(245,158,11,0.35)]',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+          'bg-linear-to-r from-amber-500 via-orange-500 to-amber-600 text-black font-bold uppercase tracking-wider hover:opacity-95 shadow-md shadow-orange-500/20',
+        destructive:
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border border-white/15 bg-zinc-900/80 hover:bg-white/10 hover:text-white text-zinc-200',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground text-foreground',
+          'border border-white/15 bg-background hover:bg-white/10 hover:text-accent-foreground text-foreground',
+        secondary:
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary-foreground/60 underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-11 px-5 py-2.5',
-        sm: 'h-9 rounded-lg px-3 text-xs',
-        lg: 'h-13 rounded-2xl px-8 text-base',
-        icon: 'h-9 w-9',
+        default: 'h-10 px-4 py-2',
+        sm: 'h-9 rounded-md px-3 text-xs',
+        lg: 'h-12 rounded-xl px-6',
+        icon: 'h-8 w-8',
       },
     },
     defaultVariants: {
@@ -108,7 +168,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
       <input
         type={type}
         className={cn(
-          'flex h-12 w-full rounded-xl border border-white/10 bg-zinc-900/80 px-4 py-3 text-sm text-white shadow-inner transition-colors placeholder:text-zinc-600 focus-visible:border-indigo-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-10 w-full rounded-lg border border-white/15 dark:border-white/15 bg-background/60 px-3 py-2 text-sm text-foreground shadow-sm shadow-black/5 transition-all placeholder:text-muted-foreground/60 focus-visible:border-amber-400 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         ref={ref}
@@ -119,17 +179,21 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
 );
 Input.displayName = 'Input';
 
-export interface PasswordInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface PasswordInputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
+  error?: boolean;
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, label, ...props }, ref) => {
-    const id = useId();
+  ({ className, label, id: explicitId, ...props }, ref) => {
+    const generatedId = useId();
+    const id = explicitId || generatedId;
     const [showPassword, setShowPassword] = useState(false);
     const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+
     return (
-      <div className="grid w-full items-center gap-2">
+      <div className="grid w-full items-center gap-1.5">
         {label && <Label htmlFor={id}>{label}</Label>}
         <div className="relative">
           <Input
@@ -142,7 +206,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type="button"
             onClick={togglePasswordVisibility}
-            className="absolute inset-y-0 inset-e-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none cursor-pointer"
+            className="absolute inset-y-0 end-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -158,413 +222,29 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 );
 PasswordInput.displayName = 'PasswordInput';
 
-// ============================================================================
-// Pre-Registration Form Component (Strictly No Login, Password, or 3rd-Party Auth)
-// ============================================================================
-
-export interface PreRegistrationFormProps {
-  onSuccess?: (data: { name: string; email: string; phone: string; category: 'alumni' | 'other_college' }) => void;
-  onClose?: () => void;
-  className?: string;
-}
-
-export function PreRegistrationForm({ onSuccess, onClose, className }: PreRegistrationFormProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    category: 'alumni' as 'alumni' | 'other_college',
-  });
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [submittedCategory, setSubmittedCategory] = useState<'alumni' | 'other_college'>('alumni');
-  const [userKey, setUserKey] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
-    setFormData((prev) => ({ ...prev, phone: digitsOnly }));
-  };
-
-  const handleCopyKey = (key: string) => {
-    void navigator.clipboard.writeText(key);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim()) {
-      setErrorMessage('Please enter your full name.');
-      return;
-    }
-    if (!formData.phone.trim() || formData.phone.length !== 10) {
-      setErrorMessage('Please provide a valid 10-digit mobile number.');
-      return;
-    }
-    if (!formData.email.trim() || !formData.email.includes('@')) {
-      setErrorMessage('Please provide a valid email address.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
-    try {
-      const res = await registerGeneralAttendeeAction({
-        name: formData.name,
-        phone: formData.phone,
-        email: formData.email,
-        category: formData.category,
-      });
-
-      if (res.success) {
-        setSubmittedCategory(formData.category);
-        if (res.userKey) {
-          setUserKey(res.userKey);
-        }
-        setIsSuccess(true);
-        if (onSuccess) {
-          onSuccess(formData);
-        }
-      } else {
-        setErrorMessage(res.error || 'Pre-registration could not be completed. Please try again.');
-      }
-    } catch {
-      // Graceful offline/demo fallback
-      const randomArr = new Uint32Array(1);
-      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-        crypto.getRandomValues(randomArr);
-      }
-      const fallbackKey = `MNZ21-${100000 + (randomArr[0] % 900000)}`;
-      setUserKey(fallbackKey);
-      setSubmittedCategory(formData.category);
-      setIsSuccess(true);
-      if (onSuccess) {
-        onSuccess(formData);
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleReset = () => {
-    setFormData({
-      name: '',
-      phone: '',
-      email: '',
-      category: 'alumni',
-    });
-    setUserKey(null);
-    setCopied(false);
-    setErrorMessage(null);
-    setIsSuccess(false);
-  };
-
-  return (
-    <div className={cn('w-full', className)}>
-      <AnimatePresence mode="wait">
-        {!isSuccess ? (
-          <motion.div
-            key="pre-reg-form"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-6"
-          >
-            {/* Header Badge & Title */}
-            <div>
-
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-white tracking-tight">
-                Pre-Register for MANZAR 21.0
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed">
-                Fill in your details below to pre-register and stay updated.
-              </p>
-            </div>
-
-            {/* Error Message Alert */}
-            {errorMessage && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-200 text-xs flex items-center gap-2"
-                role="alert"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
-                <span>{errorMessage}</span>
-              </motion.div>
-            )}
-
-            {/* Main Form Fields */}
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-              {/* Category Selection */}
-              <div className="space-y-2">
-                <Label className="flex items-center gap-1.5">
-                  <span>Select Your Category</span>
-                  <span className="text-amber-400">*</span>
-                </Label>
-                <div
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                  role="radiogroup"
-                  aria-label="Select Attendee Category"
-                >
-                  {[
-                    { id: 'alumni', label: 'Alumni', desc: 'Graduated from ICT' },
-                    { id: 'other_college', label: 'Other College Student', desc: 'Visiting delegate / student' },
-                  ].map((cat) => {
-                    const isSelected = formData.category === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() =>
-                          setFormData((p) => ({ ...p, category: cat.id as 'alumni' | 'other_college' }))
-                        }
-                        className={cn(
-                          'p-4 rounded-2xl border text-left transition-all cursor-pointer relative group',
-                          isSelected
-                            ? 'bg-indigo-950/40 border-indigo-500/80 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)]'
-                            : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-                        )}
-                      >
-                        <div className="font-bold text-sm text-white flex items-center justify-between">
-                          <span>{cat.label}</span>
-                          {isSelected ? (
-                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
-                          ) : (
-                            <span className="w-2.5 h-2.5 rounded-full border border-zinc-700 group-hover:border-zinc-500" />
-                          )}
-                        </div>
-                        <div className="text-xs text-zinc-400 mt-1 leading-snug">{cat.desc}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Name */}
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-name" className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Name</span>
-                  <span className="text-amber-400">*</span>
-                </Label>
-                <Input
-                  id="reg-name"
-                  name="name"
-                  type="text"
-                  required
-                  placeholder="Enter your full name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  autoComplete="name"
-                />
-              </div>
-
-              {/* Phone Number with +91 Prefix */}
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-phone" className="flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Phone Number</span>
-                  <span className="text-amber-400">*</span>
-                </Label>
-                <div className="relative flex items-center">
-                  <div className="absolute left-3.5 px-2 py-1 rounded bg-white/5 border border-white/10 text-xs font-mono font-semibold text-zinc-300 select-none">
-                    +91
-                  </div>
-                  <Input
-                    id="reg-phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    inputMode="numeric"
-                    pattern="[0-9]{10}"
-                    maxLength={10}
-                    placeholder="10-digit mobile number"
-                    value={formData.phone}
-                    onChange={handlePhoneChange}
-                    className="pl-16 font-mono text-sm tracking-wide"
-                    autoComplete="tel"
-                  />
-                </div>
-              </div>
-
-              {/* Email ID */}
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-email" className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Email ID</span>
-                  <span className="text-amber-400">*</span>
-                </Label>
-                <Input
-                  id="reg-email"
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="your.email@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                />
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="gradient"
-                  disabled={isSubmitting}
-                  className="w-full h-13 uppercase font-extrabold tracking-wider text-xs sm:text-sm text-black flex items-center justify-center gap-2 group transition-all"
-                  aria-busy={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                      <span>Submitting Pre-Registration...</span>
-                    </span>
-                  ) : (
-                    <>
-                      <span>Submit Pre-Registration</span>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </>
-                  )}
-                </Button>
-              </div>
-
-              {/* Verify Existing Registration Link */}
-              <div className="text-center pt-2">
-                <Link
-                  href="/verify"
-                  className="text-xs font-mono text-zinc-400 hover:text-amber-300 transition-colors inline-flex items-center gap-1.5"
-                >
-                  <span>Already pre-registered? Verify your code</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </form>
-          </motion.div>
-        ) : (
-          /* Celebratory Success State */
-          <motion.div
-            key="pre-reg-success"
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center py-6 sm:py-8 space-y-6"
-          >
-            {/* Emerald Celebration Halo */}
-            <div className="w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-400/80 mx-auto flex items-center justify-center text-emerald-400 shadow-[0_0_50px_rgba(16,185,129,0.35)]">
-              <CheckCircle2 className="w-12 h-12" />
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-2xl sm:text-4xl font-extrabold font-heading text-white tracking-tight">
-                Thanks for registering!
-              </h3>
-
-              {/* Category-Specific Dynamic Response */}
-              <div className="p-5 rounded-2xl bg-linear-to-b from-indigo-950/60 to-zinc-900/90 border border-indigo-500/30 max-w-md mx-auto shadow-xl">
-                <p className="text-sm sm:text-base font-medium text-amber-200 leading-relaxed">
-                  {submittedCategory === 'alumni' ? (
-                    <>“Registration for the main event will be starting soon. You will be informed via email.”</>
-                  ) : (
-                    <>“Registration for competitions will be starting soon.”</>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Official Verification Key Display Card */}
-            {userKey && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-amber-400/30 shadow-[0_0_25px_rgba(245,158,11,0.15)] space-y-2 text-center max-w-md mx-auto">
-                <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Your Official Verification Key</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-mono font-black text-white tracking-widest selection:bg-amber-400 selection:text-black">
-                  {userKey}
-                </div>
-                <p className="text-[11px] text-zinc-400 max-w-xs mx-auto">
-                  Save this key. You can verify your registration status or present it at festival entry gates anytime.
-                </p>
-                <div className="flex items-center justify-center gap-2 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyKey(userKey)}
-                    className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono font-bold text-white transition-all flex items-center gap-1.5 cursor-pointer shadow"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? 'Copied Key!' : 'Copy Key'}</span>
-                  </button>
-                  <Link
-                    href={`/verify/${userKey}`}
-                    className="px-3.5 py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-xs font-mono font-bold text-amber-300 transition-all flex items-center gap-1.5"
-                  >
-                    <span>Verify Code</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* Registration Summary Card */}
-            <div className="p-4 rounded-xl bg-zinc-900/80 border border-white/10 text-xs font-mono text-zinc-400 max-w-sm mx-auto space-y-2 text-left shadow-inner">
-              <div className="flex justify-between items-center pb-1 border-b border-zinc-800">
-                <span className="text-zinc-500">Attendee:</span>
-                <span className="text-white font-bold truncate max-w-50">{formData.name}</span>
-              </div>
-              <div className="flex justify-between items-center pb-1 border-b border-zinc-800">
-                <span className="text-zinc-500">Email:</span>
-                <span className="text-white font-bold truncate max-w-50">{formData.email}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-zinc-500">Category:</span>
-                <span className="text-amber-400 uppercase font-bold">
-                  {submittedCategory === 'alumni' ? 'Alumni' : 'Other College Student'}
-                </span>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link
-                href="/events"
-                onClick={onClose}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg hover:shadow-indigo-500/25 hover:opacity-95 text-center"
-              >
-                <Compass className="w-4 h-4" />
-                <span>Explore Event Universe</span>
-              </Link>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleReset}
-                className="w-full sm:w-auto text-xs uppercase tracking-wider font-bold h-11"
-              >
-                <RotateCcw className="w-3.5 h-3.5 mr-1" />
-                <span>Register Another</span>
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
+const GoogleIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 48 48">
+    <path
+      fill="#FFC107"
+      d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s12-5.373 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-2.641-.21-5.236-.611-7.743z"
+    />
+    <path
+      fill="#FF3D00"
+      d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
+    />
+    <path
+      fill="#4CAF50"
+      d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
+    />
+    <path
+      fill="#1976D2"
+      d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C42.022 35.026 44 30.038 44 24c0-2.641-.21-5.236-.611-7.743z"
+    />
+  </svg>
+);
 
 // ============================================================================
-// AuthUI / RegistrationUI Main Component (Split Layout with Showcase & Quote)
+// Props and Configuration
 // ============================================================================
 
 export interface AuthContentProps {
@@ -579,123 +259,416 @@ export interface AuthContentProps {
 }
 
 export interface AuthUIProps {
+  heroImageSrc?: string;
+  testimonials?: any[];
   signInContent?: AuthContentProps;
   signUpContent?: AuthContentProps;
   initialMode?: 'signin' | 'signup';
-  onSignIn?: (data: { email: string; password?: string }) => void | Promise<void>;
-  onSignUp?: (data: { name: string; email: string; password?: string }) => void | Promise<void>;
   isLoading?: boolean;
   errorMessage?: string | null;
-  successMessage?: string | null;
-  embedded?: boolean;
-  isModal?: boolean;
-  onClose?: () => void;
+  onSubmit?: (data: {
+    email: string;
+    password: string;
+    category: 'other_college' | 'alumni';
+    mode: 'signin' | 'signup';
+    instituteName?: string;
+  }) => void;
+  onGoogleSignIn?: (data: {
+    category: 'other_college' | 'alumni';
+    instituteName?: string;
+  }) => void;
+  onResetPassword?: () => void;
   className?: string;
 }
 
-const defaultContent: AuthContentProps = {
+const defaultSignInContent: AuthContentProps = {
   image: {
     src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80',
-    alt: 'MANZAR 21.0 - Cultural Arena Atmosphere',
+    alt: 'MANZAR 21.0 Concert Atmosphere',
   },
   quote: {
-    text: 'Ready to be part of MANZAR 21.0? Join thousands of others in the biggest cultural fest.',
-    author: 'MANZAR 21.0 • ICT Mumbai',
+    text: 'Welcome Back! Access your official MANZAR 21.0 festival passes & credentials.',
+    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
   },
 };
 
+const defaultSignUpContent: AuthContentProps = {
+  image: {
+    src: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=80',
+    alt: 'MANZAR 21.0 Stage Light Spectacle',
+  },
+  quote: {
+    text: 'Ready to be part of MANZAR 21.0? Join thousands of others in the biggest cultural fest.',
+    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
+  },
+};
+
+// ============================================================================
+// Main AuthUI Component (Exact Prompted Replica with Festival Logic)
+// ============================================================================
+
 export function AuthUI({
-  embedded = false,
-  isModal = false,
-  onClose,
+  heroImageSrc,
+  signInContent = {},
   signUpContent = {},
+  initialMode = 'signup',
+  isLoading = false,
+  errorMessage = null,
+  onSubmit,
+  onGoogleSignIn,
   className,
 }: AuthUIProps) {
-  const finalContent = {
-    image: { ...defaultContent.image, ...signUpContent.image },
-    quote: { ...defaultContent.quote, ...signUpContent.quote },
+  const [isSignIn, setIsSignIn] = useState<boolean>(initialMode === 'signin');
+  const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [instituteName, setInstituteName] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [clientError, setClientError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsSignIn(initialMode === 'signin');
+  }, [initialMode]);
+
+  const toggleForm = () => {
+    setIsSignIn((prev) => !prev);
+    setClientError(null);
   };
 
-  const containerClasses = embedded
-    ? isModal
-      ? 'w-full rounded-3xl border border-white/15 bg-zinc-950/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative'
-      : 'w-full rounded-3xl border border-white/10 bg-zinc-950/85 backdrop-blur-2xl shadow-2xl overflow-hidden relative'
-    : 'w-full min-h-screen bg-background text-foreground relative';
+  const finalSignInContent = {
+    image: { ...defaultSignInContent.image, ...signInContent.image },
+    quote: { ...defaultSignInContent.quote, ...signInContent.quote },
+  };
+
+  const finalSignUpContent = {
+    image: { ...defaultSignUpContent.image, ...signUpContent.image },
+    quote: { ...defaultSignUpContent.quote, ...signUpContent.quote },
+  };
+
+  const currentContent = isSignIn ? finalSignInContent : finalSignUpContent;
+  const bgImageSrc = heroImageSrc || currentContent.image?.src || defaultSignInContent.image!.src;
+  const activeError = clientError || errorMessage;
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setClientError(null);
+
+    const mode = isSignIn ? 'signin' : 'signup';
+
+    if (mode === 'signup') {
+      if (category === 'other_college' && !instituteName.trim()) {
+        setClientError('Please enter your Institute Name.');
+        return;
+      }
+    }
+
+    if (!email.trim() || !password) {
+      setClientError('Please enter both email and password.');
+      return;
+    }
+
+    if (onSubmit) {
+      onSubmit({
+        email: email.trim(),
+        password,
+        category,
+        mode,
+        instituteName: instituteName.trim(),
+      });
+    }
+  };
+
+  const handleGoogleClick = () => {
+    setClientError(null);
+
+    if (!isSignIn && category === 'other_college' && !instituteName.trim()) {
+      setClientError(
+        'Please enter your Institute Name and confirm your Attendee Type before continuing with Google.'
+      );
+      return;
+    }
+
+    if (onGoogleSignIn) {
+      onGoogleSignIn({
+        category,
+        instituteName: instituteName.trim(),
+      });
+    }
+  };
 
   return (
-    <div className={cn(containerClasses, className)}>
-      {/* Floating Close Button for Modal Mode */}
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-zinc-400 hover:text-white border border-white/15 backdrop-blur-md transition-all cursor-pointer shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
-          aria-label="Close modal"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      )}
+    <div className={cn('w-full min-h-screen md:grid md:grid-cols-2 bg-background text-foreground selection:bg-amber-500 selection:text-black', className)}>
+      <style>{`
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+          display: none;
+        }
+      `}</style>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
-        {/* Left Form Column */}
-        <div className="lg:col-span-7 flex items-center justify-center p-5 sm:p-8 md:p-12 lg:p-14 order-1">
-          <div className="w-full max-w-lg mx-auto">
-            <PreRegistrationForm onClose={onClose} />
+      {/* Left Column: Centered Auth Form */}
+      <section className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
+        <div className="mx-auto grid w-full max-w-[380px] gap-3 sm:gap-4 py-6">
+          {/* Official Delegate Badge */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px] font-mono uppercase tracking-widest self-start">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <span>{isSignIn ? 'Official Delegate Portal' : 'Official Delegate Pre-Registration'}</span>
           </div>
-        </div>
 
-        {/* Right Atmospheric Showcase Column */}
-        <div
-          className={cn(
-            'lg:col-span-5 relative bg-cover bg-center overflow-hidden flex-col justify-between order-2',
-            isModal ? 'hidden lg:flex min-h-full' : 'flex min-h-60 sm:min-h-80 lg:min-h-full'
+          {/* Header Title & Description */}
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading">
+              {isSignIn ? (
+                <>
+                  Sign in to your <span className="text-[var(--manzar-primary,#ea580c)]">account</span>
+                </>
+              ) : (
+                <>
+                  Join <span className="text-[var(--manzar-primary,#ea580c)]">MANZAR 21.0</span>
+                </>
+              )}
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
+              {isSignIn
+                ? 'Enter your email below to sign in'
+                : 'Pre-register with your login credentials to reserve passes and receive priority updates.'}
+            </p>
+          </div>
+
+          {/* Mode Switcher Tabs */}
+          <div className="flex p-0.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignIn(false);
+                setClientError(null);
+              }}
+              className={cn(
+                'flex-1 py-1.5 text-xs font-bold font-mono rounded-lg transition-all cursor-pointer',
+                !isSignIn
+                  ? 'bg-amber-500 text-black shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Sign Up (Pre-Register)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignIn(true);
+                setClientError(null);
+              }}
+              className={cn(
+                'flex-1 py-1.5 text-xs font-bold font-mono rounded-lg transition-all cursor-pointer',
+                isSignIn
+                  ? 'bg-amber-500 text-black shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Sign In
+            </button>
+          </div>
+
+          {/* Error Message Alert */}
+          {activeError && (
+            <div
+              className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2"
+              role="alert"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
+              <span className="leading-tight">{activeError}</span>
+            </div>
           )}
-          style={{ backgroundImage: `url(${finalContent.image.src})` }}
-        >
-          {/* Multi-Layer Dark Film & Vignette */}
-          <div className="absolute inset-0 bg-black/55 backdrop-blur-[1px]" />
-          <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/30 to-black/60" />
-          <div className="absolute inset-0 bg-linear-to-r from-zinc-950/80 via-transparent to-transparent hidden lg:block" />
 
-          {/* Top Pill Accent */}
-          <div className="relative z-10 p-6 sm:p-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/15 backdrop-blur-md text-xs font-mono text-zinc-300 shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span>ICT Mumbai • Cultural Arena</span>
+          {/* Main Form */}
+          <form onSubmit={handleFormSubmit} className="space-y-3.5" noValidate>
+            {/* Category Selection (Sign Up Only) */}
+            {!isSignIn && (
+              <div className="space-y-1">
+                <Label>
+                  Attendee Type <span className="text-amber-500">*</span>
+                </Label>
+                <div className="grid grid-cols-2 gap-1.5 p-0.5 rounded-xl border border-white/10 bg-white/5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory('other_college');
+                      setClientError(null);
+                    }}
+                    className={cn(
+                      'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer',
+                      category === 'other_college'
+                        ? 'bg-amber-500 text-black font-bold shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    Other Student
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory('alumni');
+                      setClientError(null);
+                    }}
+                    className={cn(
+                      'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer',
+                      category === 'alumni'
+                        ? 'bg-amber-500 text-black font-bold shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    Alumni
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Dynamic Institute Name (Other Student Only) */}
+            {!isSignIn && category === 'other_college' && (
+              <div className="grid w-full items-center gap-1.5">
+                <Label htmlFor="instituteName">
+                  INSTITUTE NAME <span className="text-amber-500">*</span>
+                </Label>
+                <Input
+                  id="instituteName"
+                  name="instituteName"
+                  type="text"
+                  placeholder="Enter your college / institute name"
+                  value={instituteName}
+                  onChange={(e) => {
+                    setInstituteName(e.target.value);
+                    if (clientError) setClientError(null);
+                  }}
+                  required
+                />
+              </div>
+            )}
+
+            {/* Full Name (Sign Up Only) */}
+            {!isSignIn && (
+              <div className="grid w-full items-center gap-1.5">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                />
+              </div>
+            )}
+
+            {/* Email Address */}
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="email">
+                Email Address <span className="text-amber-500">*</span>
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="m@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (clientError) setClientError(null);
+                }}
+                required
+                autoComplete="email"
+              />
             </div>
+
+            {/* Password with Eye Toggle */}
+            <PasswordInput
+              id="password"
+              name="password"
+              label={isSignIn ? 'Password' : 'CREATE PASSWORD'}
+              placeholder={isSignIn ? 'Password' : 'Create a secure password'}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (clientError) setClientError(null);
+              }}
+              required
+              autoComplete={isSignIn ? 'current-password' : 'new-password'}
+            />
+
+            {/* Submit Button */}
+            <Button
+              type="submit"
+              variant="gradient"
+              disabled={isLoading}
+              className="w-full h-11 mt-1 text-xs font-bold uppercase tracking-wider"
+            >
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  <span>Processing...</span>
+                </span>
+              ) : isSignIn ? (
+                'Sign In'
+              ) : (
+                'Create Account & Pre-Register'
+              )}
+            </Button>
+          </form>
+
+          {/* Switcher Link */}
+          <div className="text-center text-xs text-muted-foreground font-mono">
+            {isSignIn ? "Don't have an account?" : 'Already have an account?'}{' '}
+            <button
+              type="button"
+              onClick={toggleForm}
+              className="text-amber-400 hover:text-amber-300 font-bold underline-offset-4 hover:underline cursor-pointer"
+            >
+              {isSignIn ? 'Sign Up (Pre-Register)' : 'Sign In'}
+            </button>
           </div>
 
-          {/* Bottom Quote & Typewriter Feature */}
-          <div className="relative z-10 p-6 sm:p-8 lg:p-10 space-y-6">
-            <blockquote className="space-y-3 drop-shadow-md">
-              <p className="text-lg sm:text-xl md:text-2xl font-bold leading-relaxed text-white font-heading">
-                “<Typewriter
-                  key={finalContent.quote.text || 'Welcome to MANZAR 21.0'}
-                  text={finalContent.quote.text || 'Welcome to MANZAR 21.0'}
-                  speed={45}
-                />”
-              </p>
-              <cite className="block text-xs sm:text-sm font-medium text-amber-300 font-mono not-italic">
-                — {finalContent.quote.author || 'MANZAR 21.0'}
-              </cite>
-            </blockquote>
-
-            {/* Quick Highlights Strip */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center font-mono text-[11px] text-zinc-300">
-              <div className="p-2 rounded-lg bg-white/5 border border-white/5 backdrop-blur-sm">
-                <div className="font-bold text-amber-400 text-xs">3 Days</div>
-                <div className="text-[10px] text-zinc-400">Festival</div>
-              </div>
-              <div className="p-2 rounded-lg bg-white/5 border border-white/5 backdrop-blur-sm">
-                <div className="font-bold text-indigo-400 text-xs">40+</div>
-                <div className="text-[10px] text-zinc-400">Events</div>
-              </div>
-              <div className="p-2 rounded-lg bg-white/5 border border-white/5 backdrop-blur-sm">
-                <div className="font-bold text-emerald-400 text-xs">10,000+</div>
-                <div className="text-[10px] text-zinc-400">Attendees</div>
-              </div>
-            </div>
+          {/* Social Divider */}
+          <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-white/10">
+            <span className="relative z-10 bg-background px-2.5 text-muted-foreground font-mono text-[10px] uppercase">
+              Or continue with
+            </span>
           </div>
+
+          {/* Google Button */}
+          <Button
+            variant="outline"
+            type="button"
+            disabled={isLoading}
+            onClick={handleGoogleClick}
+            className="w-full h-10 border-white/15 hover:bg-white/10 font-medium text-xs text-foreground cursor-pointer flex items-center justify-center gap-2"
+          >
+            <GoogleIcon />
+            <span>Continue with Google</span>
+          </Button>
+        </div>
+      </section>
+
+      {/* Right Column: Hero Image with Typewriter Quote Feature */}
+      <div
+        className="hidden md:block relative bg-cover bg-center transition-all duration-500 ease-in-out border-l border-white/10"
+        style={{ backgroundImage: `url(${bgImageSrc})` }}
+        key={bgImageSrc}
+      >
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[140px] bg-linear-to-t from-background via-background/80 to-transparent" />
+
+        <div className="relative z-10 flex h-full flex-col items-center justify-end p-6 pb-10">
+          <blockquote className="space-y-2 text-center text-foreground max-w-md bg-black/50 backdrop-blur-md p-5 rounded-2xl border border-white/10 shadow-2xl">
+            <p className="text-base sm:text-lg font-semibold leading-relaxed font-heading">
+              “<Typewriter
+                key={currentContent.quote?.text || 'MANZAR 21.0'}
+                text={currentContent.quote?.text || 'MANZAR 21.0'}
+                speed={50}
+              />”
+            </p>
+            <cite className="block text-xs font-mono text-amber-400 not-italic">
+              — {currentContent.quote?.author || 'MANZAR 21.0 Secretariat · ICT Mumbai'}
+            </cite>
+          </blockquote>
         </div>
       </div>
     </div>

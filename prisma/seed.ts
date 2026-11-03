@@ -1,6 +1,6 @@
-import { PrismaClient, UserRole, EventStatus } from '@prisma/client';
+import { PrismaClient, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { MANZAR_SECRETARIES, OFFICIAL_MANZAR_EVENTS, MANZAR_EVENT_CATEGORIES } from '../src/features/events/constants';
+import { OFFICIAL_MANZAR_EVENTS, MANZAR_EVENT_CATEGORIES } from '../src/features/events/constants';
 
 const prisma = new PrismaClient();
 
