@@ -166,7 +166,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
       <input
         type={type}
         className={cn(
-          'flex h-10 w-full rounded-lg border border-input dark:border-input/50 bg-background px-3 py-3 text-sm text-foreground shadow-sm shadow-black/5 transition-shadow placeholder:text-muted-foreground/70 focus-visible:bg-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-9 sm:h-10 w-full rounded-lg border border-input dark:border-input/50 bg-background px-3 py-2 text-sm text-foreground shadow-sm shadow-black/5 transition-shadow placeholder:text-muted-foreground/70 focus-visible:bg-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         ref={ref}
@@ -259,8 +259,8 @@ export interface AuthUIProps {
 
 const defaultSignInContent = {
   image: {
-    src: 'https://cdn.21st.dev/assets/mirror/39/39e7b0edd6a7156713d08ec970769bf29360427d3dc8523ee32079885ccca5dd.png',
-    alt: 'A beautiful interior design for sign-in',
+    src: '/images/auth/astronaut-signin.jpg',
+    alt: 'MANZAR 21.0 astronaut in space',
   },
   quote: {
     text: 'Welcome Back! The journey continues.',
@@ -270,8 +270,8 @@ const defaultSignInContent = {
 
 const defaultSignUpContent = {
   image: {
-    src: 'https://cdn.21st.dev/assets/mirror/c7/c7cb3a073970aa03472c652391db88fbbe39f1e33c8deb336a9c8e53b039ee01.png',
-    alt: 'A vibrant, modern space for new beginnings',
+    src: '/images/auth/astronaut-signup.jpg',
+    alt: 'MANZAR 21.0 floating astronaut in space',
   },
   quote: {
     text: 'Create an account. A new chapter awaits.',
@@ -660,7 +660,7 @@ export function AuthUI({
 
       {/* Right Hero Image Column */}
       <div
-        className="hidden md:block relative bg-cover bg-center transition-all duration-500 ease-in-out"
+        className="hidden md:block relative bg-[#0a0a0f] bg-cover bg-center transition-all duration-500 ease-in-out"
         style={{ backgroundImage: `url(${activeImage})` }}
         key={activeImage}
       >
