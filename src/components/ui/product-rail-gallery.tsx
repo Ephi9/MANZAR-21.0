@@ -1150,7 +1150,7 @@ export function ClothingRailHero({
         onPointerLeave={(event) => { if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-garment]:focus-visible")) choose(null); }}
         onKeyDown={onKeyDown}
       >
-        {/* Full-Bleed Continuous Hardwood Timber Rail (Matte Wood Finish) */}
+        {/* Full-Bleed Continuous Industrial Chrome Rail */}
         <div
           aria-hidden="true"
           data-rail
@@ -1162,28 +1162,18 @@ export function ClothingRailHero({
             WebkitMaskImage: "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
           }}
         >
-          {/* Warm ambient under-rail shadow */}
-          <div className="absolute inset-x-0 h-6 rounded-full bg-amber-950/45 blur-[8px]" style={{ top: railR * 2 }} />
-          {/* Matte hardwood cylinder base gradient */}
+          <div className="absolute inset-x-0 h-4 rounded-full bg-white/10 blur-[8px]" style={{ top: railR * 2 }} />
           <div
             className="absolute inset-0 rounded-full"
             style={{
-              background: "linear-gradient(to bottom, #9b5e30 0%, #824c22 25%, #643816 55%, #4b260e 80%, #291506 100%)",
-              boxShadow: "inset 0 1.5px 1px rgba(255,215,170,0.25), inset 0 -2px 1.5px rgba(0,0,0,0.7), 0 6px 16px rgba(0,0,0,0.8)",
+              background: "linear-gradient(to bottom, #f3f4f6 0%, #ffffff 20%, #9ca3af 45%, #475569 75%, #0f172a 100%)",
+              boxShadow: "0 1px 1px rgba(255,255,255,0.6), 0 6px 16px rgba(0,0,0,0.8)",
             }}
           />
-          {/* Longitudinal wood fibers & fine grain pattern */}
           <div
-            className="absolute inset-0 rounded-full opacity-65 mix-blend-multiply"
+            className="absolute inset-0 rounded-full opacity-35 mix-blend-overlay"
             style={{
-              background: "repeating-linear-gradient(0deg, rgba(28,12,3,0.5) 0px, transparent 1.5px, transparent 3px, rgba(120,68,26,0.35) 4.5px, transparent 6px)",
-            }}
-          />
-          {/* Organic transverse wood grain rings and knots */}
-          <div
-            className="absolute inset-0 rounded-full opacity-50 mix-blend-overlay"
-            style={{
-              background: "repeating-linear-gradient(90deg, transparent 0 40px, rgba(30,12,3,0.45) 44px, transparent 50px, rgba(210,140,75,0.3) 100px, transparent 106px, rgba(18,7,2,0.55) 170px, transparent 176px)",
+              background: "repeating-linear-gradient(90deg, transparent 0 2px, rgba(255,255,255,0.7) 2px 3px, transparent 3px 8px)",
             }}
           />
         </div>
