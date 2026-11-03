@@ -14,7 +14,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 // ============================================================================
-// Typewriter Effect Component
+// Typewriter Component
 // ============================================================================
 
 export interface TypewriterProps {
@@ -91,11 +91,11 @@ export function Typewriter({
 }
 
 // ============================================================================
-// Radix & CVA UI Primitives
+// UI Primitives (Exact Prompt Spec)
 // ============================================================================
 
 const labelVariants = cva(
-  'text-xs font-mono font-bold tracking-wider uppercase text-zinc-300 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
+  'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
 );
 
 const Label = React.forwardRef<
@@ -112,17 +112,15 @@ const Label = React.forwardRef<
 Label.displayName = LabelPrimitive.Root.displayName;
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        gradient:
-          'bg-linear-to-r from-amber-500 via-orange-500 to-amber-600 text-black font-bold uppercase tracking-wider hover:opacity-95 shadow-md shadow-orange-500/20',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border border-white/15 bg-background hover:bg-white/10 hover:text-accent-foreground text-foreground',
+          'border border-input dark:border-input/50 bg-background hover:bg-accent hover:text-accent-foreground',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
@@ -130,8 +128,8 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-10 px-4 py-2',
-        sm: 'h-9 rounded-md px-3 text-xs',
-        lg: 'h-12 rounded-xl px-6',
+        sm: 'h-9 rounded-md px-3',
+        lg: 'h-12 rounded-md px-6',
         icon: 'h-8 w-8',
       },
     },
@@ -168,7 +166,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
       <input
         type={type}
         className={cn(
-          'flex h-10 w-full rounded-lg border border-white/15 dark:border-white/15 bg-background/60 px-3 py-2 text-sm text-foreground shadow-sm shadow-black/5 transition-all placeholder:text-muted-foreground/60 focus-visible:border-amber-400 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-10 w-full rounded-lg border border-input dark:border-input/50 bg-background px-3 py-3 text-sm text-foreground shadow-sm shadow-black/5 transition-shadow placeholder:text-muted-foreground/70 focus-visible:bg-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         ref={ref}
@@ -182,7 +180,6 @@ Input.displayName = 'Input';
 export interface PasswordInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  error?: boolean;
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
@@ -193,7 +190,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
     const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
 
     return (
-      <div className="grid w-full items-center gap-1.5">
+      <div className="grid w-full items-center gap-2">
         {label && <Label htmlFor={id}>{label}</Label>}
         <div className="relative">
           <Input
@@ -206,7 +203,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type="button"
             onClick={togglePasswordVisibility}
-            className="absolute inset-y-0 end-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+            className="absolute inset-y-0 end-0 flex h-full w-10 items-center justify-center text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -222,29 +219,8 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 );
 PasswordInput.displayName = 'PasswordInput';
 
-const GoogleIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 48 48">
-    <path
-      fill="#FFC107"
-      d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s12-5.373 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-2.641-.21-5.236-.611-7.743z"
-    />
-    <path
-      fill="#FF3D00"
-      d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
-    />
-    <path
-      fill="#4CAF50"
-      d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
-    />
-    <path
-      fill="#1976D2"
-      d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C42.022 35.026 44 30.038 44 24c0-2.641-.21-5.236-.611-7.743z"
-    />
-  </svg>
-);
-
 // ============================================================================
-// Props and Configuration
+// Content and Props
 // ============================================================================
 
 export interface AuthContentProps {
@@ -281,30 +257,242 @@ export interface AuthUIProps {
   className?: string;
 }
 
-const defaultSignInContent: AuthContentProps = {
+const defaultSignInContent = {
   image: {
-    src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80',
-    alt: 'MANZAR 21.0 Concert Atmosphere',
+    src: 'https://cdn.21st.dev/assets/mirror/39/39e7b0edd6a7156713d08ec970769bf29360427d3dc8523ee32079885ccca5dd.png',
+    alt: 'A beautiful interior design for sign-in',
   },
   quote: {
-    text: 'Welcome Back! Access your official MANZAR 21.0 festival passes & credentials.',
-    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
+    text: 'Welcome Back! The journey continues.',
+    author: 'EaseMize UI',
   },
 };
 
-const defaultSignUpContent: AuthContentProps = {
+const defaultSignUpContent = {
   image: {
-    src: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=80',
-    alt: 'MANZAR 21.0 Stage Light Spectacle',
+    src: 'https://cdn.21st.dev/assets/mirror/c7/c7cb3a073970aa03472c652391db88fbbe39f1e33c8deb336a9c8e53b039ee01.png',
+    alt: 'A vibrant, modern space for new beginnings',
   },
   quote: {
-    text: 'Ready to be part of MANZAR 21.0? Join thousands of others in the biggest cultural fest.',
-    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
+    text: 'Create an account. A new chapter awaits.',
+    author: 'EaseMize UI',
   },
 };
 
 // ============================================================================
-// Main AuthUI Component (Exact Prompted Replica with Festival Logic)
+// Forms with Preserved Festival Logic & Exact Prompted UI Design
+// ============================================================================
+
+function SignInForm({
+  onSubmit,
+  isLoading,
+}: {
+  onSubmit: (email: string, pass: string) => void;
+  isLoading: boolean;
+}) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSignIn = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit(email, password);
+  };
+
+  return (
+    <form onSubmit={handleSignIn} autoComplete="on" className="flex flex-col gap-3 sm:gap-4" noValidate>
+      <div className="flex flex-col items-center gap-1.5 text-center">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+          Official Delegate Portal
+        </span>
+        <h1 className="text-xl sm:text-2xl font-bold">Sign in to your account</h1>
+        <p className="text-balance text-xs sm:text-sm text-muted-foreground">
+          Enter your email below to sign in
+        </p>
+      </div>
+      <div className="grid gap-2.5 sm:gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="m@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </div>
+        <PasswordInput
+          id="password"
+          name="password"
+          label="Password"
+          required
+          autoComplete="current-password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Button type="submit" variant="outline" disabled={isLoading} className="mt-1">
+          {isLoading ? 'Signing in...' : 'Sign In'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function SignUpForm({
+  onSubmit,
+  isLoading,
+  category,
+  setCategory,
+  instituteName,
+  setInstituteName,
+  setClientError,
+}: {
+  onSubmit: (email: string, pass: string, name: string) => void;
+  isLoading: boolean;
+  category: 'other_college' | 'alumni';
+  setCategory: (cat: 'other_college' | 'alumni') => void;
+  instituteName: string;
+  setInstituteName: (name: string) => void;
+  setClientError: (err: string | null) => void;
+}) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSignUp = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit(email, password, name);
+  };
+
+  return (
+    <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2.5 sm:gap-3" noValidate>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+          Official Delegate Pre-Registration
+        </span>
+        <h1 className="text-xl sm:text-2xl font-bold">Join MANZAR 21.0</h1>
+        <p className="text-balance text-xs sm:text-sm text-muted-foreground">
+          Pre-register with your login credentials to reserve passes and receive priority updates.
+        </p>
+      </div>
+
+      <div className="grid gap-2 sm:gap-2.5">
+        {/* Attendee Type Toggle (Preserved Logic in Clean Prompted Style) */}
+        <div className="grid gap-1">
+          <Label>
+            Attendee Type <span className="text-primary">*</span>
+          </Label>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant={category === 'other_college' ? 'default' : 'outline'}
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => {
+                setCategory('other_college');
+                setClientError(null);
+              }}
+            >
+              Other Student
+            </Button>
+            <Button
+              type="button"
+              variant={category === 'alumni' ? 'default' : 'outline'}
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => {
+                setCategory('alumni');
+                setClientError(null);
+              }}
+            >
+              Alumni
+            </Button>
+          </div>
+        </div>
+
+        {/* Dynamic Institute Name (Preserved Logic) */}
+        {category === 'other_college' && (
+          <div className="grid gap-1">
+            <Label htmlFor="instituteName">
+              INSTITUTE NAME <span className="text-primary">*</span>
+            </Label>
+            <Input
+              id="instituteName"
+              name="instituteName"
+              type="text"
+              placeholder="Enter your college / institute name"
+              value={instituteName}
+              onChange={(e) => {
+                setInstituteName(e.target.value);
+                setClientError(null);
+              }}
+              required
+            />
+          </div>
+        )}
+
+        {/* Full Name */}
+        <div className="grid gap-1">
+          <Label htmlFor="name">Full Name</Label>
+          <Input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="John Doe"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            autoComplete="name"
+          />
+        </div>
+
+        {/* Email */}
+        <div className="grid gap-1">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="m@example.com"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setClientError(null);
+            }}
+            required
+            autoComplete="email"
+          />
+        </div>
+
+        {/* Password */}
+        <PasswordInput
+          id="password"
+          name="password"
+          label="CREATE PASSWORD"
+          required
+          autoComplete="new-password"
+          placeholder="Create a secure password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setClientError(null);
+          }}
+        />
+
+        {/* Submit Button */}
+        <Button type="submit" variant="outline" disabled={isLoading} className="mt-1">
+          {isLoading ? 'Processing...' : 'Create Account & Pre-Register'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ============================================================================
+// Main Exported AuthUI Component (Exact Prompted Replica)
 // ============================================================================
 
 export function AuthUI({
@@ -321,9 +509,6 @@ export function AuthUI({
   const [isSignIn, setIsSignIn] = useState<boolean>(initialMode === 'signin');
   const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
   const [instituteName, setInstituteName] = useState('');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [clientError, setClientError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -346,33 +531,41 @@ export function AuthUI({
   };
 
   const currentContent = isSignIn ? finalSignInContent : finalSignUpContent;
-  const bgImageSrc = heroImageSrc || currentContent.image?.src || defaultSignInContent.image!.src;
+  const activeImage = heroImageSrc || currentContent.image.src;
   const activeError = clientError || errorMessage;
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSignInSubmit = (email: string, pass: string) => {
     setClientError(null);
-
-    const mode = isSignIn ? 'signin' : 'signup';
-
-    if (mode === 'signup') {
-      if (category === 'other_college' && !instituteName.trim()) {
-        setClientError('Please enter your Institute Name.');
-        return;
-      }
-    }
-
-    if (!email.trim() || !password) {
+    if (!email.trim() || !pass) {
       setClientError('Please enter both email and password.');
       return;
     }
-
     if (onSubmit) {
       onSubmit({
         email: email.trim(),
-        password,
+        password: pass,
         category,
-        mode,
+        mode: 'signin',
+      });
+    }
+  };
+
+  const handleSignUpSubmit = (email: string, pass: string, fullName: string) => {
+    setClientError(null);
+    if (category === 'other_college' && !instituteName.trim()) {
+      setClientError('Please enter your Institute Name.');
+      return;
+    }
+    if (!email.trim() || !pass) {
+      setClientError('Please enter both email and password.');
+      return;
+    }
+    if (onSubmit) {
+      onSubmit({
+        email: email.trim(),
+        password: pass,
+        category,
+        mode: 'signup',
         instituteName: instituteName.trim(),
       });
     }
@@ -397,7 +590,7 @@ export function AuthUI({
   };
 
   return (
-    <div className={cn('w-full min-h-screen md:grid md:grid-cols-2 bg-background text-foreground selection:bg-amber-500 selection:text-black', className)}>
+    <div className={cn('w-full min-h-screen md:grid md:grid-cols-2', className)}>
       <style>{`
         input[type="password"]::-ms-reveal,
         input[type="password"]::-ms-clear {
@@ -405,230 +598,45 @@ export function AuthUI({
         }
       `}</style>
 
-      {/* Left Column: Centered Auth Form */}
-      <section className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
-        <div className="mx-auto grid w-full max-w-[380px] gap-3 sm:gap-4 py-6">
-          {/* Official Delegate Badge */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px] font-mono uppercase tracking-widest self-start">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-            <span>{isSignIn ? 'Official Delegate Portal' : 'Official Delegate Pre-Registration'}</span>
-          </div>
-
-          {/* Header Title & Description */}
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading">
-              {isSignIn ? (
-                <>
-                  Sign in to your <span className="text-[var(--manzar-primary,#ea580c)]">account</span>
-                </>
-              ) : (
-                <>
-                  Join <span className="text-[var(--manzar-primary,#ea580c)]">MANZAR 21.0</span>
-                </>
-              )}
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
-              {isSignIn
-                ? 'Enter your email below to sign in'
-                : 'Pre-register with your login credentials to reserve passes and receive priority updates.'}
-            </p>
-          </div>
-
-          {/* Mode Switcher Tabs */}
-          <div className="flex p-0.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignIn(false);
-                setClientError(null);
-              }}
-              className={cn(
-                'flex-1 py-1.5 text-xs font-bold font-mono rounded-lg transition-all cursor-pointer',
-                !isSignIn
-                  ? 'bg-amber-500 text-black shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              Sign Up (Pre-Register)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignIn(true);
-                setClientError(null);
-              }}
-              className={cn(
-                'flex-1 py-1.5 text-xs font-bold font-mono rounded-lg transition-all cursor-pointer',
-                isSignIn
-                  ? 'bg-amber-500 text-black shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              Sign In
-            </button>
-          </div>
-
-          {/* Error Message Alert */}
+      {/* Left Form Column */}
+      <section className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:py-4 overflow-y-auto">
+        <div className="mx-auto grid w-full max-w-[350px] gap-2">
+          {/* Error Banner */}
           {activeError && (
             <div
-              className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2"
+              className="p-3 rounded-lg bg-destructive/15 border border-destructive/30 text-destructive text-xs"
               role="alert"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
-              <span className="leading-tight">{activeError}</span>
+              {activeError}
             </div>
           )}
 
-          {/* Main Form */}
-          <form onSubmit={handleFormSubmit} className="space-y-3.5" noValidate>
-            {/* Category Selection (Sign Up Only) */}
-            {!isSignIn && (
-              <div className="space-y-1">
-                <Label>
-                  Attendee Type <span className="text-amber-500">*</span>
-                </Label>
-                <div className="grid grid-cols-2 gap-1.5 p-0.5 rounded-xl border border-white/10 bg-white/5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCategory('other_college');
-                      setClientError(null);
-                    }}
-                    className={cn(
-                      'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer',
-                      category === 'other_college'
-                        ? 'bg-amber-500 text-black font-bold shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    Other Student
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCategory('alumni');
-                      setClientError(null);
-                    }}
-                    className={cn(
-                      'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer',
-                      category === 'alumni'
-                        ? 'bg-amber-500 text-black font-bold shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    Alumni
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Dynamic Institute Name (Other Student Only) */}
-            {!isSignIn && category === 'other_college' && (
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="instituteName">
-                  INSTITUTE NAME <span className="text-amber-500">*</span>
-                </Label>
-                <Input
-                  id="instituteName"
-                  name="instituteName"
-                  type="text"
-                  placeholder="Enter your college / institute name"
-                  value={instituteName}
-                  onChange={(e) => {
-                    setInstituteName(e.target.value);
-                    if (clientError) setClientError(null);
-                  }}
-                  required
-                />
-              </div>
-            )}
-
-            {/* Full Name (Sign Up Only) */}
-            {!isSignIn && (
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="John Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                />
-              </div>
-            )}
-
-            {/* Email Address */}
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="email">
-                Email Address <span className="text-amber-500">*</span>
-              </Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="m@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (clientError) setClientError(null);
-                }}
-                required
-                autoComplete="email"
-              />
-            </div>
-
-            {/* Password with Eye Toggle */}
-            <PasswordInput
-              id="password"
-              name="password"
-              label={isSignIn ? 'Password' : 'CREATE PASSWORD'}
-              placeholder={isSignIn ? 'Password' : 'Create a secure password'}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (clientError) setClientError(null);
-              }}
-              required
-              autoComplete={isSignIn ? 'current-password' : 'new-password'}
+          {/* Form */}
+          {isSignIn ? (
+            <SignInForm onSubmit={handleSignInSubmit} isLoading={isLoading} />
+          ) : (
+            <SignUpForm
+              onSubmit={handleSignUpSubmit}
+              isLoading={isLoading}
+              category={category}
+              setCategory={setCategory}
+              instituteName={instituteName}
+              setInstituteName={setInstituteName}
+              setClientError={setClientError}
             />
+          )}
 
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              variant="gradient"
-              disabled={isLoading}
-              className="w-full h-11 mt-1 text-xs font-bold uppercase tracking-wider"
-            >
-              {isLoading ? (
-                <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                  <span>Processing...</span>
-                </span>
-              ) : isSignIn ? (
-                'Sign In'
-              ) : (
-                'Create Account & Pre-Register'
-              )}
-            </Button>
-          </form>
-
-          {/* Switcher Link */}
-          <div className="text-center text-xs text-muted-foreground font-mono">
+          {/* Switcher */}
+          <div className="text-center text-sm">
             {isSignIn ? "Don't have an account?" : 'Already have an account?'}{' '}
-            <button
-              type="button"
-              onClick={toggleForm}
-              className="text-amber-400 hover:text-amber-300 font-bold underline-offset-4 hover:underline cursor-pointer"
-            >
-              {isSignIn ? 'Sign Up (Pre-Register)' : 'Sign In'}
-            </button>
+            <Button variant="link" className="pl-1 text-foreground" onClick={toggleForm}>
+              {isSignIn ? 'Sign Up (Pre-Register)' : 'Sign in'}
+            </Button>
           </div>
 
-          {/* Social Divider */}
-          <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-white/10">
-            <span className="relative z-10 bg-background px-2.5 text-muted-foreground font-mono text-[10px] uppercase">
+          {/* Or continue with */}
+          <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+            <span className="relative z-10 bg-background px-2 text-muted-foreground">
               Or continue with
             </span>
           </div>
@@ -639,34 +647,36 @@ export function AuthUI({
             type="button"
             disabled={isLoading}
             onClick={handleGoogleClick}
-            className="w-full h-10 border-white/15 hover:bg-white/10 font-medium text-xs text-foreground cursor-pointer flex items-center justify-center gap-2"
           >
-            <GoogleIcon />
-            <span>Continue with Google</span>
+            <img
+              src="https://cdn.21st.dev/assets/mirror/38/38146bfd9eff6dbf0d74771f2e625c70d87d3770e0d080dbb6e50db1d5403f46.svg"
+              alt="Google icon"
+              className="mr-2 h-4 w-4"
+            />
+            Continue with Google
           </Button>
         </div>
       </section>
 
-      {/* Right Column: Hero Image with Typewriter Quote Feature */}
+      {/* Right Hero Image Column */}
       <div
-        className="hidden md:block relative bg-cover bg-center transition-all duration-500 ease-in-out border-l border-white/10"
-        style={{ backgroundImage: `url(${bgImageSrc})` }}
-        key={bgImageSrc}
+        className="hidden md:block relative bg-cover bg-center transition-all duration-500 ease-in-out"
+        style={{ backgroundImage: `url(${activeImage})` }}
+        key={activeImage}
       >
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[140px] bg-linear-to-t from-background via-background/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[100px] bg-gradient-to-t from-background to-transparent" />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-end p-6 pb-10">
-          <blockquote className="space-y-2 text-center text-foreground max-w-md bg-black/50 backdrop-blur-md p-5 rounded-2xl border border-white/10 shadow-2xl">
-            <p className="text-base sm:text-lg font-semibold leading-relaxed font-heading">
+        <div className="relative z-10 flex h-full flex-col items-center justify-end p-2 pb-6">
+          <blockquote className="space-y-2 text-center text-foreground">
+            <p className="text-lg font-semibold">
               “<Typewriter
-                key={currentContent.quote?.text || 'MANZAR 21.0'}
-                text={currentContent.quote?.text || 'MANZAR 21.0'}
-                speed={50}
+                key={currentContent.quote.text}
+                text={currentContent.quote.text}
+                speed={60}
               />”
             </p>
-            <cite className="block text-xs font-mono text-amber-400 not-italic">
-              — {currentContent.quote?.author || 'MANZAR 21.0 Secretariat · ICT Mumbai'}
+            <cite className="block text-sm font-light text-muted-foreground not-italic">
+              — {currentContent.quote.author}
             </cite>
           </blockquote>
         </div>
@@ -675,7 +685,6 @@ export function AuthUI({
   );
 }
 
-// Export Aliases for seamless backward compatibility
 export const RegistrationUI = AuthUI;
 export { Button, Input, PasswordInput, Label };
 export default AuthUI;
