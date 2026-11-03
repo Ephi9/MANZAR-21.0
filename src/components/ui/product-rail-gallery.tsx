@@ -578,10 +578,14 @@ export function ClothingRailHero({
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
+  const [carouselIdx, setCarouselIdx] = React.useState(0);
   const live = React.useRef({ active: 0 as number | null, activeAngle: 'front' as 'front' | 'back' | 'side', size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
-  live.current = { ...live.current, active, activeAngle, size, reduced, count, openIndex, sideWidths };
 
-  const carouselIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
+  React.useEffect(() => {
+    live.current = { ...live.current, active, activeAngle, size, reduced, count, openIndex, sideWidths, carouselIndex: carouselIdx };
+  }, [active, activeAngle, size, reduced, count, openIndex, sideWidths, carouselIdx]);
+
+  const carouselIndex = size.carousel ? (active ?? carouselIdx) : null;
 
   React.useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -854,7 +858,7 @@ export function ClothingRailHero({
       if (old === index) return old;
       if (index !== null) { impulse(index - 1, -30); impulse(index + 1, 30); }
       if (old !== null && old !== index) { impulse(old - 1, 14); impulse(old + 1, -14); }
-      if (index !== null) live.current.carouselIndex = index;
+      if (index !== null) { live.current.carouselIndex = index; setCarouselIdx(index); }
       return index;
     });
     if (index !== null) {
@@ -1203,7 +1207,7 @@ export function ClothingRailHero({
               aria-describedby={`${uid}-caption`}
               aria-pressed={turned}
               className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring will-change-transform"
-              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${((sim.current.x[i] ?? 0) - boxW / 2).toFixed(2)}px,0,0)` }}
+              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${(0 - boxW / 2).toFixed(2)}px,0,0)` }}
               onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
               onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
             >
