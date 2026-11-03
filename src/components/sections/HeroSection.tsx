@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { HeroMerchTeaser, HeroMobileMerchPill } from './HeroMerchTeaser';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -318,12 +319,13 @@ export function HeroSection() {
       </div>
 
       {/* 7. Main Content Area */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-14 flex flex-col justify-center">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-14 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-8 lg:gap-10 xl:gap-14">
+        {/* Left Column: Hero Brand & Direct Call To Action */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="w-full max-w-2xl lg:max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-4.5 lg:space-y-5"
+          className="w-full max-w-2xl lg:max-w-xl xl:max-w-2xl flex flex-col items-start text-left space-y-4 sm:space-y-4.5 lg:space-y-5"
         >
 
           {/* Manzar 21.0 - Authentic Saira Stencil Fest Identity (Clean stencil cuts, boldness removed matching reference) */}
@@ -377,7 +379,17 @@ export function HeroSection() {
             </Link>
           </motion.div>
 
+          {/* Mobile-only compact Live Merch Teaser chip */}
+          <motion.div variants={itemVariants} className="lg:hidden w-full pt-1">
+            <HeroMobileMerchPill />
+          </motion.div>
+
         </motion.div>
+
+        {/* Right Column: Floating Interactive Merch Drop Showcase (Desktop / Laptop) */}
+        <div className="hidden lg:flex flex-col items-center lg:items-end w-full lg:w-auto shrink-0 z-20">
+          <HeroMerchTeaser />
+        </div>
       </div>
     </section>
   );

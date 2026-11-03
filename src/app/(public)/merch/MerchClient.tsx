@@ -111,23 +111,23 @@ export function MerchClient() {
   }, [categoryFilter, sortBy, searchQuery]);
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#08090C] text-white">
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#FAFAFC] text-zinc-900">
       {/* Dark Checkered Grid Background */}
       <div
         className="pointer-events-none fixed inset-0 z-0 select-none"
         style={{
-          backgroundColor: '#08090C',
+          backgroundColor: '#FAFAFC',
           backgroundImage: `
-            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            repeating-conic-gradient(rgba(255, 255, 255, 0.015) 0% 25%, transparent 0% 50%)
+            linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+            repeating-conic-gradient(rgba(0, 0, 0, 0.012) 0% 25%, transparent 0% 50%)
           `,
           backgroundSize: '32px 32px, 32px 32px, 64px 64px',
         }}
         aria-hidden="true"
       >
         {/* Soft radial depth vignette to focus attention on content */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#08090C_90%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,#FAFAFC_90%)]" />
       </div>
 
       {/* Top Scrolling Marquee Ticker */}
@@ -142,11 +142,11 @@ export function MerchClient() {
 
         {/* Stage Vignettes */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#08090C] via-[#08090C]/60 to-transparent z-[2]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/60 to-transparent z-[2]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent z-[2]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC]/80 to-transparent z-[2]"
           aria-hidden="true"
         />
 
@@ -163,7 +163,7 @@ export function MerchClient() {
                 <button
                   type="button"
                   onClick={scrollToCatalog}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-2.5 text-sm font-semibold text-black shadow-lg shadow-white/10 outline-none transition-all duration-200 hover:bg-neutral-200 hover:scale-105 active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-7 py-2.5 text-sm font-semibold text-white shadow-lg shadow-zinc-900/10 outline-none transition-all duration-200 hover:bg-zinc-800 hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Shop the edit</span>
@@ -171,7 +171,7 @@ export function MerchClient() {
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:bg-white/10 hover:border-white/40 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/90 px-6 py-2.5 text-sm font-semibold text-zinc-800 shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-white hover:border-zinc-400 cursor-pointer"
                 >
                   <Ruler className="w-4 h-4 text-orange-400" />
                   <span>Fit & Size Guide</span>
@@ -185,7 +185,7 @@ export function MerchClient() {
         <button
           type="button"
           onClick={scrollToCatalog}
-          className="relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          className="relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
         >
           <span>Explore All 3 Drops Below</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
@@ -193,19 +193,19 @@ export function MerchClient() {
       </section>
 
       {/* 2. PRODUCT CATALOG DROPS SECTION */}
-      <section id="drops" className="relative z-10 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-24">
+      <section id="drops" className="relative z-20 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-24 bg-[#FAFAFC]">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-zinc-200 pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-400 font-bold mb-1">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-600 font-bold mb-1">
               <span>EXCLUSIVE LINEUP</span>
-              <span className="text-white/30">✦</span>
+              <span className="text-zinc-400">✦</span>
               <span>3 LIMITED PIECES</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-heading">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 font-heading">
               The 21.0 Collection
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md">
+            <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-md">
               Each piece is crafted from premium ring-spun cotton and heavy fleece with custom festival typography.
             </p>
           </div>
@@ -213,31 +213,31 @@ export function MerchClient() {
           {/* Sort & Search Controls */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 border border-white/10 text-xs font-mono text-zinc-300">
+            <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 border border-zinc-200 text-xs font-mono text-zinc-800 shadow-sm">
               <Filter className="w-3.5 h-3.5 text-zinc-500" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 aria-label="Sort collection drops"
-                className="bg-transparent text-white focus:outline-none cursor-pointer"
+                className="bg-transparent text-zinc-900 focus:outline-none cursor-pointer"
               >
-                <option value="featured" className="bg-[#0f1118]">
+                <option value="featured" className="bg-white text-zinc-900">
                   Featured Lineup
                 </option>
-                <option value="price-asc" className="bg-[#0f1118]">
+                <option value="price-asc" className="bg-white text-zinc-900">
                   Price: Low to High
                 </option>
-                <option value="price-desc" className="bg-[#0f1118]">
+                <option value="price-desc" className="bg-white text-zinc-900">
                   Price: High to Low
                 </option>
-                <option value="discount" className="bg-[#0f1118]">
+                <option value="discount" className="bg-white text-zinc-900">
                   Biggest Discount
                 </option>
               </select>
             </div>
 
             {/* Search Input */}
-            <div className="flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 border border-white/10 text-xs font-mono text-zinc-300">
+            <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 border border-zinc-200 text-xs font-mono text-zinc-800 shadow-sm">
               <Search className="w-3.5 h-3.5 text-zinc-500" />
               <input
                 type="text"
@@ -245,7 +245,7 @@ export function MerchClient() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search collection..."
                 aria-label="Search collection"
-                className="bg-transparent text-white placeholder-zinc-500 focus:outline-none w-28 sm:w-36 text-xs"
+                className="bg-transparent text-zinc-900 placeholder-zinc-400 focus:outline-none w-28 sm:w-36 text-xs"
               />
             </div>
           </div>
@@ -253,11 +253,11 @@ export function MerchClient() {
 
         {/* 3 Products Grid or Empty Search State */}
         {filteredProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
-            <div className="h-14 w-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 mb-3">
+          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-zinc-200 rounded-2xl bg-white">
+            <div className="h-14 w-14 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-500 mb-3">
               <Search className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white font-heading">
+            <h3 className="text-lg font-bold text-zinc-900 font-heading">
               No matching drops found
             </h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm">
@@ -269,7 +269,7 @@ export function MerchClient() {
                 setCategoryFilter('all');
                 setSearchQuery('');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-white text-black text-xs font-bold hover:bg-zinc-200 transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               Reset Filters
             </button>

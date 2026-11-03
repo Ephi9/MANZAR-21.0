@@ -95,7 +95,7 @@ export function Navbar({ user }: NavbarProps) {
             </div>
             {!isHomePage && (
               <div className="hidden sm:flex items-baseline gap-1.5 font-stencil">
-                <span className="text-xl sm:text-2xl font-normal tracking-wider text-white group-hover:text-amber-300 transition-colors leading-none">
+                <span className="text-xl sm:text-2xl font-normal tracking-wider transition-colors leading-none ${isMerchPage ? 'text-zinc-900 group-hover:text-amber-600' : 'text-white group-hover:text-amber-300'}">
                   MANZAR
                 </span>
                 <span className="text-xs sm:text-sm font-normal tracking-widest text-amber-400 leading-none">
@@ -107,7 +107,7 @@ export function Navbar({ user }: NavbarProps) {
 
           {/* Mathematically Centered Frosted Glass Pill Navigation */}
           <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
-            <div className="flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
+            <div className={`flex items-center gap-1 rounded-full px-1 py-1 backdrop-blur-xl shadow-2xl transition-colors ${isMerchPage ? "bg-neutral-900/90 text-white ring-1 ring-neutral-800" : "bg-white/5 text-white ring-1 ring-white/10"}`}>
               {navLinks.map((link) => {
                 const isActive =
                   pathname === link.href ||
@@ -162,10 +162,10 @@ export function Navbar({ user }: NavbarProps) {
                     : 'Open festival merch bag'
                 }
                 data-testid="navbar-merch-cart"
-                className="group relative inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-mono font-bold text-white backdrop-blur-md shadow-lg transition-all duration-200 hover:bg-white/20 hover:border-white/40 hover:scale-105 active:scale-95 cursor-pointer"
+                className="group relative inline-flex items-center gap-2 rounded-full group relative inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/95 px-3.5 py-1.5 text-xs font-mono font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-200 hover:bg-zinc-100 hover:border-zinc-300 hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <div className="relative flex items-center justify-center">
-                  <ShoppingBag className="w-4 h-4 text-white transition-transform duration-200 group-hover:rotate-[-6deg]" />
+                  <ShoppingBag className="w-4 h-4 text-zinc-900 transition-transform duration-200 group-hover:rotate-[-6deg]" />
                   {totalItems > 0 && (
                     <span className="absolute -top-1.5 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-orange-600 px-1 text-[9px] font-mono font-bold text-white shadow">
                       {totalItems}
