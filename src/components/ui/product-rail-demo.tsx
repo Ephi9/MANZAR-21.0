@@ -57,8 +57,8 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM pitch noir washed jersey with gold chest crest and surrealist 'V A G U E' prism rock back art.",
     ["180 GSM", "Drop shoulder", "V A G U E Prism Back", "53% Festival Discount"],
-    "/merch/hoodie-front.webp",
-    "/merch/hoodie-back.webp",
+    "/merch/black-vague-front.webp",
+    "/merch/black-vague-back.webp",
     "/merch/cc-side.webp",
   ],
 ];
