@@ -60,8 +60,8 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
 const VB_W = 200;
 const VB_H = 310;
 const ASPECT = VB_W / VB_H;
-const HOOK_TOP = 5.5;
-const RAIL_R = 7.5;
+const HOOK_TOP = 4;
+const RAIL_R = 4.6;
 const REST = -70;
 const PERSPECTIVE = 1100;
 const GAP = 0.035;
@@ -1123,7 +1123,7 @@ export function ClothingRailHero({
   const h = size.h;
   const boxW = h * ASPECT;
   const railY = Math.round(h * 0.07) + 12;
-  const railR = Math.max(6, Math.round((RAIL_R / VB_H) * h * 10) / 10);
+  const railR = Math.max(3, Math.round((RAIL_R / VB_H) * h * 10) / 10);
   const bottom = count ? Math.max(...items.map((item) => (item.image ? VB_H : SIDE[item.kind ?? "tee"].hem + 8))) / VB_H : 1;
 
   return (
@@ -1133,13 +1133,13 @@ export function ClothingRailHero({
       data-mode={size.carousel ? "carousel" : "rail"}
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
-      className={`relative w-full text-zinc-900 ${className ?? ""}`}
+      className={`relative w-full text-white ${className ?? ""}`}
     >
       <Defs uid={uid} />
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-4 text-center">
-          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-zinc-500">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl text-zinc-900">{heading}</h2>}
+          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-zinc-400">{eyebrow}</p>}
+          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl text-white">{heading}</h2>}
         </header>
       )}
 
@@ -1269,19 +1269,19 @@ export function ClothingRailHero({
         >
           <p
             key={current?.id ?? "caption"}
-            className="animate-in fade-in text-xs sm:text-sm font-semibold text-zinc-900 tracking-wide truncate max-w-[90vw] [animation-duration:250ms] motion-reduce:animate-none"
+            className="animate-in fade-in text-xs sm:text-sm font-semibold text-white tracking-wide truncate max-w-[90vw] [animation-duration:250ms] motion-reduce:animate-none"
           >
             {current ? current.name : caption}
           </p>
           {current ? (
             <>
               <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
-                <span className="font-bold text-zinc-900">{current.tag}</span>
+                <span className="font-bold text-white">{current.tag}</span>
                 {current.originalPrice && (
                   <span className="text-[11px] text-zinc-400 line-through">{current.originalPrice}</span>
                 )}
                 {current.discount && (
-                  <span className="rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
+                  <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
                     {current.discount}
                   </span>
                 )}
@@ -1299,7 +1299,7 @@ export function ClothingRailHero({
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                       activeAngle === angleKey
                         ? "bg-white text-black font-bold shadow-md scale-105"
-                        : "border border-zinc-200 bg-white/80 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300"
+                        : "border border-white/15 bg-white/5 text-zinc-400 hover:text-white hover:border-white/30"
                     }`}
                   >
                     {angleKey}
@@ -1308,7 +1308,7 @@ export function ClothingRailHero({
               </div>
             </>
           ) : (
-            <span className="text-[11px] font-mono text-zinc-500 mt-0.5">Click or drag a hanger to inspect</span>
+            <span className="text-[11px] font-mono text-zinc-400 mt-0.5">Click or drag a hanger to inspect</span>
           )}
         </div>
         {action}

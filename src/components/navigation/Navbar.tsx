@@ -95,7 +95,7 @@ export function Navbar({ user }: NavbarProps) {
             </div>
             {!isHomePage && (
               <div className="hidden sm:flex items-baseline gap-1.5 font-stencil">
-                <span className="text-xl sm:text-2xl font-normal tracking-wider transition-colors leading-none ${isMerchPage ? 'text-zinc-900 group-hover:text-amber-600' : 'text-white group-hover:text-amber-300'}">
+                <span className="text-xl sm:text-2xl font-normal tracking-wider text-white group-hover:text-amber-300 transition-colors leading-none">
                   MANZAR
                 </span>
                 <span className="text-xs sm:text-sm font-normal tracking-widest text-amber-400 leading-none">

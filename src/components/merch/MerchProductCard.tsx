@@ -42,7 +42,7 @@ export function MerchProductCard({
       : product.images.front;
 
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-zinc-200/90 bg-white transition-all duration-300 hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/5 overflow-hidden">
+    <div className="group relative flex flex-col rounded-2xl border border-white/10 bg-[#0c0e14] transition-all duration-300 hover:border-orange-500/40 hover:shadow-2xl hover:shadow-orange-500/10 overflow-hidden">
       {/* Top Badges */}
       <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
         <div className="flex flex-col gap-1 items-start">
@@ -52,7 +52,7 @@ export function MerchProductCard({
               {product.badge}
             </span>
           )}
-          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-700 shadow-sm backdrop-blur-md">
+          <span className="rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-400 backdrop-blur-md">
             {product.discountBadge}
           </span>
         </div>
@@ -65,7 +65,7 @@ export function MerchProductCard({
           className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
             isWishlisted
               ? 'border-red-500/50 bg-red-500/20 text-red-400'
-              : 'border-zinc-200 bg-white/90 text-zinc-600 hover:text-zinc-900 hover:bg-white shadow-sm'
+              : 'border-white/15 bg-black/50 text-white/70 hover:text-white hover:bg-black/80'
           }`}
         >
           <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-red-500' : ''}`} />
@@ -75,7 +75,7 @@ export function MerchProductCard({
       {/* Main Image Stage */}
       <div
         onClick={() => onQuickView(product, selectedSize)}
-        className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#F8F9FA] to-[#EDF2F7] p-4 flex items-center justify-center overflow-hidden cursor-pointer"
+        className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#141720] to-[#0c0e14] p-4 flex items-center justify-center overflow-hidden cursor-pointer"
       >
         {/* Subtle Background Glow matching garment */}
         <div
@@ -148,7 +148,7 @@ export function MerchProductCard({
         {/* Product Title */}
         <h3
           onClick={() => onQuickView(product, selectedSize)}
-          className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight cursor-pointer hover:text-orange-600 transition-colors line-clamp-1"
+          className="text-base sm:text-lg font-bold text-white tracking-tight cursor-pointer hover:text-orange-400 transition-colors line-clamp-1"
         >
           {product.name}
         </h3>
@@ -160,30 +160,30 @@ export function MerchProductCard({
 
         {/* Price & Savings */}
         <div className="mt-2.5 flex items-baseline gap-2.5">
-          <span className="text-xl sm:text-2xl font-bold font-mono text-zinc-950">
+          <span className="text-xl sm:text-2xl font-bold font-mono text-white">
             ₹{product.price}
           </span>
-          <span className="text-xs sm:text-sm font-mono text-zinc-400 line-through">
+          <span className="text-xs sm:text-sm font-mono text-zinc-500 line-through">
             ₹{product.originalPrice}
           </span>
-          <span className="text-[11px] font-mono text-emerald-600 font-semibold">
+          <span className="text-[11px] font-mono text-emerald-400 font-semibold">
             Save ₹{product.originalPrice - product.price}
           </span>
         </div>
 
         {/* Color Swatch & GSM Pill */}
-        <div className="mt-3 flex items-center justify-between py-1.5 border-t border-zinc-100">
+        <div className="mt-3 flex items-center justify-between py-1.5 border-t border-white/5">
           <div className="flex items-center gap-2">
             <span
               className="h-3.5 w-3.5 rounded-full border border-white/30 shadow-inner"
               style={{ backgroundColor: product.colorHex }}
               title={product.colorName}
             />
-            <span className="text-[11px] font-mono text-zinc-700 truncate max-w-[130px]">
+            <span className="text-[11px] font-mono text-zinc-300 truncate max-w-[130px]">
               {product.colorName}
             </span>
           </div>
-          <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
+          <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-white/5 text-zinc-300 border border-white/10">
             {product.gsm} GSM
           </span>
         </div>
@@ -213,8 +213,8 @@ export function MerchProductCard({
                   aria-label={`Size ${sz} (${stock} in stock)`}
                   className={`py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
                     selectedSize === sz
-                      ? 'bg-zinc-900 text-white shadow-sm ring-1 ring-zinc-900'
-                      : 'bg-zinc-50 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
+                      ? 'bg-white text-black shadow-md ring-1 ring-white'
+                      : 'bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {sz}
@@ -232,7 +232,7 @@ export function MerchProductCard({
             className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg ${
               isAdded
                 ? 'bg-emerald-500 text-black'
-                : 'bg-zinc-900 text-white hover:bg-zinc-800 hover:scale-[1.01] active:scale-[0.99]'
+                : 'bg-white text-black hover:bg-zinc-200 hover:scale-[1.01] active:scale-[0.99]'
             }`}
           >
             {isAdded ? (
