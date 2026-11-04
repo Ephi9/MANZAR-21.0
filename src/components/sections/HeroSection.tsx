@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { HeroMerchTeaser, HeroMobileMerchPill } from './HeroMerchTeaser';
+import { HeroMobileMerchPill } from './HeroMerchTeaser';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -379,17 +379,12 @@ export function HeroSection() {
             </Link>
           </motion.div>
 
-          {/* Mobile-only compact Live Merch Teaser chip */}
-          <motion.div variants={itemVariants} className="lg:hidden w-full pt-1">
+          {/* Live Merch Teaser chip (Shown below Explore Events on both desktop and mobile) */}
+          <motion.div variants={itemVariants} className="w-full max-w-xl pt-1">
             <HeroMobileMerchPill />
           </motion.div>
 
         </motion.div>
-
-        {/* Right Column: Floating Interactive Merch Drop Showcase (Desktop / Laptop) */}
-        <div className="hidden lg:flex flex-col items-center lg:items-end w-full lg:w-auto shrink-0 z-20">
-          <HeroMerchTeaser />
-        </div>
       </div>
     </section>
   );
