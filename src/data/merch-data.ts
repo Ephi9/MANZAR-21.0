@@ -67,8 +67,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.9,
     reviewsCount: 142,
     images: {
-      front: '/merch/white-rendezvous-front-v2.png',
-      back: '/merch/white-rendezvous-back-v2.png',
+      front: '/merch/bone-front.webp',
+      back: '/merch/bone-back.webp',
       side: '/merch/bone-side.webp',
     },
     gsm: 180,
