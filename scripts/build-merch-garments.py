@@ -136,6 +136,7 @@ def make_white_tee():
     f = get_git_img('1d86908:public/merch/bone-front.webp')
     b = get_git_img('1d86908:public/merch/bone-back.webp')
 
+    # Seamless inpaint small text at (405, 305) using local fabric below
     patch = f.crop((405, 326, 470, 344))
     f.paste(patch, (405, 305))
 
@@ -184,9 +185,61 @@ def make_black_tees():
     cb = get_git_img('1d86908:public/merch/cc-back.webp')
     cs = get_git_img('1d86908:public/merch/cc-side.webp')
 
-    # Clean FRONT chest: patch entire x: 140..530, y: 305..395 using clean fabric from y: 510..600
-    front_patch = cf.crop((140, 510, 530, 600))
-    cf.paste(front_patch, (140, 305))
+    # SEAMLESS FRONT INPAINTING:
+    # Do NOT paste a solid rectangle! Inpaint ONLY the actual text strokes
+    # by vertical column interpolation from the clean fabric directly above & below.
+    w, h = cf.size
+    pix = cf.load()
+
+    # Detect text pixels in the chest region
+    mask = Image.new('L', (w, h), 0)
+    mask_pix = mask.load()
+    for y in range(300, 395):
+        for x in range(150, 490):
+            r, g, b, a = pix[x, y]
+            if a > 100 and (r > 44 or g > 44 or b > 44):
+                mask_pix[x, y] = 255
+
+    # Dilate mask by 3px to cover antialiased edges
+    mask_dilated = mask.filter(ImageFilter.MaxFilter(5))
+    mask_dil_pix = mask_dilated.load()
+
+    clean_cf = cf.copy()
+    clean_pix = clean_cf.load()
+
+    for x in range(150, 490):
+        active_ys = [y for y in range(295, 400) if mask_dil_pix[x, y] > 128]
+        if not active_ys:
+            continue
+
+        min_mask_y = min(active_ys)
+        max_mask_y = max(active_ys)
+        y_top_clean = min_mask_y - 2
+        y_bot_clean = max_mask_y + 2
+
+        top_pixels = [pix[x, max(0, y_top_clean - i)] for i in range(3) if pix[x, max(0, y_top_clean - i)][3] > 100]
+        bot_pixels = [pix[x, min(h - 1, y_bot_clean + i)] for i in range(3) if pix[x, min(h - 1, y_bot_clean + i)][3] > 100]
+
+        if not top_pixels or not bot_pixels:
+            continue
+
+        tr = sum(p[0] for p in top_pixels) / len(top_pixels)
+        tg = sum(p[1] for p in top_pixels) / len(top_pixels)
+        tb = sum(p[2] for p in top_pixels) / len(top_pixels)
+
+        br = sum(p[0] for p in bot_pixels) / len(bot_pixels)
+        bg = sum(p[1] for p in bot_pixels) / len(bot_pixels)
+        bb_val = sum(p[2] for p in bot_pixels) / len(bot_pixels)
+
+        y_span = float(max(1, y_bot_clean - y_top_clean))
+
+        for y in active_ys:
+            t = (y - y_top_clean) / y_span
+            t_smooth = 0.5 * (1.0 - math.cos(t * math.pi))
+            nr = int(tr * (1.0 - t_smooth) + br * t_smooth)
+            ng = int(tg * (1.0 - t_smooth) + bg * t_smooth)
+            nb = int(tb * (1.0 - t_smooth) + bb_val * t_smooth)
+            clean_pix[x, y] = (nr, ng, nb, pix[x, y][3])
 
     # Clean BACK neckline: remove 'CCgather' at y: 196..222, x: 275..370 using y: 224..250
     back_patch = cb.crop((275, 224, 370, 250))
@@ -202,13 +255,14 @@ def make_black_tees():
     ])
 
     # Vibrant Gold MANZAR Circular Logo on right chest for black tees
+    # STRICT 0 background - only gold ink is transferred!
     logo_black = Image.open('c:/DEVops/manzar/public/merch/vibrant_gold_logo_black.png')
-    logo_w, logo_h = 56, 56
+    logo_w, logo_h = 58, 58
     logo_resized = logo_black.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
 
     logo_x = 440 - logo_w // 2
     logo_y = 338 - logo_h // 2
-    black_front_final = cf.copy()
+    black_front_final = clean_cf.copy()
     black_front_final.alpha_composite(logo_resized, (logo_x, logo_y))
 
     # Black Tee 2: LEAVE THE NOISE OUT back

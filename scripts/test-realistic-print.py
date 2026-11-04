@@ -84,3 +84,4 @@ composite = bb.copy()
 composite.alpha_composite(displaced_art, (art_x, art_y))
 composite.save('c:/DEVops/manzar/scripts/test_noise_back_realistic.png')
 print('Realistic noise back saved.')
+

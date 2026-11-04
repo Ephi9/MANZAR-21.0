@@ -150,3 +150,4 @@ def apply_fabric_integration(art_img, base_garment, target_w, target_h, pos_x, p
     return result
 
 print('Test module ready')
+
