@@ -184,6 +184,7 @@ export function MerchClient() {
           <ClothingRailHero
             items={RAIL_DEMO_ITEMS}
             hanger="silver"
+            theme={isDark ? "dark" : "light"}
             caption="Brush along the rail, slide a hanger, lift a piece to see the back."
             autoplay={true}
             action={
@@ -191,7 +192,11 @@ export function MerchClient() {
                 <button
                   type="button"
                   onClick={scrollToCatalog}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-2.5 text-sm font-semibold text-black shadow-lg shadow-white/10 outline-none transition-all duration-200 hover:bg-neutral-200 hover:scale-105 active:scale-95 cursor-pointer"
+                  className={`inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold shadow-lg outline-none transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+                    isDark
+                      ? "bg-white text-black shadow-white/10 hover:bg-neutral-200"
+                      : "bg-black text-white shadow-black/10 hover:bg-neutral-800"
+                  }`}
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Shop the edit</span>
@@ -199,7 +204,11 @@ export function MerchClient() {
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:bg-white/10 hover:border-white/40 cursor-pointer"
+                  className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                    isDark
+                      ? "border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-white/40"
+                      : "border-zinc-300 bg-white/80 text-zinc-800 hover:bg-zinc-100 hover:border-zinc-400 shadow-sm"
+                  }`}
                 >
                   <Ruler className="w-4 h-4 text-orange-400" />
                   <span>Fit & Size Guide</span>
@@ -213,7 +222,7 @@ export function MerchClient() {
         <button
           type="button"
           onClick={scrollToCatalog}
-          className="relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          className={`relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono transition-colors cursor-pointer ${isDark ? "text-zinc-400 hover:text-white" : "text-zinc-600 hover:text-zinc-900"}`}
         >
           <span>Explore All 3 Drops Below</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" />

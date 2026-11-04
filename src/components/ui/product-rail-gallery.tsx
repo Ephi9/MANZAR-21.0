@@ -53,6 +53,7 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   interval?: number;
   /** Drawn hanger. Use "none" when your photos already include a hanger with its hook at the top. */
   hanger?: "wood" | "matte" | "silver" | "chrome" | "none";
+  theme?: "dark" | "light";
   labels?: ClothingRailHeroLabels;
   onOpenChange?: (index: number | null) => void;
 }
@@ -544,6 +545,7 @@ export function ClothingRailHero({
   autoplay = false,
   interval = 2600,
   hanger = "wood",
+  theme = "dark",
   labels = DEFAULT_LABELS,
   onOpenChange,
   className,
@@ -574,6 +576,7 @@ export function ClothingRailHero({
     return box;
   }, []);
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
+  const isThemeDark = theme === "dark";
   const [active, setActive] = React.useState<number | null>(0);
   const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('front');
   const [focusIndex, setFocusIndex] = React.useState(0);
@@ -1269,16 +1272,16 @@ export function ClothingRailHero({
         >
           <p
             key={current?.id ?? "caption"}
-            className="animate-in fade-in text-xs sm:text-sm font-semibold text-white tracking-wide truncate max-w-[90vw] [animation-duration:250ms] motion-reduce:animate-none"
+            className={`animate-in fade-in text-xs sm:text-sm font-semibold tracking-wide truncate max-w-[90vw] [animation-duration:250ms] motion-reduce:animate-none ${isThemeDark ? "text-white" : "text-zinc-900"}`}
           >
             {current ? current.name : caption}
           </p>
           {current ? (
             <>
               <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
-                <span className="font-bold text-white">{current.tag}</span>
+                <span className={`font-bold ${isThemeDark ? "text-white" : "text-zinc-900"}`}>{current.tag}</span>
                 {current.originalPrice && (
-                  <span className="text-[11px] text-zinc-400 line-through">{current.originalPrice}</span>
+                  <span className={`text-[11px] line-through ${isThemeDark ? "text-zinc-400" : "text-zinc-500"}`}>{current.originalPrice}</span>
                 )}
                 {current.discount && (
                   <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
@@ -1298,8 +1301,12 @@ export function ClothingRailHero({
                     aria-pressed={activeAngle === angleKey}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                       activeAngle === angleKey
-                        ? "bg-white text-black font-bold shadow-md scale-105"
-                        : "border border-white/15 bg-white/5 text-zinc-400 hover:text-white hover:border-white/30"
+                        ? isThemeDark
+                          ? "bg-white text-black font-bold shadow-md scale-105"
+                          : "bg-black text-white font-bold shadow-md scale-105"
+                        : isThemeDark
+                          ? "border border-white/15 bg-white/5 text-zinc-400 hover:text-white hover:border-white/30"
+                          : "border border-zinc-300 bg-black/5 text-zinc-600 hover:text-black hover:border-zinc-400"
                     }`}
                   >
                     {angleKey}
