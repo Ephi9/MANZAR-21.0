@@ -29,9 +29,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM ecru cotton with black & gold chest emblem and 'RENDEZVOUS' denim polygon back graphic.",
     ["180 GSM", "Oversized fit", "Rendezvous Back Graphic", "53% Festival Discount"],
-    "/assets/merchandise/white-rendezvous-front.png",
-    "/assets/merchandise/white-rendezvous-back.png",
-    "/assets/merchandise/bone-side.webp",
+    "/merch/bone-front.webp",
+    "/merch/bone-back.webp",
+    "/merch/bone-side.webp",
   ],
   [
     "cc-graphic",
@@ -43,9 +43,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM washed black jersey with gold chest crest and 'LEAVE THE NOISE OUT' Caravaggio back art.",
     ["180 GSM", "Boxy fit", "Caravaggio Narcissus Back", "53% Festival Discount"],
-    "/assets/merchandise/black-noise-front.png",
-    "/assets/merchandise/black-noise-back.png",
-    "/assets/merchandise/cc-side.webp",
+    "/merch/cc-front.webp",
+    "/merch/cc-back.webp",
+    "/merch/cc-side.webp",
   ],
   [
     "black-tee-vague",
@@ -57,9 +57,9 @@ const RAW_ITEMS: GarmentData[] = [
     "53% OFF",
     "180 GSM pitch noir washed jersey with gold chest crest and surrealist 'V A G U E' prism rock back art.",
     ["180 GSM", "Drop shoulder", "V A G U E Prism Back", "53% Festival Discount"],
-    "/assets/merchandise/black-vague-front.png",
-    "/assets/merchandise/black-vague-back.png",
-    "/assets/merchandise/cc-side.webp",
+    "/merch/hoodie-front.webp",
+    "/merch/hoodie-back.webp",
+    "/merch/cc-side.webp",
   ],
 ];
 
@@ -85,7 +85,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
     <div data-rail-demo className="flex min-h-svh w-full items-center justify-center bg-background text-foreground">
       <ClothingRailHero
         items={RAIL_DEMO_ITEMS}
-        hanger="silver"
+        hanger="none"
         eyebrow="Official drop · Three pieces on the rail"
         heading="A clothing rail you can handle, right on the page."
         caption="Brush along the rail, slide a hanger, lift a piece to see the back."

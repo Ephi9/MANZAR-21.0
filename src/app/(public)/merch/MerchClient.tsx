@@ -174,7 +174,7 @@ export function MerchClient() {
         <div className={`relative z-20 w-full flex flex-col items-center justify-center flex-1 my-1 ${isDark ? '[&_[data-slot=clothing-rail-hero]]:text-zinc-100 [&_h2]:text-zinc-100 [&_p]:text-zinc-400' : ''}`}>
           <ClothingRailHero
             items={RAIL_DEMO_ITEMS}
-            hanger="silver"
+            hanger="none"
             caption="Brush along the rail, slide a hanger, lift a piece to see the back."
             autoplay={true}
             action={
