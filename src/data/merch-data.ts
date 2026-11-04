@@ -116,8 +116,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.9,
     reviewsCount: 124,
     images: {
-      front: '/merch/black-noise-front-v2.png',
-      back: '/merch/black-noise-back-v2.png',
+      front: '/merch/cc-front.webp',
+      back: '/merch/cc-back.webp',
       side: '/merch/cc-side.webp',
     },
     gsm: 180,
@@ -165,8 +165,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.8,
     reviewsCount: 96,
     images: {
-      front: '/merch/black-vague-front-v2.png',
-      back: '/merch/black-vague-back-v2.png',
+      front: '/merch/black-vague-front.webp',
+      back: '/merch/black-vague-back.webp',
       side: '/merch/cc-side.webp',
     },
     gsm: 180,

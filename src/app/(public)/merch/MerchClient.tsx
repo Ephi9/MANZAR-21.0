@@ -114,24 +114,48 @@ export function MerchClient() {
 
 
 
+  const isDark = merchTheme === 'dark';
+
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#08090C] text-white">
+    <div className={`relative flex min-h-screen w-full flex-col overflow-x-hidden transition-colors duration-500 ${isDark ? 'bg-[#08090C] text-white' : 'bg-[#F4F5F8] text-zinc-900'}`}>
+      {/* Theme Toggle — near navbar */}
+      <div className="fixed top-3 sm:top-3.5 right-14 sm:right-24 md:right-[260px] z-50 flex items-center">
+        <button
+          type="button"
+          onClick={() => setMerchTheme(prev => prev === 'light' ? 'dark' : 'light')}
+          aria-label={isDark ? 'Switch to bright theme' : 'Switch to dark theme'}
+          title={isDark ? 'Switch to bright theme' : 'Switch to dark theme'}
+          className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+            isDark
+              ? 'border-white/20 bg-black/60 text-amber-300 hover:bg-white/10 hover:border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+              : 'border-zinc-300 bg-white/90 text-zinc-700 hover:bg-zinc-100 hover:border-zinc-400 shadow-md'
+          }`}
+        >
+          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-zinc-800" />}
+        </button>
+      </div>
       {/* Dark Checkered Grid Background */}
       <div
         className="pointer-events-none fixed inset-0 z-0 select-none"
         style={{
-          backgroundColor: '#08090C',
-          backgroundImage: `
-            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            repeating-conic-gradient(rgba(255, 255, 255, 0.015) 0% 25%, transparent 0% 50%)
-          `,
+          backgroundColor: isDark ? '#08090C' : '#F4F5F8',
+          backgroundImage: isDark
+            ? `
+              linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+              repeating-conic-gradient(rgba(255, 255, 255, 0.015) 0% 25%, transparent 0% 50%)
+            `
+            : `
+              linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+              repeating-conic-gradient(rgba(0, 0, 0, 0.012) 0% 25%, transparent 0% 50%)
+            `,
           backgroundSize: '32px 32px, 32px 32px, 64px 64px',
         }}
         aria-hidden="true"
       >
         {/* Soft radial depth vignette to focus attention on content */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#08090C_90%)]" />
+        <div className={`absolute inset-0 transition-all duration-500 ${isDark ? 'bg-[radial-gradient(circle_at_center,transparent_20%,#08090C_90%)]' : 'bg-[radial-gradient(circle_at_center,transparent_20%,#F4F5F8_90%)]'}`} />
       </div>
 
       {/* Top Scrolling Marquee Ticker */}
@@ -146,11 +170,11 @@ export function MerchClient() {
 
         {/* Stage Vignettes */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#08090C] via-[#08090C]/60 to-transparent z-[2]"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b transition-colors duration-500 z-[2] ${isDark ? 'from-[#08090C] via-[#08090C]/60 to-transparent' : 'from-[#F4F5F8] via-[#F4F5F8]/60 to-transparent'}`}
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#08090C] via-[#08090C]/80 to-transparent z-[2]"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t transition-colors duration-500 z-[2] ${isDark ? 'from-[#08090C] via-[#08090C]/80 to-transparent' : 'from-[#F4F5F8] via-[#F4F5F8]/80 to-transparent'}`}
           aria-hidden="true"
         />
 
@@ -206,10 +230,10 @@ export function MerchClient() {
               <span className="text-white/30">✦</span>
               <span>3 LIMITED PIECES</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-heading">
+            <h2 className={`text-2xl sm:text-4xl font-extrabold tracking-tight font-heading ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               The 21.0 Collection
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md">
+            <p className={`text-xs sm:text-sm mt-1 max-w-md ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
               Each piece is crafted from premium ring-spun cotton and heavy fleece with custom festival typography.
             </p>
           </div>
