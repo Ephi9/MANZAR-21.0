@@ -67,8 +67,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.9,
     reviewsCount: 142,
     images: {
-      front: '/merch/white-rendezvous-front.png',
-      back: '/merch/white-rendezvous-back.png',
+      front: '/merch/white-rendezvous-front-v2.png',
+      back: '/merch/white-rendezvous-back-v2.png',
       side: '/merch/bone-side.webp',
     },
     gsm: 180,
@@ -116,8 +116,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.9,
     reviewsCount: 124,
     images: {
-      front: '/merch/black-noise-front.png',
-      back: '/merch/black-noise-back.png',
+      front: '/merch/black-noise-front-v2.png',
+      back: '/merch/black-noise-back-v2.png',
       side: '/merch/cc-side.webp',
     },
     gsm: 180,
@@ -165,8 +165,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     rating: 4.8,
     reviewsCount: 96,
     images: {
-      front: '/merch/black-vague-front.png',
-      back: '/merch/black-vague-back.png',
+      front: '/merch/black-vague-front-v2.png',
+      back: '/merch/black-vague-back-v2.png',
       side: '/merch/cc-side.webp',
     },
     gsm: 180,
