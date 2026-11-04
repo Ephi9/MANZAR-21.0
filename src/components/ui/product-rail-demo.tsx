@@ -85,7 +85,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
     <div data-rail-demo className="flex min-h-svh w-full items-center justify-center bg-background text-foreground">
       <ClothingRailHero
         items={RAIL_DEMO_ITEMS}
-        hanger="silver"
+        hanger="none"
         eyebrow="Official drop · Three pieces on the rail"
         heading="A clothing rail you can handle, right on the page."
         caption="Brush along the rail, slide a hanger, lift a piece to see the back."
