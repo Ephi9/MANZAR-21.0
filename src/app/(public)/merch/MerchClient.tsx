@@ -164,7 +164,7 @@ export function MerchClient() {
 
 
         {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
-        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-0.5">
+        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 -mt-3.5 sm:-mt-4">
           <ClothingRailHero
             items={RAIL_DEMO_ITEMS}
             hanger="none"

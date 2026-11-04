@@ -62,11 +62,11 @@ const VB_W = 200;
 const VB_H = 310;
 const ASPECT = VB_W / VB_H;
 const HOOK_TOP = 4;
-const RAIL_R = 4.6;
+const RAIL_R = 6.5;
 const REST = -70;
 const PERSPECTIVE = 1100;
 const GAP = 0.035;
-const MAX_H = 340;
+const MAX_H = 385;
 const MIN_WIDE_H = 220;
 const CAROUSEL_H = 380;
 const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
@@ -622,7 +622,7 @@ export function ClothingRailHero({
       // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
       // Reserve ~230px for navbar, ticker, stable caption, and action buttons
-      const maxAvailableH = Math.max(180, (vh - 310) / 1.15);
+      const maxAvailableH = Math.max(180, (vh - 250) / 1.15);
       const maxAllowedH = Math.min(MAX_H, maxAvailableH);
 
       const h = carousel
@@ -1125,7 +1125,7 @@ export function ClothingRailHero({
   const current = active === null ? null : items[active];
   const h = size.h;
   const boxW = h * ASPECT;
-  const railY = Math.round(h * 0.07) + 12;
+  const railY = Math.round(h * 0.035) + 6;
   const railR = Math.max(3, Math.round((RAIL_R / VB_H) * h * 10) / 10);
   const bottom = count ? Math.max(...items.map((item) => (item.image ? VB_H : SIDE[item.kind ?? "tee"].hem + 8))) / VB_H : 1;
 
