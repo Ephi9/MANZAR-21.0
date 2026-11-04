@@ -15,7 +15,7 @@ import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
-import { ShoppingBag, Ruler, Filter, ArrowDown, Search, Sun, Moon } from 'lucide-react';
+import { ShoppingBag, Ruler, Filter, ArrowDown, Search } from 'lucide-react';
 
 // Dynamic import with ssr: false ensures WebGL canvas initializes cleanly on client
 const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), {
@@ -118,22 +118,6 @@ export function MerchClient() {
 
   return (
     <div className={`relative flex min-h-screen w-full flex-col overflow-x-hidden transition-colors duration-500 ${isDark ? 'bg-[#08090C] text-white' : 'bg-[#F4F5F8] text-zinc-900'}`}>
-      {/* Theme Toggle — near navbar */}
-      <div className="fixed top-3 sm:top-3.5 right-[98px] sm:right-[108px] md:right-[260px] z-50 flex items-center">
-        <button
-          type="button"
-          onClick={() => setMerchTheme(prev => prev === 'light' ? 'dark' : 'light')}
-          aria-label={isDark ? 'Switch to bright theme' : 'Switch to dark theme'}
-          title={isDark ? 'Switch to bright theme' : 'Switch to dark theme'}
-          className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
-            isDark
-              ? 'border-white/20 bg-black/60 text-amber-300 hover:bg-white/10 hover:border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-              : 'border-zinc-300 bg-white/90 text-zinc-700 hover:bg-zinc-100 hover:border-zinc-400 shadow-md'
-          }`}
-        >
-          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-zinc-800" />}
-        </button>
-      </div>
       {/* Dark Checkered Grid Background */}
       <div
         className="pointer-events-none fixed inset-0 z-0 select-none"
