@@ -119,7 +119,7 @@ export function MerchClient() {
   return (
     <div className={`relative flex min-h-screen w-full flex-col overflow-x-hidden transition-colors duration-500 ${isDark ? 'bg-[#08090C] text-white' : 'bg-[#F4F5F8] text-zinc-900'}`}>
       {/* Theme Toggle — near navbar */}
-      <div className="fixed top-3 sm:top-3.5 right-14 sm:right-24 md:right-[260px] z-50 flex items-center">
+      <div className="fixed top-3 sm:top-3.5 right-[98px] sm:right-[108px] md:right-[260px] z-50 flex items-center">
         <button
           type="button"
           onClick={() => setMerchTheme(prev => prev === 'light' ? 'dark' : 'light')}
