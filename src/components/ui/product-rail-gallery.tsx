@@ -52,7 +52,7 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   /** Milliseconds each piece faces the front during autoplay. */
   interval?: number;
   /** Drawn hanger. Use "none" when your photos already include a hanger with its hook at the top. */
-  hanger?: "wood" | "matte" | "none";
+  hanger?: "wood" | "matte" | "silver" | "chrome" | "none";
   labels?: ClothingRailHeroLabels;
   onOpenChange?: (index: number | null) => void;
 }
@@ -331,6 +331,12 @@ function Defs({ uid }: { uid: string }) {
           <stop offset="0.6" stopColor="white" stopOpacity="0.08" />
           <stop offset="1" stopColor="black" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id={`${uid}-silver-bar`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#f3f4f6" />
+          <stop offset="0.2" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#9ca3af" />
+          <stop offset="1" stopColor="#4b5563" />
+        </linearGradient>
         <linearGradient id={`${uid}-chrome`} gradientUnits="userSpaceOnUse" x1="98.5" x2="101.7" y1="0" y2="0">
           <stop offset="0" stopColor="color-mix(in oklab, white 45%, gray)" />
           <stop offset="0.35" stopColor="white" />
@@ -377,9 +383,10 @@ function Hook({ uid }: { uid: string }) {
   );
 }
 
-function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "none" }) {
+function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "silver" | "chrome" | "none" }) {
   const art = kind ? artFor(kind, side) : null;
-  const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
+  const isSilver = material === "silver" || material === "chrome";
+  const bar = material === "wood" ? `url(#${uid}-wood)` : isSilver ? `url(#${uid}-silver-bar)` : "currentColor";
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className={`absolute inset-0 size-full overflow-visible ${material === "matte" ? "text-foreground/85" : ""}`}>
       {art?.hood && <path d={art.hood} fill="var(--garment-color)" />}
@@ -398,7 +405,7 @@ function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "b
   );
 }
 
-function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte" | "none" }) {
+function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte" | "silver" | "chrome" | "none" }) {
   if (material === "none") return null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   return (
@@ -1330,7 +1337,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   item: RailGarment;
   index: number;
   total: number;
-  hanger: "wood" | "matte" | "none";
+  hanger: "wood" | "matte" | "silver" | "chrome" | "none";
   labels: ClothingRailHeroLabels;
   reduced: boolean;
   source: () => DOMRect | null;
