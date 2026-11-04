@@ -129,37 +129,35 @@ def apply_flat_fabric_integration(art_img, base_garment, target_w, target_h, pos
     result.alpha_composite(out_img, (pos_x, pos_y))
     return result
 
-def clean_white_tee():
-    print("Preparing clean flat white tee...")
+def clean_flat_white_tee():
+    print("Preparing clean flat white tee (removing black patch completely)...")
     wf = get_git_img('84c403a:public/merch/white-rendezvous-front.png')
     wb = get_git_img('84c403a:public/merch/white-rendezvous-back.png')
     
-    # Inpaint the black circular patch at x: 460..535, y: 320..385
-    # using clean ecru fabric from x: 460..535, y: 395..460
-    patch = wf.crop((460, 395, 535, 460))
-    wf.paste(patch, (460, 320))
-    
+    # Inpaint old black patch at x: 450..545, y: 310..400
+    # using clean ecru fabric from x: 450..545, y: 410..500
+    patch = wf.crop((450, 410, 545, 500))
     clean_wf = wf.copy()
+    clean_wf.paste(patch, (450, 310))
     
-    # For back base: use clean front body + back collar (x: 280..440, y: 200..250)
+    # For back base: use clean body + back collar
     clean_wb = clean_wf.copy()
     back_collar = wb.crop((280, 200, 440, 250))
     clean_wb.paste(back_collar, (280, 200))
     
     return clean_wf, clean_wb
 
-def clean_black_tee():
+def clean_flat_black_tee():
     print("Preparing clean flat black tee...")
     bf = get_git_img('84c403a:public/merch/black-noise-front.png')
     bb = get_git_img('84c403a:public/merch/black-noise-back.png')
     
-    # Inpaint old logo at x: 460..535, y: 320..385 using clean fabric below
-    patch = bf.crop((460, 400, 535, 465))
-    bf.paste(patch, (460, 320))
-    
+    # Inpaint old logo at x: 450..545, y: 310..400
+    patch = bf.crop((450, 410, 545, 500))
     clean_bf = bf.copy()
+    clean_bf.paste(patch, (450, 310))
     
-    # For back base: use clean front body + back collar
+    # For back base: use clean body + back collar
     clean_bb = clean_bf.copy()
     back_collar = bb.crop((280, 200, 440, 250))
     clean_bb.paste(back_collar, (280, 200))
@@ -181,22 +179,23 @@ def save_targets(img, paths):
         print(f"Saved: {p}")
 
 def build_all_cards():
-    clean_wf, clean_wb = clean_white_tee()
-    clean_bf, clean_bb = clean_black_tee()
+    clean_wf, clean_wb = clean_flat_white_tee()
+    clean_bf, clean_bb = clean_flat_black_tee()
     
-    # 1. White Tee Front (Circular MANZAR emblem on right chest)
-    # Right chest from viewer's perspective: wearer's left, x ~ 495, y ~ 340
-    logo_white = Image.open('c:/DEVops/manzar/public/merch/circular_manzar_logo.png')
-    logo_w, logo_h = 68, 68
-    logo_w_resized = logo_white.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+    # 1. White Tee Front
+    # Official circular MANZAR emblem with TRANSPARENT background (no black circle patch!)
+    # Deep charcoal/black emblem rendered on clean ecru fabric
+    logo_charcoal = Image.open('c:/DEVops/manzar/public/merch/logo_charcoal_pure.png')
+    logo_w, logo_h = 80, 80
+    logo_c_resized = logo_charcoal.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
     
     pos_logo_x = 495 - logo_w // 2
     pos_logo_y = 345 - logo_h // 2
     
     card1_front = clean_wf.copy()
-    card1_front.alpha_composite(logo_w_resized, (pos_logo_x, pos_logo_y))
+    card1_front.alpha_composite(logo_c_resized, (pos_logo_x, pos_logo_y))
     
-    # 1. White Tee Back (RENDEZVOUS A4 artwork with fabric folds)
+    # 1. White Tee Back (RENDEZVOUS A4 artwork with fabric folds - user approved)
     art_rendezvous = Image.open('c:/DEVops/manzar/public/assets/merchandise/01_WHITE_TEE_BACK_RENDEZVOUS.png')
     bbox_r = art_rendezvous.getbbox()
     art_r_cropped = art_rendezvous.crop(bbox_r)
@@ -210,16 +209,16 @@ def build_all_cards():
         art_r_cropped, clean_wb, target_w_r, target_h_r, r_x, r_y, is_white=True
     )
     
-    # 2. Black Tee Front (Vibrant Gold Circular MANZAR emblem on right chest)
-    logo_black = Image.open('c:/DEVops/manzar/public/merch/vibrant_gold_logo_black.png')
-    logo_b_resized = logo_black.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+    # 2. Black Tee Front (Vibrant Metallic Gold MANZAR emblem on right chest)
+    # Prominently sized at 84x84 on 723x1024 flat lay
+    logo_gold = Image.open('c:/DEVops/manzar/public/merch/vibrant_gold_logo_pure.png')
+    logo_g_resized = logo_gold.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
     
     card2_front = clean_bf.copy()
-    card2_front.alpha_composite(logo_b_resized, (pos_logo_x, pos_logo_y))
-    
+    card2_front.alpha_composite(logo_g_resized, (pos_logo_x, pos_logo_y))
     card3_front = card2_front.copy()
     
-    # 2. Black Tee 1 Back (LEAVE THE NOISE OUT Caravaggio artwork)
+    # 2. Black Tee 1 Back (LEAVE THE NOISE OUT Caravaggio artwork - user approved)
     art_noise = Image.open('c:/DEVops/manzar/public/assets/merchandise/02_BLACK_TEE_BACK_LEAVE_THE_NOISE_OUT.png')
     bbox_n = art_noise.getbbox()
     art_n_cropped = art_noise.crop(bbox_n)
@@ -233,7 +232,7 @@ def build_all_cards():
         art_n_cropped, clean_bb, target_w_n, target_h_n, n_x, n_y, is_white=False
     )
     
-    # 3. Black Tee 2 Back (VAGUE artwork)
+    # 3. Black Tee 2 Back (VAGUE artwork - user approved)
     art_vague = Image.open('c:/DEVops/manzar/public/assets/merchandise/03_BLACK_TEE_BACK_VAGUE.png')
     bbox_v = art_vague.getbbox()
     art_v_cropped = art_vague.crop(bbox_v)
@@ -247,70 +246,71 @@ def build_all_cards():
         art_v_cropped, clean_bb, target_w_v, target_h_v, v_x, v_y, is_white=False
     )
     
-    # Save Card 1 (White - Rendezvous)
+    # Save Card 1 (White - Rendezvous) - both standard and v2 filenames
     save_targets(card1_front, [
         'c:/DEVops/manzar/public/merch/white-rendezvous-front.png',
+        'c:/DEVops/manzar/public/merch/white-rendezvous-front-v2.png',
         'c:/DEVops/manzar/public/merch/white-rendezvous-front.webp',
-        'c:/DEVops/manzar/public/merch/white-rendezvous-front.jpg',
+        'c:/DEVops/manzar/public/merch/white-rendezvous-front-v2.webp',
         'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-front.png',
-        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-front.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-front.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-front-v2.png'
     ])
     save_targets(card1_back, [
         'c:/DEVops/manzar/public/merch/white-rendezvous-back.png',
+        'c:/DEVops/manzar/public/merch/white-rendezvous-back-v2.png',
         'c:/DEVops/manzar/public/merch/white-rendezvous-back.webp',
-        'c:/DEVops/manzar/public/merch/white-rendezvous-back.jpg',
+        'c:/DEVops/manzar/public/merch/white-rendezvous-back-v2.webp',
         'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-back.png',
-        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-back.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-back.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/white-rendezvous-back-v2.png'
     ])
     
-    # Save Card 2 (Black - Noise)
+    # Save Card 2 (Black - Noise) - both standard and v2 filenames
     save_targets(card2_front, [
         'c:/DEVops/manzar/public/merch/black-noise-front.png',
+        'c:/DEVops/manzar/public/merch/black-noise-front-v2.png',
         'c:/DEVops/manzar/public/merch/black-noise-front.webp',
-        'c:/DEVops/manzar/public/merch/black-noise-front.jpg',
+        'c:/DEVops/manzar/public/merch/black-noise-front-v2.webp',
         'c:/DEVops/manzar/public/assets/merchandise/black-noise-front.png',
-        'c:/DEVops/manzar/public/assets/merchandise/black-noise-front.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/black-noise-front.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/black-noise-front-v2.png'
     ])
     save_targets(card2_back, [
         'c:/DEVops/manzar/public/merch/black-noise-back.png',
+        'c:/DEVops/manzar/public/merch/black-noise-back-v2.png',
         'c:/DEVops/manzar/public/merch/black-noise-back.webp',
-        'c:/DEVops/manzar/public/merch/black-noise-back.jpg',
+        'c:/DEVops/manzar/public/merch/black-noise-back-v2.webp',
         'c:/DEVops/manzar/public/assets/merchandise/black-noise-back.png',
-        'c:/DEVops/manzar/public/assets/merchandise/black-noise-back.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/black-noise-back.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/black-noise-back-v2.png'
     ])
     
-    # Save Card 3 (Black - Vague)
+    # Save Card 3 (Black - Vague) - both standard and v2 filenames
+    # NOTE: DO NOT overwrite black-vague-front.webp which belongs to the rail hero!
     save_targets(card3_front, [
         'c:/DEVops/manzar/public/merch/black-vague-front.png',
-        'c:/DEVops/manzar/public/merch/black-vague-front.webp',
-        'c:/DEVops/manzar/public/merch/black-vague-front.jpg',
+        'c:/DEVops/manzar/public/merch/black-vague-front-v2.png',
         'c:/DEVops/manzar/public/assets/merchandise/black-vague-front.png',
-        'c:/DEVops/manzar/public/assets/merchandise/black-vague-front.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/black-vague-front.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/black-vague-front-v2.png'
     ])
     save_targets(card3_back, [
         'c:/DEVops/manzar/public/merch/black-vague-back.png',
-        'c:/DEVops/manzar/public/merch/black-vague-back.webp',
-        'c:/DEVops/manzar/public/merch/black-vague-back.jpg',
+        'c:/DEVops/manzar/public/merch/black-vague-back-v2.png',
         'c:/DEVops/manzar/public/assets/merchandise/black-vague-back.png',
-        'c:/DEVops/manzar/public/assets/merchandise/black-vague-back.webp',
-        'c:/DEVops/manzar/public/assets/merchandise/black-vague-back.jpg'
+        'c:/DEVops/manzar/public/assets/merchandise/black-vague-back-v2.png'
     ])
     
-    # Also save artifact copies for verification
-    artifact_dir = 'C:/Users/rohit/.gemini/antigravity/brain/70480033-2dc8-4725-b91a-b5440ddf436b'
-    card1_front.save(os.path.join(artifact_dir, 'card1_front_flat_verified.png'))
-    card1_back.save(os.path.join(artifact_dir, 'card1_back_flat_verified.png'))
-    card2_front.save(os.path.join(artifact_dir, 'card2_front_flat_verified.png'))
-    card2_back.save(os.path.join(artifact_dir, 'card2_back_flat_verified.png'))
-    card3_front.save(os.path.join(artifact_dir, 'card3_front_flat_verified.png'))
-    card3_back.save(os.path.join(artifact_dir, 'card3_back_flat_verified.png'))
-    print("All 3 flat-lay card pairs built and saved.")
+    # Also fix bone-front.webp on the rail hero: clean transparent logo on ecru jersey!
+    bone_f = get_git_img('578dc7e:public/merch/bone-front.webp')
+    # inpaint black patch on rail white tee (x: 410..470, y: 310..370 using fabric from 410..470, y: 390..450)
+    rail_patch = bone_f.crop((410, 390, 470, 450))
+    bone_f.paste(rail_patch, (410, 310))
+    
+    logo_rail = logo_charcoal.resize((58, 58), Image.Resampling.LANCZOS)
+    bone_f.alpha_composite(logo_rail, (440 - 29, 338 - 29))
+    save_targets(bone_f, [
+        'c:/DEVops/manzar/public/merch/bone-front.webp',
+        'c:/DEVops/manzar/public/assets/merchandise/bone-front.webp'
+    ])
+    
+    print("All card and rail garment targets successfully updated!")
 
 if __name__ == '__main__':
     build_all_cards()
-
