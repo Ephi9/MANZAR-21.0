@@ -66,7 +66,7 @@ const RAIL_R = 4.6;
 const REST = -70;
 const PERSPECTIVE = 1100;
 const GAP = 0.035;
-const MAX_H = 460;
+const MAX_H = 340;
 const MIN_WIDE_H = 220;
 const CAROUSEL_H = 380;
 const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
@@ -577,8 +577,8 @@ export function ClothingRailHero({
   }, []);
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
   const isThemeDark = theme === "dark";
-  const [active, setActive] = React.useState<number | null>(0);
-  const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('front');
+  const [active, setActive] = React.useState<number | null>(null);
+  const [activeAngle, setActiveAngle] = React.useState<'front' | 'back' | 'side'>('back');
   const [focusIndex, setFocusIndex] = React.useState(0);
   const [openIndex, setOpenIndex] = React.useState(null as number | null);
   const [reduced, setReduced] = React.useState(false);
@@ -589,7 +589,7 @@ export function ClothingRailHero({
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
   const [carouselIdx, setCarouselIdx] = React.useState(0);
-  const live = React.useRef({ active: 0 as number | null, activeAngle: 'front' as 'front' | 'back' | 'side', size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
+  const live = React.useRef({ active: null as number | null, activeAngle: 'back' as 'front' | 'back' | 'side', size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
 
   React.useEffect(() => {
     live.current = { ...live.current, active, activeAngle, size, reduced, count, openIndex, sideWidths, carouselIndex: carouselIdx };
@@ -622,12 +622,12 @@ export function ClothingRailHero({
       // Dynamic vertical fitting: adapt rail height to viewport height so entire component fits comfortably
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
       // Reserve ~230px for navbar, ticker, stable caption, and action buttons
-      const maxAvailableH = Math.max(200, (vh - 230) / 1.08);
+      const maxAvailableH = Math.max(180, (vh - 310) / 1.15);
       const maxAllowedH = Math.min(MAX_H, maxAvailableH);
 
       const h = carousel
         ? Math.min(CAROUSEL_H, Math.max(240, Math.min(maxAvailableH, width * 0.84)))
-        : Math.min(maxAllowedH, Math.max(340, Math.min(fit, maxAllowedH)));
+        : Math.min(maxAllowedH, Math.max(220, Math.min(fit, maxAllowedH)));
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5 ? old : { width, h: Math.round(h), carousel }));
     };
     measure(stage.clientWidth);
@@ -863,7 +863,7 @@ export function ClothingRailHero({
     slots.current[index]?.focus({ preventScroll: true });
   }, [openIndex, lifted]);
 
-  const choose = React.useCallback((index: number | null, angle: 'front' | 'back' | 'side' = 'front') => {
+  const choose = React.useCallback((index: number | null, angle: 'front' | 'back' | 'side' = 'back') => {
     setActive((old) => {
       if (old === index) return old;
       if (index !== null) { impulse(index - 1, -30); impulse(index + 1, 30); }
@@ -1137,6 +1137,11 @@ export function ClothingRailHero({
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
       className={`relative w-full text-white ${className ?? ""}`}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-garment]:focus-visible")) {
+          choose(null);
+        }
+      }}
     >
       <Defs uid={uid} />
       {(eyebrow || heading) && (
@@ -1157,7 +1162,14 @@ export function ClothingRailHero({
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
         onPointerCancel={(event) => finishPointer(event, true)}
-        onPointerLeave={(event) => { if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-garment]:focus-visible")) choose(null); }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel) {
+            const nextTarget = event.relatedTarget as Node | null;
+            const heroSection = stageRef.current?.closest('section');
+            if (nextTarget && heroSection && heroSection.contains(nextTarget)) return;
+            if (!document.activeElement?.matches("[data-garment]:focus-visible")) choose(null);
+          }
+        }}
         onKeyDown={onKeyDown}
       >
         {/* Full-Bleed Continuous Industrial Chrome Rail */}
