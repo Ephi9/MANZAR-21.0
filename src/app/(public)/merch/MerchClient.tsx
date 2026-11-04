@@ -214,7 +214,7 @@ export function MerchClient() {
       </section>
 
       {/* 2. PRODUCT CATALOG DROPS SECTION */}
-      <section id="drops" className="relative z-10 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-24">
+      <section id="drops" className="relative z-10 w-full max-w-7xl mx-auto px-4 py-16 scroll-mt-32 sm:scroll-mt-36">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
           <div>
