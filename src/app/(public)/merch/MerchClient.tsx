@@ -148,7 +148,7 @@ export function MerchClient() {
       </div>
 
       {/* 1. HERO SECTION: 3D Clothing Rail & Stage */}
-      <section className="relative flex flex-col items-center justify-center pt-2 pb-4 px-4 overflow-hidden min-h-[calc(100vh-4.25rem)]">
+      <section className="relative flex flex-col items-center justify-between pt-1 pb-2 sm:pb-3 px-4 overflow-hidden min-h-[calc(100svh-5.5rem)] lg:h-[calc(100svh-5.5rem)]">
         {/* Full-scene transparent WebGL Canvas (Cursor-tracking light & floating 3D dust particles) */}
         <Merch3DCanvas />
 
@@ -164,7 +164,7 @@ export function MerchClient() {
 
 
         {/* Native 3D Clothing Rail — Full-bleed, edge-to-edge on mobile and desktop */}
-        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-1">
+        <div className="relative z-20 w-full flex flex-col items-center justify-center flex-1 my-0.5">
           <ClothingRailHero
             items={RAIL_DEMO_ITEMS}
             hanger="silver"
@@ -172,11 +172,11 @@ export function MerchClient() {
             caption="Brush along the rail, slide a hanger, lift a piece to see the back."
             autoplay={true}
             action={
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1.5">
                 <button
                   type="button"
                   onClick={scrollToCatalog}
-                  className={`inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold shadow-lg outline-none transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+                  className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-xs sm:text-sm font-semibold shadow-lg outline-none transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
                     isDark
                       ? "bg-white text-black shadow-white/10 hover:bg-neutral-200"
                       : "bg-black text-white shadow-black/10 hover:bg-neutral-800"
@@ -188,7 +188,7 @@ export function MerchClient() {
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-5 py-2 text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-200 cursor-pointer ${
                     isDark
                       ? "border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-white/40"
                       : "border-zinc-300 bg-white/80 text-zinc-800 hover:bg-zinc-100 hover:border-zinc-400 shadow-sm"
@@ -206,7 +206,7 @@ export function MerchClient() {
         <button
           type="button"
           onClick={scrollToCatalog}
-          className={`relative z-20 mt-2 flex items-center gap-1.5 text-xs font-mono transition-colors cursor-pointer ${isDark ? "text-zinc-400 hover:text-white" : "text-zinc-600 hover:text-zinc-900"}`}
+          className={`relative z-20 mt-1 flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer pb-0.5 ${isDark ? "text-zinc-400 hover:text-white" : "text-zinc-600 hover:text-zinc-900"}`}
         >
           <span>Explore All 3 Drops Below</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" />

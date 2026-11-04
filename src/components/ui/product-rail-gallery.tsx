@@ -956,20 +956,20 @@ export function ClothingRailHero({
       }
       const curActive = live.current.active;
       if (curActive === null) {
-        choose(0, 'front');
+        choose(0, 'back');
         scheduleNext(2600);
         return;
       }
       const curAngle = live.current.activeAngle;
-      if (curAngle === 'front') {
-        setActiveAngle('back');
+      if (curAngle === 'back') {
+        setActiveAngle('front');
         scheduleNext(2600);
-      } else if (curAngle === 'back') {
+      } else if (curAngle === 'front') {
         setActiveAngle('side');
         scheduleNext(1800);
       } else {
         const next = (curActive + 1) % live.current.count;
-        choose(next, 'front');
+        choose(next, 'back');
         scheduleNext(2600);
       }
     };
@@ -1069,7 +1069,7 @@ export function ClothingRailHero({
       const keep = box ? Math.abs(event.clientX - box.left - (s.x[current] ?? 0)) < footprint(live.current.size.h, 0) / 2 + 14 : false;
       if (keep && (hit === null || Math.abs(event.clientY - (box?.top ?? 0)) < live.current.size.h + 40)) return;
     }
-    if (hit !== null) { stop(); choose(hit); }
+    if (hit !== null && hit !== live.current.active) { stop(); choose(hit, 'back'); }
   };
 
   const onPointerDown = (event: React.PointerEvent) => {
@@ -1106,7 +1106,7 @@ export function ClothingRailHero({
     if (cancelled || p.moved || p.index < 0) return;
     stop();
     const touch = p.kind !== "mouse";
-    if (touch && live.current.active !== p.index) choose(p.index);
+    if (touch && live.current.active !== p.index) choose(p.index, 'back');
     else pendingOpen.current = p.index;
   };
 
@@ -1118,7 +1118,7 @@ export function ClothingRailHero({
     const from = active ?? focusIndex;
     const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : clamp(from + (event.key === "ArrowRight" ? 1 : -1), 0, count - 1);
     setFocusIndex(next);
-    choose(next);
+    choose(next, 'back');
     slots.current[next]?.focus({ preventScroll: true });
   };
 
@@ -1208,7 +1208,7 @@ export function ClothingRailHero({
               aria-pressed={turned}
               className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring will-change-transform"
               style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${(0 - boxW / 2).toFixed(2)}px,0,0)` }}
-              onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
+              onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i, 'back'); } }}
               onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
             >
               <span ref={(node) => { swings.current[i] = node; }} className="absolute inset-0 will-change-transform" style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}>
@@ -1264,11 +1264,11 @@ export function ClothingRailHero({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-2 px-4 pt-1 pb-2 text-center">
+      <div className="relative z-10 flex flex-col items-center gap-1.5 px-4 pt-0.5 pb-1 text-center">
         <div
           id={`${uid}-caption`}
           aria-live="polite"
-          className="min-h-[3.75rem] flex flex-col items-center justify-center text-center"
+          className="min-h-[3.5rem] flex flex-col items-center justify-center text-center"
         >
           <p
             key={current?.id ?? "caption"}
@@ -1278,7 +1278,7 @@ export function ClothingRailHero({
           </p>
           {current ? (
             <>
-              <div className="mt-1 flex items-center justify-center gap-2 font-mono text-xs">
+              <div className="mt-0.5 flex items-center justify-center gap-2 font-mono text-xs">
                 <span className={`font-bold ${isThemeDark ? "text-white" : "text-zinc-900"}`}>{current.tag}</span>
                 {current.originalPrice && (
                   <span className={`text-[11px] line-through ${isThemeDark ? "text-zinc-400" : "text-zinc-500"}`}>{current.originalPrice}</span>
@@ -1289,7 +1289,7 @@ export function ClothingRailHero({
                   </span>
                 )}
               </div>
-              <div className="mt-1.5 flex items-center justify-center gap-1.5" role="group" aria-label="Garment display angle">
+              <div className="mt-1 flex items-center justify-center gap-1.5" role="group" aria-label="Garment display angle">
                 {(["front", "back", "side"] as const).map((angleKey) => (
                   <button
                     key={angleKey}
