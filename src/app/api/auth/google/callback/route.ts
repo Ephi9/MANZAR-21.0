@@ -4,6 +4,16 @@ import { createSession } from '@/lib/session';
 import { ensureFestivalRegistration } from '@/features/registration/service';
 import crypto from 'crypto';
 
+function safeRedirectPath(path: any, fallback = '/dashboard'): string {
+  if (typeof path === 'string') {
+    const clean = path.trim();
+    if (clean.startsWith('/') && !clean.startsWith('//') && !clean.startsWith('/\\') && !clean.includes(':')) {
+      return clean;
+    }
+  }
+  return fallback;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
@@ -60,11 +70,11 @@ export async function GET(request: NextRequest) {
         const decoded = JSON.parse(Buffer.from(state, 'base64url').toString('utf-8'));
         if (decoded.attendeeType) attendeeType = decoded.attendeeType;
         if (decoded.instituteName) instituteName = decoded.instituteName;
-        if (decoded.redirect) redirectUrl = decoded.redirect;
+        if (decoded.redirect) redirectUrl = safeRedirectPath(decoded.redirect, '/dashboard');
       } catch {
         if (state === 'alumni') {
           attendeeType = 'alumni';
-        } else if (state.startsWith('/') && !state.startsWith('//')) {
+        } else if (state.startsWith('/') && !state.startsWith('//') && !state.startsWith('/\\') && !state.includes(':')) {
           redirectUrl = state;
         }
       }
@@ -110,7 +120,7 @@ export async function GET(request: NextRequest) {
 
     // 6. Create session and redirect
     await createSession(user.id, user.role as any);
-    let destination = user.role === 'ADMIN' ? '/admin' : redirectUrl;
+    let destination = user.role === 'ADMIN' ? '/admin' : safeRedirectPath(redirectUrl, '/dashboard');
     if (user.role === 'ADMIN') destination = '/admin';
     return NextResponse.redirect(new URL(destination, request.url));
   } catch (error) {

@@ -42,3 +42,5 @@ next-env.d.ts
 # uploaded payment receipts
 public/uploads/merch-receipts/*
 !public/uploads/merch-receipts/.gitkeep
+
+.agents/

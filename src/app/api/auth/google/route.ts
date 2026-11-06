@@ -135,7 +135,15 @@ export async function GET(request: NextRequest) {
     const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
     const attendeeType = searchParams.get('attendeeType') || 'other_college';
     const instituteName = searchParams.get('instituteName') || '';
-    const redirectUrl = searchParams.get('redirect') || searchParams.get('state') || '/dashboard';
+    const rawRedirect = searchParams.get('redirect') || searchParams.get('state') || '/dashboard';
+    const redirectUrl =
+      typeof rawRedirect === 'string' &&
+      rawRedirect.startsWith('/') &&
+      !rawRedirect.startsWith('//') &&
+      !rawRedirect.startsWith('/\\') &&
+      !rawRedirect.includes(':')
+        ? rawRedirect
+        : '/dashboard';
     const state = Buffer.from(
       JSON.stringify({ attendeeType, instituteName, redirect: redirectUrl })
     ).toString('base64url');

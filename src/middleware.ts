@@ -17,12 +17,12 @@ const PUBLIC_ROUTES = [
   '/demo',
 ];
 
-const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/merch/', '/api/webhooks/', '/api/sheets/'];
+const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/merch/', '/api/webhooks/'];
 
 // In-memory cache for global Cloudflare error mode
 let cfEnabledCache = false;
 let cfLastFetchTime = 0;
-const CF_CACHE_TTL = 15000; // 15 seconds TTL to avoid DB/HTTP roundtrips on every request
+const CF_CACHE_TTL = 60000; // 60 seconds TTL to avoid DB/HTTP roundtrips on every request
 
 const ALLOWED_INTERNAL_HOSTS = new Set([
   'localhost',
@@ -43,6 +43,15 @@ function isAllowedHost(hostname: string): boolean {
 async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
   const cookieVal = request.cookies.get('cf_error_mode')?.value;
   if (cookieVal === '1') return true;
+
+  if (process.env.MAINTENANCE_CLOUDFLARE_ENABLED === 'true') {
+    return true;
+  }
+
+  // In local development, avoid self-HTTP roundtrips that block Turbopack/Next.js dev server
+  if (process.env.NODE_ENV !== 'production') {
+    return false;
+  }
 
   const now = Date.now();
   if (now - cfLastFetchTime < CF_CACHE_TTL) {
@@ -83,7 +92,7 @@ async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
 
     const res = await fetch(statusUrl, {
       headers: { 'x-internal': '1' },
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(500),
     });
     if (res.ok) {
       const data = await res.json();

@@ -181,7 +181,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
         <div className="flex items-center gap-2">
           <Link
             href="/schedule"
-            target="_blank"
+            target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white rounded-lg text-xs font-medium border border-slate-700/60 transition-colors"
           >
             <span>Public Schedule</span>
@@ -342,7 +342,7 @@ export default function ScheduleClient({ initialEvents }: { initialEvents: Sched
                   </button>
                   <Link
                     href={`/events/${event.slug}`}
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     className="p-1 text-slate-500 hover:text-slate-300 rounded-md transition-colors"
                     title="View live page"
                   >

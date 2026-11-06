@@ -185,7 +185,7 @@ export function HeroSection() {
               fill
               priority
               quality={90}
-              sizes="100vw"
+              sizes="(min-width: 768px) 100vw, 1px"
               className="object-cover object-center scale-[1.04] select-none filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
             />
           </div>
@@ -196,7 +196,7 @@ export function HeroSection() {
               fill
               priority
               quality={90}
-              sizes="100vw"
+              sizes="(max-width: 767px) 100vw, 1px"
               className="object-cover object-center scale-[1.04] select-none filter brightness-[0.98] contrast-[1.04] saturate-[1.08]"
             />
           </div>

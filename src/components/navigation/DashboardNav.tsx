@@ -42,6 +42,7 @@ export function DashboardNav() {
                 src="/manzar-logo.png"
                 alt="MANZAR Logo"
                 fill
+                sizes="32px"
                 className="object-cover"
               />
             </div>

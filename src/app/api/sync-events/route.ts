@@ -1,10 +1,32 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const secret = req.nextUrl.searchParams.get('secret') || req.headers.get('x-sync-secret');
+  const validSecret = process.env.SYNC_SECRET || process.env.ADMIN_SEED_PASSWORD;
+  const isSecretValid = Boolean(validSecret && secret && secret.trim() === validSecret.trim());
+
+  let isAuthorized = isSecretValid;
+  if (!isAuthorized) {
+    try {
+      const { verifyAdminSession } = await import('@/lib/admin-auth');
+      const session = await verifyAdminSession(req);
+      if (session && session.role === 'ADMIN') {
+        isAuthorized = true;
+      }
+    } catch {}
+  }
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized: Admin authentication or valid sync secret is required.' },
+      { status: 401 }
+    );
+  }
+
   const log: string[] = [];
   try {
     // 1. Force blood-donation-camp to isCurrentTenure = false in DB

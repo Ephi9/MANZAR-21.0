@@ -9,6 +9,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { ensureFestivalRegistration } from '@/features/registration/service';
 import { z } from 'zod';
+import { headers } from 'next/headers';
+import { authRateLimiter } from '@/lib/rate-limit';
 
 const preRegisterSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -26,6 +28,14 @@ const preRegisterSchema = z.object({
 export const preRegisterAction = actionClient
   .schema(preRegisterSchema)
   .action(async ({ parsedInput: data }) => {
+    const headerStore = await headers();
+    const clientIp = headerStore.get('x-forwarded-for')?.split(',')[0].trim() || headerStore.get('x-real-ip') || '127.0.0.1';
+    try {
+      await authRateLimiter.check(15, `auth_${clientIp}`);
+    } catch {
+      throw new Error('Too many attempts. Please wait a moment before trying again.');
+    }
+
     const email = data.email.trim().toLowerCase();
 
     let user;
@@ -152,6 +162,14 @@ export const registerAction = actionClient
 export const loginAction = actionClient
   .schema(loginSchema)
   .action(async ({ parsedInput: data }) => {
+    const headerStore = await headers();
+    const clientIp = headerStore.get('x-forwarded-for')?.split(',')[0].trim() || headerStore.get('x-real-ip') || '127.0.0.1';
+    try {
+      await authRateLimiter.check(15, `auth_${clientIp}`);
+    } catch {
+      throw new Error('Too many attempts. Please wait a moment before trying again.');
+    }
+
     const identifier = data.identifier.trim();
 
     let user;

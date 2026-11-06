@@ -31,7 +31,7 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
     ? 'Dublin Square, Phoenix Marketcity Kurla'
     : rawVenue;
 
-  const displayDate = 'JAN 2027';
+  const displayDate = '8-12 JAN 2027';
 
   return (
     <div className="relative flex flex-col items-center p-6 sm:p-8 bg-neutral-950 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.95)] max-w-md w-full border border-amber-500/35 overflow-hidden print:bg-white print:border-none print:shadow-none print:text-black">

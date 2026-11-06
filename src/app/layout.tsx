@@ -27,6 +27,7 @@ const sairaStencil = Saira_Stencil({
   weight: ['400'],
   variable: '--font-stencil',
   display: 'swap',
+  adjustFontFallback: false,
 });
 
 const anton = Anton({

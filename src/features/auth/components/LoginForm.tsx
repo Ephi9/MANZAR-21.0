@@ -19,10 +19,19 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboard'): string {
+  if (!url || typeof url !== 'string') return fallback;
+  const clean = url.trim();
+  if (clean.startsWith('/') && !clean.startsWith('//') && !clean.startsWith('/\\') && !clean.includes(':')) {
+    return clean;
+  }
+  return fallback;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect'), '/dashboard');
   
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -37,7 +46,7 @@ export function LoginForm() {
   const { execute, isExecuting } = useAction(loginAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        window.location.href = data.data?.redirectPath || redirectUrl;
+        window.location.href = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
       } else {
         setServerError('Login failed');
       }

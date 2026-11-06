@@ -97,6 +97,7 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
                   src="/manzar-logo.png"
                   alt="MANZAR 21.0 Logo"
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>
@@ -233,7 +234,7 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
                 key={social.name}
                 href={social.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-xs text-zinc-400 hover:text-amber-400 transition-colors"
               >
                 {social.name}

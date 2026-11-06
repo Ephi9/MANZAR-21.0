@@ -44,7 +44,7 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
     status: dbTicket?.status || 'VALID',
     event: {
       title,
-      date: dbTicket?.registration?.event?.startDate || new Date('2027-01-23T18:00:00Z'),
+      date: dbTicket?.registration?.event?.startDate || new Date('2027-01-08T18:00:00Z'),
       time: '06:00 PM IST',
       venue,
     },

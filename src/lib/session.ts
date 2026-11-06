@@ -8,7 +8,11 @@ export type SessionPayload = {
   expiresAt: Date;
 };
 
-const secretKey = process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET || 'manzar-21-cultural-festival-ict-mumbai-secret-key-32chars';
+const rawSecret = process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET;
+if (!rawSecret && process.env.NODE_ENV === 'production') {
+  console.error('CRITICAL: SESSION_SECRET is not configured in production environment. A secure 32+ char secret must be provided.');
+}
+const secretKey = rawSecret || 'manzar-21-cultural-festival-ict-mumbai-secret-key-32chars';
 const key = new TextEncoder().encode(secretKey);
 
 export async function encrypt(payload: SessionPayload) {

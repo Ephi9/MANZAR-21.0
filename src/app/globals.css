@@ -136,8 +136,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Elastic interactive feedback on buttons & controls */
 .interactive-elastic,
-button:not(:disabled),
-a[role="button"] {
+.btn-elastic {
   will-change: transform;
 }
 

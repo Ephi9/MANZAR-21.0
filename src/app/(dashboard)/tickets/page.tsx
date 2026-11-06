@@ -112,7 +112,7 @@ export default async function TicketsPage() {
                 <div className="space-y-1.5 text-xs text-slate-300 mb-4 font-mono">
                   <div className="flex items-center gap-1.5 text-white font-semibold">
                     <Calendar size={12} className="text-amber-400 shrink-0" />
-                    <span>JAN 2027</span>
+                    <span>8-12 JAN 2027</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-slate-300 truncate">
                     <MapPin size={12} className="text-orange-400 shrink-0" />

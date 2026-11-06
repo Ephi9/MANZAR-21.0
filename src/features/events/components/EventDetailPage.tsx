@@ -138,6 +138,10 @@ export function EventDetailPage({ event }: Props) {
                   <p className="font-semibold text-white">
                     {slug === 'joy-of-giving'
                       ? '28 Sept – 2 Oct 2026'
+                      : slug === 'orientation-21'
+                      ? '21 Dec 2026'
+                      : (slug === 'manzar-main-event' || slug === 'manzar-night')
+                      ? '8–12 Jan 2027'
                       : isCurrentTenure
                       ? 'Dates To Be Announced (TBA)'
                       : 'Concluded Past Edition'}
@@ -145,6 +149,10 @@ export function EventDetailPage({ event }: Props) {
                   <p className="text-xs text-slate-400 mt-0.5">
                     {slug === 'joy-of-giving'
                       ? '10:30 AM – 5:30 PM • Godrej Canteen'
+                      : slug === 'orientation-21'
+                      ? '5:00 PM Onwards • K.V. Auditorium'
+                      : (slug === 'manzar-main-event' || slug === 'manzar-night')
+                      ? '5:00 PM Onwards • Main Arena'
                       : isCurrentTenure
                       ? 'Official schedule to be announced'
                       : 'Past Edition Archive'}

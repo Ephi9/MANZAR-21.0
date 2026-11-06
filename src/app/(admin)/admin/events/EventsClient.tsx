@@ -364,7 +364,7 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
                           </Link>
                           <Link
                             href={`/events/${event.slug}`}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                             className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
                             title="Preview on live site"
                           >

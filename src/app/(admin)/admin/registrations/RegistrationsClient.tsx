@@ -454,7 +454,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                       {reg.ticket ? (
                         <Link
                           href={`/verify/${reg.ticket.code}`}
-                          target="_blank"
+                          target="_blank" rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded text-[11px] font-mono text-slate-300 hover:text-white transition-colors"
                           title="Verify gate pass"
                         >
@@ -664,7 +664,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                     </div>
                     <Link
                       href={`/verify/${selectedReg.ticket.code}`}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 px-3 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-mono"
                     >
                       <span>Gate Verification</span>

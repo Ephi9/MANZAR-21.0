@@ -148,26 +148,30 @@ export function WorksWheel({
   const metrics = React.useMemo(() => {
     const { w, h } = stage;
     const isMobile = w < 768;
-    const cardMaxWFactor = isMobile ? 0.72 : CARD_MAX_W;
-    const cardHFactor = isMobile ? 0.32 : CARD_H;
+    const cardMaxWFactor = isMobile ? 0.76 : CARD_MAX_W;
+    const cardHFactor = isMobile ? 0.28 : CARD_H;
     const cardW = Math.min(h * cardHFactor * CARD_RATIO, w * cardMaxWFactor);
     const cardH = cardW / CARD_RATIO;
     const drumR = cardH * DRUM;
-    const ringR = cardH * RING_R;
+    const ringR = isMobile
+      ? Math.max(75, Math.min(cardH * 0.90, (w * 0.38) - 16))
+      : cardH * RING_R;
     // Shrink the ring's cards until the circle reads as a closed loop rather
     // than beads on a wire, however many pieces the wheel is given.
     const ringScale = count
       ? clamp((((2 * Math.PI * ringR) / count) * 0.82) / (cardW || 1), 0.16, 1)
       : 1;
+    const bow = isMobile ? cardH * 0.45 : cardH * BOW;
     return {
+      isMobile,
       cardW,
       cardH,
       ringR,
       ringScale,
       drumR,
-      bow: cardH * BOW,
-      depth: cardH * LENS,
-      title: cardH * TITLE,
+      bow,
+      depth: cardH * (isMobile ? 2.3 : LENS),
+      title: isMobile ? Math.max(16, cardH * 0.11) : cardH * TITLE,
       index: cardH * INDEX,
     };
   }, [stage, count]);
@@ -320,7 +324,7 @@ export function WorksWheel({
     };
   }, [to, last]);
 
-  const drag = React.useRef<number | null>(null);
+  const drag = React.useRef<{ x: number; y: number } | null>(null);
   const settling = React.useRef(0);
 
   return (
@@ -341,13 +345,17 @@ export function WorksWheel({
         className="focus-visible:outline-foreground absolute inset-0 cursor-grab touch-none outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
         style={{ perspective: `${metrics.depth}px` }}
         onPointerDown={(event) => {
-          drag.current = event.clientY;
+          drag.current = { x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
-          if (drag.current === null) return;
-          to(target.current + (drag.current - event.clientY) / DRAG_UNITS);
-          drag.current = event.clientY;
+          if (!drag.current) return;
+          const dy = drag.current.y - event.clientY;
+          const dx = drag.current.x - event.clientX;
+          const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+          const dragUnits = metrics.isMobile ? 180 : DRAG_UNITS;
+          to(target.current + delta / dragUnits);
+          drag.current = { x: event.clientX, y: event.clientY };
         }}
         onPointerUp={() => {
           // Land on an item rather than between two.
@@ -424,18 +432,59 @@ export function WorksWheel({
           proportions inside a card as well as at full bleed. */}
       <div
         ref={labelRef}
-        className="pointer-events-none absolute inset-0 grid place-items-center tracking-tight"
-        style={{ fontSize: metrics.title }}
+        className={cn(
+          "pointer-events-none absolute inset-0 grid place-items-center tracking-tight font-heading font-black select-none text-white/90",
+          metrics.isMobile ? "text-xl sm:text-2xl" : ""
+        )}
+        style={{ fontSize: metrics.isMobile ? undefined : metrics.title }}
       >
         {label}
       </div>
       <div
         ref={titleRef}
-        className="pointer-events-none absolute top-1/2 left-[8%] -translate-y-1/2 tracking-tight opacity-0"
-        style={{ fontSize: metrics.title }}
+        className={cn(
+          "pointer-events-none absolute tracking-tight opacity-0 select-none font-heading font-black transition-opacity duration-300",
+          metrics.isMobile
+            ? "top-3 inset-x-4 text-center text-amber-400 z-30 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-1"
+            : "top-1/2 left-[8%] -translate-y-1/2 text-left max-w-[32%] text-white"
+        )}
+        style={{ fontSize: metrics.isMobile ? '1.15rem' : metrics.title }}
       >
         {items[active]?.title}
       </div>
+
+      {/* Mobile-optimized interactive navigation controls */}
+      {metrics.isMobile && (
+        <div className="absolute bottom-5 inset-x-0 flex items-center justify-between px-5 z-30 pointer-events-auto select-none">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              to(Math.max(1, Math.round(target.current) - 1));
+            }}
+            disabled={active === 0}
+            className="px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-white/20 text-white font-mono text-xs flex items-center gap-1 active:scale-95 disabled:opacity-25 disabled:pointer-events-none backdrop-blur-md shadow-lg"
+            aria-label="Previous photo"
+          >
+            ← Prev
+          </button>
+          <div className="px-3 py-1 rounded-full bg-black/70 border border-amber-500/30 text-[11px] font-mono font-bold text-amber-400 backdrop-blur-md">
+            {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              to(Math.min(last + 1, Math.round(target.current) + 1));
+            }}
+            disabled={active === last}
+            className="px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-white/20 text-white font-mono text-xs flex items-center gap-1 active:scale-95 disabled:opacity-25 disabled:pointer-events-none backdrop-blur-md shadow-lg"
+            aria-label="Next photo"
+          >
+            Next →
+          </button>
+        </div>
+      )}
 
       <ol
         className="text-muted-foreground absolute top-[7.5%] right-[2.5%] text-right leading-[1.75] hidden sm:block"

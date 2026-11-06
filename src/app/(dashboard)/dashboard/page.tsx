@@ -71,7 +71,7 @@ export default async function DashboardPage() {
             : rawVenue;
 
           const concertImage = reg.event?.coverImage || '/images/ict-mumbai-concert.jpg';
-          const dateDisplay = 'JAN 2027';
+          const dateDisplay = '8-12 JAN 2027';
 
           return (
             <div

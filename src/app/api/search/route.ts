@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPublishedEvents } from '@/features/events/repository';
+import { searchRateLimiter, getClientIp } from '@/lib/rate-limit';
 
 export async function GET(req: NextRequest) {
-  const query = req.nextUrl.searchParams.get('q') || '';
+  try {
+    await searchRateLimiter.check(40, getClientIp(req));
+  } catch {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
 
-  if (!query.trim()) {
+  const query = (req.nextUrl.searchParams.get('q') || '').trim().slice(0, 80);
+
+  if (!query) {
     return NextResponse.json({ events: [] });
   }
 

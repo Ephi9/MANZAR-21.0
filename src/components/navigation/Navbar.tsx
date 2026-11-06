@@ -89,6 +89,7 @@ export function Navbar({ user }: NavbarProps) {
                 src="/manzar-logo.png"
                 alt="MANZAR 21.0 Logo"
                 fill
+                sizes="40px"
                 className="object-cover"
                 priority
               />

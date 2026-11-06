@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/session';
 import { prisma } from '@/lib/db';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
+import { orderRateLimiter, getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,16 +53,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ orders, user });
     }
 
-    // If not logged in but email query is supplied, lookup by email
+    // If not logged in but email query is supplied, lookup by email (sanitized for public guest view)
     if (queryEmail) {
-      const orders = await prisma.merchOrder.findMany({
+      const cleanEmail = queryEmail.trim().slice(0, 100);
+      const rawOrders = await prisma.merchOrder.findMany({
         where: {
-          customerEmail: { equals: queryEmail.trim(), mode: 'insensitive' },
+          customerEmail: { equals: cleanEmail, mode: 'insensitive' },
         },
         orderBy: { createdAt: 'desc' },
+        take: 20,
       });
 
-      return NextResponse.json({ orders, user: null });
+      // Sanitize sensitive financial screenshot payloads and mask contact numbers for public lookup
+      const sanitizedOrders = rawOrders.map((o) => ({
+        ...o,
+        paymentProofUrl: o.paymentProofUrl ? '[UPLOADED_VERIFIED]' : '',
+        customerPhone: o.customerPhone
+          ? o.customerPhone.replace(/(\d{2,3})\d{4,5}(\d{2,3})/, '$1****$2')
+          : '',
+      }));
+
+      return NextResponse.json({ orders: sanitizedOrders, user: null });
     }
 
     return NextResponse.json({ orders: [], user: null });
@@ -72,6 +84,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  try {
+    await orderRateLimiter.check(20, getClientIp(request));
+  } catch {
+    return NextResponse.json(
+      { error: 'Too many requests. Please wait a moment before trying again.' },
+      { status: 429 }
+    );
+  }
+
   try {
     const sessionUser = await getSessionUser();
     let bodyData: any = {};
@@ -109,6 +130,13 @@ export async function POST(request: NextRequest) {
     if (!paymentProofUrl) {
       return NextResponse.json(
         { error: 'Payment screenshot proof is required to confirm pre-order.' },
+        { status: 400 }
+      );
+    }
+
+    if (paymentProofUrl.length > 5 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'Payment screenshot exceeds maximum size (5MB).' },
         { status: 400 }
       );
     }

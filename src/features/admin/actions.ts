@@ -1,11 +1,11 @@
 "use server"
-import { actionClient } from "@/lib/safe-action";
+import { actionClient, adminActionClient } from "@/lib/safe-action";
 import { z } from "zod";
 import * as adminService from "./service";
 import { revalidatePath } from "next/cache";
 import { UserRole } from "@prisma/client";
 
-export const createEventAction = actionClient
+export const createEventAction = adminActionClient
   .schema(z.any())
   .action(async ({ parsedInput }) => {
     const event = await adminService.createEventAdmin(parsedInput);
@@ -15,7 +15,7 @@ export const createEventAction = actionClient
     return { success: true, event };
   });
 
-export const updateEventAction = actionClient
+export const updateEventAction = adminActionClient
   .schema(z.any())
   .action(async ({ parsedInput }) => {
     const event = await adminService.updateEventAdmin(parsedInput.id, parsedInput.data);
@@ -27,7 +27,7 @@ export const updateEventAction = actionClient
     return { success: true, event };
   });
 
-export const deleteEventAction = actionClient
+export const deleteEventAction = adminActionClient
   .schema(z.object({ id: z.string() }))
   .action(async ({ parsedInput }) => {
     await adminService.deleteEventAdmin(parsedInput.id);
@@ -37,7 +37,7 @@ export const deleteEventAction = actionClient
     return { success: true };
   });
   
-export const updateMerchOrderStatusAction = actionClient
+export const updateMerchOrderStatusAction = adminActionClient
   .schema(z.object({
     id: z.string(),
     status: z.enum(['PENDING', 'VERIFIED', 'COLLECTED', 'CANCELLED']),
@@ -50,7 +50,7 @@ export const updateMerchOrderStatusAction = actionClient
     return { success: true, order: updated };
   });
 
-export const updateUserRoleAction = actionClient
+export const updateUserRoleAction = adminActionClient
   .schema(z.object({ userId: z.string(), role: z.nativeEnum(UserRole) }))
   .action(async ({ parsedInput }) => {
     const user = await adminService.updateUserRole(parsedInput.userId, parsedInput.role);
@@ -58,14 +58,14 @@ export const updateUserRoleAction = actionClient
     return { success: true, user };
   });
 
-export const exportCSVAction = actionClient
+export const exportCSVAction = adminActionClient
   .schema(z.object({ eventId: z.string().optional() }))
   .action(async ({ parsedInput }) => {
     const csv = await adminService.exportRegistrationsCSV(parsedInput.eventId);
     return { success: true, csv };
   });
 
-export const syncGoogleSheetsAction = actionClient
+export const syncGoogleSheetsAction = adminActionClient
   .schema(z.object({}))
   .action(async () => {
     const { syncAllRegistrationsToGoogleSheets } = await import('@/lib/google-sheets');
@@ -73,7 +73,7 @@ export const syncGoogleSheetsAction = actionClient
     return res;
   });
 
-export const getGoogleSheetsInfoAction = actionClient
+export const getGoogleSheetsInfoAction = adminActionClient
   .schema(z.object({}))
   .action(async () => {
     const { getGoogleSheetWebhookUrl, getGoogleAppsScriptTemplate } = await import('@/lib/google-sheets');
@@ -82,7 +82,7 @@ export const getGoogleSheetsInfoAction = actionClient
     return { webhookUrl, scriptTemplate };
   });
 
-export const saveGoogleSheetWebhookAction = actionClient
+export const saveGoogleSheetWebhookAction = adminActionClient
   .schema(z.object({ webhookUrl: z.string() }))
   .action(async ({ parsedInput }) => {
     const { prisma } = await import('@/lib/db');
@@ -97,7 +97,7 @@ export const saveGoogleSheetWebhookAction = actionClient
 // ── Cloudflare Error Mode ──────────────────────────────────────────────────────
 
 /** Toggle the fake Cloudflare error screen on/off for public visitors. */
-export const setCloudflareErrorModeAction = actionClient
+export const setCloudflareErrorModeAction = adminActionClient
   .schema(z.object({ enabled: z.boolean() }))
   .action(async ({ parsedInput }) => {
     const { prisma } = await import('@/lib/db');
@@ -138,6 +138,17 @@ const adminLoginSchema = z.object({
 export const adminLoginAction = actionClient
   .schema(adminLoginSchema)
   .action(async ({ parsedInput }) => {
+    const { headers } = await import('next/headers');
+    const { authRateLimiter } = await import('@/lib/rate-limit');
+    const headerStore = await headers();
+    const clientIp = headerStore.get('x-forwarded-for')?.split(',')[0].trim() || headerStore.get('x-real-ip') || '127.0.0.1';
+
+    try {
+      await authRateLimiter.check(5, `admin_auth_${clientIp}`);
+    } catch {
+      throw new Error('Too many login attempts. Please wait a minute before trying again.');
+    }
+
     const { prisma } = await import('@/lib/db');
     const { createSession } = await import('@/lib/session');
     const bcryptjs = (await import('bcryptjs')).default;
@@ -145,27 +156,30 @@ export const adminLoginAction = actionClient
     const uid = parsedInput.uid.trim();
     const pwd = parsedInput.pwd;
 
-    const isMasterUid = uid.toLowerCase() === 'admin@manzar21';
-    const isMasterPwd = pwd === 'ICTmumbai_26';
+    const masterAdminEmail = (process.env.ADMIN_SEED_EMAIL || 'admin@manzar21').toLowerCase();
+    const masterAdminPassword = process.env.ADMIN_SEED_PASSWORD || (process.env.NODE_ENV !== 'production' ? 'ICTmumbai_26' : undefined);
+
+    const isMasterUid = uid.toLowerCase() === masterAdminEmail;
+    const isMasterPwd = Boolean(masterAdminPassword && pwd === masterAdminPassword);
 
     let user = await prisma.user.findFirst({
       where: {
         OR: [
           { email: { equals: uid, mode: 'insensitive' } },
           { username: { equals: uid, mode: 'insensitive' } },
-          ...(isMasterUid ? [{ email: 'admin@manzar21' }, { username: 'admin@manzar21' }] : []),
+          ...(isMasterUid ? [{ email: masterAdminEmail }, { username: masterAdminEmail }] : []),
         ],
       },
     });
 
-    if (isMasterUid && isMasterPwd) {
-      const hashedPassword = await bcryptjs.hash('ICTmumbai_26', 10);
+    if (isMasterUid && isMasterPwd && masterAdminPassword) {
+      const hashedPassword = await bcryptjs.hash(masterAdminPassword, 10);
       if (!user) {
         user = await prisma.user.create({
           data: {
             name: 'MANZAR Administrator',
-            email: 'admin@manzar21',
-            username: 'admin@manzar21',
+            email: masterAdminEmail,
+            username: masterAdminEmail,
             role: UserRole.ADMIN,
             passwordHash: hashedPassword,
             college: 'Institute of Chemical Technology, Mumbai',

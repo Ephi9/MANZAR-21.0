@@ -15,6 +15,28 @@ function escapeCsvField(field: any): string {
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
+    const apiKey = searchParams.get('token') || searchParams.get('apiKey') || req.headers.get('x-api-key');
+    const validSecret = process.env.SHEETS_API_KEY || process.env.ADMIN_SEED_PASSWORD;
+    const isApiKeyValid = Boolean(validSecret && apiKey && apiKey.trim() === validSecret.trim());
+
+    let isAuthorized = isApiKeyValid;
+    if (!isAuthorized) {
+      try {
+        const { verifyAdminSession } = await import('@/lib/admin-auth');
+        const session = await verifyAdminSession(req);
+        if (session && session.role === 'ADMIN') {
+          isAuthorized = true;
+        }
+      } catch {}
+    }
+
+    if (!isAuthorized) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Admin authentication or valid token is required to access attendee feed.' },
+        { status: 401 }
+      );
+    }
+
     const tab = searchParams.get('tab') || 'live'; // 'live' | 'initial' | 'secondary'
     const format = searchParams.get('format') || 'csv'; // 'csv' | 'json'
 
