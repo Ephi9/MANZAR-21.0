@@ -20,6 +20,7 @@ import {
   AlertCircle,
   Clock,
   Eye,
+  Sparkles,
 } from 'lucide-react';
 import { MerchProduct } from '@/data/merch-data';
 
@@ -268,8 +269,17 @@ export function MerchCartDrawer({
   const comboCount = Math.min(hoodieCount, teeCount);
   const comboDiscount = comboCount * 149;
 
-  // 3. Final payable amount (coupon removed)
-  const finalTotal = Math.max(0, subtotal - comboDiscount);
+  // 3. Automatic 10% Discount on shopping any 3 or more T-shirts
+  const teeSubtotal = items
+    .filter((it) => it.product.category === 'tees')
+    .reduce((sum, it) => sum + it.product.price * it.quantity, 0);
+  const teeDiscount = teeCount >= 3 ? Math.round(teeSubtotal * 0.1) : 0;
+
+  // Total discounts combined
+  const totalDiscount = comboDiscount + teeDiscount;
+
+  // 4. Final payable amount
+  const finalTotal = Math.max(0, subtotal - totalDiscount);
 
   // Handle Payment Screenshot Selection with client-side canvas compression
   const handleScreenshotChange = (file: File | null) => {
@@ -355,7 +365,7 @@ export function MerchCartDrawer({
       const orderPayload = {
         items: [...items],
         subtotal,
-        comboDiscount,
+        comboDiscount: totalDiscount,
         couponDiscount: 0,
         appliedCoupon: null,
         total: finalTotal,
@@ -391,7 +401,7 @@ export function MerchCartDrawer({
         passId: generatedId,
         items: [...items],
         subtotal,
-        comboDiscount,
+        comboDiscount: totalDiscount,
         couponDiscount: 0,
         appliedCoupon: null,
         total: finalTotal,
@@ -625,6 +635,13 @@ export function MerchCartDrawer({
                             ))}
                           </div>
 
+                          {Number(reservationPass.comboDiscount) > 0 && (
+                            <div className="pt-2 border-t border-white/5 flex justify-between items-baseline text-[11px] font-bold text-emerald-400">
+                              <span>FESTIVAL DISCOUNT SAVINGS:</span>
+                              <span>-₹{reservationPass.comboDiscount}</span>
+                            </div>
+                          )}
+
                           <div className="pt-2 border-t border-white/10 flex justify-between items-baseline">
                             <span className="text-[11px] text-zinc-400">TOTAL PAID VIA UPI:</span>
                             <span className="text-xl font-bold text-white font-mono">₹{reservationPass.total}</span>
@@ -763,6 +780,30 @@ export function MerchCartDrawer({
                             </button>
                           </div>
 
+                          {/* 3-Tee 10% Discount Progress / Unlocked Banner */}
+                          {teeCount > 0 && (
+                            <div
+                              data-testid="tee-discount-banner"
+                              className={`rounded-xl border p-2 text-xs font-mono flex items-center justify-between gap-2 transition-all ${
+                                teeCount >= 3
+                                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                                  : 'border-orange-500/30 bg-orange-500/10 text-amber-300'
+                              }`}
+                            >
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Sparkles className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
+                                <span className="text-[10px] sm:text-[11px] font-semibold truncate">
+                                  {teeCount >= 3
+                                    ? `🎉 10% OFF applied on all ${teeCount} T-shirts!`
+                                    : `Add ${3 - teeCount} more T-shirt${3 - teeCount > 1 ? 's' : ''} to unlock 10% OFF!`}
+                                </span>
+                              </div>
+                              <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/40 border border-white/10 font-mono">
+                                {teeCount}/3 Tees
+                              </span>
+                            </div>
+                          )}
+
                           {items.map((item) => (
                             <div
                               key={`${item.product.id}-${item.size}`}
@@ -828,6 +869,15 @@ export function MerchCartDrawer({
                             <span>Subtotal</span>
                             <span className="text-white font-bold">₹{subtotal}</span>
                           </div>
+                          {teeDiscount > 0 && (
+                            <div className="flex justify-between text-emerald-400 font-semibold text-[10px] sm:text-xs">
+                              <span className="inline-flex items-center gap-1">
+                                <Sparkles className="w-3.5 h-3.5" />
+                                Any 3 T-Shirts Deal (10% OFF)
+                              </span>
+                              <span>-₹{teeDiscount}</span>
+                            </div>
+                          )}
                           {comboDiscount > 0 && (
                             <div className="flex justify-between text-emerald-400 font-semibold text-[10px] sm:text-xs">
                               <span className="inline-flex items-center gap-1">

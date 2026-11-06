@@ -15,7 +15,7 @@ import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
-import { ShoppingBag, Ruler, Filter, ArrowDown, Search } from 'lucide-react';
+import { ShoppingBag, Ruler, Filter, ArrowDown, Search, Sparkles } from 'lucide-react';
 
 // Dynamic import with ssr: false ensures WebGL canvas initializes cleanly on client
 const Merch3DCanvas = dynamic(() => import('@/components/merch/Merch3DCanvas'), {
@@ -218,10 +218,15 @@ export function MerchClient() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-400 font-bold mb-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-400 font-bold mb-1">
               <span>EXCLUSIVE LINEUP</span>
               <span className="text-white/30">✦</span>
               <span>3 LIMITED PIECES</span>
+              <span className="text-white/30">✦</span>
+              <span className="inline-flex items-center gap-1 text-emerald-400">
+                <Sparkles className="w-3 h-3" />
+                10% OFF ON ANY 3 T-SHIRTS
+              </span>
             </div>
             <h2 className={`text-2xl sm:text-4xl font-extrabold tracking-tight font-heading ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               The 21.0 Collection
@@ -269,6 +274,41 @@ export function MerchClient() {
                 className="bg-transparent text-white placeholder-zinc-500 focus:outline-none w-28 sm:w-36 text-xs"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Festival Offer Banner: 10% Off on Any 3 T-Shirts */}
+        <div className="mb-8 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-orange-500/10 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-emerald-500/5">
+          <div className="flex items-center gap-3.5 text-center sm:text-left">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
+                  Festival Bulk Perk
+                </span>
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-300">
+                  AUTOMATIC 10% OFF
+                </span>
+              </div>
+              <p className="text-sm sm:text-base font-semibold text-white mt-0.5">
+                Get 10% OFF when you shop any 3 T-shirts!
+              </p>
+              <p className="text-xs text-zinc-400">
+                Mix and match any designs and sizes — 10% discount applies automatically in your bag.
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="text-xs font-mono font-bold px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>View Bag ({cartItems.reduce((acc, i) => acc + i.quantity, 0)})</span>
+            </button>
           </div>
         </div>
 

@@ -18,6 +18,9 @@ export interface MerchCartContextType {
   totalItems: number;
   subtotal: number;
   comboDiscount: number;
+  teeDiscount: number;
+  totalDiscount: number;
+  teeCount: number;
   totalPrice: number;
 }
 
@@ -128,7 +131,14 @@ export function MerchCartProvider({ children }: { children: React.ReactNode }) {
     .filter((it) => it.product.category === 'tees')
     .reduce((sum, it) => sum + it.quantity, 0);
   const comboDiscount = Math.min(hoodieCount, teeCount) * 149;
-  const totalPrice = Math.max(0, subtotal - comboDiscount);
+
+  // 10% off when shopping any 3 or more t-shirts
+  const teeSubtotal = cartItems
+    .filter((it) => it.product.category === 'tees')
+    .reduce((sum, it) => sum + it.product.price * it.quantity, 0);
+  const teeDiscount = teeCount >= 3 ? Math.round(teeSubtotal * 0.1) : 0;
+  const totalDiscount = comboDiscount + teeDiscount;
+  const totalPrice = Math.max(0, subtotal - totalDiscount);
 
   const value = React.useMemo(
     () => ({
@@ -145,6 +155,9 @@ export function MerchCartProvider({ children }: { children: React.ReactNode }) {
       totalItems,
       subtotal,
       comboDiscount,
+      teeDiscount,
+      totalDiscount,
+      teeCount,
       totalPrice,
     }),
     [
@@ -158,6 +171,9 @@ export function MerchCartProvider({ children }: { children: React.ReactNode }) {
       totalItems,
       subtotal,
       comboDiscount,
+      teeDiscount,
+      totalDiscount,
+      teeCount,
       totalPrice,
     ]
   );
@@ -186,6 +202,9 @@ export function useMerchCart(): MerchCartContextType {
       totalItems: 0,
       subtotal: 0,
       comboDiscount: 0,
+      teeDiscount: 0,
+      totalDiscount: 0,
+      teeCount: 0,
       totalPrice: 0,
     };
   }

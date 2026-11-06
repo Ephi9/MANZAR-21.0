@@ -171,6 +171,13 @@ export function MerchProductCard({
           </span>
         </div>
 
+        {/* Bulk 3-Tee Offer Badge */}
+        {product.category === 'tees' && (
+          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-amber-300/90 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
+            <span>Buy any 3 tees: Extra 10% OFF</span>
+          </div>
+        )}
+
         {/* Color Swatch & GSM Pill */}
         <div className="mt-3 flex items-center justify-between py-1.5 border-t border-white/5">
           <div className="flex items-center gap-2">

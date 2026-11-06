@@ -280,4 +280,70 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     const bodyOverflow = await page.evaluate(() => document.body.style.overflow);
     expect(bodyOverflow).toBe('hidden');
   });
+
+  test('applies 10% discount when shopping any 3 t-shirts', async ({ page }) => {
+    // 1. Add 1 tee
+    const addTeeBtn = page.getByRole('button', { name: /Reserve Drop \(Size L\)/i }).first();
+    await addTeeBtn.click();
+
+    // 2. Open bag drawer
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
+    await bagBtn.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Festival Merchandise Bag' });
+    await expect(dialog).toBeVisible();
+
+    // 3. Check progress banner for 1 tee
+    await expect(dialog.getByText(/Add 2 more T-shirts to unlock 10% OFF!/i)).toBeVisible();
+    await expect(dialog.getByText('1/3 Tees')).toBeVisible();
+    await expect(dialog.getByText('Total Payable Amount')).toBeVisible();
+    await expect(dialog.locator('span:text-is("₹280")').first()).toBeVisible();
+
+    // 4. Increase quantity to 2
+    const plusBtn = dialog.getByRole('button', { name: /Increase quantity/i }).first();
+    await plusBtn.click();
+    await expect(dialog.getByText(/Add 1 more T-shirt to unlock 10% OFF!/i)).toBeVisible();
+    await expect(dialog.getByText('2/3 Tees')).toBeVisible();
+
+    // 5. Increase quantity to 3 (unlocking 10% discount)
+    await plusBtn.click();
+    await expect(dialog.getByText(/10% OFF applied on all 3 T-shirts!/i)).toBeVisible();
+    await expect(dialog.getByText('3/3 Tees')).toBeVisible();
+
+    // 6. Subtotal is 3 * 280 = 840, 10% discount is 84, final total is 756
+    await expect(dialog.getByText('₹840')).toBeVisible();
+    await expect(dialog.getByText('-₹84')).toBeVisible();
+    await expect(dialog.getByText('Any 3 T-Shirts Deal (10% OFF)')).toBeVisible();
+    await expect(dialog.locator('span:text-is("₹756")').first()).toBeVisible();
+    await expect(dialog.getByText('Pay ₹756')).toBeVisible();
+  });
+
+  test('applies 10% discount when shopping 3 different t-shirt designs', async ({ page }) => {
+    // Add 1st tee
+    const drops = page.locator('#drops');
+    const reserveBtns = drops.getByRole('button', { name: /Reserve Drop \(Size L\)/i });
+    await reserveBtns.nth(0).click();
+
+    // Add 2nd tee
+    await reserveBtns.nth(1).click();
+
+    // Add 3rd tee
+    await reserveBtns.nth(2).click();
+
+    // Open bag drawer
+    const bagBtn = page.getByRole('button', { name: /Open festival merch bag/i }).first();
+    await bagBtn.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Festival Merchandise Bag' });
+    await expect(dialog).toBeVisible();
+
+    // 3 different reserved items
+    await expect(dialog.getByText('Reserved Items (3)')).toBeVisible();
+
+    // 10% discount is applied: Subtotal = 840, Discount = 84, Total = 756
+    await expect(dialog.getByText(/10% OFF applied on all 3 T-shirts!/i)).toBeVisible();
+    await expect(dialog.getByText('₹840')).toBeVisible();
+    await expect(dialog.getByText('-₹84')).toBeVisible();
+    await expect(dialog.locator('span:text-is("₹756")').first()).toBeVisible();
+  });
 });

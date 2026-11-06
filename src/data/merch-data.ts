@@ -331,8 +331,8 @@ export const MERCH_FAQS = [
       'Reserved orders are held until 6:00 PM on the final day of the festival (Day 3). Unclaimed pieces will then be released to the general spot-sale queue.',
   },
   {
-    question: 'What is the festival pre-order pricing structure?',
+    question: 'What is the festival pre-order pricing & special offers?',
     answer:
-      'All official festival t-shirts are available at a direct pre-order price of ₹280 (53% off MRP ₹599). No coupon code is required—festival discount is applied upfront.',
+      'All official festival t-shirts are available at a direct pre-order price of ₹280 (53% off MRP ₹599). Plus, enjoy a festival special: get an automatic 10% OFF when you shop any 3 t-shirts! Mix and match any designs and sizes—the 10% discount applies automatically in your bag without needing any coupon code.',
   },
 ];
