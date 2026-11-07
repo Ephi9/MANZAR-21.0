@@ -17,7 +17,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
       await expect(heading).toBeVisible();
 
       // Verify submit button and google button are visible in the viewport
-      const registerBtn = page.getByRole('button', { name: /Create Account & Pre-Register/i });
+      const registerBtn = page.getByRole('button', { name: /Pre-Register/i });
       await expect(registerBtn).toBeVisible();
 
       const googleBtn = page.getByRole('button', { name: /Continue with Google/i });
@@ -106,7 +106,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
     await page.locator('input[name="password"]').fill('secret123');
 
     // Attempt to submit
-    const submitBtn = page.getByRole('button', { name: /Create Account & Pre-Register/i });
+    const submitBtn = page.getByRole('button', { name: /Pre-Register/i });
     await submitBtn.click();
 
     // Error alert should be displayed

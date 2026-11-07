@@ -6,7 +6,7 @@ test('merch page clothing rail and navigation flow', async ({ page }) => {
   await expect(page).toHaveTitle(/MANZAR/i);
 
   // Navigate to Merch via navbar
-  const merchLink = page.getByRole('link', { name: 'Merch' });
+  const merchLink = page.getByRole('link', { name: 'Merch', exact: true });
   await expect(merchLink).toBeVisible();
   await merchLink.click();
   await expect(page).toHaveURL(/\/merch/);

@@ -369,18 +369,18 @@ function SignUpForm({
   };
 
   return (
-    <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2.5 sm:gap-3" noValidate>
-      <div className="flex flex-col items-center gap-1 text-center">
+    <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2 sm:gap-2.5" noValidate>
+      <div className="flex flex-col items-center gap-0.5 text-center">
         <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
           Competitions Priority Pre-Registration
         </span>
         <h1 className="text-xl sm:text-2xl font-bold">Join MANZAR 21.0</h1>
-        <p className="text-balance text-xs sm:text-sm text-muted-foreground">
-          Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) to receive early notifications and priority access when competitive event entries open. (Note: Concert passes will be released separately).
+        <p className="text-balance text-xs text-muted-foreground line-clamp-2">
+          Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) for early notifications and priority entry access.
         </p>
       </div>
 
-      <div className="grid gap-2 sm:gap-2.5">
+      <div className="grid gap-1.5 sm:gap-2">
         {/* Attendee Type Toggle (Preserved Logic in Clean Prompted Style) */}
         <div className="grid gap-1">
           <Label>
@@ -601,8 +601,8 @@ export function AuthUI({
       `}</style>
 
       {/* Left Form Column */}
-      <section className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:py-4 overflow-y-auto">
-        <div className="mx-auto grid w-full max-w-[350px] gap-2">
+      <section className="flex min-h-screen items-center justify-center p-3 sm:p-4 md:py-2 overflow-y-auto">
+        <div className="mx-auto grid w-full max-w-[350px] gap-1.5 sm:gap-2">
           {/* Error Banner */}
           {activeError && (
             <div
