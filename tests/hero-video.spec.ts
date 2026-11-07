@@ -1,21 +1,46 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function verifyBaseVideoAttributes(page: Page) {
+  const heroSection = page.locator('#hero');
+  await expect(heroSection).toBeVisible();
+
+  const video = heroSection.locator('video');
+  await expect(video).toBeVisible();
+
+  // Verify critical autoplay, loop, muted, playsinline attributes
+  await expect(video).toHaveAttribute('autoplay', '');
+  await expect(video).toHaveAttribute('loop', '');
+  await expect(video).toHaveAttribute('muted', '');
+  await expect(video).toHaveAttribute('playsinline', '');
+
+  return video;
+}
+
+async function waitForActiveVideoState(page: Page) {
+  await page.waitForFunction(() => {
+    const v = document.querySelector('#hero video') as HTMLVideoElement | null;
+    return v && !v.paused && v.readyState >= 2 && v.currentTime > 0;
+  }, { timeout: 15000 });
+
+  return await page.evaluate(() => {
+    const v = document.querySelector('#hero video') as HTMLVideoElement;
+    return {
+      paused: v.paused,
+      muted: v.muted,
+      currentSrc: v.currentSrc,
+      currentTime: v.currentTime,
+      videoWidth: v.videoWidth,
+      videoHeight: v.videoHeight,
+    };
+  });
+}
 
 test.describe('Hero Video Background - Responsive & Playback Verification', () => {
   test('desktop user receives desktop video and autoplays smoothly', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/');
 
-    const heroSection = page.locator('#hero');
-    await expect(heroSection).toBeVisible();
-
-    const video = heroSection.locator('video');
-    await expect(video).toBeVisible();
-
-    // Verify critical autoplay, loop, muted, playsinline attributes
-    await expect(video).toHaveAttribute('autoplay', '');
-    await expect(video).toHaveAttribute('loop', '');
-    await expect(video).toHaveAttribute('muted', '');
-    await expect(video).toHaveAttribute('playsinline', '');
+    const video = await verifyBaseVideoAttributes(page);
 
     // Verify source tags for desktop & mobile
     const desktopSource = video.locator('source[media="(min-width: 768px)"]');
@@ -24,23 +49,7 @@ test.describe('Hero Video Background - Responsive & Playback Verification', () =
     const mobileSource = video.locator('source[media="(max-width: 767px)"]');
     await expect(mobileSource).toHaveAttribute('src', '/assets/manzar21/hero-video-mobile.mp4');
 
-    // Wait for video playback to begin and verify currentTime progresses
-    await page.waitForFunction(() => {
-      const v = document.querySelector('#hero video') as HTMLVideoElement | null;
-      return v && !v.paused && v.readyState >= 2 && v.currentTime > 0;
-    }, { timeout: 15000 });
-
-    const videoState = await page.evaluate(() => {
-      const v = document.querySelector('#hero video') as HTMLVideoElement;
-      return {
-        paused: v.paused,
-        muted: v.muted,
-        currentSrc: v.currentSrc,
-        currentTime: v.currentTime,
-        videoWidth: v.videoWidth,
-        videoHeight: v.videoHeight,
-      };
-    });
+    const videoState = await waitForActiveVideoState(page);
 
     expect(videoState.paused).toBe(false);
     expect(videoState.muted).toBe(true);
@@ -57,35 +66,9 @@ test.describe('Hero Video Background - Responsive & Playback Verification', () =
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    const heroSection = page.locator('#hero');
-    await expect(heroSection).toBeVisible();
+    await verifyBaseVideoAttributes(page);
 
-    const video = heroSection.locator('video');
-    await expect(video).toBeVisible();
-
-    // Verify critical autoplay, loop, muted, playsinline attributes
-    await expect(video).toHaveAttribute('autoplay', '');
-    await expect(video).toHaveAttribute('loop', '');
-    await expect(video).toHaveAttribute('muted', '');
-    await expect(video).toHaveAttribute('playsinline', '');
-
-    // Wait for video playback to begin and verify currentTime progresses
-    await page.waitForFunction(() => {
-      const v = document.querySelector('#hero video') as HTMLVideoElement | null;
-      return v && !v.paused && v.readyState >= 2 && v.currentTime > 0;
-    }, { timeout: 15000 });
-
-    const videoState = await page.evaluate(() => {
-      const v = document.querySelector('#hero video') as HTMLVideoElement;
-      return {
-        paused: v.paused,
-        muted: v.muted,
-        currentSrc: v.currentSrc,
-        currentTime: v.currentTime,
-        videoWidth: v.videoWidth,
-        videoHeight: v.videoHeight,
-      };
-    });
+    const videoState = await waitForActiveVideoState(page);
 
     expect(videoState.paused).toBe(false);
     expect(videoState.muted).toBe(true);
@@ -145,4 +128,3 @@ test.describe('Hero Video Background - Responsive & Playback Verification', () =
     expect(desktopState.poster).toContain('hero-poster-desktop.jpg');
   });
 });
-

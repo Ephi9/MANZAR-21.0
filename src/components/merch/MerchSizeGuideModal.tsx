@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Ruler, Sparkles, Check } from 'lucide-react';
 import { TEE_SIZE_CHART, HOODIE_SIZE_CHART } from '@/data/merch-data';
+import { useModalDismiss } from '@/hooks/useModalDismiss';
 
 interface MerchSizeGuideModalProps {
   isOpen: boolean;
@@ -14,25 +15,7 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
   const selectedCategory: 'tees' | 'hoodies' = 'tees';
   const [unit, setUnit] = useState<'inches' | 'cm'>('inches');
 
-  // Keyboard Escape listener & body scroll lock
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useModalDismiss(isOpen, onClose);
 
   const currentChart = selectedCategory === 'tees' ? TEE_SIZE_CHART : HOODIE_SIZE_CHART;
 

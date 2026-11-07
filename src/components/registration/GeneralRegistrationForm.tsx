@@ -1,33 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
-import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
+import { executeGoogleAuth, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
-
-function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboard'): string {
-  if (!url || typeof url !== 'string') return fallback;
-  const trimmed = url.trim();
-  if (
-    trimmed.startsWith('/') &&
-    !trimmed.startsWith('//') &&
-    !trimmed.startsWith('/\\') &&
-    !trimmed.includes(':')
-  ) {
-    try {
-      const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
-      const parsed = new URL(trimmed, base);
-      if (parsed.origin === base) {
-        return parsed.pathname + parsed.search;
-      }
-    } catch {
-      return fallback;
-    }
-  }
-  return fallback;
-}
 
 interface Props {
   onClose?: () => void;
@@ -49,7 +27,9 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
         setSuccessMessage('Pre-registration verified! Redirecting to festival dashboard...');
         setTimeout(() => {
           if (onClose) onClose();
-          window.location.href = getSafeRedirectUrl(data.data?.redirectPath, '/dashboard');
+          const dest = getSafeRedirectUrl(data.data?.redirectPath, '/dashboard');
+          router.push(dest);
+          router.refresh();
         }, 800);
       } else {
         setServerError('Authentication failed. Please check your details.');
@@ -94,54 +74,24 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
 
     setGoogleLoading(true);
 
-    const googleParams = new URLSearchParams({
-      attendeeType: category,
-      ...(cleanInstitute ? { instituteName: cleanInstitute } : {}),
-    });
-
-    const redirectToGoogleOAuth = () => {
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const safeTarget = new URL(`/api/auth/google?${googleParams.toString()}`, origin);
-      if (safeTarget.origin === origin) {
-        window.location.assign(safeTarget.pathname + safeTarget.search);
-      }
-    };
-
     try {
-      if (!isFirebaseConfigured) {
-        redirectToGoogleOAuth();
-        return;
-      }
-      const fbResult = await signInWithGooglePopup();
-      if (fbResult.success && fbResult.idToken) {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            idToken: fbResult.idToken,
-            attendeeType: category,
-            instituteName: cleanInstitute,
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
+      await executeGoogleAuth({
+        mode: 'signup',
+        redirectUrl: '/dashboard',
+        attendeeType: category,
+        instituteName: cleanInstitute,
+        onSuccess: (dest) => {
           setSuccessMessage('Google verification confirmed! Redirecting...');
           setTimeout(() => {
             if (onClose) onClose();
-            const safeDest = getSafeRedirectUrl(data.redirectPath, '/dashboard');
-            router.push(safeDest);
+            router.push(dest);
             router.refresh();
           }, 600);
-          return;
-        } else {
-          setServerError(data.error || 'Failed to authenticate via Google.');
-        }
-      } else {
-        redirectToGoogleOAuth();
-      }
-    } catch (err: unknown) {
-      console.error('Google sign-in error:', err);
-      redirectToGoogleOAuth();
+        },
+        onError: (err) => {
+          setServerError(err);
+        },
+      });
     } finally {
       setGoogleLoading(false);
     }

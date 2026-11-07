@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MerchProduct } from '@/data/merch-data';
+import { useModalDismiss } from '@/hooks/useModalDismiss';
 
 export interface CartItem {
   product: MerchProduct;
@@ -175,25 +176,8 @@ export function MerchCartDrawer({
   // File input ref for clicking upload
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Keyboard Escape listener & document body scroll locking
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  // Handle Escape dismissal and body scroll locking
+  useModalDismiss(isOpen, onClose);
 
   // Load active pass from localStorage on mount
   useEffect(() => {

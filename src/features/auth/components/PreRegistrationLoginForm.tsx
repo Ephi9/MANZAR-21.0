@@ -1,35 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { AuthUI } from '@/components/ui/auth-ui';
+import { executeGoogleAuth, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
+
 type AuthMode = 'signin' | 'signup';
-import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
-
-
-function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboard'): string {
-  if (!url || typeof url !== 'string') return fallback;
-  const trimmed = url.trim();
-  if (
-    trimmed.startsWith('/') &&
-    !trimmed.startsWith('//') &&
-    !trimmed.startsWith('/\\') &&
-    !trimmed.includes(':')
-  ) {
-    try {
-      const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
-      const parsed = new URL(trimmed, base);
-      if (parsed.origin === base) {
-        return parsed.pathname + parsed.search;
-      }
-    } catch {
-      return fallback;
-    }
-  }
-  return fallback;
-}
 
 interface Props {
   initialMode?: AuthMode;
@@ -69,7 +47,9 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const { execute: executeRegister, isExecuting: isRegistering } = useAction(preRegisterAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        window.location.href = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
+        const dest = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
+        router.push(dest);
+        router.refresh();
       } else {
         setServerError('Registration failed. Please check your details.');
       }
@@ -83,7 +63,9 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const { execute: executeLogin, isExecuting: isLoggingIn } = useAction(loginAction, {
     onSuccess: (data) => {
       if (data.data?.success) {
-        window.location.href = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
+        const dest = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
+        router.push(dest);
+        router.refresh();
       } else {
         setServerError('Login failed. Please check your credentials.');
       }
@@ -126,12 +108,6 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     }
   };
 
-  /**
-   * Google Sign In Handler
-   * Attempts Firebase popup first; if popup is closed or credentials absent in local dev,
-   * offers seamless 1-click fallback to complete authentication and create ticket pass.
-   * Mandates attendee type and institute name.
-   */
   const handleGoogleSignIn = async ({
     category,
     instituteName = '',
@@ -151,60 +127,20 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
 
     setGoogleLoading(true);
 
-    const googleParams = new URLSearchParams({
-      redirect: redirectUrl,
-      mode,
-      ...(mode === 'signup' && category ? { attendeeType: category } : {}),
-      ...(mode === 'signup' && cleanInstitute ? { instituteName: cleanInstitute } : {}),
-    });
-
-    const redirectToGoogleOAuth = () => {
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const safeTarget = new URL(`/api/auth/google?${googleParams.toString()}`, origin);
-      if (safeTarget.origin === origin) {
-        window.location.assign(safeTarget.pathname + safeTarget.search);
-      }
-    };
-
     try {
-      // 1. If Firebase is not configured, directly redirect to Google OAuth 2.0
-      if (!isFirebaseConfigured) {
-        redirectToGoogleOAuth();
-        return;
-      }
-
-      // 2. Try Firebase Google Popup if configured
-      const fbResult = await signInWithGooglePopup();
-
-      if (fbResult.success && fbResult.idToken) {
-        // Authenticate via server session API with cryptographically verified token
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            idToken: fbResult.idToken,
-            mode,
-            attendeeType: mode === 'signup' ? category : undefined,
-            instituteName: mode === 'signup' ? cleanInstitute : undefined,
-          }),
-        });
-
-        const data = await res.json();
-        if (data.success) {
-          const dest = getSafeRedirectUrl(data.redirectPath, redirectUrl);
+      await executeGoogleAuth({
+        mode,
+        redirectUrl,
+        attendeeType: category,
+        instituteName: cleanInstitute,
+        onSuccess: (dest) => {
           router.push(dest);
           router.refresh();
-          return;
-        } else {
-          setServerError(data.error || 'Failed to authenticate Google user');
-        }
-      } else {
-        // If Firebase popup was cancelled or failed, seamlessly fallback to Google OAuth
-        redirectToGoogleOAuth();
-      }
-    } catch (err: unknown) {
-      console.error('Google sign in error:', err);
-      redirectToGoogleOAuth();
+        },
+        onError: (err) => {
+          setServerError(err);
+        },
+      });
     } finally {
       setGoogleLoading(false);
     }
@@ -216,7 +152,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     <div className="relative w-full">
       <AuthUI
         initialMode={initialMode}
-                isLoading={isSubmitting}
+        isLoading={isSubmitting}
         errorMessage={serverError}
         onGoogleSignIn={handleGoogleSignIn}
         onSubmit={handleSubmit}

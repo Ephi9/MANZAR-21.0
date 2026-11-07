@@ -22,17 +22,21 @@ import {
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 
-function getSafeDownloadUrl(url: string | null | undefined): string {
-  if (!url || typeof url !== 'string') return '#';
-  const clean = url.trim();
+function triggerArtworkDownload(rawUrl: string | undefined, filename: string) {
+  if (!rawUrl || typeof rawUrl !== 'string') return;
+  const clean = rawUrl.trim();
   if (
     clean.startsWith('data:image/') ||
-    clean.startsWith('/') ||
-    clean.startsWith('https://')
+    clean.startsWith('blob:') ||
+    clean.startsWith('/')
   ) {
-    return clean;
+    const a = document.createElement('a');
+    a.href = clean;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
-  return '#';
 }
 
 interface MerchOrderItem {
@@ -543,14 +547,14 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                               </div>
                               {Boolean(it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
                                 <div className="flex items-center gap-1.5 pt-0.5">
-                                  <a
-                                    href={getSafeDownloadUrl(it.product?.customBackArtwork || it.product?.images?.back)}
-                                    download={`${order.orderNumber}-custom-artwork.png`}
+                                  <button
+                                    type="button"
+                                    onClick={() => triggerArtworkDownload(it.product?.customBackArtwork || it.product?.images?.back, `${order.orderNumber}-custom-artwork.png`)}
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[9px] font-mono font-bold transition-colors cursor-pointer"
                                   >
                                     <Download className="w-2.5 h-2.5" />
                                     <span>Download Custom A4 Artwork</span>
-                                  </a>
+                                  </button>
                                 </div>
                               )}
                             </div>
@@ -727,17 +731,17 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                         if (!artUrl || !artUrl.startsWith('data:image')) return null;
                         return (
                           <div key={idx} className="flex items-center justify-between gap-2 pt-1">
-                            <span className="text-slate-300 text-[10px] truncate max-w-[150px]">
+                            <span className="text-slate-300 text-[10px] truncate max-w-37.5">
                               {it.product?.name} ({it.size})
                             </span>
-                            <a
-                              href={getSafeDownloadUrl(artUrl)}
-                              download={`${activeProofModal.orderNumber}-item-${idx + 1}-artwork.png`}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition-colors"
+                            <button
+                              type="button"
+                              onClick={() => triggerArtworkDownload(artUrl, `${activeProofModal.orderNumber}-item-${idx + 1}-artwork.png`)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition-colors cursor-pointer"
                             >
                               <Download className="w-3 h-3" />
                               <span>Download PNG</span>
-                            </a>
+                            </button>
                           </div>
                         );
                       })}
