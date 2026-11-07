@@ -109,25 +109,63 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* =========================================
-   Ultra Smooth Custom Scrollbar
+   Native Page Scrollbar Hidden (All Browsers)
+   Hides native scrollbar on html, body & root page while preserving
+   all mouse-wheel, trackpad, keyboard, touch, and Lenis scrolling.
    ========================================= */
 
-::-webkit-scrollbar {
-  width: 7px;
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and legacy Edge */
 }
 
-::-webkit-scrollbar-track {
-  background: var(--manzar-bg);
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge, WebKit */
+  width: 0px;
+  height: 0px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--manzar-border);
+/* =========================================
+   Ultra Smooth Custom Scrollbar (Nested Elements & Admin Tables)
+   Preserves visible indicators inside overflow modals, drawers, tables
+   ========================================= */
+
+.custom-scrollbar::-webkit-scrollbar,
+.overflow-x-auto:not(html):not(body)::-webkit-scrollbar,
+.overflow-y-auto:not(html):not(body)::-webkit-scrollbar,
+.overflow-auto:not(html):not(body)::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track,
+.overflow-x-auto:not(html):not(body)::-webkit-scrollbar-track,
+.overflow-y-auto:not(html):not(body)::-webkit-scrollbar-track,
+.overflow-auto:not(html):not(body)::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.overflow-x-auto:not(html):not(body)::-webkit-scrollbar-thumb,
+.overflow-y-auto:not(html):not(body)::-webkit-scrollbar-thumb,
+.overflow-auto:not(html):not(body)::-webkit-scrollbar-thumb {
+  background: var(--manzar-border, rgba(255, 255, 255, 0.2));
   border-radius: 9999px;
   transition: background 0.2s ease;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--manzar-muted);
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.overflow-x-auto:not(html):not(body)::-webkit-scrollbar-thumb:hover,
+.overflow-y-auto:not(html):not(body)::-webkit-scrollbar-thumb:hover,
+.overflow-auto:not(html):not(body)::-webkit-scrollbar-thumb:hover {
+  background: var(--manzar-muted, rgba(255, 255, 255, 0.4));
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 /* =========================================

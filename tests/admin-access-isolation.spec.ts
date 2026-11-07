@@ -1,10 +1,25 @@
 import { test, expect, type Page } from '@playwright/test';
 
+function getAdminGateLocators(page: Page) {
+  return {
+    gateTitle: page.getByText(/Restricted Access • Admin Portal/i),
+    secretariatHeading: page.getByText('Control Center & Secretariat Administration'),
+    uidInput: page.locator('#admin-uid'),
+    pwdInput: page.locator('#admin-pwd'),
+    submitBtn: page.getByRole('button', { name: /Access Admin Console/i }),
+  };
+}
+
+async function expectAdminGateVisible(page: Page) {
+  const locators = getAdminGateLocators(page);
+  await expect(locators.gateTitle).toBeVisible();
+  await expect(locators.uidInput).toBeVisible();
+  await expect(locators.pwdInput).toBeVisible();
+}
+
 async function loginAsAdmin(page: Page) {
   await page.goto('/admin', { waitUntil: 'domcontentloaded' });
-  const uidInput = page.locator('#admin-uid');
-  const pwdInput = page.locator('#admin-pwd');
-  const submitBtn = page.getByRole('button', { name: /Access Admin Console/i });
+  const { uidInput, pwdInput, submitBtn } = getAdminGateLocators(page);
 
   await uidInput.fill('admin@manzar21');
   await pwdInput.fill('ICTmumbai_26');
@@ -17,13 +32,9 @@ test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
 
-    // Verify footer exists
     const footer = page.locator('footer');
     await expect(footer).toBeVisible();
-
-    // Verify "Admin Portal" link is completely removed
-    const adminLink = footer.locator('a[href="/admin"]');
-    await expect(adminLink).toHaveCount(0);
+    await expect(footer.locator('a[href="/admin"]')).toHaveCount(0);
     await expect(footer.getByText('Admin Portal')).toHaveCount(0);
   });
 
@@ -40,27 +51,18 @@ test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
     await page.locator('input[name="password"]').fill('ICTmumbai_26');
     await page.locator('button[type="submit"]').click();
 
-    // Verify error notification
     await expect(
       page.getByText(/Admin sign-in is disabled on the delegate portal/i)
     ).toBeVisible({ timeout: 8000 });
   });
 
   test('navigating directly to /admin displays dedicated UID and PWD gate', async ({ page }) => {
-    // Navigate directly to /admin without an admin session
     await page.goto('/admin');
     await page.waitForLoadState('domcontentloaded');
 
-    // Expect the dedicated AdminAuthGate to render
-    await expect(page.getByText(/Restricted Access • Admin Portal/i)).toBeVisible();
-    await expect(page.getByText('Control Center & Secretariat Administration')).toBeVisible();
-
-    const uidInput = page.locator('#admin-uid');
-    const pwdInput = page.locator('#admin-pwd');
-    const submitBtn = page.getByRole('button', { name: /Access Admin Console/i });
-
-    await expect(uidInput).toBeVisible();
-    await expect(pwdInput).toBeVisible();
+    const { secretariatHeading, submitBtn, uidInput, pwdInput } = getAdminGateLocators(page);
+    await expectAdminGateVisible(page);
+    await expect(secretariatHeading).toBeVisible();
     await expect(submitBtn).toBeVisible();
 
     // Test invalid credentials
@@ -74,21 +76,16 @@ test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
   test('authenticates with UID: admin@manzar21 and PWD: ICTmumbai_26 into full Admin Workspace', async ({ page }) => {
     await loginAsAdmin(page);
 
-    // Should authenticate and reveal the admin shell and dashboard
     await expect(page.getByText('Total Registrations')).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Festival Management')).toBeVisible();
   });
 
   test('unauthenticated access to sub-route /admin/registrations redirects to /admin', async ({ page }) => {
-    // New incognito context without cookies
     await page.context().clearCookies();
     await page.goto('/admin/registrations', { waitUntil: 'domcontentloaded' });
 
-    // Middleware redirects to /admin and shows UID/PWD gate
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByText(/Restricted Access • Admin Portal/i)).toBeVisible();
-    await expect(page.locator('#admin-uid')).toBeVisible();
-    await expect(page.locator('#admin-pwd')).toBeVisible();
+    await expectAdminGateVisible(page);
   });
 
   test('admin can access Merchandise Orders console, verify KPIs, and switch between Ticket Payments and Merch', async ({ page }) => {

@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useModalDismiss } from '@/hooks/useModalDismiss';
+import { MerchModalShell } from '@/components/merch/MerchModalShell';
 import {
   X,
   Star,
@@ -53,9 +52,6 @@ export function MerchQuickViewModal({
     setIsZooming(false);
   }, [product, initialSize]);
 
-  // Keyboard Escape listener & document body scroll lock
-  useModalDismiss(Boolean(product), onClose);
-
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!imageStageRef.current) return;
     const rect = imageStageRef.current.getBoundingClientRect();
@@ -95,45 +91,14 @@ export function MerchQuickViewModal({
     : '';
 
   return (
-    <AnimatePresence>
+    <MerchModalShell
+      isOpen={Boolean(product)}
+      onClose={onClose}
+      ariaLabelledBy="quick-view-title"
+      maxWidthClass="max-w-4xl"
+    >
       {product && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="quick-view-title"
-          data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-        >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-          />
-
-          {/* Modal Window */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            data-lenis-prevent
-            className="relative w-full max-w-4xl rounded-2xl border border-white/15 bg-[#0f1118] p-5 sm:p-8 text-white shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
-          >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute right-4 top-4 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
-            >
-              <span>Close</span>
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               {/* Gallery Column */}
               <div className="flex flex-col items-center">
                 {/* Main Interactive Stage with Texture Zoom */}
@@ -142,7 +107,7 @@ export function MerchQuickViewModal({
                   onMouseEnter={() => setIsZooming(true)}
                   onMouseLeave={() => setIsZooming(false)}
                   onMouseMove={handleMouseMove}
-                  className="relative aspect-[3/4] w-full max-w-sm rounded-xl border border-white/10 bg-gradient-to-b from-[#171a24] to-[#0f1118] p-6 flex items-center justify-center overflow-hidden cursor-crosshair select-none"
+                  className="relative aspect-3/4 w-full max-w-sm rounded-xl border border-white/10 bg-linear-to-b from-[#171a24] to-[#0f1118] p-6 flex items-center justify-center overflow-hidden cursor-crosshair select-none"
                 >
                   <div
                     className="absolute inset-0 opacity-25 blur-3xl pointer-events-none"
@@ -517,10 +482,8 @@ export function MerchQuickViewModal({
                 </div>
               </div>
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+          )}
+    </MerchModalShell>
   );
 }
 

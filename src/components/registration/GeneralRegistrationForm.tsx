@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
-import { executeGoogleAuth, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
+import { runGoogleSignInFlow, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
 
 interface Props {
@@ -64,37 +64,22 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
-    setServerError(null);
-
-    const cleanInstitute = instituteName.trim();
-    if (category === 'other_college' && !cleanInstitute) {
-      setServerError('Please enter your Institute Name before continuing with Google.');
-      return;
-    }
-
-    setGoogleLoading(true);
-
-    try {
-      await executeGoogleAuth({
-        mode: 'signup',
-        redirectUrl: '/dashboard',
-        attendeeType: category,
-        instituteName: cleanInstitute,
-        onSuccess: (dest) => {
-          setSuccessMessage('Google verification confirmed! Redirecting...');
-          setTimeout(() => {
-            if (onClose) onClose();
-            router.push(dest);
-            router.refresh();
-          }, 600);
-        },
-        onError: (err) => {
-          setServerError(err);
-        },
-      });
-    } finally {
-      setGoogleLoading(false);
-    }
+    await runGoogleSignInFlow({
+      mode: 'signup',
+      category,
+      instituteName,
+      redirectUrl: '/dashboard',
+      setServerError,
+      setLoading: setGoogleLoading,
+      onRedirect: (dest) => {
+        setSuccessMessage('Google verification confirmed! Redirecting...');
+        setTimeout(() => {
+          if (onClose) onClose();
+          router.push(dest);
+          router.refresh();
+        }, 600);
+      },
+    });
   };
 
   return (

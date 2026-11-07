@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Ruler, Sparkles, Check } from 'lucide-react';
+import { Ruler, Sparkles, Check } from 'lucide-react';
 import { TEE_SIZE_CHART, HOODIE_SIZE_CHART } from '@/data/merch-data';
-import { useModalDismiss } from '@/hooks/useModalDismiss';
+import { MerchModalShell } from '@/components/merch/MerchModalShell';
 
 interface MerchSizeGuideModalProps {
   isOpen: boolean;
@@ -15,62 +14,30 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
   const selectedCategory: 'tees' | 'hoodies' = 'tees';
   const [unit, setUnit] = useState<'inches' | 'cm'>('inches');
 
-  useModalDismiss(isOpen, onClose);
-
   const currentChart = selectedCategory === 'tees' ? TEE_SIZE_CHART : HOODIE_SIZE_CHART;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="size-guide-modal-title"
-          data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-        >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-          />
+    <MerchModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="size-guide-modal-title"
+      maxWidthClass="max-w-2xl"
+      closeLabel="Close size guide"
+    >
+      <div className="flex items-center gap-2 text-orange-400 font-mono text-xs uppercase tracking-wider font-bold">
+        <Ruler className="w-4 h-4" />
+        <span>Official Fit & Measurement Spec</span>
+      </div>
 
-          {/* Modal Content */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="relative w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0f1118] p-5 sm:p-8 text-white shadow-2xl z-10 max-h-[90vh] overflow-y-auto"
-          >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close size guide"
-              className="absolute right-4 top-4 flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-mono text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer"
-            >
-              <span>Close</span>
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center gap-2 text-orange-400 font-mono text-xs uppercase tracking-wider font-bold">
-              <Ruler className="w-4 h-4" />
-              <span>Official Fit & Measurement Spec</span>
-            </div>
-
-            <h3
-              id="size-guide-modal-title"
-              className="text-xl sm:text-2xl font-bold font-heading text-white mt-1"
-            >
-              MANZAR 21.0 Streetwear Size Guide
-            </h3>
-            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-              All pieces are intentionally cut with a modern relaxed streetwear silhouette. If you prefer a snug fit, consider sizing down one step.
-            </p>
+      <h3
+        id="size-guide-modal-title"
+        className="text-xl sm:text-2xl font-bold font-heading text-white mt-1"
+      >
+        MANZAR 21.0 Streetwear Size Guide
+      </h3>
+      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+        All pieces are intentionally cut with a modern relaxed streetwear silhouette. If you prefer a snug fit, consider sizing down one step.
+      </p>
 
             {/* Category Badge & Unit Toggle */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -155,15 +122,12 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
               </div>
             </div>
 
-            {/* Size Fit Assurance */}
-            <div className="mt-4 flex items-center gap-2 text-[11px] text-zinc-400 font-mono">
-              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Use the measurements above to ensure your preferred oversized streetwear fit!</span>
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      {/* Size Fit Assurance */}
+      <div className="mt-4 flex items-center gap-2 text-[11px] text-zinc-400 font-mono">
+        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+        <span>Use the measurements above to ensure your preferred oversized streetwear fit!</span>
+      </div>
+    </MerchModalShell>
   );
 }
 

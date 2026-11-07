@@ -21,59 +21,59 @@ import {
   Trash2,
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
+import type { MerchOrderItem, MerchOrderRecord } from '@/types/merch';
+
+export type { MerchOrderItem, MerchOrderRecord };
 
 function triggerArtworkDownload(rawUrl: string | undefined, filename: string) {
   if (!rawUrl || typeof rawUrl !== 'string') return;
   const clean = rawUrl.trim();
-  if (
-    clean.startsWith('data:image/') ||
-    clean.startsWith('blob:') ||
-    clean.startsWith('/')
-  ) {
-    const a = document.createElement('a');
-    a.href = clean;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  const safeFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  if (clean.startsWith('data:image/')) {
+    try {
+      const parts = clean.split(',');
+      if (parts.length < 2) return;
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const binary = atob(parts[1]);
+      const array = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        array[i] = binary.charCodeAt(i);
+      }
+      const blob = new Blob([array], { type: mime });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = safeFilename;
+      a.rel = 'noopener noreferrer';
+      a.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      // Ignore decoding failure
+    }
+    return;
   }
-}
 
-interface MerchOrderItem {
-  product?: {
-    id: string;
-    name: string;
-    price: number;
-    colorName?: string;
-  };
-  size: string;
-  quantity: number;
-}
-
-export interface MerchOrderRecord {
-  id: string;
-  orderNumber: string;
-  userId?: string | null;
-  customerName: string;
-  customerRoll: string;
-  customerPhone: string;
-  customerEmail: string;
-  pickupDay: string;
-  items: MerchOrderItem[] | any;
-  subtotal: number | string;
-  comboDiscount: number | string;
-  couponDiscount: number | string;
-  appliedCoupon?: string | null;
-  totalAmount: number | string;
-  status: 'PENDING' | 'VERIFIED' | 'COLLECTED' | 'CANCELLED';
-  paymentProofUrl: string;
-  transactionRef?: string | null;
-  notes?: string | null;
-  createdAt: string | Date;
-  user?: {
-    name?: string;
-    email?: string;
-  } | null;
+  try {
+    const urlObj = new URL(clean, window.location.origin);
+    if (urlObj.protocol === 'http:' || urlObj.protocol === 'https:') {
+      fetch(urlObj.href)
+        .then((res) => res.blob())
+        .then((blob) => {
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = safeFilename;
+          a.rel = 'noopener noreferrer';
+          a.click();
+          URL.revokeObjectURL(blobUrl);
+        })
+        .catch(() => {});
+    }
+  } catch {
+    // Ignore invalid URLs
+  }
 }
 
 interface MerchAdminClientProps {

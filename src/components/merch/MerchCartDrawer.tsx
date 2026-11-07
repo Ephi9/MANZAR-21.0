@@ -24,12 +24,9 @@ import {
 } from 'lucide-react';
 import { MerchProduct } from '@/data/merch-data';
 import { useModalDismiss } from '@/hooks/useModalDismiss';
+import type { CartItem, MerchOrderRecord } from '@/types/merch';
 
-export interface CartItem {
-  product: MerchProduct;
-  size: string;
-  quantity: number;
-}
+export type { CartItem, MerchOrderRecord };
 
 export interface ReservationPassData {
   passId: string;
@@ -48,27 +45,6 @@ export interface ReservationPassData {
   paymentProofUrl?: string;
   transactionRef?: string;
   status?: string;
-}
-
-export interface MerchOrderRecord {
-  id: string;
-  orderNumber: string;
-  userId?: string | null;
-  customerName: string;
-  customerRoll: string;
-  customerPhone: string;
-  customerEmail: string;
-  pickupDay: string;
-  items: CartItem[];
-  subtotal: number | string;
-  comboDiscount: number | string;
-  couponDiscount?: number | string;
-  appliedCoupon?: string | null;
-  totalAmount: number | string;
-  status: 'PENDING' | 'VERIFIED' | 'COLLECTED' | 'CANCELLED';
-  paymentProofUrl: string;
-  transactionRef?: string | null;
-  createdAt: string;
 }
 
 interface MerchCartDrawerProps {

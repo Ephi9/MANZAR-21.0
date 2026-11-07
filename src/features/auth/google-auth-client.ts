@@ -119,3 +119,48 @@ export async function executeGoogleAuth({
   }
 }
 
+export interface GoogleSignInFlowParams {
+  mode?: 'signin' | 'signup';
+  category?: 'other_college' | 'alumni';
+  instituteName?: string;
+  redirectUrl?: string;
+  setServerError: (error: string | null) => void;
+  setLoading: (loading: boolean) => void;
+  onRedirect: (dest: string) => void;
+}
+
+export async function runGoogleSignInFlow({
+  mode = 'signup',
+  category,
+  instituteName = '',
+  redirectUrl = '/dashboard',
+  setServerError,
+  setLoading,
+  onRedirect,
+}: GoogleSignInFlowParams): Promise<void> {
+  setServerError(null);
+
+  const cleanInst = instituteName?.trim() || '';
+  if (mode === 'signup' && category === 'other_college' && !cleanInst) {
+    setServerError('Please enter your Institute Name before continuing with Google.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    await executeGoogleAuth({
+      mode,
+      redirectUrl,
+      attendeeType: category,
+      instituteName: cleanInst,
+      onSuccess: onRedirect,
+      onError: (err) => {
+        setServerError(err);
+      },
+    });
+  } finally {
+    setLoading(false);
+  }
+}
+

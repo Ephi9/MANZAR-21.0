@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { AuthUI } from '@/components/ui/auth-ui';
-import { executeGoogleAuth, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
+import { runGoogleSignInFlow, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -117,33 +117,18 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     instituteName?: string;
     mode?: 'signin' | 'signup';
   }) => {
-    setServerError(null);
-
-    const cleanInstitute = instituteName?.trim() || '';
-    if (mode === 'signup' && category === 'other_college' && !cleanInstitute) {
-      setServerError('Please enter your Institute Name before continuing with Google.');
-      return;
-    }
-
-    setGoogleLoading(true);
-
-    try {
-      await executeGoogleAuth({
-        mode,
-        redirectUrl,
-        attendeeType: category,
-        instituteName: cleanInstitute,
-        onSuccess: (dest) => {
-          router.push(dest);
-          router.refresh();
-        },
-        onError: (err) => {
-          setServerError(err);
-        },
-      });
-    } finally {
-      setGoogleLoading(false);
-    }
+    await runGoogleSignInFlow({
+      mode,
+      category,
+      instituteName,
+      redirectUrl,
+      setServerError,
+      setLoading: setGoogleLoading,
+      onRedirect: (dest) => {
+        router.push(dest);
+        router.refresh();
+      },
+    });
   };
 
   const isSubmitting = isRegistering || isLoggingIn || googleLoading;
