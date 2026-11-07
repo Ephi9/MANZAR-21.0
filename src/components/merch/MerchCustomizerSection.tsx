@@ -142,9 +142,9 @@ export function MerchCustomizerSection() {
       categoryLabel: 'Custom Bespoke Tee',
       colorName: baseColor === 'white' ? 'Resonance White / Bone' : 'Pitch Noir Washed Black',
       colorHex: baseColor === 'white' ? '#EFEBE2' : '#101214',
-      price: 280,
+      price: 300,
       originalPrice: 599,
-      discountBadge: '53% OFF',
+      discountBadge: '50% OFF',
       rating: 5.0,
       reviewsCount: 1,
       images: {
@@ -200,10 +200,10 @@ export function MerchCustomizerSection() {
           <div className="text-right">
             <div className="flex items-center gap-2 justify-end">
               <span className="text-xs font-mono text-zinc-500 line-through">₹599</span>
-              <span className="text-2xl font-black text-white font-heading">₹280</span>
+              <span className="text-2xl font-black text-white font-heading">₹300</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">
-              53% OFF · Includes Custom Printing
+              50% OFF · Includes Custom Printing
             </span>
           </div>
         </div>
@@ -508,8 +508,8 @@ export function MerchCustomizerSection() {
             <ShoppingBag className="w-4 h-4" />
             <span>
               {customPng
-                ? `Add Custom Tee to Bag · ₹280`
-                : 'Upload A4 PNG Artwork to Customize · ₹280'}
+                ? `Add Custom Tee to Bag · ₹300`
+                : 'Upload A4 PNG Artwork to Customize · ₹300'}
             </span>
           </button>
         </div>

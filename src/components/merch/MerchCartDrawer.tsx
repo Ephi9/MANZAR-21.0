@@ -22,8 +22,9 @@ import {
   Eye,
   Sparkles,
 } from 'lucide-react';
-import { MerchProduct } from '@/data/merch-data';
 import { useModalDismiss } from '@/hooks/useModalDismiss';
+import { openSafeScreenshot } from '@/lib/safe-screenshot';
+import { MerchOrderStatusBadge, MerchOrderItemRow } from '@/components/merch/MerchOrderStatusBadge';
 import type { CartItem, MerchOrderRecord } from '@/types/merch';
 
 export type { CartItem, MerchOrderRecord };
@@ -54,47 +55,6 @@ interface MerchCartDrawerProps {
   onUpdateQuantity: (productId: string, size: string, quantity: number) => void;
   onRemoveItem: (productId: string, size: string) => void;
   onClearCart: () => void;
-}
-
-/**
- * Safely opens a payment proof screenshot without using deprecated document writing methods
- * or exposing the window to Open Redirect / DOM XSS vulnerabilities.
- */
-function openSafeScreenshot(url: string | null | undefined, title?: string) {
-  if (!url) return;
-  void title;
-
-  const trimmed = url.trim();
-  const isImageDataUri = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed);
-  const isSafeRelativePath = /^\/(uploads|images|proofs)\/[\w.-]+$/.test(trimmed) || (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\') && !trimmed.includes(':'));
-
-  if (!isImageDataUri && !isSafeRelativePath) {
-    console.warn('Rejected opening invalid or unsafe screenshot URL format.');
-    return;
-  }
-
-  if (isImageDataUri) {
-    try {
-      const [header, base64Data] = trimmed.split(',');
-      const mimeMatch = header.match(/:(.*?);/);
-      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-      const binaryStr = atob(base64Data);
-      const len = binaryStr.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binaryStr.charCodeAt(i);
-      }
-      const blob = new Blob([bytes], { type: mimeType });
-      const blobUrl = URL.createObjectURL(blob);
-      window.open(blobUrl, '_blank', 'noopener,noreferrer');
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      return;
-    } catch (err) {
-      console.error('Failed to parse image data URI into blob:', err);
-    }
-  }
-
-  window.open(trimmed, '_blank', 'noopener,noreferrer');
 }
 
 export function MerchCartDrawer({
@@ -355,21 +315,12 @@ export function MerchCartDrawer({
         throw new Error(responseData.error || 'Failed to submit pre-order. Please try again.');
       }
 
-      const generatedId = responseData.orderNumber || `MNZ-21-${Math.floor(10000 + Math.random() * 90000)}`;
+      const generatedId =
+        responseData.orderNumber || `MNZ-21-${Math.floor(10000 + Math.random() * 90000)}`;
 
       const passData: ReservationPassData = {
+        ...orderPayload,
         passId: generatedId,
-        items: [...items],
-        subtotal,
-        comboDiscount: totalDiscount,
-        couponDiscount: 0,
-        appliedCoupon: null,
-        total: finalTotal,
-        name: formData.name,
-        roll: formData.roll,
-        email: formData.email,
-        phone: formData.phone,
-        pickupDay: formData.pickupDay,
         timestamp: new Date().toLocaleDateString('en-IN', {
           month: 'short',
           day: 'numeric',
@@ -481,8 +432,12 @@ export function MerchCartDrawer({
                   <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-base font-bold font-heading text-white">MANZAR 21.0 Bag</h3>
-                  <p className="text-[9px] sm:text-[11px] text-zinc-400 font-mono">Festival Pre-Order Desk · ICT Mumbai</p>
+                  <h3 className="text-xs sm:text-base font-bold font-heading text-white">
+                    MANZAR 21.0 Bag
+                  </h3>
+                  <p className="text-[9px] sm:text-[11px] text-zinc-400 font-mono">
+                    Festival Pre-Order Desk · ICT Mumbai
+                  </p>
                 </div>
               </div>
 
@@ -499,9 +454,11 @@ export function MerchCartDrawer({
                     }`}
                   >
                     <span>Bag</span>
-                    <span className={`rounded-full px-1.5 py-0.2 text-[9px] sm:text-[10px] font-mono ${
-                      activeTab === 'bag' ? 'bg-black/20 text-black' : 'bg-white/10 text-zinc-300'
-                    }`}>
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[9px] sm:text-[10px] font-mono ${
+                        activeTab === 'bag' ? 'bg-black/20 text-black' : 'bg-white/10 text-zinc-300'
+                      }`}
+                    >
                       {items.reduce((acc, i) => acc + i.quantity, 0)}
                     </span>
                   </button>
@@ -548,7 +505,9 @@ export function MerchCartDrawer({
                         <div className="relative rounded-2xl border border-white/15 bg-linear-to-b from-white/8 to-black/80 p-5 text-left font-mono text-xs shadow-inner space-y-3 max-w-xl mx-auto">
                           <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div>
-                              <span className="text-[10px] text-zinc-400 block">OFFICIAL PASS ID</span>
+                              <span className="text-[10px] text-zinc-400 block">
+                                OFFICIAL PASS ID
+                              </span>
                               <span className="font-bold text-base text-orange-400 tracking-wider">
                                 {reservationPass.passId}
                               </span>
@@ -574,19 +533,30 @@ export function MerchCartDrawer({
 
                           <div className="grid grid-cols-2 gap-2 text-[11px] text-zinc-300 pb-2 border-b border-white/5">
                             <div>
-                              <span className="text-[10px] text-zinc-500 block">STUDENT / ROLL:</span>
-                              <span className="font-bold truncate block">{reservationPass.roll}</span>
+                              <span className="text-[10px] text-zinc-500 block">
+                                STUDENT / ROLL:
+                              </span>
+                              <span className="font-bold truncate block">
+                                {reservationPass.roll}
+                              </span>
                             </div>
                             <div>
                               <span className="text-[10px] text-zinc-500 block">FULFILLMENT:</span>
-                              <span className="font-bold truncate block">{reservationPass.pickupDay}</span>
+                              <span className="font-bold truncate block">
+                                {reservationPass.pickupDay}
+                              </span>
                             </div>
                           </div>
 
                           <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                            <span className="text-[10px] text-zinc-400 block font-bold">RESERVED PIECES:</span>
+                            <span className="text-[10px] text-zinc-400 block font-bold">
+                              RESERVED PIECES:
+                            </span>
                             {reservationPass.items.map((it, idx) => (
-                              <div key={idx} className="flex justify-between text-zinc-200 text-[11px]">
+                              <div
+                                key={idx}
+                                className="flex justify-between text-zinc-200 text-[11px]"
+                              >
                                 <span className="truncate max-w-60">
                                   {it.product.name} (Size {it.size}) × {it.quantity}
                                 </span>
@@ -604,7 +574,9 @@ export function MerchCartDrawer({
 
                           <div className="pt-2 border-t border-white/10 flex justify-between items-baseline">
                             <span className="text-[11px] text-zinc-400">TOTAL PAID VIA UPI:</span>
-                            <span className="text-xl font-bold text-white font-mono">₹{reservationPass.total}</span>
+                            <span className="text-xl font-bold text-white font-mono">
+                              ₹{reservationPass.total}
+                            </span>
                           </div>
 
                           {reservationPass.paymentProofUrl && (
@@ -618,8 +590,15 @@ export function MerchCartDrawer({
 
                           <div className="pt-3 border-t border-dashed border-white/15 text-center">
                             <div className="flex justify-center gap-1 h-7 items-end opacity-75">
-                              {[14, 26, 18, 32, 14, 28, 20, 32, 10, 26, 18, 28, 14, 30, 22, 16, 28, 24].map((h, i) => (
-                                <div key={i} className="w-1 bg-white" style={{ height: `${h}px` }} />
+                              {[
+                                14, 26, 18, 32, 14, 28, 20, 32, 10, 26, 18, 28, 14, 30, 22, 16, 28,
+                                24,
+                              ].map((h, i) => (
+                                <div
+                                  key={i}
+                                  className="w-1 bg-white"
+                                  style={{ height: `${h}px` }}
+                                />
                               ))}
                             </div>
                             <span className="text-[9px] text-zinc-500 tracking-widest block mt-1">
@@ -639,12 +618,20 @@ export function MerchCartDrawer({
                           Ready For Fest Pickup!
                         </h4>
                         <p className="text-xs text-zinc-300 leading-relaxed">
-                          Hey <strong className="text-white">{reservationPass.name}</strong>, your drop reservation is locked in. Show this pass ID at the collection counter on festival day.
+                          Hey <strong className="text-white">{reservationPass.name}</strong>, your
+                          drop reservation is locked in. Show this pass ID at the collection counter
+                          on festival day.
                         </p>
 
                         <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-left text-xs text-zinc-400 space-y-1 font-mono">
                           <p>📍 Fulfillment: Pickup at ICT or Porter by yourself</p>
-                          <p>⚡ Show Pass ID <span className="text-orange-400 font-bold">{reservationPass.passId}</span> at desk</p>
+                          <p>
+                            ⚡ Show Pass ID{' '}
+                            <span className="text-orange-400 font-bold">
+                              {reservationPass.passId}
+                            </span>{' '}
+                            at desk
+                          </p>
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
@@ -715,13 +702,19 @@ export function MerchCartDrawer({
                           <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-1.5 sm:p-2.5 text-xs font-mono text-emerald-300 shrink-0">
                             <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-emerald-400" />
                             <div className="min-w-0 flex-1 truncate text-[11px] sm:text-xs">
-                              <span className="font-bold">Linked:</span> {currentUser.name} ({currentUser.email})
+                              <span className="font-bold">Linked:</span> {currentUser.name} (
+                              {currentUser.email})
                             </div>
                           </div>
                         ) : (
                           <div className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-1.5 sm:p-2.5 text-xs font-mono text-zinc-300 shrink-0">
-                            <span className="text-[10px] sm:text-[11px] text-zinc-400">Guest Checkout</span>
-                            <Link href="/login?redirect=/merch" className="text-orange-400 font-bold hover:underline text-[10px] sm:text-[11px]">
+                            <span className="text-[10px] sm:text-[11px] text-zinc-400">
+                              Guest Checkout
+                            </span>
+                            <Link
+                              href="/login?redirect=/merch"
+                              className="text-orange-400 font-bold hover:underline text-[10px] sm:text-[11px]"
+                            >
                               Sign In / Link →
                             </Link>
                           </div>
@@ -730,7 +723,9 @@ export function MerchCartDrawer({
                         {/* Items in Bag List */}
                         <div className="space-y-1 sm:space-y-2 lg:flex-1 lg:overflow-y-auto pr-1">
                           <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono text-zinc-400 pb-0.5">
-                            <span>Reserved Items ({items.reduce((acc, i) => acc + i.quantity, 0)})</span>
+                            <span>
+                              Reserved Items ({items.reduce((acc, i) => acc + i.quantity, 0)})
+                            </span>
                             <button
                               type="button"
                               onClick={onClearCart}
@@ -791,24 +786,42 @@ export function MerchCartDrawer({
                                   <span className="rounded bg-white/10 px-1 py-0.2 text-white text-[9px] sm:text-[10px]">
                                     Size {item.size}
                                   </span>
-                                  <span className="text-emerald-400 font-bold">₹{item.product.price}</span>
+                                  <span className="text-emerald-400 font-bold">
+                                    ₹{item.product.price}
+                                  </span>
                                   {item.product.originalPrice && (
-                                    <span className="line-through text-zinc-500 text-[9px] sm:text-[10px]">₹{item.product.originalPrice}</span>
+                                    <span className="line-through text-zinc-500 text-[9px] sm:text-[10px]">
+                                      ₹{item.product.originalPrice}
+                                    </span>
                                   )}
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5 sm:mt-1 font-mono text-xs">
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateQuantity(item.product.id, item.size, Math.max(1, item.quantity - 1))}
+                                    onClick={() =>
+                                      onUpdateQuantity(
+                                        item.product.id,
+                                        item.size,
+                                        Math.max(1, item.quantity - 1)
+                                      )
+                                    }
                                     aria-label={`Decrease quantity of ${item.product.name}`}
                                     className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
                                   >
                                     -
                                   </button>
-                                  <span className="w-3 text-center text-white text-[11px] sm:text-xs">{item.quantity}</span>
+                                  <span className="w-3 text-center text-white text-[11px] sm:text-xs">
+                                    {item.quantity}
+                                  </span>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateQuantity(item.product.id, item.size, Math.min(5, item.quantity + 1))}
+                                    onClick={() =>
+                                      onUpdateQuantity(
+                                        item.product.id,
+                                        item.size,
+                                        Math.min(5, item.quantity + 1)
+                                      )
+                                    }
                                     aria-label={`Increase quantity of ${item.product.name}`}
                                     className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
                                   >
@@ -858,14 +871,19 @@ export function MerchCartDrawer({
                           </div>
                           <div className="border-t border-white/10 pt-1 sm:pt-2 flex justify-between items-baseline text-xs sm:text-sm font-bold text-white">
                             <span>Total Payable Amount</span>
-                            <span className="text-orange-400 text-sm sm:text-lg font-extrabold">₹{finalTotal}</span>
+                            <span className="text-orange-400 text-sm sm:text-lg font-extrabold">
+                              ₹{finalTotal}
+                            </span>
                           </div>
                         </div>
                       </div>
 
                       {/* Right Column: Fast Registration & UPI QR Payment Form (7 columns on desktop) */}
                       <div className="lg:col-span-7 flex flex-col justify-between lg:h-full lg:overflow-y-auto pr-1">
-                        <form onSubmit={handleConfirmReservation} className="flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full justify-between">
+                        <form
+                          onSubmit={handleConfirmReservation}
+                          className="flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full justify-between"
+                        >
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 lg:gap-3.5 items-start">
                             {/* Panel 1: Customer Pickup Details */}
                             <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-white/10 bg-white/2 p-2 sm:p-3.5">
@@ -883,7 +901,9 @@ export function MerchCartDrawer({
                                     type="text"
                                     required
                                     value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    onChange={(e) =>
+                                      setFormData({ ...formData, name: e.target.value })
+                                    }
                                     placeholder="e.g. Aryan Sharma"
                                     className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
@@ -896,7 +916,9 @@ export function MerchCartDrawer({
                                     type="text"
                                     required
                                     value={formData.roll}
-                                    onChange={(e) => setFormData({ ...formData, roll: e.target.value })}
+                                    onChange={(e) =>
+                                      setFormData({ ...formData, roll: e.target.value })
+                                    }
                                     placeholder="22CHEM045 or College"
                                     className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
@@ -912,7 +934,9 @@ export function MerchCartDrawer({
                                     type="tel"
                                     required
                                     value={formData.phone}
-                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    onChange={(e) =>
+                                      setFormData({ ...formData, phone: e.target.value })
+                                    }
                                     placeholder="+91 98765 43210"
                                     className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
@@ -925,7 +949,9 @@ export function MerchCartDrawer({
                                     type="email"
                                     required
                                     value={formData.email}
-                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    onChange={(e) =>
+                                      setFormData({ ...formData, email: e.target.value })
+                                    }
                                     placeholder="student@ictmumbai.edu.in"
                                     className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[11px] sm:text-xs focus:outline-none focus:border-orange-500"
                                   />
@@ -935,7 +961,9 @@ export function MerchCartDrawer({
                               <div>
                                 <div className="w-full px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-black/40 border border-white/10 text-orange-400 text-[10px] sm:text-[11px] font-mono font-medium flex items-center gap-1.5">
                                   <span>📍</span>
-                                  <span className="text-zinc-200 truncate">Pickup at ICT or Porter by yourself</span>
+                                  <span className="text-zinc-200 truncate">
+                                    Pickup at ICT or Porter by yourself
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -966,11 +994,17 @@ export function MerchCartDrawer({
                                 </div>
                                 <div className="flex-1 min-w-0 space-y-0.5 sm:space-y-1 font-mono text-[10px] sm:text-[11px]">
                                   <div>
-                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">Payee</span>
-                                    <span className="text-white font-bold text-[11px] sm:text-xs truncate block">Arnav Gupta</span>
+                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">
+                                      Payee
+                                    </span>
+                                    <span className="text-white font-bold text-[11px] sm:text-xs truncate block">
+                                      Arnav Gupta
+                                    </span>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">UPI ID</span>
+                                    <span className="text-[8px] sm:text-[9px] text-zinc-400 block uppercase tracking-wider">
+                                      UPI ID
+                                    </span>
                                     <button
                                       type="button"
                                       onClick={handleCopyUpi}
@@ -985,8 +1019,12 @@ export function MerchCartDrawer({
                                     </button>
                                   </div>
                                   <div className="pt-0.5 flex items-baseline gap-1.5">
-                                    <span className="text-[9px] sm:text-[10px] text-zinc-400">Total:</span>
-                                    <span className="text-orange-400 font-extrabold text-xs sm:text-base">₹{finalTotal}</span>
+                                    <span className="text-[9px] sm:text-[10px] text-zinc-400">
+                                      Total:
+                                    </span>
+                                    <span className="text-orange-400 font-extrabold text-xs sm:text-base">
+                                      ₹{finalTotal}
+                                    </span>
                                   </div>
                                 </div>
                               </div>
@@ -1001,7 +1039,9 @@ export function MerchCartDrawer({
                                   ref={fileInputRef}
                                   accept="image/*"
                                   className="hidden"
-                                  onChange={(e) => handleScreenshotChange(e.target.files?.[0] || null)}
+                                  onChange={(e) =>
+                                    handleScreenshotChange(e.target.files?.[0] || null)
+                                  }
                                 />
 
                                 {screenshotPreview ? (
@@ -1104,7 +1144,9 @@ export function MerchCartDrawer({
               <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
                 <div className="max-w-4xl mx-auto space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm sm:text-base font-bold font-heading text-white">Your Pre-Orders</h4>
+                    <h4 className="text-sm sm:text-base font-bold font-heading text-white">
+                      Your Pre-Orders
+                    </h4>
                     <span className="text-[11px] font-mono text-zinc-400">
                       {userOrders.length} {userOrders.length === 1 ? 'Order' : 'Orders'}
                     </span>
@@ -1169,9 +1211,7 @@ export function MerchCartDrawer({
                       <div className="h-12 w-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-500 mx-auto">
                         <Clock className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-mono text-zinc-400">
-                        No pre-orders recorded yet.
-                      </p>
+                      <p className="text-xs font-mono text-zinc-400">No pre-orders recorded yet.</p>
                       <button
                         type="button"
                         onClick={() => setActiveTab('bag')}
@@ -1184,8 +1224,6 @@ export function MerchCartDrawer({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {userOrders.map((order) => {
                         const itemsList = Array.isArray(order.items) ? order.items : [];
-                        const isVerified = order.status === 'VERIFIED';
-                        const isCollected = order.status === 'COLLECTED';
 
                         return (
                           <div
@@ -1194,26 +1232,14 @@ export function MerchCartDrawer({
                           >
                             <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                               <div>
-                                <span className="text-[10px] text-zinc-400 block">PASS / ORDER ID</span>
+                                <span className="text-[10px] text-zinc-400 block">
+                                  PASS / ORDER ID
+                                </span>
                                 <span className="font-bold text-sm text-orange-400 tracking-wider">
                                   {order.orderNumber}
                                 </span>
                               </div>
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                                  isVerified
-                                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                                    : isCollected
-                                    ? 'bg-blue-500/20 text-blue-400 border-blue-500/40'
-                                    : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                                }`}
-                              >
-                                {isVerified
-                                  ? '✓ Verified'
-                                  : isCollected
-                                  ? 'Collected'
-                                  : 'Pending Verification'}
-                              </span>
+                              <MerchOrderStatusBadge status={order.status} />
                             </div>
 
                             <div className="flex justify-between text-[11px] text-zinc-300">
@@ -1222,22 +1248,19 @@ export function MerchCartDrawer({
                             </div>
 
                             <div className="space-y-1 pt-1 border-t border-white/5">
-                              <span className="text-[10px] text-zinc-500 block">RESERVED ALLOCATION:</span>
+                              <span className="text-[10px] text-zinc-500 block">
+                                RESERVED ALLOCATION:
+                              </span>
                               {itemsList.map((it: any, idx: number) => (
-                                <div key={idx} className="flex justify-between text-zinc-300 text-[11px]">
-                                  <span className="truncate max-w-52.5">
-                                    {it.product?.name || 'T-Shirt'} (Size {it.size}) × {it.quantity}
-                                  </span>
-                                  <span className="font-bold">
-                                    ₹{(it.product?.price || 0) * (it.quantity || 1)}
-                                  </span>
-                                </div>
+                                <MerchOrderItemRow key={idx} item={it} />
                               ))}
                             </div>
 
                             <div className="flex justify-between items-baseline pt-2 border-t border-white/10">
                               <span className="text-zinc-400">Total Amount Paid:</span>
-                              <span className="text-base font-bold text-white">₹{order.totalAmount}</span>
+                              <span className="text-base font-bold text-white">
+                                ₹{order.totalAmount}
+                              </span>
                             </div>
 
                             {order.paymentProofUrl && (
@@ -1245,7 +1268,12 @@ export function MerchCartDrawer({
                                 <span className="text-[10px] text-zinc-500">Proof Screenshot:</span>
                                 <button
                                   type="button"
-                                  onClick={() => openSafeScreenshot(order.paymentProofUrl, `Receipt - ${order.orderNumber}`)}
+                                  onClick={() =>
+                                    openSafeScreenshot(
+                                      order.paymentProofUrl,
+                                      `Receipt - ${order.orderNumber}`
+                                    )
+                                  }
                                   className="inline-flex items-center gap-1 text-[11px] text-orange-400 hover:underline cursor-pointer"
                                 >
                                   <Eye className="w-3 h-3" />

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { MerchModalShell } from '@/components/merch/MerchModalShell';
+import { MerchSizeTable } from '@/components/merch/MerchSizeTable';
 import {
   X,
   Star,
@@ -290,57 +291,13 @@ export function MerchQuickViewModal({
 
                   {activeTab === 'sizechart' && (
                     <div className="space-y-3">
-                      {/* Unit Switcher */}
-                      <div className="flex items-center justify-between">
-                        <span className="text-zinc-400 font-mono text-[11px]">GARMENT MEASUREMENTS</span>
-                        <div className="flex items-center rounded-lg bg-white/5 p-0.5 border border-white/10">
-                          <button
-                            type="button"
-                            onClick={() => setUnit('inches')}
-                            className={`px-2 py-0.5 text-[10px] rounded font-mono ${
-                              unit === 'inches' ? 'bg-white text-black font-bold' : 'text-zinc-400'
-                            }`}
-                          >
-                            Inches
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setUnit('cm')}
-                            className={`px-2 py-0.5 text-[10px] rounded font-mono ${
-                              unit === 'cm' ? 'bg-white text-black font-bold' : 'text-zinc-400'
-                            }`}
-                          >
-                            CM
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Table */}
-                      <div className="overflow-x-auto rounded-lg border border-white/10">
-                        <table className="w-full text-left font-mono text-[11px]">
-                          <thead className="bg-white/5 text-zinc-400 border-b border-white/10">
-                            <tr>
-                              <th className="p-2">Size</th>
-                              <th className="p-2">Chest</th>
-                              <th className="p-2">Length</th>
-                              <th className="p-2">Shoulder</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-white/5">
-                            {sizeChart.map((row) => (
-                              <tr
-                                key={row.size}
-                                className={selectedSize === row.size ? 'bg-orange-500/15 font-bold text-white' : 'text-zinc-300'}
-                              >
-                                <td className="p-2 font-bold">{row.size}</td>
-                                <td className="p-2">{unit === 'inches' ? `${row.chestInches}"` : `${row.chestCm} cm`}</td>
-                                <td className="p-2">{unit === 'inches' ? `${row.lengthInches}"` : `${row.lengthCm} cm`}</td>
-                                <td className="p-2">{unit === 'inches' ? `${row.shoulderInches}"` : `${row.shoulderCm} cm`}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <MerchSizeTable
+                        chart={sizeChart}
+                        unit={unit}
+                        onUnitChange={setUnit}
+                        selectedSize={selectedSize}
+                        compact
+                      />
 
                       {/* Smart Fit Recommender */}
                       <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 space-y-2">

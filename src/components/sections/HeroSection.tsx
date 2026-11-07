@@ -185,7 +185,7 @@ export function HeroSection() {
         {/* Fades out seamlessly when video begins playback to eliminate static ghosting */}
         <div
           data-testid="hero-poster-fallback"
-          className={`absolute inset-0 -z-10 overflow-hidden transition-opacity duration-1000 ease-out ${
+          className={`absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
             isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         >
@@ -220,7 +220,6 @@ export function HeroSection() {
           muted
           playsInline
           preload="metadata"
-          poster="/assets/manzar21/hero-poster-desktop.jpg"
           onLoadedData={() => {
             if (videoRef.current) {
               const isDesk = window.matchMedia('(min-width: 768px)').matches;
@@ -236,19 +235,21 @@ export function HeroSection() {
               }
             }
           }}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none opacity-100 transition-opacity duration-1000 md:filter md:brightness-[0.96] md:contrast-[1.06] md:saturate-[1.10]"
+          className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none transition-opacity duration-700 md:filter md:brightness-[0.96] md:contrast-[1.06] md:saturate-[1.10] ${
+            isVideoPlaying ? 'opacity-100' : 'opacity-0'
+          }`}
         >
+          {/* Mobile user video (1080x1920 portrait) - listed first for mobile-first preference */}
+          <source
+            src="/assets/manzar21/hero-video-mobile.mp4"
+            type="video/mp4"
+            media="(max-width: 767px)"
+          />
           {/* Desktop surfing video (1920x1080) */}
           <source
             src="/assets/manzar21/hero-video-desktop.mp4"
             type="video/mp4"
             media="(min-width: 768px)"
-          />
-          {/* Mobile user video (1080x1920 portrait) */}
-          <source
-            src="/assets/manzar21/hero-video-mobile.mp4"
-            type="video/mp4"
-            media="(max-width: 767px)"
           />
           {/* Universal fallback */}
           <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />

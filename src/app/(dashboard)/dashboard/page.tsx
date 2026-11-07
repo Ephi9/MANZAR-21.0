@@ -6,6 +6,7 @@ import { getUserRegistrations, ensureFestivalRegistration } from '@/features/reg
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { Ticket, Calendar, MapPin, CheckCircle, Clock, AlertTriangle, ArrowRight, Sparkles, ShoppingBag } from 'lucide-react';
+import { MerchOrderStatusBadge, MerchOrderItemRow } from '@/components/merch/MerchOrderStatusBadge';
 
 export default async function DashboardPage() {
   const session = await verifySession();
@@ -227,8 +228,6 @@ export default async function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {merchOrders.map((order: any) => {
               const itemsList = Array.isArray(order.items) ? order.items : [];
-              const isVerified = order.status === 'VERIFIED';
-              const isCollected = order.status === 'COLLECTED';
 
               return (
                 <div
@@ -242,34 +241,13 @@ export default async function DashboardPage() {
                         {order.orderNumber}
                       </span>
                     </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                        isVerified
-                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                          : isCollected
-                          ? 'bg-blue-500/20 text-blue-400 border-blue-500/40'
-                          : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      }`}
-                    >
-                      {isVerified
-                        ? '✓ Verified'
-                        : isCollected
-                        ? 'Collected'
-                        : 'Verification Pending'}
-                    </span>
+                    <MerchOrderStatusBadge status={order.status} />
                   </div>
 
                   <div className="space-y-1">
                     <span className="text-[10px] text-zinc-500 block">RESERVED PIECES:</span>
                     {itemsList.map((it: any, idx: number) => (
-                      <div key={idx} className="flex justify-between text-zinc-300 text-[11px]">
-                        <span className="truncate max-w-[180px]">
-                          {it.product?.name || 'T-Shirt'} (Size {it.size}) × {it.quantity}
-                        </span>
-                        <span className="font-bold">
-                          ₹{(it.product?.price || 0) * (it.quantity || 1)}
-                        </span>
-                      </div>
+                      <MerchOrderItemRow key={idx} item={it} />
                     ))}
                   </div>
 

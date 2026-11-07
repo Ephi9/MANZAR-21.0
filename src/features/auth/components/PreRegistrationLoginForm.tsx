@@ -6,6 +6,7 @@ import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { AuthUI } from '@/components/ui/auth-ui';
 import { runGoogleSignInFlow, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
+import { validateAuthCredentials, createAuthActionHandlers } from '@/features/auth/auth-form-helpers';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -43,37 +44,32 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const [serverError, setServerError] = useState<string | null>(getInitialError());
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  const authNav = (dest: string) => {
+    router.push(dest);
+    router.refresh();
+  };
+
   // Pre-Register Action (for Sign Up)
-  const { execute: executeRegister, isExecuting: isRegistering } = useAction(preRegisterAction, {
-    onSuccess: (data) => {
-      if (data.data?.success) {
-        const dest = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
-        router.push(dest);
-        router.refresh();
-      } else {
-        setServerError('Registration failed. Please check your details.');
-      }
-    },
-    onError: (err) => {
-      setServerError(err.error?.serverError || 'Registration failed. Please check your details.');
-    },
-  });
+  const { execute: executeRegister, isExecuting: isRegistering } = useAction(
+    preRegisterAction,
+    createAuthActionHandlers({
+      redirectUrl,
+      onRedirect: authNav,
+      setServerError,
+      defaultErrorMsg: 'Registration failed. Please check your details.',
+    })
+  );
 
   // Login Action (for Sign In)
-  const { execute: executeLogin, isExecuting: isLoggingIn } = useAction(loginAction, {
-    onSuccess: (data) => {
-      if (data.data?.success) {
-        const dest = getSafeRedirectUrl(data.data?.redirectPath, redirectUrl);
-        router.push(dest);
-        router.refresh();
-      } else {
-        setServerError('Login failed. Please check your credentials.');
-      }
-    },
-    onError: (err) => {
-      setServerError(err.error?.serverError || 'Invalid email or password.');
-    },
-  });
+  const { execute: executeLogin, isExecuting: isLoggingIn } = useAction(
+    loginAction,
+    createAuthActionHandlers({
+      redirectUrl,
+      onRedirect: authNav,
+      setServerError,
+      defaultErrorMsg: 'Invalid email or password.',
+    })
+  );
 
   const handleSubmit = ({
     email,
@@ -90,18 +86,20 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   }) => {
     setServerError(null);
 
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password) {
-      setServerError('Please enter both email and password.');
+    const { valid, error, cleanEmail, cleanInstitute } = validateAuthCredentials({
+      email,
+      password,
+      category,
+      instituteName,
+      requireInstitute: mode === 'signup',
+    });
+
+    if (!valid) {
+      if (error) setServerError(error);
       return;
     }
 
     if (mode === 'signup') {
-      const cleanInstitute = instituteName?.trim();
-      if (category === 'other_college' && !cleanInstitute) {
-        setServerError('Please enter your Institute Name.');
-        return;
-      }
       executeRegister({ email: cleanEmail, password, category, instituteName: cleanInstitute });
     } else {
       executeLogin({ identifier: cleanEmail, password });

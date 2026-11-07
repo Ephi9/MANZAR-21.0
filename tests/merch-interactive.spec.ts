@@ -354,7 +354,7 @@ test.describe('MANZAR 21.0 - Interactive Merchandise Suite', () => {
     await expect(studio.getByText(/PNG Verified · A4 Aspect Ratio Validated/i)).toBeVisible();
 
     // Add custom tee to bag
-    const addBtn = studio.getByRole('button', { name: /Add Custom Tee to Bag · ₹280/i });
+    const addBtn = studio.getByRole('button', { name: /Add Custom Tee to Bag · ₹300/i });
     await addBtn.click();
 
     // Opens bag drawer with custom item

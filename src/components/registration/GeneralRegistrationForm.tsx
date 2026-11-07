@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
 import { runGoogleSignInFlow, getSafeRedirectUrl } from '@/features/auth/google-auth-client';
+import { validateAuthCredentials, createAuthActionHandlers } from '@/features/auth/auth-form-helpers';
 import { Mail, Lock, ArrowRight, Eye, EyeOff, Sparkles, X, CheckCircle2 } from 'lucide-react';
 
 interface Props {
@@ -21,44 +22,45 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { execute, isExecuting } = useAction(preRegisterAction, {
-    onSuccess: (data) => {
-      if (data.data?.success) {
+  const { execute, isExecuting } = useAction(
+    preRegisterAction,
+    createAuthActionHandlers({
+      redirectUrl: '/dashboard',
+      onRedirect: (dest) => {
         setSuccessMessage('Pre-registration verified! Redirecting to festival dashboard...');
         setTimeout(() => {
           if (onClose) onClose();
-          const dest = getSafeRedirectUrl(data.data?.redirectPath, '/dashboard');
           router.push(dest);
           router.refresh();
         }, 800);
-      } else {
-        setServerError('Authentication failed. Please check your details.');
-      }
-    },
-    onError: (err) => {
-      setServerError(err.error?.serverError || 'Invalid credentials. Please try again.');
-    },
-  });
+      },
+      setServerError,
+      defaultErrorMsg: 'Authentication failed. Please check your details.',
+    })
+  );
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setServerError(null);
     const formData = new FormData(e.currentTarget);
-    const email = (formData.get('email') as string)?.trim().toLowerCase();
-    const password = formData.get('password') as string;
-    const cleanInstitute = (formData.get('instituteName') as string)?.trim() || instituteName.trim();
+    const email = (formData.get('email') as string) || '';
+    const password = (formData.get('password') as string) || '';
+    const inst = (formData.get('instituteName') as string) || instituteName;
 
-    if (!email || !password) {
-      setServerError('Please enter both email and password.');
+    const { valid, error, cleanEmail, cleanInstitute } = validateAuthCredentials({
+      email,
+      password,
+      category,
+      instituteName: inst,
+      requireInstitute: category === 'other_college',
+    });
+
+    if (!valid) {
+      if (error) setServerError(error);
       return;
     }
 
-    if (category === 'other_college' && !cleanInstitute) {
-      setServerError('Please enter your Institute Name.');
-      return;
-    }
-
-    execute({ email, password, category, instituteName: cleanInstitute });
+    execute({ email: cleanEmail, password, category, instituteName: cleanInstitute });
   };
 
   const [googleLoading, setGoogleLoading] = useState(false);

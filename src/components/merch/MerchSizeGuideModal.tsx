@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Ruler, Sparkles, Check } from 'lucide-react';
 import { TEE_SIZE_CHART, HOODIE_SIZE_CHART } from '@/data/merch-data';
 import { MerchModalShell } from '@/components/merch/MerchModalShell';
+import { MerchSizeTable } from '@/components/merch/MerchSizeTable';
 
 interface MerchSizeGuideModalProps {
   isOpen: boolean;
@@ -39,69 +40,22 @@ export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProp
         All pieces are intentionally cut with a modern relaxed streetwear silhouette. If you prefer a snug fit, consider sizing down one step.
       </p>
 
-            {/* Category Badge & Unit Toggle */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-              <div className="flex gap-2 font-mono text-xs">
-                <div className="px-4 py-1.5 rounded-lg font-bold bg-white text-black shadow-sm flex items-center gap-1.5">
-                  <span>Oversized Tees (180 GSM Exclusive Standard)</span>
-                </div>
-              </div>
+      {/* Category Badge */}
+      <div className="mt-5 mb-2 font-mono text-xs">
+        <div className="inline-flex px-4 py-1.5 rounded-lg font-bold bg-white text-black shadow-sm items-center gap-1.5">
+          <span>Oversized Tees (180 GSM Exclusive Standard)</span>
+        </div>
+      </div>
 
-              <div className="flex items-center rounded-lg bg-white/5 p-0.5 border border-white/10 font-mono text-xs">
-                <button
-                  type="button"
-                  onClick={() => setUnit('inches')}
-                  className={`px-3 py-1 rounded cursor-pointer ${
-                    unit === 'inches' ? 'bg-orange-500 text-white font-bold' : 'text-zinc-400'
-                  }`}
-                >
-                  Inches
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUnit('cm')}
-                  className={`px-3 py-1 rounded cursor-pointer ${
-                    unit === 'cm' ? 'bg-orange-500 text-white font-bold' : 'text-zinc-400'
-                  }`}
-                >
-                  CM
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
-              <table className="w-full text-left font-mono text-xs">
-                <thead className="bg-white/5 text-zinc-400 border-b border-white/10">
-                  <tr>
-                    <th className="p-3">Size</th>
-                    <th className="p-3">Chest Width</th>
-                    <th className="p-3">Body Length</th>
-                    <th className="p-3">Shoulder Span</th>
-                    <th className="p-3">Sleeve Length</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {currentChart.map((row) => (
-                    <tr key={row.size} className="hover:bg-white/2">
-                      <td className="p-3 font-bold text-white text-sm">{row.size}</td>
-                      <td className="p-3 text-zinc-300">
-                        {unit === 'inches' ? `${row.chestInches}"` : `${row.chestCm} cm`}
-                      </td>
-                      <td className="p-3 text-zinc-300">
-                        {unit === 'inches' ? `${row.lengthInches}"` : `${row.lengthCm} cm`}
-                      </td>
-                      <td className="p-3 text-zinc-300">
-                        {unit === 'inches' ? `${row.shoulderInches}"` : `${row.shoulderCm} cm`}
-                      </td>
-                      <td className="p-3 text-zinc-300">
-                        {unit === 'inches' ? `${row.sleeveInches}"` : `${row.sleeveCm} cm`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      {/* Size Chart Table & Unit Toggle */}
+      <div className="mt-3">
+        <MerchSizeTable
+          chart={currentChart}
+          unit={unit}
+          onUnitChange={setUnit}
+          showSleeve
+        />
+      </div>
 
             {/* Measuring Tips */}
             <div className="mt-5 rounded-xl border border-white/10 bg-white/2 p-4 text-xs space-y-2">
