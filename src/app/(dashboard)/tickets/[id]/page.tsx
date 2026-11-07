@@ -28,14 +28,46 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
     console.warn('Error fetching ticket from database:', err);
   }
 
+  if (!dbTicket) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] py-12 px-4 text-center">
+        <div className="max-w-md w-full p-8 rounded-2xl bg-zinc-950/80 border border-amber-500/25 shadow-2xl backdrop-blur-md">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
+            <span className="text-2xl">🎫</span>
+          </div>
+          <h1 className="text-xl font-extrabold text-white font-heading mb-2">No Active Pass Issued</h1>
+          <p className="text-xs sm:text-sm text-slate-300 mb-3 leading-relaxed">
+            All passes have been withdrawn as passes have not been released yet. Pre-registration for MANZAR 21.0 serves exclusively for early notifications and priority booking for competitions.
+          </p>
+          <p className="text-xs text-amber-400 font-mono mb-6">
+            Concert passes and competitive event credentials will be announced subsequently.
+          </p>
+          <a
+            href="/dashboard"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-amber-500 hover:bg-amber-400 text-black font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all"
+          >
+            Return to Dashboard
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   const rawTitle = dbTicket?.registration?.event?.title || '';
-  const title = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
-    ? 'Manzar Night'
+  const isCompetitionPreReg =
+    rawTitle.toLowerCase().includes('camp') ||
+    rawTitle.toLowerCase().includes('pre-registration') ||
+    rawTitle.toLowerCase().includes('competitions') ||
+    rawTitle.toLowerCase().includes('manzar night') ||
+    !rawTitle;
+
+  const title = isCompetitionPreReg
+    ? 'MANZAR 21.0 Competitions'
     : rawTitle;
 
   const rawVenue = dbTicket?.registration?.event?.venue || '';
-  const venue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
-    ? 'Dublin Square, Phoenix Marketcity Kurla'
+  const venue = isCompetitionPreReg
+    ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
     : rawVenue;
 
   const ticketData = {

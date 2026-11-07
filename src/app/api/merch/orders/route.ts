@@ -4,6 +4,7 @@ import { decrypt } from '@/lib/session';
 import { prisma } from '@/lib/db';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
 import { orderRateLimiter, getClientIp } from '@/lib/rate-limit';
+import { getStorageProvider } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,19 +112,46 @@ export async function POST(request: NextRequest) {
         } catch {}
       }
 
-      // Prioritize client-provided optimized base64 string
+      // Route payment proof through storage provider abstraction
+      const storage = getStorageProvider();
       if (bodyData.paymentProofBase64) {
-        paymentProofUrl = bodyData.paymentProofBase64;
+        if (storage.name !== 'inline-db') {
+          const match = bodyData.paymentProofBase64.match(/^data:([^;]+);base64,(.+)$/);
+          if (match) {
+            const mimeType = match[1];
+            const buffer = Buffer.from(match[2], 'base64');
+            const uploaded = await storage.upload(buffer, `payment-${Date.now()}`, mimeType);
+            paymentProofUrl = uploaded.url;
+          } else {
+            paymentProofUrl = bodyData.paymentProofBase64;
+          }
+        } else {
+          paymentProofUrl = bodyData.paymentProofBase64;
+        }
       } else if (file && file.size > 0) {
         const buffer = Buffer.from(await file.arrayBuffer());
         const mimeType = file.type || 'image/png';
-        paymentProofUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
+        const uploaded = await storage.upload(buffer, file.name || 'payment-proof.png', mimeType);
+        paymentProofUrl = uploaded.url;
       }
     } else {
       // JSON body
       bodyData = await request.json();
       if (bodyData.paymentProofBase64) {
-        paymentProofUrl = bodyData.paymentProofBase64;
+        const storage = getStorageProvider();
+        if (storage.name !== 'inline-db') {
+          const match = bodyData.paymentProofBase64.match(/^data:([^;]+);base64,(.+)$/);
+          if (match) {
+            const mimeType = match[1];
+            const buffer = Buffer.from(match[2], 'base64');
+            const uploaded = await storage.upload(buffer, `payment-${Date.now()}`, mimeType);
+            paymentProofUrl = uploaded.url;
+          } else {
+            paymentProofUrl = bodyData.paymentProofBase64;
+          }
+        } else {
+          paymentProofUrl = bodyData.paymentProofBase64;
+        }
       }
     }
 

@@ -2,13 +2,12 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Heart, Eye, ShoppingBag, Check, Star, Sparkles } from 'lucide-react';
+import { Heart, ShoppingBag, Check, Sparkles } from 'lucide-react';
 import { MerchProduct } from '@/data/merch-data';
 
 interface MerchProductCardProps {
   product: MerchProduct;
   onAddToCart: (product: MerchProduct, size: string) => void;
-  onQuickView: (product: MerchProduct, initialSize?: string) => void;
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
 }
@@ -16,7 +15,6 @@ interface MerchProductCardProps {
 export function MerchProductCard({
   product,
   onAddToCart,
-  onQuickView,
   isWishlisted,
   onToggleWishlist,
 }: MerchProductCardProps) {
@@ -42,17 +40,17 @@ export function MerchProductCard({
       : product.images.front;
 
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-white/10 bg-[#0c0e14] transition-all duration-300 hover:border-orange-500/40 hover:shadow-2xl hover:shadow-orange-500/10 overflow-hidden">
+    <div className="group relative flex flex-col rounded-2xl border border-white/10 bg-[#0c0e14] transition-all duration-300 hover:border-white/30 hover:shadow-2xl hover:shadow-white/5 overflow-hidden">
       {/* Top Badges */}
       <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
         <div className="flex flex-col gap-1 items-start">
           {product.badge && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-orange-600/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-white shadow-md backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white text-black px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-sm">
               <Sparkles className="w-2.5 h-2.5" />
               {product.badge}
             </span>
           )}
-          <span className="rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-400 backdrop-blur-md">
+          <span className="rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-zinc-300 backdrop-blur-md">
             {product.discountBadge}
           </span>
         </div>
@@ -64,20 +62,17 @@ export function MerchProductCard({
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
             isWishlisted
-              ? 'border-red-500/50 bg-red-500/20 text-red-400'
+              ? 'border-white/50 bg-white/20 text-white'
               : 'border-white/15 bg-black/50 text-white/70 hover:text-white hover:bg-black/80'
           }`}
         >
-          <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-red-500' : ''}`} />
+          <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-white' : ''}`} />
         </button>
       </div>
 
       {/* Main Image Stage */}
-      <div
-        onClick={() => onQuickView(product, selectedSize)}
-        className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#141720] to-[#0c0e14] p-4 flex items-center justify-center overflow-hidden cursor-pointer"
-      >
-        {/* Subtle Background Glow matching garment */}
+      <div className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#141720] to-[#0c0e14] p-4 flex items-center justify-center overflow-hidden">
+        {/* Subtle Background Glow */}
         <div
           className="absolute inset-0 opacity-20 blur-3xl pointer-events-none transition-opacity duration-300 group-hover:opacity-40"
           style={{ backgroundColor: product.colorHex }}
@@ -98,7 +93,7 @@ export function MerchProductCard({
         {/* Multi-angle Floating Controls */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto"
+          className="absolute bottom-3 inset-x-3 flex items-center justify-center z-20 pointer-events-auto"
         >
           <div className="flex items-center gap-1 bg-black/75 backdrop-blur-md border border-white/10 rounded-full p-0.5 shadow-lg">
             {(['front', 'back', 'side'] as const).map((angle) => (
@@ -117,39 +112,13 @@ export function MerchProductCard({
               </button>
             ))}
           </div>
-
-          {/* Quick View Button */}
-          <button
-            type="button"
-            onClick={() => onQuickView(product, selectedSize)}
-            aria-label={`Quick view ${product.name}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 px-3 py-1 text-[11px] font-mono text-zinc-300 hover:text-white hover:border-white/30 transition-all cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Quick View</span>
-          </button>
         </div>
       </div>
 
       {/* Product Details Content */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        {/* Rating and Reviews */}
-        <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
-          <div className="flex items-center gap-1 text-amber-400">
-            <Star className="h-3.5 w-3.5 fill-amber-400" />
-            <span className="font-mono font-bold text-white text-[12px]">{product.rating}</span>
-            <span className="text-zinc-500 text-[11px]">({product.reviewsCount})</span>
-          </div>
-          <span className="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">
-            {product.categoryLabel}
-          </span>
-        </div>
-
         {/* Product Title */}
-        <h3
-          onClick={() => onQuickView(product, selectedSize)}
-          className="text-base sm:text-lg font-bold text-white tracking-tight cursor-pointer hover:text-orange-400 transition-colors line-clamp-1"
-        >
+        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight line-clamp-1">
           {product.name}
         </h3>
 
@@ -166,17 +135,10 @@ export function MerchProductCard({
           <span className="text-xs sm:text-sm font-mono text-zinc-500 line-through">
             ₹{product.originalPrice}
           </span>
-          <span className="text-[11px] font-mono text-emerald-400 font-semibold">
+          <span className="text-[11px] font-mono text-zinc-300 font-semibold">
             Save ₹{product.originalPrice - product.price}
           </span>
         </div>
-
-        {/* Bulk 3-Tee Offer Badge */}
-        {product.category === 'tees' && (
-          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-amber-300/90 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
-            <span>Buy any 3 tees: Extra 10% OFF</span>
-          </div>
-        )}
 
         {/* Color Swatch & GSM Pill */}
         <div className="mt-3 flex items-center justify-between py-1.5 border-t border-white/5">
@@ -202,8 +164,8 @@ export function MerchProductCard({
               Select Size
             </span>
             {isLowStock && (
-              <span className="text-[10px] font-mono text-amber-400 font-semibold animate-pulse">
-                ⚡ Only {currentStock} left in {selectedSize}
+              <span className="text-[10px] font-mono text-zinc-400 font-semibold">
+                Only {currentStock} left in {selectedSize}
               </span>
             )}
           </div>
@@ -236,31 +198,27 @@ export function MerchProductCard({
           <button
             type="button"
             onClick={handleAdd}
+            aria-label={`Reserve Drop (Size ${selectedSize})`}
             className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg ${
               isAdded
-                ? 'bg-emerald-500 text-black'
+                ? 'bg-white text-black'
                 : 'bg-white text-black hover:bg-zinc-200 hover:scale-[1.01] active:scale-[0.99]'
             }`}
           >
             {isAdded ? (
               <>
-                <Check className="w-4 h-4" />
-                <span>Reserved to Bag ({selectedSize})</span>
+                <Check className="h-4 w-4" />
+                <span>Added to Bag</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="h-4 w-4" />
                 <span>Reserve Drop (Size {selectedSize})</span>
               </>
             )}
           </button>
-          <p className="mt-1.5 text-[10px] text-center text-zinc-500 font-mono">
-            Pre-Order Online · Pickup at ICT or Porter by yourself
-          </p>
         </div>
       </div>
     </div>
   );
 }
-
-export default MerchProductCard;

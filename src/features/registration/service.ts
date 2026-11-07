@@ -188,6 +188,8 @@ export async function ensureFestivalRegistration(userId: string, attendeeType?: 
   let event = await prisma.event.findFirst({
     where: {
       OR: [
+        { slug: 'competitions-pre-registration' },
+        { title: { contains: 'Competitions', mode: 'insensitive' } },
         { title: { contains: 'Manzar Night', mode: 'insensitive' } },
         { slug: 'manzar-main-event' },
         { isCurrentTenure: true },
@@ -205,14 +207,14 @@ export async function ensureFestivalRegistration(userId: string, attendeeType?: 
   if (!event) {
     event = await prisma.event.create({
       data: {
-        title: 'Manzar Night',
-        slug: 'manzar-main-event',
-        description: 'Official MANZAR 21.0 Concert Pass & Festival Entry',
+        title: 'MANZAR 21.0 Competitions',
+        slug: 'competitions-pre-registration',
+        description: 'Pre-Registration for MANZAR 21.0 Competitions (8–12 Jan 2027). Grants early notification and priority booking when competitive registrations officially open.',
         status: 'PUBLISHED',
-        venue: 'Dublin Square, Phoenix Marketcity Kurla',
-        startDate: new Date('2027-01-23T18:00:00.000Z'),
-        endDate: new Date('2027-01-25T23:00:00.000Z'),
-        coverImage: '/images/ict-mumbai-concert.jpg',
+        venue: 'ICT Mumbai Campus',
+        startDate: new Date('2027-01-08T04:30:00.000Z'),
+        endDate: new Date('2027-01-12T17:30:00.000Z'),
+        coverImage: '/images/gallery/events/live-performer-energy.jpg',
         capacity: 5000,
         registrationFee: 0,
         isCurrentTenure: true,
@@ -275,43 +277,9 @@ export async function ensureFestivalRegistration(userId: string, attendeeType?: 
     throw new Error('Failed to create or retrieve festival registration.');
   }
 
-  let ticket = registration.tickets?.[0];
-  if (!ticket) {
-    const ticketCode = `MNZ21-${randomBytes(3).toString('hex').toUpperCase()}`;
-    const qrToken = randomBytes(24).toString('hex');
-    try {
-      ticket = await prisma.ticket.create({
-        data: {
-          registrationId: registration.id,
-          ticketCode,
-          qrToken,
-          status: 'VALID',
-        },
-      });
-      registration.tickets = [ticket];
-    } catch (ticketErr: any) {
-      if (ticketErr?.code === 'P2002') {
-        const existingTicket = await prisma.ticket.findFirst({
-          where: { registrationId: registration.id },
-        });
-        if (existingTicket) {
-          ticket = existingTicket;
-          registration.tickets = [ticket];
-        }
-      } else {
-        throw ticketErr;
-      }
-    }
-  } else if (ticket.status === 'REVOKED' && registration.status === 'CONFIRMED') {
-    // Reinstate revoked ticket if registration is active
-    ticket = await prisma.ticket.update({
-      where: { id: ticket.id },
-      data: { status: 'VALID' },
-    });
-    registration.tickets = [ticket];
-  }
-
-  return { registration, ticket, event };
+  // Pre-registration serves exclusively for early notifications and priority access for competitions.
+  // No entry passes or tickets are generated at this pre-registration stage.
+  return { registration, ticket: null, event };
 }
 
 interface CreateRegistrationAdminParams {

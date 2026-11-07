@@ -157,11 +157,11 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white tracking-tight">
-          {eventTitle ? eventTitle : 'Pre-Register for Passes'}
+          {eventTitle ? eventTitle : 'Pre-Register for Competitions'}
         </h2>
 
         <p className="text-xs text-zinc-400 leading-relaxed">
-          Sign in or pre-register with your login details to secure festival access.
+          Pre-register for MANZAR 21.0 competitions to receive early notification &amp; priority booking when registration opens. (Concert passes announced separately).
         </p>
       </div>
 
@@ -294,7 +294,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
               </span>
             ) : (
               <>
-                <span>Pre-Register / Sign In</span>
+                <span>Pre-Register for Competitions</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

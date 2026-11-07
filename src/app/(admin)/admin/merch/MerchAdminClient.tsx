@@ -18,6 +18,7 @@ import {
   ExternalLink,
   PackageCheck,
   Ban,
+  Trash2,
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 
@@ -111,6 +112,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
   const [activeProofModal, setActiveProofModal] = useState<MerchOrderRecord | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
 
   // Stats calculation
   const totalOrders = orders.length;
@@ -148,6 +150,40 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+    const handleDeleteOrder = async (orderId: string, orderNumber: string) => {
+    const pin = window.prompt(`Privileged Action: Enter 4-digit Admin PIN to permanently delete merch order "${orderNumber}":`);
+    if (!pin) return;
+    if (pin.trim() !== '2126') {
+      alert('Access Denied: Incorrect Admin PIN.');
+      return;
+    }
+
+    setDeletingOrderId(orderId);
+    try {
+      const res = await fetch(`/api/admin/merch/${orderId}?pin=${encodeURIComponent(pin.trim())}`, {
+        method: 'DELETE',
+        headers: {
+          'x-admin-pin': pin.trim(),
+        },
+      });
+
+      if (res.ok) {
+        setOrders((prev) => prev.filter((o) => o.id !== orderId));
+        if (activeProofModal?.id === orderId) {
+          setActiveProofModal(null);
+        }
+      } else {
+        const data = await res.json().catch(() => null);
+        alert(data?.error || 'Failed to delete merchandise order.');
+      }
+    } catch (err) {
+      console.error('Delete error:', err);
+      alert('Error deleting merchandise order.');
+    } finally {
+      setDeletingOrderId(null);
+    }
   };
 
   const handleUpdateStatus = async (orderId: string, newStatus: 'PENDING' | 'VERIFIED' | 'COLLECTED' | 'CANCELLED') => {
@@ -483,13 +519,27 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                       <td className="px-4 py-3 align-top">
                         <div className="space-y-1 max-w-55">
                           {itemsList.map((it: any, idx: number) => (
-                            <div key={idx} className="flex justify-between text-[11px] text-slate-300 font-mono">
-                              <span className="truncate pr-1">
-                                {it.product?.name || 'T-Shirt'}
-                              </span>
-                              <span className="text-orange-300 font-bold shrink-0">
-                                Size {it.size} × {it.quantity}
-                              </span>
+                            <div key={idx} className="space-y-0.5 border-b border-white/5 pb-1 last:border-0">
+                              <div className="flex justify-between text-[11px] text-slate-300 font-mono">
+                                <span className="truncate pr-1">
+                                  {it.product?.name || 'T-Shirt'}
+                                </span>
+                                <span className="text-orange-300 font-bold shrink-0">
+                                  Size {it.size} × {it.quantity}
+                                </span>
+                              </div>
+                              {Boolean(it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
+                                <div className="flex items-center gap-1.5 pt-0.5">
+                                  <a
+                                    href={it.product?.customBackArtwork || it.product?.images?.back}
+                                    download={`${order.orderNumber}-custom-artwork.png`}
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[9px] font-mono font-bold transition-colors cursor-pointer"
+                                  >
+                                    <Download className="w-2.5 h-2.5" />
+                                    <span>Download Custom A4 Artwork</span>
+                                  </a>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -555,17 +605,28 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                           <div>{getStatusBadge(order.status)}</div>
 
                           <div className="flex items-center gap-1 pt-1">
-                            <select
-                              value={order.status}
-                              disabled={updatingId === order.id}
-                              onChange={(e) => handleUpdateStatus(order.id, e.target.value as any)}
-                              className="bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 rounded px-2 py-1 focus:outline-none focus:border-orange-500 cursor-pointer"
-                            >
-                              <option value="PENDING">Pending</option>
-                              <option value="VERIFIED">Verify &amp; Reserve</option>
-                              <option value="COLLECTED">Mark Collected</option>
-                              <option value="CANCELLED">Cancel Order</option>
-                            </select>
+                            <div className="flex items-center gap-1.5">
+                              <select
+                                value={order.status}
+                                disabled={updatingId === order.id || deletingOrderId === order.id}
+                                onChange={(e) => handleUpdateStatus(order.id, e.target.value as any)}
+                                className="bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 rounded px-2 py-1 focus:outline-none focus:border-orange-500 cursor-pointer"
+                              >
+                                <option value="PENDING">Pending</option>
+                                <option value="VERIFIED">Verify &amp; Reserve</option>
+                                <option value="COLLECTED">Mark Collected</option>
+                                <option value="CANCELLED">Cancel Order</option>
+                              </select>
+                              <button
+                                type="button"
+                                disabled={deletingOrderId === order.id}
+                                onClick={() => handleDeleteOrder(order.id, order.orderNumber)}
+                                title="Privileged Delete (Requires PIN)"
+                                className="p-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 hover:border-rose-500/40 transition-colors cursor-pointer disabled:opacity-40"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -642,7 +703,35 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                   </div>
                   <div className="border-t border-white/10 pt-2 flex justify-between items-baseline">
                     <span className="text-slate-400 font-bold">Payable Amount:</span>
-                    <span className="text-base font-extrabold text-orange-400">
+                    {/* Custom A4 Artwork Downloads for this order */}
+                  {Array.isArray(activeProofModal.items) && activeProofModal.items.some((it: any) => it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
+                      <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+                        Custom A4 Prints Attached
+                      </span>
+                      {activeProofModal.items.map((it: any, idx: number) => {
+                        const artUrl = it.product?.customBackArtwork || it.product?.images?.back;
+                        if (!artUrl || !artUrl.startsWith('data:image')) return null;
+                        return (
+                          <div key={idx} className="flex items-center justify-between gap-2 pt-1">
+                            <span className="text-slate-300 text-[10px] truncate max-w-[150px]">
+                              {it.product?.name} ({it.size})
+                            </span>
+                            <a
+                              href={artUrl}
+                              download={`${activeProofModal.orderNumber}-item-${idx + 1}-artwork.png`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition-colors"
+                            >
+                              <Download className="w-3 h-3" />
+                              <span>Download PNG</span>
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <span className="text-base font-extrabold text-orange-400">
                       ₹{activeProofModal.totalAmount}
                     </span>
                   </div>

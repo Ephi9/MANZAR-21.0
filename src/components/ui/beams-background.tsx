@@ -104,7 +104,7 @@ const HolographicBeams = ({
     const targetFps = isMobile ? 30 : 60;
     const frameInterval = 1000 / targetFps;
 
-    const draw = (now: number) => {
+    const draw = (now: number = 0) => {
       if (!isVisible || !isTabVisible) {
         animationFrameId = 0;
         return;
@@ -157,7 +157,16 @@ const HolographicBeams = ({
       }
     };
 
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     const startAnimation = () => {
+      if (prefersReducedMotion) {
+        // Render a single static atmospheric frame for reduced-motion users
+        draw();
+        return;
+      }
       if (!animationFrameId && isVisible && isTabVisible) {
         animationFrameId = requestAnimationFrame(draw);
       }

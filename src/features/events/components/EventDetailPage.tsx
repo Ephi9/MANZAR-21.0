@@ -190,13 +190,13 @@ export function EventDetailPage({ event }: Props) {
                     <span>Registrations Starting Soon</span>
                   </div>
                   <p className="text-[11px] text-center text-slate-400 leading-relaxed font-mono">
-                    Individual event registrations open shortly. Pre-register for MANZAR 21.0 to receive official festival updates.
+                    Competitive event registrations open shortly. Pre-register now to receive early notifications and priority booking when competition entries launch.
                   </p>
                   <Link
                     href="/register"
                     className="block w-full py-3.5 bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black text-center font-extrabold rounded-2xl shadow-lg hover:opacity-95 transition-all text-xs uppercase tracking-widest"
                   >
-                    General Pre-Registration &rarr;
+                    Competition Pre-Registration &rarr;
                   </Link>
                 </div>
               )}

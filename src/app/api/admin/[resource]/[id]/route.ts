@@ -57,6 +57,16 @@ export async function GET(req: NextRequest, props: RouteProps) {
         return NextResponse.json({ data: event });
       }
 
+      case 'merch':
+      case 'merch-orders': {
+        await prisma.merchOrder.delete({
+          where: { id },
+        });
+        revalidatePath('/admin/merch');
+        revalidatePath('/admin/payments');
+        return NextResponse.json({ data: { id, deleted: true } });
+      }
+
       case 'registrations': {
         const registration = await prisma.registration.findUnique({
           where: { id },
@@ -304,6 +314,14 @@ export async function DELETE(req: NextRequest, props: RouteProps) {
   }
 
   const { resource, id } = await props.params;
+
+  // PIN confirmation requirement for privileged delete
+  const pin = req.headers.get('x-admin-pin') || req.nextUrl.searchParams.get('pin');
+  if (resource === 'registrations' || resource === 'merch' || resource === 'merch-orders') {
+    if (pin !== '2126') {
+      return NextResponse.json({ error: 'Invalid or missing Admin PIN. PIN confirmation required.' }, { status: 403 });
+    }
+  }
 
   try {
     switch (resource) {

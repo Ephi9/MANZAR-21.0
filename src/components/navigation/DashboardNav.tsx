@@ -28,7 +28,6 @@ export function DashboardNav() {
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Passes', href: '/tickets', icon: Ticket },
     { name: 'Profile', href: '/profile', icon: User },
   ];
 

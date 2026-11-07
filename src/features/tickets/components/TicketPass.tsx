@@ -20,26 +20,33 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
     window.print();
   };
 
-  const concertBackground = '/images/ict-mumbai-concert.jpg';
+  const concertBackground = '/images/gallery/events/live-performer-energy.jpg';
   const rawTitle = ticket.event.title || '';
-  const displayTitle = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
-    ? 'Manzar Night'
+  const isCompetitionPreReg =
+    rawTitle.toLowerCase().includes('camp') ||
+    rawTitle.toLowerCase().includes('pre-registration') ||
+    rawTitle.toLowerCase().includes('competitions') ||
+    rawTitle.toLowerCase().includes('manzar night') ||
+    !rawTitle;
+
+  const displayTitle = isCompetitionPreReg
+    ? 'MANZAR 21.0 Competitions'
     : rawTitle;
 
   const rawVenue = ticket.event.venue || '';
-  const displayVenue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
-    ? 'Dublin Square, Phoenix Marketcity Kurla'
+  const displayVenue = isCompetitionPreReg
+    ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
     : rawVenue;
 
   const displayDate = '8-12 JAN 2027';
 
   return (
     <div className="relative flex flex-col items-center p-6 sm:p-8 bg-neutral-950 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.95)] max-w-md w-full border border-amber-500/35 overflow-hidden print:bg-white print:border-none print:shadow-none print:text-black">
-      {/* Stunning concert background image */}
+      {/* Stunning atmosphere background image */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden print:hidden select-none">
         <Image
           src={concertBackground}
-          alt="MANZAR Concert Atmosphere"
+          alt="MANZAR Festival Atmosphere"
           fill
           priority
           sizes="(max-width: 640px) 100vw, 450px"
@@ -55,7 +62,7 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
         <div className="w-full text-center border-b border-amber-500/25 pb-4 mb-5 border-dashed print:border-neutral-300">
           <div className="flex items-center justify-center gap-1.5 text-amber-400 font-mono text-[11px] tracking-widest uppercase mb-1">
             <Sparkles size={12} />
-            <span>OFFICIAL FESTIVAL CONCERT PASS</span>
+            <span>COMPETITION PRE-REGISTRATION PASS</span>
           </div>
           <h2 className="text-3xl font-normal font-stencil tracking-wider bg-gradient-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent print:text-black">
             MANZAR 21.0
@@ -72,25 +79,31 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
               {displayTitle}
             </h3>
             <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-              VIP ENTRY
+              PRIORITY ACCESS
             </span>
           </div>
           <p className="text-neutral-300 print:text-neutral-700 text-sm font-medium">
-            Attendee: <span className="text-white font-bold">{ticket.user.name}</span>
+            Delegate: <span className="text-white font-bold">{ticket.user.name}</span>
           </p>
 
           <div className="grid grid-cols-2 gap-2.5 mt-4 text-xs text-neutral-300 print:text-neutral-600 font-mono">
             <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
-              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Date</span>
+              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Dates</span>
               <span className="font-bold text-white text-sm">{displayDate}</span>
             </div>
             <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
-              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Time</span>
-              <span className="font-semibold text-white">{ticket.event.time || '06:00 PM IST'}</span>
+              <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Scope</span>
+              <span className="font-semibold text-white">Competitions</span>
             </div>
             <div className="col-span-2 p-2.5 rounded-xl bg-black/50 border border-white/10 backdrop-blur-sm">
               <span className="block text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-0.5">Venue</span>
               <span className="font-semibold text-white leading-snug">{displayVenue}</span>
+            </div>
+            <div className="col-span-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/90 leading-relaxed font-mono">
+              ✨ <strong className="text-amber-300 font-bold">Purpose:</strong> Early notification &amp; priority registration booking for MANZAR 21.0 inter-college competitions (8–12 Jan 2027).
+              <span className="block text-[10px] text-slate-400 mt-1">
+                *Notice: This pass is for competitions only. Celebrity concert passes &amp; pronite tickets will be released separately.
+              </span>
             </div>
           </div>
         </div>

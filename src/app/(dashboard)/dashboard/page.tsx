@@ -39,38 +39,79 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">My Festival Dashboard</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage your event registrations, digital passes, and gate credentials.</p>
+          <p className="text-slate-400 text-sm mt-1">Manage your competition pre-registration, notification status, and festival merchandise.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/events"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold font-mono uppercase tracking-wider transition-all"
           >
-            <span>Browse More Events</span>
+            <span>Browse Competitions</span>
             <ArrowRight size={14} />
+          </Link>
+        </div>
+      </div>
+
+      {/* Competition Pre-Registration Explanatory Notice */}
+      <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent p-5 backdrop-blur-md">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
+                  Competition Pre-Registration Active
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                  EARLY NOTIFICATION ACCESS
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold font-heading text-white mt-0.5">
+                MANZAR 21.0 Competitions (8–12 Jan 2027)
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Your pre-registration secures early notifications and priority slot booking for competitive events across Dance, Music, Drama, Fine Arts, Literary, Fashion, and Tech. You will receive priority email alerts the moment event-wise registrations open.
+              </p>
+              <p className="text-[11px] font-mono text-amber-400/90 mt-2 flex items-center gap-1.5">
+                <span>ℹ️ Notice: Pre-registration is exclusively for festival competitions. Celebrity concert passes &amp; pronite entry tickets are separate and will be announced subsequently.</span>
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/events"
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all"
+          >
+            Explore Competitions
           </Link>
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {registrations.map((reg) => {
-          const ticket = reg.tickets?.[0];
-          const ticketId = ticket?.ticketCode || ticket?.id || reg.id;
           const isConfirmed = reg.status === 'CONFIRMED';
           const isPending = reg.status === 'PENDING';
 
           // Explicit requested values with database fallback
           const rawTitle = reg.event?.title || '';
-          const eventTitle = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
-            ? 'Manzar Night'
+          const isCompetitionPreReg =
+            rawTitle.toLowerCase().includes('camp') ||
+            rawTitle.toLowerCase().includes('pre-registration') ||
+            rawTitle.toLowerCase().includes('competitions') ||
+            rawTitle.toLowerCase().includes('manzar night') ||
+            !rawTitle;
+
+          const eventTitle = isCompetitionPreReg
+            ? 'MANZAR 21.0 Competitions'
             : rawTitle;
 
           const rawVenue = reg.event?.venue || '';
-          const venue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
-            ? 'Dublin Square, Phoenix Marketcity Kurla'
+          const venue = isCompetitionPreReg
+            ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
             : rawVenue;
 
-          const concertImage = reg.event?.coverImage || '/images/ict-mumbai-concert.jpg';
+          const eventImage = reg.event?.coverImage || '/images/gallery/events/live-performer-energy.jpg';
           const dateDisplay = '8-12 JAN 2027';
 
           return (
@@ -78,10 +119,10 @@ export default async function DashboardPage() {
               key={reg.id}
               className="relative rounded-2xl overflow-hidden border border-amber-500/35 hover:border-amber-400/70 p-6 flex flex-col justify-between transition-all duration-300 shadow-[0_12px_40px_rgba(0,0,0,0.85)] group hover:shadow-[0_16px_50px_rgba(245,158,11,0.25)] hover:scale-[1.01]"
             >
-              {/* Stunning concert background image */}
+              {/* Vibrant competition background image */}
               <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
                 <Image
-                  src={concertImage}
+                  src={eventImage}
                   alt={eventTitle}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -130,29 +171,22 @@ export default async function DashboardPage() {
                     <MapPin size={13} className="text-orange-400 shrink-0" />
                     <span className="truncate text-slate-200 font-medium">{venue}</span>
                   </div>
-                  {ticket?.ticketCode && (
-                    <div className="flex items-center gap-2 text-amber-300 font-bold pt-1">
-                      <Ticket size={13} className="text-amber-400 shrink-0" />
-                      <span className="font-mono tracking-wider">Pass: {ticket.ticketCode}</span>
-                    </div>
-                  )}
+                  <div className="pt-2 text-[11px] text-amber-300/80 leading-relaxed font-sans">
+                    ✨ Early notification active for inter-college competitions. (Concert passes announced separately).
+                  </div>
                 </div>
               </div>
 
               <div className="relative z-10 pt-4 border-t border-white/10 mt-auto">
-                {ticket ? (
-                  <Link
-                    href={`/tickets/${ticketId}`}
-                    className="flex items-center justify-center gap-2 w-full py-3 text-center bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_25px_rgba(245,158,11,0.5)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                  >
-                    <Ticket size={15} />
-                    <span>View QR Entry Pass</span>
-                  </Link>
-                ) : (
-                  <span className="block text-center text-xs text-slate-400 font-mono py-2">
-                    Pass Generating...
-                  </span>
-                )}
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
+                  <div className="flex items-center justify-center gap-1.5 text-amber-400 font-mono text-xs font-bold uppercase tracking-wider">
+                    <span>🔔</span>
+                    <span>Early Notification Active</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 font-mono leading-relaxed">
+                    No passes issued as of now • Priority alerts will be sent when competitive entries launch
+                  </p>
+                </div>
               </div>
             </div>
           );

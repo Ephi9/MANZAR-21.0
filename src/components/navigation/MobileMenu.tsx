@@ -178,11 +178,6 @@ export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps)
                         </Button>
                       </Link>
                     )}
-                    <Link href="/tickets" onClick={onClose} className="w-full">
-                      <Button variant="outline" className="w-full border-white/20 hover:bg-white/10 text-white font-semibold">
-                        My Passes & Tickets
-                      </Button>
-                    </Link>
                     <button
                       type="button"
                       onClick={handleLogoutClick}

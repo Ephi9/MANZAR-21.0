@@ -25,6 +25,8 @@ export interface MerchProduct {
   stockCount: Record<string, number>;
   badge?: string;
   coordinates: string;
+  customBackArtwork?: string;
+  customArtworkFileName?: string;
 }
 
 export interface ReviewItem {

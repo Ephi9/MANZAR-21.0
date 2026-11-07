@@ -22,7 +22,26 @@ const navLinks = [
   { name: 'About', href: '/about' },
 ];
 
-export function Navbar({ user }: NavbarProps) {
+export function Navbar({ user: initialUser }: NavbarProps) {
+  const [user, setUser] = React.useState(initialUser ?? null);
+
+  React.useEffect(() => {
+    if (initialUser !== undefined && initialUser !== null) {
+      setUser(initialUser);
+      return;
+    }
+    if (typeof document !== 'undefined' && document.cookie.includes('manzar-session')) {
+      fetch('/api/auth/session')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.user) {
+            setUser({ name: data.user.name, role: data.user.role });
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialUser]);
+
   const pathname = usePathname();
   const router = useRouter();
   const isHomePage = pathname === '/';

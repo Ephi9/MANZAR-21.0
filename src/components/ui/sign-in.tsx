@@ -119,21 +119,19 @@ export const SignInPage: React.FC<SignInPageProps> = ({
   const handleGoogleClick = () => {
     setClientError(null);
 
-    // Mandate attendee type & institute name before continuing with Google
-    if (category === 'other_college' && !instituteName.trim()) {
-      if (mode === 'signin') {
-        setMode('signup');
-      }
+    // Mandate attendee type & institute name only for sign up
+    if (mode === 'signup' && category === 'other_college' && !instituteName.trim()) {
       setClientError('Please enter your Institute Name and confirm your Attendee Type before continuing with Google.');
       return;
     }
 
     if (onGoogleSignIn) {
-      onGoogleSignIn({ category, instituteName: instituteName.trim() });
+      onGoogleSignIn({ category, instituteName: mode === 'signup' ? instituteName.trim() : undefined });
     } else {
       const params = new URLSearchParams({
-        attendeeType: category,
-        ...(category === 'other_college' && instituteName.trim() ? { instituteName: instituteName.trim() } : {}),
+        mode,
+        ...(mode === 'signup' ? { attendeeType: category } : {}),
+        ...(mode === 'signup' && category === 'other_college' && instituteName.trim() ? { instituteName: instituteName.trim() } : {}),
       });
       window.location.href = `/api/auth/google?${params.toString()}`;
     }
@@ -148,7 +146,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <div className="space-y-0.5 sm:space-y-1 [@media(min-height:860px)]:space-y-1.5">
             <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              {mode === 'signup' ? 'Official Delegate Pre-Registration' : 'Official Delegate Portal'}
+              {mode === 'signup' ? 'Competitions Priority Pre-Registration' : 'Official Delegate Portal'}
             </div>
             <h1 className="animate-element animate-delay-50 text-xl sm:text-2xl lg:text-3xl [@media(min-height:860px)]:text-4xl font-extrabold tracking-tight leading-tight">
               {mode === 'signup' ? (
@@ -163,8 +161,8 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </h1>
             <p className="animate-element animate-delay-100 text-[11px] sm:text-xs [@media(min-height:860px)]:text-sm text-muted-foreground leading-snug">
               {mode === 'signup'
-                ? 'Pre-register with your login credentials to reserve passes and receive priority updates.'
-                : 'Sign in to access your festival dashboard, QR passes, and event schedule.'}
+                ? 'Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) to receive early notification when competitive registrations open. (Concert passes announced separately).'
+                : 'Sign in to access your festival dashboard, priority passes, and event schedule.'}
             </p>
           </div>
 
@@ -366,7 +364,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     <span>Processing...</span>
                   </span>
                 ) : (
-                  <span>{mode === 'signup' ? 'Create Account & Pre-Register' : 'Sign In'}</span>
+                  <span>{mode === 'signup' ? 'Pre-Register for Competitions' : 'Sign In'}</span>
                 )}
               </button>
             </div>

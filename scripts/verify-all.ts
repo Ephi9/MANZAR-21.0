@@ -47,11 +47,10 @@ async function runDeepVerification() {
   if (regIds.size !== 1) {
     throw new Error(`Expected exactly 1 registration ID across concurrent calls, got ${regIds.size}`);
   }
-  const ticketCode = concurrentResults[0].ticket.ticketCode;
-  if (!ticketCode.startsWith('MNZ21-')) {
-    throw new Error(`Invalid ticket code format: ${ticketCode}`);
+  if (concurrentResults[0].ticket !== null) {
+    throw new Error('Expected no ticket to be generated at pre-registration stage');
   }
-  console.log(`✓ 4 concurrent calls succeeded idempotently. Reg ID: ${[...regIds][0]}, Ticket: ${ticketCode}`);
+  console.log(`✓ 4 concurrent calls succeeded idempotently. Reg ID: ${[...regIds][0]}, Passes withheld as expected.`);
 
   // Test 2: Token Verification & Security Guard in POST /api/auth/google
   console.log('\n--- TEST 2: Security & Token Verification in /api/auth/google ---');

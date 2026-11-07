@@ -250,8 +250,9 @@ export interface AuthUIProps {
     instituteName?: string;
   }) => void;
   onGoogleSignIn?: (data: {
-    category: 'other_college' | 'alumni';
+    category?: 'other_college' | 'alumni';
     instituteName?: string;
+    mode?: 'signin' | 'signup';
   }) => void;
   onResetPassword?: () => void;
   className?: string;
@@ -370,12 +371,12 @@ function SignUpForm({
   return (
     <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2.5 sm:gap-3" noValidate>
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-          Official Delegate Pre-Registration
+        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+          Competitions Priority Pre-Registration
         </span>
         <h1 className="text-xl sm:text-2xl font-bold">Join MANZAR 21.0</h1>
         <p className="text-balance text-xs sm:text-sm text-muted-foreground">
-          Pre-register with your login credentials to reserve passes and receive priority updates.
+          Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) to receive early notifications and priority access when competitive event entries open. (Note: Concert passes will be released separately).
         </p>
       </div>
 
@@ -484,7 +485,7 @@ function SignUpForm({
 
         {/* Submit Button */}
         <Button type="submit" variant="outline" disabled={isLoading} className="mt-1">
-          {isLoading ? 'Processing...' : 'Create Account & Pre-Register'}
+          {isLoading ? 'Processing...' : 'Pre-Register for Competitions'}
         </Button>
       </div>
     </form>
@@ -583,8 +584,9 @@ export function AuthUI({
 
     if (onGoogleSignIn) {
       onGoogleSignIn({
-        category,
-        instituteName: instituteName.trim(),
+        category: isSignIn ? undefined : category,
+        instituteName: isSignIn ? undefined : instituteName.trim(),
+        mode: isSignIn ? 'signin' : 'signup',
       });
     }
   };

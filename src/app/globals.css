@@ -92,11 +92,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .font-anton {
-  font-family: var(--font-anton), sans-serif;
+  font-family: Impact, "Arial Black", sans-serif;
 }
 
 .font-syne {
-  font-family: var(--font-syne), sans-serif;
+  font-family: var(--font-heading), sans-serif;
 }
 
 .font-instrument-serif {

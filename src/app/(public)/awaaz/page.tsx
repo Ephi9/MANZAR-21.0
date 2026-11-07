@@ -318,10 +318,12 @@ export default function AwaazPage() {
                 <div>
                   {/* Media / Flyer preview */}
                   <div className="relative w-full h-60 sm:h-72 rounded-2xl overflow-hidden shadow-xl border border-emerald-500/30 group-hover:scale-[1.01] transition-transform duration-500 bg-emerald-950/40 mb-6">
-                    <img
+                    <Image
                       src={item.image}
                       alt={item.title}
-                      className="w-full h-full object-cover object-center"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 

@@ -822,6 +822,11 @@ export function MerchCartDrawer({
                                 <h4 className="text-[11px] sm:text-xs font-bold text-white truncate">
                                   {item.product.name}
                                 </h4>
+                                {item.product.badge === 'BESPOKE CUSTOM' && (
+                                  <span className="inline-block mt-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 text-[8px] sm:text-[9px] uppercase font-mono font-bold">
+                                    Custom A4 Back Print
+                                  </span>
+                                )}
                                 <div className="flex items-center gap-2 mt-0.5 text-[10px] sm:text-[11px] font-mono text-zinc-400">
                                   <span className="rounded bg-white/10 px-1 py-0.2 text-white text-[9px] sm:text-[10px]">
                                     Size {item.size}

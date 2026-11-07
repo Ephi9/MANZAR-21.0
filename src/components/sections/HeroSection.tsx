@@ -84,12 +84,23 @@ export function HeroSection() {
       setIsVideoPlaying(true);
     }
 
+    // Feature-detect reduced motion and saveData preferences
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSaveData = Boolean(
+      typeof navigator !== 'undefined' &&
+      'connection' in navigator &&
+      (navigator as any).connection?.saveData === true
+    );
+    const shouldAutoPlay = !prefersReducedMotion && !isSaveData;
+
     // Cinematic slow-motion playback calibration for extra smoothness
     const isInitialDesktop = mediaQuery.matches;
     video.playbackRate = isInitialDesktop ? 1.0 : 0.75;
-    video.play().catch(() => {
-      // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
-    });
+    if (shouldAutoPlay) {
+      video.play().catch(() => {
+        // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
+      });
+    }
 
     // Pause video playback when hero section is offscreen to preserve GPU/CPU decode bandwidth
     const section = sectionRef.current;
@@ -98,7 +109,7 @@ export function HeroSection() {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting && !document.hidden) {
+            if (entry.isIntersecting && !document.hidden && shouldAutoPlay) {
               video.play().catch(() => {});
             } else {
               video.pause();
@@ -115,7 +126,7 @@ export function HeroSection() {
         video.pause();
       } else {
         const rect = section?.getBoundingClientRect();
-        if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
+        if (rect && rect.bottom > 0 && rect.top < window.innerHeight && shouldAutoPlay) {
           video.play().catch(() => {});
         }
       }

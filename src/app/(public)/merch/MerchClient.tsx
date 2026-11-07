@@ -10,9 +10,9 @@ import {
 } from '@/data/merch-data';
 import { MerchTicker } from '@/components/merch/MerchTicker';
 import { MerchProductCard } from '@/components/merch/MerchProductCard';
-import { MerchQuickViewModal } from '@/components/merch/MerchQuickViewModal';
 import { MerchCartDrawer } from '@/components/merch/MerchCartDrawer';
 import { MerchSizeGuideModal } from '@/components/merch/MerchSizeGuideModal';
+import { MerchCustomizerSection } from '@/components/merch/MerchCustomizerSection';
 import { MerchFaqSection } from '@/components/merch/MerchFaqSection';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
 import { ShoppingBag, Ruler, Filter, ArrowDown, Search, Sparkles } from 'lucide-react';
@@ -33,8 +33,6 @@ export function MerchClient() {
     clearCart,
   } = useMerchCart();
 
-  const [quickViewProduct, setQuickViewProduct] = React.useState<MerchProduct | null>(null);
-  const [quickViewInitialSize, setQuickViewInitialSize] = React.useState<string>('L');
   const [isSizeGuideOpen, setIsSizeGuideOpen] = React.useState(false);
   const [wishlist, setWishlist] = React.useState<Set<string>>(new Set());
 
@@ -194,8 +192,19 @@ export function MerchClient() {
                       : "border-zinc-300 bg-white/80 text-zinc-800 hover:bg-zinc-100 hover:border-zinc-400 shadow-sm"
                   }`}
                 >
-                  <Ruler className="w-4 h-4 text-orange-400" />
+                  <Ruler className="w-4 h-4 text-white" />
                   <span>Fit & Size Guide</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('custom-studio');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/10 backdrop-blur-md transition-all duration-200 cursor-pointer shadow-lg hover:scale-105 active:scale-95"
+                >
+                  <Sparkles className="w-4 h-4 text-white" />
+                  <span>Custom A4 Studio</span>
                 </button>
               </div>
             }
@@ -218,12 +227,12 @@ export function MerchClient() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 border-b border-white/10 pb-6">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-widest text-orange-400 font-bold mb-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-widest text-zinc-400 font-bold mb-1">
               <span>EXCLUSIVE LINEUP</span>
               <span className="text-white/30">✦</span>
               <span>3 LIMITED PIECES</span>
               <span className="text-white/30">✦</span>
-              <span className="inline-flex items-center gap-1 text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-white">
                 <Sparkles className="w-3 h-3" />
                 10% OFF ON ANY 3 T-SHIRTS
               </span>
@@ -277,40 +286,7 @@ export function MerchClient() {
           </div>
         </div>
 
-        {/* Festival Offer Banner: 10% Off on Any 3 T-Shirts */}
-        <div className="mb-8 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-orange-500/10 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-emerald-500/5">
-          <div className="flex items-center gap-3.5 text-center sm:text-left">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
-                  Festival Bulk Perk
-                </span>
-                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-300">
-                  AUTOMATIC 10% OFF
-                </span>
-              </div>
-              <p className="text-sm sm:text-base font-semibold text-white mt-0.5">
-                Get 10% OFF when you shop any 3 T-shirts!
-              </p>
-              <p className="text-xs text-zinc-400">
-                Mix and match any designs and sizes — 10% discount applies automatically in your bag.
-              </p>
-            </div>
-          </div>
-          <div className="shrink-0 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="text-xs font-mono font-bold px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>View Bag ({cartItems.reduce((acc, i) => acc + i.quantity, 0)})</span>
-            </button>
-          </div>
-        </div>
+        
 
         {/* 3 Products Grid or Empty Search State */}
         {filteredProducts.length === 0 ? (
@@ -342,10 +318,6 @@ export function MerchClient() {
                 key={product.id}
                 product={product}
                 onAddToCart={(prod, size) => addToCart(prod, size, 1)}
-                onQuickView={(prod, initialSize) => {
-                  setQuickViewInitialSize(initialSize || 'L');
-                  setQuickViewProduct(prod);
-                }}
                 isWishlisted={wishlist.has(product.id)}
                 onToggleWishlist={handleToggleWishlist}
               />
@@ -354,17 +326,13 @@ export function MerchClient() {
         )}
       </section>
 
-      {/* 3. FREQUENTLY ASKED QUESTIONS */}
+      {/* 3. BESPOKE A4 T-SHIRT CUSTOMIZATION STUDIO */}
+      <MerchCustomizerSection />
+
+      {/* 4. FREQUENTLY ASKED QUESTIONS */}
       <MerchFaqSection />
 
       {/* MODALS & DRAWERS */}
-      {/* Quick View PDP Modal */}
-      <MerchQuickViewModal
-        product={quickViewProduct}
-        initialSize={quickViewInitialSize}
-        onClose={() => setQuickViewProduct(null)}
-        onAddToCart={(prod, size, qty) => addToCart(prod, size, qty)}
-      />
 
       {/* Comprehensive Size Guide Modal */}
       <MerchSizeGuideModal

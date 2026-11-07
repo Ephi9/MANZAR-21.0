@@ -22,7 +22,7 @@ export function CTASection() {
         </h2>
 
         <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto font-body leading-relaxed">
-          Join thousands of others in the biggest cultural fest. Pre-register today for priority passes and live festival alerts.
+          Join thousands of participants across India. Pre-register now to receive early notification and priority booking when MANZAR 21.0 competition slots open.
         </p>
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -30,7 +30,7 @@ export function CTASection() {
             href="/register"
             className="px-10 py-5 bg-white text-black text-base sm:text-lg font-extrabold rounded-2xl hover:bg-zinc-200 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer inline-flex items-center gap-3 shadow-[0_0_40px_rgba(255,255,255,0.25)] group"
           >
-            <span>PRE-REGISTER</span>
+            <span>PRE-REGISTER FOR COMPETITIONS</span>
             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

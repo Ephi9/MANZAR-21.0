@@ -351,7 +351,7 @@ export function HeroMobileMerchPill() {
             </span>
           </div>
           <p className="text-[11px] text-zinc-300 truncate font-heading font-medium">
-            3 Exclusive Streetwear Tees @ ₹280 · Instant Pass ID
+            3 Exclusive Streetwear Tees @ ₹280
           </p>
         </div>
       </div>

@@ -8,7 +8,6 @@ import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider';
 
 const CustomCursor = dynamic(() => import('@/components/layout/CustomCursor').then((mod) => mod.CustomCursor), { ssr: false });
 const ScrollProgress = dynamic(() => import('@/components/animations/ScrollProgress'), { ssr: false });
-const GlobalCanvas = dynamic(() => import('@/components/three/GlobalCanvas'), { ssr: false });
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -34,11 +33,6 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
       {/* Global UI Overlays */}
       <CustomCursor />
       <ScrollProgress />
-
-      {/* Global 3D Background Canvas */}
-      <div className="fixed inset-0 z-[-1] pointer-events-none" aria-hidden="true">
-        <GlobalCanvas />
-      </div>
     </ThemeProvider>
   );
 }

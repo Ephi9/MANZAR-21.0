@@ -124,16 +124,18 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
    * Mandates attendee type and institute name.
    */
   const handleGoogleSignIn = async ({
-    category = 'other_college',
+    category,
     instituteName = '',
+    mode = 'signup',
   }: {
-    category: 'other_college' | 'alumni';
+    category?: 'other_college' | 'alumni';
     instituteName?: string;
+    mode?: 'signin' | 'signup';
   }) => {
     setServerError(null);
 
     const cleanInstitute = instituteName?.trim() || '';
-    if (category === 'other_college' && !cleanInstitute) {
+    if (mode === 'signup' && category === 'other_college' && !cleanInstitute) {
       setServerError('Please enter your Institute Name before continuing with Google.');
       return;
     }
@@ -141,9 +143,10 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     setGoogleLoading(true);
 
     const googleParams = new URLSearchParams({
-      attendeeType: category,
       redirect: redirectUrl,
-      ...(cleanInstitute ? { instituteName: cleanInstitute } : {}),
+      mode,
+      ...(mode === 'signup' && category ? { attendeeType: category } : {}),
+      ...(mode === 'signup' && cleanInstitute ? { instituteName: cleanInstitute } : {}),
     });
 
     try {
@@ -163,8 +166,9 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             idToken: fbResult.idToken,
-            attendeeType: category,
-            instituteName: cleanInstitute,
+            mode,
+            attendeeType: mode === 'signup' ? category : undefined,
+            instituteName: mode === 'signup' ? cleanInstitute : undefined,
           }),
         });
 

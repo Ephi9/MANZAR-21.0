@@ -235,23 +235,41 @@ export async function checkInTicketAction(codeOrUrl: string) {
       };
     }
 
+    const now = new Date();
     const updated = await prisma.ticket.update({
       where: { id: ticket.id },
       data: {
         status: 'CHECKED_IN',
-        checkedInAt: new Date(),
+        checkedInAt: now,
       },
       include: TICKET_REGISTRATION_EVENT_USER_INCLUDE,
     });
 
-    const checkInTime = new Date().toLocaleTimeString('en-IN', {
+    const checkInTime = now.toLocaleTimeString('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
+      second: '2-digit',
       hour12: true,
     });
 
+    if (updated.registration?.user) {
+      syncRegistrationToGoogleSheets({
+        userKey: updated.ticketCode,
+        name: updated.registration.user.name,
+        email: updated.registration.user.email,
+        phone: updated.registration.user.phone || '',
+        category: updated.registration.user.college,
+        status: updated.registration.status,
+        checkInStatus: 'CHECKED_IN',
+        checkedInAt: now.toISOString(),
+        registeredAt: updated.registration.createdAt.toISOString(),
+        lastUpdatedAt: now.toISOString(),
+      }).catch((e) => console.warn('Check-in sheets sync notice:', e.message));
+    }
+
     revalidatePath('/admin/check-in');
     revalidatePath('/admin/registrations');
+    revalidatePath(`/verify/${cleanCode}`);
 
     return {
       status: 'SUCCESS' as const,

@@ -112,14 +112,20 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   };
 
   const handleDeleteRegistration = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to permanently delete registration for "${name}"?`)) {
+    const pin = window.prompt(`Privileged Action: Enter 4-digit Admin PIN to permanently delete registration for "${name}":`);
+    if (!pin) return;
+    if (pin.trim() !== '2126') {
+      alert('Access Denied: Incorrect Admin PIN.');
       return;
     }
 
     setDeletingId(id);
     try {
-      const res = await fetch(`/api/admin/registrations/${id}?permanent=true`, {
+      const res = await fetch(`/api/admin/registrations/${id}?permanent=true&pin=${encodeURIComponent(pin.trim())}`, {
         method: "DELETE",
+        headers: {
+          "x-admin-pin": pin.trim(),
+        },
       });
       if (res.ok) {
         setRegistrations((prev) => prev.filter((r) => r.id !== id));
@@ -127,7 +133,8 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
           setSelectedReg(null);
         }
       } else {
-        alert("Failed to delete registration.");
+        const data = await res.json().catch(() => null);
+        alert(data?.error || "Failed to delete registration.");
       }
     } catch (err) {
       console.error("Delete error:", err);

@@ -42,8 +42,8 @@ export default async function TicketsPage() {
     <div className="space-y-8 px-4 sm:px-6 py-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">My Digital Passes</h1>
-          <p className="text-slate-400 text-sm mt-1">All your verified MANZAR 21.0 entry passes and access codes.</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">Digital Passes</h1>
+          <p className="text-slate-400 text-sm mt-1">Festival passes, concert entries, and event credentials.</p>
         </div>
       </div>
 
@@ -51,16 +51,23 @@ export default async function TicketsPage() {
         {tickets.map((t) => {
           const passCode = t.ticketCode || t.id;
           const rawTitle = t.registration?.event?.title || '';
-          const eventTitle = (rawTitle.toLowerCase().includes('camp') || !rawTitle)
-            ? 'Manzar Night'
+          const isCompetitionPreReg =
+            rawTitle.toLowerCase().includes('camp') ||
+            rawTitle.toLowerCase().includes('pre-registration') ||
+            rawTitle.toLowerCase().includes('competitions') ||
+            rawTitle.toLowerCase().includes('manzar night') ||
+            !rawTitle;
+
+          const eventTitle = isCompetitionPreReg
+            ? 'MANZAR 21.0 Competitions'
             : rawTitle;
 
           const rawVenue = t.registration?.event?.venue || '';
-          const venue = (rawVenue.toLowerCase().includes('courtyard') || !rawVenue)
-            ? 'Dublin Square, Phoenix Marketcity Kurla'
+          const venue = isCompetitionPreReg
+            ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
             : rawVenue;
 
-          const concertImage = t.registration?.event?.coverImage || '/images/ict-mumbai-concert.jpg';
+          const eventImage = t.registration?.event?.coverImage || '/images/gallery/events/live-performer-energy.jpg';
           const isValid = t.status === 'VALID';
           const isCheckedIn = t.status === 'CHECKED_IN';
 
@@ -70,10 +77,10 @@ export default async function TicketsPage() {
               key={t.id}
               className="group relative overflow-hidden rounded-2xl border border-amber-500/35 hover:border-amber-400/70 p-6 flex flex-col justify-between transition-all duration-300 shadow-[0_12px_40px_rgba(0,0,0,0.85)] hover:shadow-[0_16px_50px_rgba(245,158,11,0.25)] hover:scale-[1.01]"
             >
-              {/* Stunning concert background image */}
+              {/* Vibrant competition background image */}
               <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
                 <Image
-                  src={concertImage}
+                  src={eventImage}
                   alt={eventTitle}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -121,13 +128,13 @@ export default async function TicketsPage() {
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-sm flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-slate-400 uppercase">Ticket Code</span>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">Priority Pass ID</span>
                   <span className="font-mono text-xs font-bold text-amber-300">{passCode}</span>
                 </div>
               </div>
 
               <div className="relative z-10 pt-4 border-t border-white/10 mt-6 flex items-center justify-between text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
-                <span className="font-bold">View Full Pass &amp; QR</span>
+                <span className="font-bold">View Competition Pass &amp; QR</span>
                 <ArrowRight size={14} />
               </div>
             </Link>
@@ -135,18 +142,39 @@ export default async function TicketsPage() {
         })}
 
         {tickets.length === 0 && (
-          <div className="col-span-full py-16 text-center rounded-2xl bg-slate-900/40 border border-slate-800 text-slate-400">
-            <Ticket size={36} className="mx-auto text-slate-600 mb-3" />
-            <p className="text-sm font-medium text-white mb-1">No digital passes found</p>
-            <p className="text-xs text-slate-500 mb-4">You have not registered for any festival activities yet.</p>
-            <Link
-              href="/events"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold"
-            >
-              Explore Events
-            </Link>
+          <div className="col-span-full py-14 px-6 text-center rounded-2xl bg-slate-900/40 border border-amber-500/20 text-slate-400 max-w-2xl mx-auto backdrop-blur-sm">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
+              <Ticket size={28} />
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-white font-heading mb-2">No Passes Issued As Of Now</h2>
+            <p className="text-xs sm:text-sm text-slate-300 mb-2 leading-relaxed">
+              Pre-registration for MANZAR 21.0 serves exclusively for early notifications and priority access for inter-college competitions (8–12 Jan 2027).
+            </p>
+            <p className="text-xs text-amber-400/90 font-mono mb-6 leading-relaxed">
+              Entry passes and pronite concert tickets have not been released yet and will be announced closer to the festival.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold font-mono uppercase tracking-wider transition-all"
+              >
+                <span>Return to Dashboard</span>
+              </Link>
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold font-mono uppercase tracking-wider transition-all border border-white/10"
+              >
+                <span>Browse Competitions</span>
+              </Link>
+            </div>
           </div>
         )}
+      </div>
+
+      <div className="p-4 rounded-xl bg-zinc-950/60 border border-white/10 text-center max-w-2xl mx-auto">
+        <p className="text-xs text-slate-400 font-mono leading-relaxed">
+          ✨ Pre-registration grants early notification &amp; priority access for inter-college competitions (8–12 Jan 2027). Concert passes &amp; pronite tickets will be released separately.
+        </p>
       </div>
     </div>
   );
