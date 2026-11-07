@@ -11,7 +11,7 @@ interface MerchSizeGuideModalProps {
 }
 
 export function MerchSizeGuideModal({ isOpen, onClose }: MerchSizeGuideModalProps) {
-  const [selectedCategory, setSelectedCategory] = useState<'tees' | 'hoodies'>('tees');
+  const selectedCategory: 'tees' | 'hoodies' = 'tees';
   const [unit, setUnit] = useState<'inches' | 'cm'>('inches');
 
   // Keyboard Escape listener & body scroll lock

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction, loginAction } from '@/features/auth/actions';
 import { AuthUI } from '@/components/ui/auth-ui';
@@ -18,7 +18,15 @@ function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboa
     !trimmed.startsWith('/\\') &&
     !trimmed.includes(':')
   ) {
-    return trimmed;
+    try {
+      const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+      const parsed = new URL(trimmed, base);
+      if (parsed.origin === base) {
+        return parsed.pathname + parsed.search;
+      }
+    } catch {
+      return fallback;
+    }
   }
   return fallback;
 }
@@ -28,6 +36,7 @@ interface Props {
 }
 
 export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect'), '/dashboard');
   const urlError = searchParams.get('error');
@@ -149,10 +158,18 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
       ...(mode === 'signup' && cleanInstitute ? { instituteName: cleanInstitute } : {}),
     });
 
+    const redirectToGoogleOAuth = () => {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const safeTarget = new URL(`/api/auth/google?${googleParams.toString()}`, origin);
+      if (safeTarget.origin === origin) {
+        window.location.assign(safeTarget.pathname + safeTarget.search);
+      }
+    };
+
     try {
       // 1. If Firebase is not configured, directly redirect to Google OAuth 2.0
       if (!isFirebaseConfigured) {
-        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+        redirectToGoogleOAuth();
         return;
       }
 
@@ -174,18 +191,20 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
 
         const data = await res.json();
         if (data.success) {
-          window.location.href = getSafeRedirectUrl(data.redirectPath, redirectUrl);
+          const dest = getSafeRedirectUrl(data.redirectPath, redirectUrl);
+          router.push(dest);
+          router.refresh();
           return;
         } else {
           setServerError(data.error || 'Failed to authenticate Google user');
         }
       } else {
         // If Firebase popup was cancelled or failed, seamlessly fallback to Google OAuth
-        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+        redirectToGoogleOAuth();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Google sign in error:', err);
-      window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+      redirectToGoogleOAuth();
     } finally {
       setGoogleLoading(false);
     }

@@ -22,6 +22,19 @@ import {
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 
+function getSafeDownloadUrl(url: string | null | undefined): string {
+  if (!url || typeof url !== 'string') return '#';
+  const clean = url.trim();
+  if (
+    clean.startsWith('data:image/') ||
+    clean.startsWith('/') ||
+    clean.startsWith('https://')
+  ) {
+    return clean;
+  }
+  return '#';
+}
+
 interface MerchOrderItem {
   product?: {
     id: string;
@@ -531,7 +544,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                               {Boolean(it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
                                 <div className="flex items-center gap-1.5 pt-0.5">
                                   <a
-                                    href={it.product?.customBackArtwork || it.product?.images?.back}
+                                    href={getSafeDownloadUrl(it.product?.customBackArtwork || it.product?.images?.back)}
                                     download={`${order.orderNumber}-custom-artwork.png`}
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[9px] font-mono font-bold transition-colors cursor-pointer"
                                   >
@@ -718,7 +731,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                               {it.product?.name} ({it.size})
                             </span>
                             <a
-                              href={artUrl}
+                              href={getSafeDownloadUrl(artUrl)}
                               download={`${activeProofModal.orderNumber}-item-${idx + 1}-artwork.png`}
                               className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition-colors"
                             >

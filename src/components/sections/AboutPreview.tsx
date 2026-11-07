@@ -16,7 +16,7 @@ export function AboutPreview() {
             Discover our story
           </Link>
         </div>
-        <div className="flex-1 relative aspect-square md:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 group shadow-2xl">
+        <div className="flex-1 relative aspect-square md:aspect-4/3 w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 group shadow-2xl">
           <Image
             src="/images/ict-mumbai-concert.jpg"
             alt="ICT Mumbai Live Concert at MANZAR"
@@ -24,7 +24,7 @@ export function AboutPreview() {
             sizes="(max-width: 768px) 100vw, 50vw"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/40" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-black/40" />
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
             <div className="backdrop-blur-md bg-black/50 border border-white/15 px-6 py-4 rounded-xl shadow-2xl">
               <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-white font-heading">

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Calendar, MapPin, Sparkles, Printer } from 'lucide-react';
+import { Sparkles, Printer } from 'lucide-react';
 
 interface TicketPassProps {
   ticket: {
@@ -52,7 +52,7 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
           sizes="(max-width: 640px) 100vw, 450px"
           className="object-cover object-center brightness-[0.28] saturate-[1.3] scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/80 to-black/95" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/90 via-black/80 to-black/95" />
         <div className="absolute top-0 inset-x-0 h-36 bg-amber-500/15 blur-2xl" />
       </div>
 
@@ -64,7 +64,7 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
             <Sparkles size={12} />
             <span>COMPETITION PRE-REGISTRATION PASS</span>
           </div>
-          <h2 className="text-3xl font-normal font-stencil tracking-wider bg-gradient-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent print:text-black">
+          <h2 className="text-3xl font-normal font-stencil tracking-wider bg-linear-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent print:text-black">
             MANZAR 21.0
           </h2>
           <p className="text-neutral-400 text-xs font-mono tracking-wide">

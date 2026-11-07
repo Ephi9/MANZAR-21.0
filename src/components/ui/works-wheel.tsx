@@ -332,7 +332,7 @@ export function WorksWheel({
     <section
       aria-label={label}
       className={cn(
-        "bg-background text-foreground relative h-full min-h-[24rem] w-full overflow-hidden select-none",
+        "bg-background text-foreground relative h-full min-h-96 w-full overflow-hidden select-none",
         className,
       )}
       {...props}
@@ -372,7 +372,7 @@ export function WorksWheel({
       >
         <div
           ref={wheelRef}
-          className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]"
+          className="absolute top-1/2 left-1/2 transform-3d"
         >
           {items.map((item, i) => {
             const Tag = (item.href ? "a" : "div") as "a";
@@ -386,7 +386,7 @@ export function WorksWheel({
                   ref={(node: HTMLElement | null) => {
                     cardRefs.current[i] = node;
                   }}
-                  className="group absolute [backface-visibility:hidden]"
+                  className="group absolute backface-hidden"
                   style={{
                     width: metrics.cardW,
                     height: metrics.cardH,

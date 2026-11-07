@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAction } from 'next-safe-action/hooks';
 import { preRegisterAction } from '@/features/auth/actions';
 import { signInWithGooglePopup, isFirebaseConfigured } from '@/lib/firebase';
@@ -15,7 +16,15 @@ function getSafeRedirectUrl(url: string | null | undefined, fallback = '/dashboa
     !trimmed.startsWith('/\\') &&
     !trimmed.includes(':')
   ) {
-    return trimmed;
+    try {
+      const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+      const parsed = new URL(trimmed, base);
+      if (parsed.origin === base) {
+        return parsed.pathname + parsed.search;
+      }
+    } catch {
+      return fallback;
+    }
   }
   return fallback;
 }
@@ -27,6 +36,7 @@ interface Props {
 }
 
 export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }: Props) {
+  const router = useRouter();
   const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
   const [instituteName, setInstituteName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -89,9 +99,17 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
       ...(cleanInstitute ? { instituteName: cleanInstitute } : {}),
     });
 
+    const redirectToGoogleOAuth = () => {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const safeTarget = new URL(`/api/auth/google?${googleParams.toString()}`, origin);
+      if (safeTarget.origin === origin) {
+        window.location.assign(safeTarget.pathname + safeTarget.search);
+      }
+    };
+
     try {
       if (!isFirebaseConfigured) {
-        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+        redirectToGoogleOAuth();
         return;
       }
       const fbResult = await signInWithGooglePopup();
@@ -110,18 +128,20 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           setSuccessMessage('Google verification confirmed! Redirecting...');
           setTimeout(() => {
             if (onClose) onClose();
-            window.location.href = getSafeRedirectUrl(data.redirectPath, '/dashboard');
+            const safeDest = getSafeRedirectUrl(data.redirectPath, '/dashboard');
+            router.push(safeDest);
+            router.refresh();
           }, 600);
           return;
         } else {
           setServerError(data.error || 'Failed to authenticate via Google.');
         }
       } else {
-        window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+        redirectToGoogleOAuth();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Google sign-in error:', err);
-      window.location.href = new URL(`/api/auth/google?${googleParams.toString()}`, window.location.origin).href;
+      redirectToGoogleOAuth();
     } finally {
       setGoogleLoading(false);
     }

@@ -134,9 +134,49 @@ This changelog records the phase-by-phase execution of approved performance impr
 
 ---
 
+### [2026-11-07 10:48 UTC] Phase 8: Code Quality, Tailwind v4 Canonical Classes, and Security Hardening
+- **Objective:** Address all linter, compiler, and code analysis warnings across components, convert legacy Tailwind gradients to Tailwind v4 canonical classes, eliminate unused variables/imports, and harden against Open Redirect and DOM XSS vulnerabilities.
+- **Actions:**
+  - **Unused Variables & Imports Cleaned:**
+    - `src/features/tickets/components/TicketPass.tsx`: Removed unused `Calendar` and `MapPin` imports.
+    - `src/components/merch/MerchCustomizerSection.tsx`: Connected `isDragging` state to dynamic drop zone styling.
+    - `src/components/merch/MerchSizeGuideModal.tsx`: Fixed unused `setSelectedCategory`.
+  - **Image Optimisation:**
+    - `src/components/merch/MerchCustomizerSection.tsx`: Replaced raw `<img>` preview with Next.js `<Image unoptimized width={32} height={32} />`.
+  - **Tailwind CSS v4 Canonical Syntax:**
+    - `TicketPass.tsx`: Converted `bg-gradient-to-b` -> `bg-linear-to-b`, `bg-gradient-to-r` -> `bg-linear-to-r`.
+    - `MerchCustomizerSection.tsx`: Converted `max-w-[480px]` -> `max-w-120`, `aspect-[4/5]` -> `aspect-4/5`, `bg-gradient-to-b` -> `bg-linear-to-b`, `max-w-[200px]` -> `max-w-50`.
+    - `MerchProductCard.tsx`: Converted `aspect-[3/4]` -> `aspect-3/4`, `bg-gradient-to-b` -> `bg-linear-to-b`, `max-w-[130px]` -> `max-w-32.5`.
+    - `EventDetailPage.tsx`: Converted `min-h-[360px]` -> `min-h-90`, `md:min-h-[480px]` -> `md:min-h-120`, `bg-gradient-to-t` -> `bg-linear-to-t`, `bg-gradient-to-r` -> `bg-linear-to-r`.
+    - `awaaz/page.tsx`: Converted all arbitrary width/height dimensions (`w-[850px]`, `h-[550px]`, etc.) to canonical utilities (`w-212.5`, `h-137.5`, etc.), upgraded gradient directions (`bg-linear-to-r`, `bg-linear-to-br`, `bg-linear-to-t`), and modernized mask syntax to `mask-[radial-gradient(...)]`.
+    - `AboutPreview.tsx`: Converted `md:aspect-[4/3]` -> `md:aspect-4/3`, `bg-gradient-to-t` -> `bg-linear-to-t`.
+    - `works-wheel.tsx`: Converted `min-h-[24rem]` -> `min-h-96`, `[transform-style:preserve-3d]` -> `transform-3d`, `[backface-visibility:hidden]` -> `backface-hidden`.
+  - **Security Hardening (Open Redirect & DOM XSS):**
+    - `PreRegistrationLoginForm.tsx` & `GeneralRegistrationForm.tsx`: Replaced direct `window.location.href` assignment with Next.js `router.push()` for internal routes and added strict same-origin destination verification before OAuth assignment.
+    - `MerchAdminClient.tsx`: Added `getSafeDownloadUrl` sanitizer to validate artwork download links against dangerous protocols.
+- **Files Changed:**
+  - `src/features/tickets/components/TicketPass.tsx`
+  - `src/components/merch/MerchCustomizerSection.tsx`
+  - `src/components/merch/MerchSizeGuideModal.tsx`
+  - `src/components/merch/MerchProductCard.tsx`
+  - `src/features/events/components/EventDetailPage.tsx`
+  - `src/app/(public)/awaaz/page.tsx`
+  - `src/components/sections/AboutPreview.tsx`
+  - `src/components/ui/works-wheel.tsx`
+  - `src/features/auth/components/PreRegistrationLoginForm.tsx`
+  - `src/components/registration/GeneralRegistrationForm.tsx`
+  - `src/app/(admin)/admin/merch/MerchAdminClient.tsx`
+- **Checks & Outcome:**
+  - `npx tsc --noEmit` -> 0 errors.
+  - `npm run lint` -> 0 errors, warnings reduced to 70.
+  - `npm run build` -> Compiled in 4.0s (Turbopack).
+  - `npx playwright test` -> 45 passed, 0 regressions.
+
+---
+
 ### Verification Summary
 - **TypeScript:** `npx tsc --noEmit` -> 0 errors
-- **ESLint:** `npm run lint` -> 0 errors, 76 warnings (down from 78)
-- **Turbopack Build:** `npm run build` -> Success in 5.8s; 13 static pages generated
-- **Playwright E2E:** `npx playwright test` -> 45 passed (up from 44)
+- **ESLint:** `npm run lint` -> 0 errors, 70 warnings (reduced from 78 baseline)
+- **Turbopack Build:** `npm run build` -> Success in 4.0s; 13 static pages generated
+- **Playwright E2E:** `npx playwright test` -> 45 passed (up from 44 baseline)
 

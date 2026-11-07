@@ -71,7 +71,7 @@ export function MerchProductCard({
       </div>
 
       {/* Main Image Stage */}
-      <div className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#141720] to-[#0c0e14] p-4 flex items-center justify-center overflow-hidden">
+      <div className="relative aspect-3/4 w-full bg-linear-to-b from-[#141720] to-[#0c0e14] p-4 flex items-center justify-center overflow-hidden">
         {/* Subtle Background Glow */}
         <div
           className="absolute inset-0 opacity-20 blur-3xl pointer-events-none transition-opacity duration-300 group-hover:opacity-40"
@@ -148,7 +148,7 @@ export function MerchProductCard({
               style={{ backgroundColor: product.colorHex }}
               title={product.colorName}
             />
-            <span className="text-[11px] font-mono text-zinc-300 truncate max-w-[130px]">
+            <span className="text-[11px] font-mono text-zinc-300 truncate max-w-32.5">
               {product.colorName}
             </span>
           </div>

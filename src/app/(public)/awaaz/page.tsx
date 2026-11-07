@@ -171,23 +171,23 @@ export default function AwaazPage() {
         />
 
         {/* Warm daylight sun-dappled tint for high readability without scary dark shadows */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-[#041a10]/55 to-black/75 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/55 via-[#041a10]/55 to-black/75 backdrop-blur-[1px]" />
 
         {/* Golden sunbeam & vibrant warm emerald daylight glows */}
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[850px] h-[550px] bg-amber-400/22 blur-[140px] rounded-full" />
-        <div className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-emerald-400/18 blur-[150px] rounded-full" />
-        <div className="absolute top-1/2 -right-20 w-[650px] h-[650px] bg-lime-400/15 blur-[160px] rounded-full" />
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-212.5 h-137.5 bg-amber-400/22 blur-[140px] rounded-full" />
+        <div className="absolute top-1/4 -left-20 w-150 h-150 bg-emerald-400/18 blur-[150px] rounded-full" />
+        <div className="absolute top-1/2 -right-20 w-162.5 h-162.5 bg-lime-400/15 blur-[160px] rounded-full" />
       </div>
 
       {/* ===================== PHONE UI: NON-PHOTO PREVIOUS EMERALD ATMOSPHERE ===================== */}
       <div className="block md:hidden fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#06110d]">
         {/* Organic deep emerald and teal auroras */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[550px] h-[420px] bg-gradient-to-b from-emerald-600/25 via-emerald-800/15 to-transparent blur-[120px] rounded-full" />
-        <div className="absolute top-1/3 -left-32 w-[350px] h-[350px] bg-teal-500/15 blur-[110px] rounded-full" />
-        <div className="absolute top-2/3 -right-32 w-[400px] h-[400px] bg-emerald-600/15 blur-[130px] rounded-full" />
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-137.5 h-105 bg-linear-to-b from-emerald-600/25 via-emerald-800/15 to-transparent blur-[120px] rounded-full" />
+        <div className="absolute top-1/3 -left-32 w-87.5 h-87.5 bg-teal-500/15 blur-[110px] rounded-full" />
+        <div className="absolute top-2/3 -right-32 w-100 h-100 bg-emerald-600/15 blur-[130px] rounded-full" />
 
         {/* Subtle geometric nature grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0d241a25_1px,transparent_1px),linear-gradient(to_bottom,#0d241a25_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_70%,transparent_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0d241a25_1px,transparent_1px),linear-gradient(to_bottom,#0d241a25_1px,transparent_1px)] bg-size-[3.5rem_3.5rem] mask-[radial-gradient(ellipse_75%_65%_at_50%_0%,#000_70%,transparent_100%)]" />
       </div>
 
       <div className="relative z-10 pt-16 sm:pt-20 pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-24">
@@ -210,7 +210,7 @@ export default function AwaazPage() {
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-heading tracking-tight leading-[1.05]">
               THE VOICE OF <br />
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-green-400 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(16,185,129,0.4)]">
+              <span className="bg-linear-to-r from-emerald-300 via-teal-200 to-green-400 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(16,185,129,0.4)]">
                 NATURE & COMMUNITY
               </span>
             </h1>
@@ -224,7 +224,7 @@ export default function AwaazPage() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <a
               href="#active-initiatives"
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-black font-extrabold rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:shadow-[0_0_45px_rgba(16,185,129,0.6)] hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
+              className="inline-flex items-center gap-2 px-7 py-3.5 bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-black font-extrabold rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:shadow-[0_0_45px_rgba(16,185,129,0.6)] hover:scale-[1.02] transition-all text-xs uppercase tracking-widest"
             >
               <span>Explore Campaigns</span>
               <ArrowRight className="w-4 h-4" />
@@ -241,7 +241,7 @@ export default function AwaazPage() {
         </section>
 
         {/* ===================== CSR & COMMUNITY DRIVES (OFFICIAL BROCHURE) ===================== */}
-        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
+        <section className="p-8 md:p-12 rounded-3xl bg-linear-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-6">
             <div className="space-y-1">
 
@@ -313,7 +313,7 @@ export default function AwaazPage() {
             {initiatives.map((item) => (
               <div
                 key={item.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-zinc-950/80 via-[#042216]/75 to-zinc-950/90 p-6 sm:p-7 shadow-[0_0_45px_rgba(16,185,129,0.15)] hover:border-emerald-400/70 transition-all duration-300 backdrop-blur-xl"
+                className="group relative flex flex-col justify-between rounded-3xl border border-emerald-500/40 bg-linear-to-br from-zinc-950/80 via-[#042216]/75 to-zinc-950/90 p-6 sm:p-7 shadow-[0_0_45px_rgba(16,185,129,0.15)] hover:border-emerald-400/70 transition-all duration-300 backdrop-blur-xl"
               >
                 <div>
                   {/* Media / Flyer preview */}
@@ -325,7 +325,7 @@ export default function AwaazPage() {
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-cover object-center"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
                   </div>
 
@@ -378,7 +378,7 @@ export default function AwaazPage() {
                 <div className="pt-4">
                   <Link
                     href={`/events/${item.slug}`}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:shadow-[0_0_35px_rgba(16,185,129,0.45)] transition-all text-xs uppercase tracking-wider group"
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:shadow-[0_0_35px_rgba(16,185,129,0.45)] transition-all text-xs uppercase tracking-wider group"
                   >
                     <span>{item.ctaText}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -409,7 +409,7 @@ export default function AwaazPage() {
               return (
                 <div
                   key={i}
-                  className="p-8 rounded-3xl bg-gradient-to-b from-zinc-950/75 via-[#042216]/70 to-zinc-950/85 border border-emerald-500/30 hover:border-emerald-400/60 transition-all space-y-4 group hover:-translate-y-1 backdrop-blur-xl shadow-xl"
+                  className="p-8 rounded-3xl bg-linear-to-b from-zinc-950/75 via-[#042216]/70 to-zinc-950/85 border border-emerald-500/30 hover:border-emerald-400/60 transition-all space-y-4 group hover:-translate-y-1 backdrop-blur-xl shadow-xl"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/20 group-hover:scale-110 transition-all">
                     <PIcon className="w-6 h-6" />
@@ -425,7 +425,7 @@ export default function AwaazPage() {
         </section>
 
         {/* ===================== CSR COORDINATION DESK ===================== */}
-        <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/40 bg-gradient-to-r from-zinc-950/80 via-[#042015]/75 to-zinc-950/85 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.18)] backdrop-blur-xl">
+        <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/40 bg-linear-to-r from-zinc-950/80 via-[#042015]/75 to-zinc-950/85 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.18)] backdrop-blur-xl">
           <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -475,7 +475,7 @@ export default function AwaazPage() {
               <div className="pt-2">
                 <a
                   href="mailto:manzarsecretary.ta@ictmumbai.edu.in?subject=AWAAZ%20Initiative%20Inquiry%20-%20MANZAR%2021.0"
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl transition-all text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(16,185,129,0.35)]"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold rounded-xl transition-all text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(16,185,129,0.35)]"
                 >
                   <Mail className="w-4 h-4" />
                   <span>Send An Email</span>

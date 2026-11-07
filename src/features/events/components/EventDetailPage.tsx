@@ -54,7 +54,7 @@ export function EventDetailPage({ event }: Props) {
   return (
     <div className="min-h-screen bg-black text-white pb-24 selection:bg-amber-400 selection:text-black">
       {/* Hero Header - Mobile Responsive */}
-      <div className="relative h-[48vh] min-h-[360px] md:h-[65vh] md:min-h-[480px] w-full bg-slate-950 overflow-hidden">
+      <div className="relative h-[48vh] min-h-90 md:h-[65vh] md:min-h-120 w-full bg-slate-950 overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ 
@@ -62,7 +62,7 @@ export function EventDetailPage({ event }: Props) {
             opacity: 0.6,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent" />
         
         {/* Navigation Back */}
         <div className="absolute top-24 left-4 md:left-12 z-20">
@@ -194,7 +194,7 @@ export function EventDetailPage({ event }: Props) {
                   </p>
                   <Link
                     href="/register"
-                    className="block w-full py-3.5 bg-gradient-to-r from-amber-400 via-amber-500 to-indigo-600 text-black text-center font-extrabold rounded-2xl shadow-lg hover:opacity-95 transition-all text-xs uppercase tracking-widest"
+                    className="block w-full py-3.5 bg-linear-to-r from-amber-400 via-amber-500 to-indigo-600 text-black text-center font-extrabold rounded-2xl shadow-lg hover:opacity-95 transition-all text-xs uppercase tracking-widest"
                   >
                     Competition Pre-Registration &rarr;
                   </Link>

@@ -243,7 +243,7 @@ export function MerchCustomizerSection() {
           </div>
 
           {/* Realistic T-Shirt Mockup Canvas Container */}
-          <div className="relative w-full max-w-[480px] aspect-[4/5] rounded-3xl border border-white/10 bg-gradient-to-b from-neutral-900/80 via-black to-neutral-950 p-4 sm:p-6 flex items-center justify-center overflow-hidden shadow-2xl backdrop-blur-xl group">
+          <div className="relative w-full max-w-120 aspect-4/5 rounded-3xl border border-white/10 bg-linear-to-b from-neutral-900/80 via-black to-neutral-950 p-4 sm:p-6 flex items-center justify-center overflow-hidden shadow-2xl backdrop-blur-xl group">
             {/* Ambient Back Glow */}
             <div className="absolute inset-0 pointer-events-none opacity-20 blur-3xl bg-white/5 transition-opacity" />
 
@@ -297,7 +297,7 @@ export function MerchCustomizerSection() {
 
                         {/* Photorealistic Screen-Print Cloth & Crease Texture Overlay */}
                         <div
-                          className="absolute inset-0 pointer-events-none mix-blend-overlay opacity-30 bg-gradient-to-b from-white/20 via-transparent to-black/50"
+                          className="absolute inset-0 pointer-events-none mix-blend-overlay opacity-30 bg-linear-to-b from-white/20 via-transparent to-black/50"
                           style={{
                             backgroundImage:
                               'repeating-linear-gradient(45deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 2px)',
@@ -390,10 +390,10 @@ export function MerchCustomizerSection() {
               <div className="p-3.5 rounded-xl border border-white/10 bg-white/5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-lg bg-black/60 border border-white/10 p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                    <img src={customPng} alt="Preview" className="w-full h-full object-contain" />
+                    <Image src={customPng} alt="Preview" width={32} height={32} unoptimized className="w-full h-full object-contain" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate max-w-[200px]">{fileName}</p>
+                    <p className="text-xs font-bold text-white truncate max-w-50">{fileName}</p>
                     <span className="text-[10px] font-mono text-zinc-300 flex items-center gap-1">
                       <Check className="w-3 h-3 text-white" /> PNG Verified · A4 Aspect Ratio Validated
                     </span>
@@ -432,7 +432,11 @@ export function MerchCustomizerSection() {
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className="border-2 border-dashed border-white/15 hover:border-white/30 rounded-xl p-5 text-center bg-black/30 hover:bg-black/50 transition-all cursor-pointer group"
+                className={`border-2 border-dashed rounded-xl p-5 text-center transition-all cursor-pointer group ${
+                  isDragging
+                    ? 'border-white/60 bg-black/60'
+                    : 'border-white/15 hover:border-white/30 bg-black/30 hover:bg-black/50'
+                }`}
               >
                 <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 text-zinc-400 group-hover:text-white group-hover:bg-white/10 mx-auto flex items-center justify-center mb-2 transition-colors">
                   <Upload className="w-5 h-5" />
