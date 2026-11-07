@@ -70,7 +70,7 @@ export function EventDetailPage({ event }: Props) {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 hover:bg-black/90 border border-white/10 text-xs font-semibold tracking-wider uppercase text-slate-300 hover:text-white backdrop-blur-md transition-all"
             data-cursor="BACK"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Event Universe
+            <ArrowLeft className="w-4 h-4" /> Back to Events
           </Link>
         </div>
 
@@ -138,7 +138,7 @@ export function EventDetailPage({ event }: Props) {
                     {slug === 'joy-of-giving'
                       ? '28 Sept – 2 Oct 2026'
                       : slug === 'orientation-21'
-                      ? '21 Dec 2026'
+                      ? '31st December 2026'
                       : (slug === 'manzar-main-event' || slug === 'manzar-night')
                       ? '8–12 Jan 2027'
                       : isCurrentTenure

@@ -46,7 +46,7 @@ manzar/
 │   │   ├── (public)/              # Public festival pages & routes
 │   │   │   ├── page.tsx           # Homepage (Hero, Showcase, Spotlight, Lineup, Stats, Sponsors, CTA)
 │   │   │   ├── about/page.tsx     # Legacy, history, and secretariat contacts
-│   │   │   ├── events/page.tsx    # Complete Event Universe with tabs & search
+│   │   │   ├── events/page.tsx    # Events with tabs & search
 │   │   │   ├── events/[slug]/     # Dynamic event detail page (rules, coordinators, passes)
 │   │   │   ├── schedule/page.tsx  # Chronological festival roadmap & venue timeline
 │   │   │   ├── gallery/page.tsx   # Infinite 3D cylindrical photography canvas
@@ -125,7 +125,7 @@ manzar/
 - **`GeneralRegistrationForm.tsx`**: Interactive pre-registration card for students and visitors.
 - **`CTASection.tsx`**: Final call-to-action encouraging campus delegates to participate.
 
-#### 2. Complete Event Universe (`src/app/(public)/events/page.tsx`)
+#### 2. Events (`src/app/(public)/events/page.tsx`)
 - Powered by `EventsPageClient.tsx`.
 - Unified filter tabs: **All**, **MANZAR 21.0 (Active)**, and **Archive (Past Editions)**.
 - Real-time client-side search input filtering by title, category, and description.

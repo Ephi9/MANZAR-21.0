@@ -159,7 +159,7 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
             {!isPending && query && results.length === 0 && (
               <div className="py-12 text-center text-slate-500 text-sm">
-                No events found matching &quot;{query}&quot;. Try exploring the Event Universe.
+                No events found matching &quot;{query}&quot;. Try exploring Events.
               </div>
             )}
 

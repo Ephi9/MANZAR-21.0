@@ -20,10 +20,10 @@ export function Footer() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-[1px] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
 
       <div className="container mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-12">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 mb-12">
           
-          {/* Brand & Purpose (5 cols on lg) */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Brand & Purpose (Full width on mobile/tablet, 4 cols on lg) */}
+          <div className="col-span-2 lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 shrink-0 bg-white/[0.03]">
                 <Image
@@ -70,8 +70,8 @@ export function Footer() {
             </div>
           </div>
           
-          {/* Quick Navigation (2 cols on lg) */}
-          <div className="lg:col-span-2">
+          {/* Quick Navigation (Left column on mobile, 2 cols on lg) */}
+          <div className="col-span-1 lg:col-span-2">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
               Navigation
             </h3>
@@ -95,10 +95,10 @@ export function Footer() {
             </ul>
           </div>
           
-          {/* Secretariat Contacts (3 cols on lg) */}
-          <div className="lg:col-span-3">
+          {/* Secretaries Desk (Right column on mobile, 3 cols on lg) */}
+          <div className="col-span-1 lg:col-span-3 min-w-0">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
-              Secretariat Desk
+              Secretaries Desk
             </h3>
             <div className="space-y-3.5 text-xs text-zinc-400">
               {/* Shreeya Giripunje */}
@@ -128,11 +128,11 @@ export function Footer() {
               </div>
 
               {/* Secretariat Email */}
-              <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
+              <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-zinc-400 min-w-0">
                 <Mail className="w-3 h-3 text-zinc-500 shrink-0" />
                 <a
                   href="mailto:manzarsecretary.ta@ictmumbai.edu.in"
-                  className="hover:text-white transition-colors truncate"
+                  className="hover:text-white transition-colors truncate block min-w-0"
                   title="manzarsecretary.ta@ictmumbai.edu.in"
                 >
                   manzarsecretary.ta@ictmumbai.edu.in
@@ -141,8 +141,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Festival Venue (3 cols on lg) */}
-          <div className="lg:col-span-3">
+          {/* Festival Venue (Full width on mobile/tablet, 3 cols on lg) */}
+          <div className="col-span-2 lg:col-span-3">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
               Festival Venue
             </h3>

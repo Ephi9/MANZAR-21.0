@@ -97,7 +97,7 @@ export async function EventsPreview() {
             href="/events"
             className="inline-block px-10 py-4 bg-slate-900 border border-zinc-800 hover:border-orange-500 hover:bg-slate-800 text-white rounded-xl transition-all font-bold tracking-widest text-xs uppercase hover:-translate-y-0.5"
           >
-            Explore Complete Event Universe
+            Explore Events
           </Link>
         </div>
       </div>

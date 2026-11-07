@@ -59,12 +59,16 @@ export async function GET(req: NextRequest, props: RouteProps) {
 
       case 'merch':
       case 'merch-orders': {
-        await prisma.merchOrder.delete({
+        const order = await prisma.merchOrder.findUnique({
           where: { id },
+          include: {
+            user: { select: { id: true, name: true, email: true } },
+          },
         });
-        revalidatePath('/admin/merch');
-        revalidatePath('/admin/payments');
-        return NextResponse.json({ data: { id, deleted: true } });
+        if (!order) {
+          return NextResponse.json({ error: 'Merchandise order not found' }, { status: 404 });
+        }
+        return NextResponse.json({ data: order });
       }
 
       case 'registrations': {
@@ -352,6 +356,16 @@ export async function DELETE(req: NextRequest, props: RouteProps) {
         await prisma.eventCategory.delete({ where: { id } });
         revalidatePath('/admin/events');
         return NextResponse.json({ data: { id } });
+      }
+
+      case 'merch':
+      case 'merch-orders': {
+        await prisma.merchOrder.delete({
+          where: { id },
+        });
+        revalidatePath('/admin/merch');
+        revalidatePath('/admin/payments');
+        return NextResponse.json({ data: { id, deleted: true } });
       }
 
       case 'registrations': {

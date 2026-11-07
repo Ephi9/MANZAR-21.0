@@ -91,7 +91,7 @@ export function EventPreviewCard({ event }: EventProps) {
                   {slug === 'joy-of-giving'
                     ? '28 Sept – 2 Oct 2026'
                     : slug === 'orientation-21'
-                    ? '21 Dec 2026'
+                    ? '31st December 2026'
                     : (slug === 'manzar-main-event' || slug === 'manzar-night')
                     ? '8–12 Jan 2027'
                     : 'Dates To Be Announced (TBA)'}

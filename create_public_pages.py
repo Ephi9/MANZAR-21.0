@@ -222,7 +222,7 @@ export async function EventsPreview() {
     <section id="events-section" className="py-24 px-4 md:px-8 bg-zinc-950 text-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col items-center text-center mb-16">
-          <h2 className="text-5xl md:text-7xl font-bold tracking-tight mb-4">EVENT UNIVERSE</h2>
+          <h2 className="text-5xl md:text-7xl font-bold tracking-tight mb-4">EVENTS</h2>
           <p className="text-xl text-zinc-400">Discover what awaits you</p>
         </div>
 
@@ -475,7 +475,7 @@ export default async function EventsPage() {
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <h1 className="text-6xl md:text-8xl font-bold tracking-tighter mb-12">
-          EVENT <span className="text-zinc-500">UNIVERSE</span>
+          EVENTS
         </h1>
         
         <EventsPageClient 

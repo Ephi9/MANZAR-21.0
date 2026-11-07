@@ -65,7 +65,7 @@ export const CHRONOLOGY_STAGES: ChronologyStage[] = [
     stage: 'STAGE 02',
     title: 'Orientation',
     category: 'INAUGURAL CEREMONY',
-    dates: '21 Dec 2026',
+    dates: '31st December 2026',
     venue: 'K.V. Auditorium, ICT Mumbai',
     description: 'Grand fest curtain raiser, theme reveals and freshman induction.',
     color: '#f59e0b',
