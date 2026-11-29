@@ -231,7 +231,8 @@ export function MerchCartDrawer({
       try {
         const img = new window.Image();
         img.onload = () => {
-          const MAX_DIM = 1000;
+          // Target ≤800px so the base64 stays well under 200KB at q=0.70
+          const MAX_DIM = 800;
           let width = img.width;
           let height = img.height;
 
@@ -251,7 +252,8 @@ export function MerchCartDrawer({
           const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height);
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            // q=0.70 → typical screenshot compresses to ~80–120KB base64
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.70);
             setScreenshotPreview(compressedDataUrl);
           } else {
             setScreenshotPreview(rawDataUrl);
@@ -329,6 +331,11 @@ export function MerchCartDrawer({
     try {
       const compactItems = await compactCartItemsForUpload(items);
 
+      // When a raw file is small enough to send directly, omit paymentProofBase64
+      // from the JSON orderData to avoid doubling the payload size and hitting
+      // Vercel's 4.5 MB serverless body limit.
+      const useFileUpload = !!(screenshotFile && screenshotFile.size < 2 * 1024 * 1024);
+
       const orderPayload = {
         items: compactItems,
         subtotal,
@@ -341,25 +348,24 @@ export function MerchCartDrawer({
         email: formData.email,
         phone: formData.phone,
         pickupDay: formData.pickupDay,
-        paymentProofBase64: screenshotPreview || undefined,
+        // Only embed base64 when NOT uploading the file separately
+        ...(useFileUpload ? {} : { paymentProofBase64: screenshotPreview || undefined }),
       };
 
       let res: Response;
-      if (screenshotPreview) {
-        res = await fetch('/api/merch/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload),
-        });
-      } else {
+      if (useFileUpload) {
         const formDataObj = new FormData();
-        if (screenshotFile) {
-          formDataObj.append('paymentScreenshot', screenshotFile);
-        }
+        formDataObj.append('paymentScreenshot', screenshotFile as File);
         formDataObj.append('orderData', JSON.stringify(orderPayload));
         res = await fetch('/api/merch/orders', {
           method: 'POST',
           body: formDataObj,
+        });
+      } else {
+        res = await fetch('/api/merch/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload),
         });
       }
 
