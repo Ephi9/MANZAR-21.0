@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
 import { orderRateLimiter, getClientIp } from '@/lib/rate-limit';
 import { getStorageProvider } from '@/lib/storage';
+import { recordMerchBackupSnapshot } from '@/lib/merch-backup-pool';
 
 export const dynamic = 'force-dynamic';
 
@@ -230,11 +231,37 @@ export async function POST(request: NextRequest) {
           transactionRef: transactionRef ? transactionRef.trim() : null,
         },
       });
+
+      // Mirror order + transaction ref + payment proof to persistent backup data pool
+      await recordMerchBackupSnapshot(
+        {
+          id: newOrder.id,
+          orderNumber: newOrder.orderNumber,
+          userId: newOrder.userId,
+          customerName: newOrder.customerName,
+          customerRoll: newOrder.customerRoll,
+          customerPhone: newOrder.customerPhone,
+          customerEmail: newOrder.customerEmail,
+          pickupDay: newOrder.pickupDay,
+          items: newOrder.items,
+          subtotal: Number(newOrder.subtotal),
+          comboDiscount: Number(newOrder.comboDiscount),
+          couponDiscount: Number(newOrder.couponDiscount),
+          appliedCoupon: newOrder.appliedCoupon,
+          totalAmount: Number(newOrder.totalAmount),
+          status: newOrder.status,
+          paymentProofUrl: newOrder.paymentProofUrl,
+          transactionRef: newOrder.transactionRef,
+          createdAt: newOrder.createdAt,
+        },
+        'CREATED'
+      );
     } catch (dbErr: any) {
-      console.warn('Database write failed, generating offline order record:', dbErr?.message);
-      newOrder = {
-        id: `offline-${Date.now()}`,
+      console.warn('Primary MerchOrder DB write failed, writing to backup data pool:', dbErr?.message);
+      const fallbackRecord = {
+        id: `backup-${Date.now()}`,
         orderNumber,
+        userId: sessionUser ? sessionUser.id : null,
         customerName: name.trim(),
         customerRoll: roll.trim(),
         customerPhone: phone.trim(),
@@ -251,6 +278,14 @@ export async function POST(request: NextRequest) {
         transactionRef: transactionRef ? transactionRef.trim() : null,
         createdAt: new Date().toISOString(),
       };
+      const backupRes = await recordMerchBackupSnapshot(fallbackRecord, 'CREATED');
+      if (!backupRes.auditSaved && !backupRes.contentSaved) {
+        return NextResponse.json(
+          { error: 'Unable to save order to database or backup pool. Please retry in a moment.' },
+          { status: 503 }
+        );
+      }
+      newOrder = fallbackRecord;
     }
 
     return NextResponse.json({

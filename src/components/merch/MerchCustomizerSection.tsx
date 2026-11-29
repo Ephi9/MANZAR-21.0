@@ -83,8 +83,30 @@ export function MerchCustomizerSection() {
           return;
         }
 
+        // Downsample oversized A4 PNGs so checkout payload stays well under serverless limits
+        let finalDataUrl = dataUrl;
+        try {
+          const MAX_DIM = 1400;
+          if (maxDim > MAX_DIM || dataUrl.length > 900_000) {
+            const scale = Math.min(1, MAX_DIM / maxDim);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const optimizedPng = canvas.toDataURL('image/png');
+              if (optimizedPng && optimizedPng.length < finalDataUrl.length) {
+                finalDataUrl = optimizedPng;
+              }
+            }
+          }
+        } catch {
+          // Keep original dataUrl if canvas optimization fails
+        }
+
         // Verified A4 PNG
-        setCustomPng(dataUrl);
+        setCustomPng(finalDataUrl);
         setFileName(file.name);
         setImageDimensions({ width, height });
         setViewAngle('back');
@@ -149,10 +171,9 @@ export function MerchCustomizerSection() {
       reviewsCount: 1,
       images: {
         front: frontImage,
-        back: customPng, // Store custom back print (Full DataURL)
+        back: customPng, // Store custom back print once to keep payload compact
         side: baseColor === 'white' ? '/merch/bone-side.webp' : '/merch/cc-side.webp',
       },
-      customBackArtwork: customPng,
       customArtworkFileName: fileName || 'custom-artwork.png',
       gsm: 180,
       fit: 'Relaxed Oversized Drop-Shoulder Fit',

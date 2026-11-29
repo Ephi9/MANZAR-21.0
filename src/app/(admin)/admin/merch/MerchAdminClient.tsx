@@ -26,6 +26,17 @@ import type { MerchOrderItem, MerchOrderRecord } from '@/types/merch';
 
 export type { MerchOrderItem, MerchOrderRecord };
 
+function getImageExtension(rawUrl: string): string {
+  const mimeMatch = rawUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);/i);
+  if (mimeMatch?.[1]) {
+    const ext = mimeMatch[1].toLowerCase().replace('jpeg', 'jpg').replace('svg+xml', 'svg');
+    return ext;
+  }
+  if (rawUrl.toLowerCase().includes('.webp')) return 'webp';
+  if (rawUrl.toLowerCase().includes('.jpg') || rawUrl.toLowerCase().includes('.jpeg')) return 'jpg';
+  return 'png';
+}
+
 function triggerArtworkDownload(rawUrl: string | undefined, filename: string) {
   if (!rawUrl || typeof rawUrl !== 'string') return;
   const clean = rawUrl.trim();
@@ -284,7 +295,30 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              fetch('/api/admin/merch/backup?download=1')
+                .then((r) => {
+                  if (!r.ok) throw new Error('Backup download failed');
+                  return r.blob();
+                })
+                .then((blob) => {
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `manzar-merch-backup-pool-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                })
+                .catch(() => alert('Failed to export backup pool.'));
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold transition-all cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Backup Pool JSON</span>
+          </button>
           <button
             type="button"
             onClick={exportCSV}
@@ -537,31 +571,46 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                       {/* Payment Proof Screenshot Thumbnail */}
                       <td className="px-4 py-3 align-top">
                         {order.paymentProofUrl ? (
-                          <button
-                            type="button"
-                            onClick={() => setActiveProofModal(order)}
-                            className="group relative flex items-center gap-2.5 rounded-xl border border-white/10 bg-slate-900/80 p-1.5 hover:border-orange-500/50 hover:bg-slate-800 transition-all cursor-pointer text-left"
-                          >
-                            <div className="relative h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-black/60 border border-white/10">
-                              <Image
-                                src={order.paymentProofUrl}
-                                alt={`Payment proof for ${order.orderNumber}`}
-                                fill
-                                sizes="48px"
-                                unoptimized
-                                className="object-cover group-hover:scale-105 transition-transform"
-                              />
-                            </div>
-                            <div className="min-w-0 pr-1">
-                              <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-orange-400 group-hover:underline">
-                                <Eye className="w-3 h-3" />
-                                <span>Inspect</span>
-                              </span>
-                              <span className="text-[10px] text-emerald-400 font-mono block">
-                                Attached ✓
-                              </span>
-                            </div>
-                          </button>
+                          <div className="flex flex-col gap-1.5 items-start">
+                            <button
+                              type="button"
+                              onClick={() => setActiveProofModal(order)}
+                              className="group relative flex items-center gap-2.5 rounded-xl border border-white/10 bg-slate-900/80 p-1.5 hover:border-orange-500/50 hover:bg-slate-800 transition-all cursor-pointer text-left"
+                            >
+                              <div className="relative h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-black/60 border border-white/10">
+                                <Image
+                                  src={order.paymentProofUrl}
+                                  alt={`Payment proof for ${order.orderNumber}`}
+                                  fill
+                                  sizes="48px"
+                                  unoptimized
+                                  className="object-cover group-hover:scale-105 transition-transform"
+                                />
+                              </div>
+                              <div className="min-w-0 pr-1">
+                                <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-orange-400 group-hover:underline">
+                                  <Eye className="w-3 h-3" />
+                                  <span>Inspect</span>
+                                </span>
+                                <span className="text-[10px] text-emerald-400 font-mono block">
+                                  Attached ✓
+                                </span>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                triggerArtworkDownload(
+                                  order.paymentProofUrl,
+                                  `${order.orderNumber}-payment-proof.${getImageExtension(order.paymentProofUrl)}`
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-400/10 hover:bg-sky-400/20 text-sky-300 border border-sky-400/30 text-[10px] font-mono font-bold transition-colors cursor-pointer"
+                            >
+                              <Download className="w-2.5 h-2.5" />
+                              <span>Download Proof</span>
+                            </button>
+                          </div>
                         ) : (
                           <span className="text-[11px] font-mono text-slate-500 italic">
                             No screenshot
@@ -762,19 +811,36 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => openSafeScreenshot(activeProofModal.paymentProofUrl, `Payment Screenshot - ${activeProofModal.orderNumber}`)}
-                  className="inline-flex items-center gap-1 text-xs text-orange-400 hover:underline cursor-pointer"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Open Full Screenshot</span>
-                </button>
+              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openSafeScreenshot(activeProofModal.paymentProofUrl, `Payment Screenshot - ${activeProofModal.orderNumber}`)}
+                    className="inline-flex items-center gap-1 text-xs text-orange-400 hover:underline cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Open Full</span>
+                  </button>
+                  {activeProofModal.paymentProofUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerArtworkDownload(
+                          activeProofModal.paymentProofUrl,
+                          `${activeProofModal.orderNumber}-payment-proof.${getImageExtension(activeProofModal.paymentProofUrl)}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 border border-sky-400/30 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download Proof</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setActiveProofModal(null)}
-                  className="text-xs text-slate-400 hover:text-white"
+                  className="text-xs text-slate-400 hover:text-white cursor-pointer"
                 >
                   Close
                 </button>

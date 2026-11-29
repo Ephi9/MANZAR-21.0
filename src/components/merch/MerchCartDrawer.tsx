@@ -232,7 +232,7 @@ export function MerchCartDrawer({
       try {
         const img = new window.Image();
         img.onload = () => {
-          const MAX_DIM = 1200;
+          const MAX_DIM = 1000;
           let width = img.width;
           let height = img.height;
 
@@ -252,7 +252,7 @@ export function MerchCartDrawer({
           const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height);
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
             setScreenshotPreview(compressedDataUrl);
           } else {
             setScreenshotPreview(rawDataUrl);
@@ -269,6 +269,52 @@ export function MerchCartDrawer({
     reader.readAsDataURL(file);
   };
 
+  // Compact any legacy oversized base64 artwork inside cart items before upload
+  const compactCartItemsForUpload = async (rawItems: CartItem[]): Promise<CartItem[]> => {
+    const compressDataUrl = (dataUrl: string, maxDim = 1200): Promise<string> =>
+      new Promise((resolve) => {
+        const img = new window.Image();
+        img.onload = () => {
+          const maxSide = Math.max(img.width, img.height);
+          const scale = maxSide > maxDim ? maxDim / maxSide : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/webp', 0.82));
+          } else {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+
+    return Promise.all(
+      rawItems.map(async (item) => {
+        const backImg = item.product?.customBackArtwork || item.product?.images?.back;
+        if (!backImg || !backImg.startsWith('data:image/')) {
+          return item;
+        }
+        const compactArt =
+          backImg.length > 750_000 ? await compressDataUrl(backImg, 1200) : backImg;
+        return {
+          ...item,
+          product: {
+            ...item.product,
+            customBackArtwork: undefined,
+            images: {
+              ...item.product.images,
+              back: compactArt,
+            },
+          },
+        };
+      })
+    );
+  };
+
   // Submit Pre-Order with Payment Proof to API & Database
   const handleConfirmReservation = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -282,8 +328,10 @@ export function MerchCartDrawer({
     setIsSubmitting(true);
 
     try {
+      const compactItems = await compactCartItemsForUpload(items);
+
       const orderPayload = {
-        items: [...items],
+        items: compactItems,
         subtotal,
         comboDiscount: totalDiscount,
         couponDiscount: 0,
@@ -295,24 +343,47 @@ export function MerchCartDrawer({
         phone: formData.phone,
         pickupDay: formData.pickupDay,
         transactionRef: transactionRef.trim() || undefined,
-        paymentProofBase64: screenshotPreview,
+        paymentProofBase64: screenshotPreview || undefined,
       };
 
-      const formDataObj = new FormData();
-      if (screenshotFile && screenshotFile.size < 2 * 1024 * 1024) {
-        formDataObj.append('paymentScreenshot', screenshotFile);
+      let res: Response;
+      if (screenshotPreview) {
+        res = await fetch('/api/merch/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload),
+        });
+      } else {
+        const formDataObj = new FormData();
+        if (screenshotFile) {
+          formDataObj.append('paymentScreenshot', screenshotFile);
+        }
+        formDataObj.append('orderData', JSON.stringify(orderPayload));
+        res = await fetch('/api/merch/orders', {
+          method: 'POST',
+          body: formDataObj,
+        });
       }
-      formDataObj.append('orderData', JSON.stringify(orderPayload));
 
-      const res = await fetch('/api/merch/orders', {
-        method: 'POST',
-        body: formDataObj,
-      });
+      const rawText = await res.text();
+      let responseData: any = null;
+      try {
+        responseData = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        responseData = null;
+      }
 
-      const responseData = await res.json();
-
-      if (!res.ok || !responseData.success) {
-        throw new Error(responseData.error || 'Failed to submit pre-order. Please try again.');
+      if (!res.ok || !responseData?.success) {
+        if (res.status === 413 || rawText.includes('Request Entity Too Large')) {
+          throw new Error(
+            'Payment screenshot or custom artwork is too large. Please upload a smaller image and try again.'
+          );
+        }
+        throw new Error(
+          responseData?.error ||
+            (rawText && rawText.length < 160 ? rawText : '') ||
+            'Failed to submit pre-order. Please try again.'
+        );
       }
 
       const generatedId =

@@ -44,6 +44,30 @@ export const updateMerchOrderStatusAction = adminActionClient
   }))
   .action(async ({ parsedInput }) => {
     const updated = await adminService.updateMerchOrderStatusAdmin(parsedInput.id, parsedInput.status);
+    const { recordMerchBackupSnapshot } = await import('@/lib/merch-backup-pool');
+    await recordMerchBackupSnapshot(
+      {
+        id: updated.id,
+        orderNumber: updated.orderNumber,
+        userId: updated.userId,
+        customerName: updated.customerName,
+        customerRoll: updated.customerRoll,
+        customerPhone: updated.customerPhone,
+        customerEmail: updated.customerEmail,
+        pickupDay: updated.pickupDay,
+        items: updated.items,
+        subtotal: Number(updated.subtotal),
+        comboDiscount: Number(updated.comboDiscount),
+        couponDiscount: Number(updated.couponDiscount),
+        appliedCoupon: updated.appliedCoupon,
+        totalAmount: Number(updated.totalAmount),
+        status: updated.status,
+        paymentProofUrl: updated.paymentProofUrl,
+        transactionRef: updated.transactionRef,
+        createdAt: updated.createdAt,
+      },
+      'STATUS_UPDATED'
+    );
     revalidatePath('/admin/merch');
     revalidatePath('/admin/payments');
     revalidatePath('/dashboard');
