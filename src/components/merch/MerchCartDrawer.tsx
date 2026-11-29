@@ -96,10 +96,9 @@ export function MerchCartDrawer({
     pickupDay: 'Pickup at ICT or Porter by yourself',
   });
 
-  // Payment proof screenshot & transaction ref
+  // Payment proof screenshot
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
-  const [transactionRef, setTransactionRef] = useState('');
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reservationPass, setReservationPass] = useState<ReservationPassData | null>(null);
@@ -342,7 +341,6 @@ export function MerchCartDrawer({
         email: formData.email,
         phone: formData.phone,
         pickupDay: formData.pickupDay,
-        transactionRef: transactionRef.trim() || undefined,
         paymentProofBase64: screenshotPreview || undefined,
       };
 
@@ -398,7 +396,6 @@ export function MerchCartDrawer({
           year: 'numeric',
         }),
         paymentProofUrl: responseData.paymentProofUrl || screenshotPreview || undefined,
-        transactionRef: transactionRef.trim() || undefined,
         status: 'PENDING',
       };
 
@@ -414,7 +411,6 @@ export function MerchCartDrawer({
       onClearCart();
       setScreenshotFile(null);
       setScreenshotPreview(null);
-      setTransactionRef('');
     } catch (err: any) {
       setPaymentError(err?.message || 'Failed to place pre-order. Please check your connection.');
     } finally {
@@ -1160,17 +1156,6 @@ export function MerchCartDrawer({
                                     </span>
                                   </button>
                                 )}
-
-                                {/* Optional UTR */}
-                                <div className="mt-1">
-                                  <input
-                                    type="text"
-                                    value={transactionRef}
-                                    onChange={(e) => setTransactionRef(e.target.value)}
-                                    placeholder="UPI Reference / UTR Number (Optional)"
-                                    className="w-full px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-white placeholder-zinc-600 text-[10px] sm:text-[11px] font-mono focus:outline-none focus:border-orange-500"
-                                  />
-                                </div>
                               </div>
 
                               {paymentError && (
