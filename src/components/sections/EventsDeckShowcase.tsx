@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Shuffle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import {
   CinematicLetterDrop,
   TacticalSliceText,
@@ -35,10 +35,12 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const prefersReducedMotion = useReducedMotion();
-  const isInView = useInView(sectionRef, { once: true, amount: 0.12 });
+  const isInView = useInView(sectionRef, { once: true, amount: 'some' });
 
   const [offsets, setOffsets] = useState<Offset[]>([]);
   const [phase, setPhase] = useState<'stacked' | 'spread'>('stacked');
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
 
   const measureOffsets = useCallback(() => {
     const grid = gridRef.current;
@@ -87,18 +89,24 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
     if (isInView && offsets.length > 0) {
       const timer = window.setTimeout(() => {
         setPhase('spread');
-      }, 140);
+      }, 120);
       return () => window.clearTimeout(timer);
     }
   }, [isInView, offsets.length, prefersReducedMotion]);
 
-  const handleReDeal = () => {
-    if (prefersReducedMotion) return;
-    measureOffsets();
-    setPhase('stacked');
-    window.setTimeout(() => {
-      setPhase('spread');
-    }, 360);
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>, idx: number) => {
+    if (prefersReducedMotion || e.pointerType === 'touch') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setHoveredIdx(idx);
+    setTilt({ rx: -py * 10, ry: px * 12 });
+  };
+
+  const handleCardPointerLeave = () => {
+    setHoveredIdx(null);
+    setTilt({ rx: 0, ry: 0 });
   };
 
   return (
@@ -139,19 +147,10 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
                 </p>
               </div>
             </TacticalSliceText>
-
-            <button
-              type="button"
-              onClick={handleReDeal}
-              className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#F5EDE0]/55 text-xs font-mono uppercase tracking-wider text-zinc-200 hover:text-[#FFF9F0] transition-all duration-300 active:scale-95 cursor-pointer"
-            >
-              <Shuffle className="w-3.5 h-3.5 text-[#F5EDE0]" aria-hidden="true" />
-              <span>Re-Deal Deck</span>
-            </button>
           </div>
 
-          {/* 3D Deck Spread Grid — Spreads Smoothly From Card 1 */}
-          <div className="relative [perspective:1400px]">
+          {/* 3D Interactive Flip & Deck Spread Grid — Spreads Smoothly From Card 1 */}
+          <div className="relative perspective-[1400px]">
             <div
               ref={gridRef}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 relative"
@@ -159,6 +158,7 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
               {events.map((event, idx) => {
                 const offset = offsets[idx];
                 const isStacked = phase === 'stacked' && !!offset && !prefersReducedMotion;
+                const isHovered = hoveredIdx === idx && !isStacked && !prefersReducedMotion;
 
                 return (
                   <div
@@ -166,9 +166,11 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
+                    onPointerMove={(e) => handleCardPointerMove(e, idx)}
+                    onPointerLeave={handleCardPointerLeave}
                     className="relative"
                     style={{
-                      zIndex: isStacked ? offset?.zIndex ?? events.length - idx : 1,
+                      zIndex: isStacked ? offset?.zIndex ?? events.length - idx : isHovered ? 20 : 1,
                     }}
                   >
                     <motion.div
@@ -179,40 +181,38 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
                               x: offset.x,
                               y: offset.y,
                               rotateZ: offset.rotZ,
-                              rotateY: idx === 0 ? 0 : 10,
-                              scale: idx === 0 ? 1 : 0.9,
-                              opacity: idx < 5 ? 1 : 0.72,
+                              rotateY: idx === 0 ? -75 : -135,
+                              rotateX: 12,
+                              scale: idx === 0 ? 0.96 : 0.88,
+                              opacity: idx < 5 ? 0.95 : 0.65,
                             }
                           : {
                               x: 0,
-                              y: 0,
+                              y: isHovered ? -6 : 0,
                               rotateZ: 0,
-                              rotateY: 0,
-                              scale: 1,
+                              rotateY: isHovered ? tilt.ry : 0,
+                              rotateX: isHovered ? tilt.rx : 0,
+                              scale: isHovered ? 1.02 : 1,
                               opacity: 1,
                             }
                       }
                       transition={
-                        isStacked
+                        isHovered
+                          ? { duration: 0.18, ease: 'easeOut' }
+                          : isStacked
                           ? {
-                              duration: 0.45,
+                              duration: 0.4,
                               ease: [0.22, 1, 0.36, 1],
-                              delay: idx * 0.015,
                             }
                           : {
                               type: 'spring',
-                              stiffness: 125,
-                              damping: 22,
+                              stiffness: 115,
+                              damping: 20,
                               mass: 0.95,
-                              delay: idx * 0.07,
+                              delay: idx * 0.065,
                             }
                       }
-                      whileHover={
-                        prefersReducedMotion
-                          ? undefined
-                          : { y: -6, scale: 1.015, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }
-                      }
-                      className="will-change-transform [transform-style:preserve-3d]"
+                      className="will-change-transform transform-3d"
                     >
                       <Link
                         href={`/events/${event.slug}`}
