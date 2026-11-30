@@ -46,6 +46,10 @@ export default function RootLayout({
       className={`dark ${spaceGrotesk.variable} ${inter.variable} ${sairaStencil.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+      </head>
       <body className="antialiased min-h-screen bg-black text-white font-body selection:bg-indigo-500 selection:text-white relative">
         <ClientProviders>
           {children}

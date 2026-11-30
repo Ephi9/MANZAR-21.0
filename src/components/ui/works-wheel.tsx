@@ -104,7 +104,7 @@ function place(
 export function WorksWheel({
   items,
   label = "Works '26",
-  action = "View",
+  action,
   className,
   ...props
 }: WorksWheelProps) {
@@ -471,9 +471,6 @@ export function WorksWheel({
           >
             ← Prev
           </button>
-          <div className="px-3 py-1 rounded-full bg-black/70 border border-amber-500/30 text-[11px] font-mono font-bold text-amber-400 backdrop-blur-md">
-            {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-          </div>
           <button
             type="button"
             onClick={(e) => {
@@ -488,26 +485,6 @@ export function WorksWheel({
           </button>
         </div>
       )}
-
-      <ol
-        className="text-muted-foreground absolute top-[7.5%] right-[2.5%] text-right leading-[1.75] hidden sm:block"
-        style={{ fontSize: metrics.index }}
-      >
-        {items.map((item, i) => (
-          <li key={item.title}>
-            <button
-              type="button"
-              onClick={() => to(i + 1)}
-              className={cn(
-                "focus-visible:outline-foreground cursor-pointer transition-colors outline-none focus-visible:outline-1",
-                i === active && "text-foreground font-medium",
-              )}
-            >
-              {item.title}
-            </button>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

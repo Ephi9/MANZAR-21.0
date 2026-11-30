@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { CinematicLetterDrop } from '@/components/animations/AaaMotionPrimitives';
 import {
   HeartHandshake,
   Compass,
@@ -10,554 +11,561 @@ import {
   Flame,
   Palette,
   Waves,
-  ChevronRight,
+  Calendar,
+  MapPin,
+  Clock,
+  ArrowRight,
+  Ticket,
   LucideIcon,
 } from 'lucide-react';
 
-export interface ChronologyStage {
+export interface MilestoneStage {
   id: number;
-  stage: string;
+  stageBadge: string;
   title: string;
   category: string;
   dates: string;
-  isActive?: boolean;
   venue: string;
   description: string;
-  color: string;
-  glow: string;
+  bgImage: string;
+  isFlagship?: boolean;
+  isActive?: boolean;
   icon: LucideIcon;
-  slug: string;
-  // Desktop M-path coordinates (viewBox 0 0 1100 530)
-  deskX: number;
-  deskY: number;
-  cardX: number;
-  cardY: number;
-  // Mobile vertical M-path coordinates (viewBox 0 0 390 690)
-  mobX: number;
-  mobY: number;
-  mobCardY: number;
+  ctaText: string;
+  ctaLink: string;
 }
 
-export const CHRONOLOGY_STAGES: ChronologyStage[] = [
+export interface DayScheduleItem {
+  time: string;
+  title: string;
+  category: string;
+  venue: string;
+  description: string;
+  slug?: string;
+}
+
+export interface FestivalDay {
+  dayId: string;
+  dayNumber: string;
+  dateStr: string;
+  theme: string;
+  highlights: DayScheduleItem[];
+}
+
+export const FESTIVAL_STAGES: MilestoneStage[] = [
   {
     id: 1,
-    stage: 'STAGE 01',
-    title: 'Joy of Giving',
-    category: 'AWAAZ CSR DRIVE',
-    dates: '28 Sept – 2 Oct',
-    isActive: true,
-    venue: 'Godrej Canteen, ICT Mumbai',
-    description: 'Annual donation & community drive kicking off the festive season.',
-    color: '#10b981',
-    glow: 'rgba(16, 185, 129, 0.5)',
+    stageBadge: 'STAGE 01',
+    title: 'AWAAZ: Joy of Giving',
+    category: 'COMMUNITY OUTREACH & DONATION',
+    dates: '28 Sept – 2 Oct 2026',
+    venue: 'Godrej Canteen, ICT Mumbai Campus',
+    description:
+      'Annual donation & community drive kicking off the festival season. Uniting students and faculty to support grassroots NGOs across Mumbai.',
+    bgImage:
+      'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=80',
     icon: HeartHandshake,
-    slug: 'joy-of-giving',
-    deskX: 110,
-    deskY: 330,
-    cardX: 25,
-    cardY: 415,
-    mobX: 52,
-    mobY: 65,
-    mobCardY: 32,
+    ctaText: 'View AWAAZ Drives',
+    ctaLink: '/awaaz',
   },
   {
     id: 2,
-    stage: 'STAGE 02',
-    title: 'Orientation',
-    category: 'INAUGURAL CEREMONY',
+    stageBadge: 'STAGE 02',
+    title: 'Orientation & Induction',
+    category: 'INAUGURAL CEREMONY & THEME REVEAL',
     dates: '31st December 2026',
     venue: 'K.V. Auditorium, ICT Mumbai',
-    description: 'Grand fest curtain raiser, theme reveals and freshman induction.',
-    color: '#f59e0b',
-    glow: 'rgba(245, 158, 11, 0.5)',
+    description:
+      'The grand curtain raiser revealing the official MANZAR 21.0 theme, executive leadership team, and opening competition rulebooks.',
+    bgImage:
+      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
     icon: Compass,
-    slug: 'events',
-    deskX: 300,
-    deskY: 170,
-    cardX: 205,
-    cardY: 30,
-    mobX: 78,
-    mobY: 171,
-    mobCardY: 138,
+    ctaText: 'Explore Event Details',
+    ctaLink: '/events/orientation-21',
   },
   {
     id: 3,
-    stage: 'STAGE 03',
-    title: 'Mangrove Cleanup',
-    category: 'AWAAZ CSR RESTORATION',
-    dates: 'Dates TBA',
-    venue: 'Sewri & Mahim Wetlands',
-    description: 'Eco-restoration initiative along vital Mumbai coastal mangrove belts.',
-    color: '#14b8a6',
-    glow: 'rgba(20, 184, 166, 0.5)',
+    stageBadge: 'STAGE 03',
+    title: 'Mangrove Eco-Restoration',
+    category: 'AWAAZ ENVIRONMENTAL INITIATIVE',
+    dates: 'Pre-Fest (Dates TBA)',
+    venue: 'Sewri & Mahim Wetland Belts',
+    description:
+      'Hands-on coastal conservation initiative protecting Mumbai vital mangrove ecosystem and urban biodiversity.',
+    bgImage:
+      'https://images.unsplash.com/photo-1544979590-37e9b47eb705?auto=format&fit=crop&w=1200&q=80',
     icon: Trees,
-    slug: 'mangrove-cleanup',
-    deskX: 490,
-    deskY: 360,
-    cardX: 395,
-    cardY: 420,
-    mobX: 46,
-    mobY: 277,
-    mobCardY: 244,
+    ctaText: 'View Eco-Drives',
+    ctaLink: '/awaaz',
   },
   {
     id: 4,
-    stage: 'MAIN EVENT',
-    title: 'Manzar Night',
-    category: 'FLAGSHIP ARENA & PRONITES',
-    dates: '8-12 Jan 2027',
-    venue: 'Dublin Square & ICT Arena',
-    description: 'The monumental 5-day arena spectacle, celebrity concerts & battlegrounds.',
-    color: '#fbbf24',
-    glow: 'rgba(251, 191, 36, 0.7)',
+    stageBadge: 'MAIN STAGE',
+    title: 'MANZAR 21.0 Cultural Arena',
+    category: 'FLAGSHIP ARENA, COMPETITIONS & PRONITES',
+    dates: '8 – 12 January 2027',
+    venue: 'Dublin Square & ICT Mumbai Arena',
+    description:
+      'The monumental 5-day cultural arena spectacle. Featuring 10 inter-college national competitions, celebrity pronites, fashion runway, and band showdowns.',
+    bgImage:
+      'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
+    isFlagship: true,
+    isActive: true,
     icon: Flame,
-    slug: 'events',
-    deskX: 700,
-    deskY: 140,
-    cardX: 595,
-    cardY: 15,
-    mobX: 82,
-    mobY: 385,
-    mobCardY: 348,
+    ctaText: 'Register for Competitions',
+    ctaLink: '/register',
   },
   {
     id: 5,
-    stage: 'STAGE 04',
-    title: 'Camp',
-    category: 'CREATIVE WORKSHOPS & ARTS',
-    dates: 'Dates TBA',
-    venue: 'ICT Central Courtyard',
-    description: 'Hands-on arts, creative masterclasses, and vibrant installations.',
-    color: '#8b5cf6',
-    glow: 'rgba(139, 92, 246, 0.5)',
+    stageBadge: 'STAGE 04',
+    title: 'Creative Camp & Masterclasses',
+    category: 'ARTS, WORKSHOPS & INSTALLATIONS',
+    dates: 'Festival Days (Dates TBA)',
+    venue: 'Central Courtyard & Design Studios, ICT',
+    description:
+      'Immersive workshops spanning creative visual arts, live acoustic sets, interactive gaming lounges, and social mixers.',
+    bgImage:
+      'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80',
     icon: Palette,
-    slug: 'camp-21',
-    deskX: 870,
-    deskY: 330,
-    cardX: 780,
-    cardY: 415,
-    mobX: 48,
-    mobY: 493,
-    mobCardY: 460,
+    ctaText: 'Explore Workshops',
+    ctaLink: '/events',
   },
   {
     id: 6,
-    stage: 'STAGE 05',
-    title: 'Beach Cleanup',
-    category: 'AWAAZ CSR OUTREACH',
-    dates: 'Dates TBA',
-    venue: 'Girgaon & Dadar Chowpatty',
-    description: 'Post-fest maritime cleanup protecting Mumbai shorelines.',
-    color: '#06b6d4',
-    glow: 'rgba(6, 182, 212, 0.5)',
+    stageBadge: 'STAGE 05',
+    title: 'Shoreline Beach Cleanup',
+    category: 'POST-FEST OCEAN RESTORATION',
+    dates: 'Post-Fest (Dates TBA)',
+    venue: 'Girgaon & Dadar Chowpatty Coastlines',
+    description:
+      'Traditional concluding social action drive leaving Mumbai beaches cleaner and restoring civic shorelines after the celebrations.',
+    bgImage:
+      'https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1200&q=80',
     icon: Waves,
-    slug: 'beach-cleanup-21',
-    deskX: 1010,
-    deskY: 210,
-    cardX: 915,
-    cardY: 40,
-    mobX: 74,
-    mobY: 599,
-    mobCardY: 566,
+    ctaText: 'View Community Drives',
+    ctaLink: '/awaaz',
   },
 ];
 
-// DESKTOP CALLIGRAPHIC "M" CHRONOLOGY PATH (Continuous flowing letter M inspired by Manzar Logo)
-const DESKTOP_M_PATH =
-  'M 45 310 C 65 330, 85 335, 110 330 C 160 250, 240 175, 300 170 C 360 165, 430 310, 490 360 C 550 410, 640 170, 700 140 C 760 110, 820 270, 870 330 C 915 345, 960 315, 990 260 C 1005 230, 1010 195, 1010 210 C 1010 230, 1035 255, 1065 260';
-
-// MOBILE CALLIGRAPHIC "M" CHRONOLOGY PATH (Vertical flowing letter M down left spine)
-const MOBILE_M_PATH =
-  'M 32 28 C 38 42, 45 52, 52 65 C 62 82, 78 125, 78 171 C 78 215, 46 235, 46 277 C 46 320, 82 340, 82 385 C 82 430, 48 450, 48 493 C 48 535, 70 560, 74 599 C 76 625, 55 650, 42 642 C 30 635, 34 610, 48 605 C 60 600, 72 615, 80 635';
-
-interface ChronologyMilestoneMarkerProps {
-  stage: (typeof CHRONOLOGY_STAGES)[number];
-  isMobile: boolean;
-  isRevealed: boolean;
-  isSelected: boolean;
-  onClick: () => void;
-}
-
-function ChronologyMilestoneMarker({
-  stage,
-  isMobile,
-  isRevealed,
-  isSelected,
-  onClick,
-}: ChronologyMilestoneMarkerProps) {
-  const isMainEvent = stage.id === 4;
-  const Icon = stage.icon;
-
-  const nodeX = isMobile ? stage.mobX : stage.deskX;
-  const nodeY = isMobile ? stage.mobY : stage.deskY;
-
-  const pingRadius = isMobile ? (isMainEvent ? 20 : 16) : isMainEvent ? 24 : 18;
-  const ringRadius = isMobile
-    ? isSelected
-      ? isMainEvent
-        ? 19
-        : 15
-      : isMainEvent
-      ? 16
-      : 12
-    : isSelected
-    ? isMainEvent
-      ? 22
-      : 18
-    : isMainEvent
-    ? 18
-    : 14;
-  const strokeW = isMobile ? (isSelected ? 3.5 : 2) : isSelected ? 3.5 : 2.5;
-  const filterGlow = isSelected
-    ? `drop-shadow(0 0 ${isMobile ? 12 : 16}px ${stage.glow})`
-    : undefined;
-  const coreRadius = isMobile
-    ? isSelected
-      ? isMainEvent
-        ? 6
-        : 4.5
-      : isMainEvent
-      ? 4.5
-      : 3.5
-    : isSelected
-    ? isMainEvent
-      ? 7
-      : 5
-    : isMainEvent
-    ? 5
-    : 4;
-
-  const cardX = isMobile ? 118 : stage.cardX;
-  const cardY = isMobile ? stage.mobCardY : stage.cardY;
-  const cardWidth = isMobile ? '256' : isMainEvent ? '215' : '185';
-  const cardHeight = isMobile ? (isMainEvent ? '74' : '66') : isMainEvent ? '86' : '76';
-
-  const lineX1 = isMobile ? stage.mobX + (isMainEvent ? 18 : 14) : stage.deskX;
-  const lineY1 = isMobile
-    ? stage.mobY
-    : stage.cardY > stage.deskY
-    ? stage.deskY + (isMainEvent ? 20 : 16)
-    : stage.deskY - (isMainEvent ? 20 : 16);
-  const lineX2 = isMobile ? 118 : stage.deskX;
-  const lineY2 = isMobile
-    ? stage.mobY
-    : stage.cardY > stage.deskY
-    ? stage.cardY
-    : stage.cardY + (isMainEvent ? 86 : 76);
-
-  return (
-    <g className="cursor-pointer group" onClick={onClick}>
-      {/* Station Node Orb */}
-      <motion.g
-        initial={{ scale: 0, opacity: 0 }}
-        animate={isRevealed ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-        transition={{ type: 'spring', damping: 14, stiffness: 220 }}
-      >
-        {/* Ping shockwave on reveal */}
-        {isRevealed && (
-          <circle
-            cx={nodeX}
-            cy={nodeY}
-            r={pingRadius}
-            fill="none"
-            stroke={stage.color}
-            strokeWidth="1.5"
-            opacity="0.35"
-            className="animate-ping"
-            style={{ transformOrigin: `${nodeX}px ${nodeY}px` }}
-          />
-        )}
-
-        {/* Outer glow ring */}
-        <circle
-          cx={nodeX}
-          cy={nodeY}
-          r={ringRadius}
-          fill="#09090b"
-          stroke={stage.color}
-          strokeWidth={strokeW}
-          style={{ filter: filterGlow }}
-        />
-
-        {/* Glowing Node Inner Core */}
-        <circle cx={nodeX} cy={nodeY} r={coreRadius} fill={stage.color} />
-      </motion.g>
-
-      {/* Connecting lead line */}
-      {isRevealed && (
-        <line
-          x1={lineX1}
-          y1={lineY1}
-          x2={lineX2}
-          y2={lineY2}
-          stroke={stage.color}
-          strokeWidth="1.2"
-          strokeDasharray="2 3"
-          opacity={isSelected ? '0.75' : '0.4'}
-        />
-      )}
-
-      {/* Floating Milestone Card */}
-      <foreignObject x={cardX} y={cardY} width={cardWidth} height={cardHeight}>
-        <motion.div
-          initial={{ opacity: 0, scale: isMobile ? 0.95 : 0.9 }}
-          animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: isMobile ? 0.95 : 0.9 }}
-          transition={{ duration: 0.3 }}
-          className={`h-full ${isMobile ? 'p-2' : 'p-2.5'} rounded-xl border backdrop-blur-md transition-all text-left flex flex-col justify-between ${
-            isSelected
-              ? isMainEvent
-                ? `bg-amber-950/90 border-amber-400 shadow-[0_0_${isMobile ? 24 : 28}px_rgba(251,191,36,0.35)]`
-                : `bg-zinc-950/95 border-amber-400/80 shadow-[0_0_${isMobile ? 18 : 20}px_rgba(245,158,11,0.25)]`
-              : 'bg-zinc-950/80 border-white/10 hover:border-white/30'
-          }`}
-        >
-          <div>
-            <div className="flex items-center justify-between gap-1 mb-0.5">
-              <div className={`flex items-center gap-1.5 ${isMobile ? 'min-w-0' : ''}`}>
-                <Icon className={`w-3.5 h-3.5 ${isMobile ? 'shrink-0' : ''}`} style={{ color: stage.color }} />
-                <span
-                  className={`${isMobile ? 'text-[8px]' : 'text-[8.5px]'} font-mono font-bold uppercase tracking-wider truncate`}
-                  style={{ color: stage.color }}
-                >
-                  {stage.category}
-                </span>
-              </div>
-              {isMainEvent ? (
-                <span className={`px-1.5 ${isMobile ? 'py-0.5 text-[7px] shrink-0' : 'py-0.2 text-[7.5px]'} font-mono font-black uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-400/40`}>
-                  FLAGSHIP
-                </span>
-              ) : stage.isActive ? (
-                <span className={`px-1.5 ${isMobile ? 'py-0.5 text-[7px] shrink-0' : 'py-0.2 text-[7.5px]'} font-mono font-black uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40`}>
-                  ACTIVE
-                </span>
-              ) : null}
-            </div>
-
-            <h4 className={`${isMobile ? 'text-[11px]' : 'text-[11.5px]'} font-extrabold text-white truncate font-heading tracking-tight leading-tight`}>
-              {stage.title}
-            </h4>
-          </div>
-
-          <div className={`flex items-center justify-between ${isMobile ? 'text-[8.5px]' : 'text-[9px]'} text-zinc-400 font-mono pt-1 border-t border-white/5`}>
-            <span className={`truncate ${isMobile ? 'max-w-[130px]' : 'max-w-[95px]'}`}>
-              {isMobile ? stage.venue : stage.category}
-            </span>
-            <span className="text-zinc-200 font-bold shrink-0">{stage.dates}</span>
-          </div>
-        </motion.div>
-      </foreignObject>
-    </g>
-  );
-}
+export const FESTIVAL_DAYS: FestivalDay[] = [
+  {
+    dayId: 'day-1',
+    dayNumber: 'DAY 01',
+    dateStr: '8 January 2027',
+    theme: 'The Awakening & Sonic Showdown',
+    highlights: [
+      {
+        time: '10:00 AM – 12:30 PM',
+        title: 'Grand Inaugural Ceremony & Torch Relay',
+        category: 'CEREMONY',
+        venue: 'K.V. Auditorium',
+        description: 'Official opening ceremony, patron address, and unveiling of festival stages.',
+      },
+      {
+        time: '02:00 PM – 06:30 PM',
+        title: 'Bandwars: Live Band Showdown',
+        category: 'MUSIC & BANDWARS',
+        venue: 'Dublin Square Main Arena',
+        description:
+          'High-energy national rock and fusion bands clashing for the championship title.',
+        slug: 'bandwars',
+      },
+      {
+        time: '07:30 PM – 10:00 PM',
+        title: 'Solo Instrumentals Finale',
+        category: 'SOLO MUSIC',
+        venue: 'Acoustic Stage',
+        description:
+          'Virtuoso performances across classical, fusion, and contemporary instruments.',
+        slug: 'instrumentals',
+      },
+    ],
+  },
+  {
+    dayId: 'day-2',
+    dayNumber: 'DAY 02',
+    dateStr: '9 January 2027',
+    theme: 'Urban Rhythm & Spoken Soul',
+    highlights: [
+      {
+        time: '11:00 AM – 03:00 PM',
+        title: 'Open Mic: Poetry, Comedy & Storytelling',
+        category: 'LITERARY & OPEN MIC',
+        venue: 'Amphitheatre',
+        description: 'Original poetry, standup comedy, and acoustic spoken word performances.',
+        slug: 'open-mic',
+      },
+      {
+        time: '03:30 PM – 07:30 PM',
+        title: 'Street Dance Battle: 1v1 & Crew Showdowns',
+        category: 'DANCE & STREET',
+        venue: 'Underground Arena',
+        description: 'High-octane cyphers, popping, locking, and breaking battles.',
+        slug: 'street-dance-battle',
+      },
+      {
+        time: '08:00 PM – 10:00 PM',
+        title: 'DJ & EDM Arena Night',
+        category: 'CONCERT',
+        venue: 'Main Festival Ground',
+        description:
+          'Pounding electronic beats, laser spectacle, and energetic crowd celebrations.',
+      },
+    ],
+  },
+  {
+    dayId: 'day-3',
+    dayNumber: 'DAY 03',
+    dateStr: '10 January 2027',
+    theme: 'Celluloid Vision & Social Matrix',
+    highlights: [
+      {
+        time: '10:00 AM – 01:00 PM',
+        title: 'Cine-Maa: Film Screenings & Jury Review',
+        category: 'FILM & CINEMA',
+        venue: 'K.V. Auditorium',
+        description:
+          'Screening of top shortlisted student short films with celebrity director feedback.',
+        slug: 'cine-maa',
+      },
+      {
+        time: '02:00 PM – 05:30 PM',
+        title: 'Mingle Matrix: Interactive Social Arena',
+        category: 'INTERACTIVE SOCIAL GAME',
+        venue: 'Courtyard Lawn',
+        description: 'Speed networking, collaborative team challenges, and social puzzles.',
+        slug: 'mingle-matrix',
+      },
+      {
+        time: '06:00 PM – 10:00 PM',
+        title: 'E-Clash: Esports Invitational Finale',
+        category: 'GAMING & ESPORTS',
+        venue: 'Gaming Arena',
+        description: 'High-stakes tactical gaming showdown streamed live across festival displays.',
+        slug: 'e-clash',
+      },
+    ],
+  },
+  {
+    dayId: 'day-4',
+    dayNumber: 'DAY 04',
+    dateStr: '11 January 2027',
+    theme: 'Choreographic Spectacle & Crown Glory',
+    highlights: [
+      {
+        time: '11:00 AM – 04:00 PM',
+        title: 'National Dance Competition: Solo & Group',
+        category: 'DANCE & CHOREOGRAPHY',
+        venue: 'Dublin Square Stage',
+        description: 'Synchronized Bollywood, contemporary, and hip-hop group routines.',
+        slug: 'dance-competition',
+      },
+      {
+        time: '05:30 PM – 09:30 PM',
+        title: 'Belladonna: Personality & Pageant Finale',
+        category: 'FASHION & VOGUE',
+        venue: 'Grand Runway Arena',
+        description: 'Elegance, charisma, talent rounds, and crowning of Belladonna 21.0.',
+        slug: 'belladonna-pageant',
+      },
+    ],
+  },
+  {
+    dayId: 'day-5',
+    dayNumber: 'DAY 05',
+    dateStr: '12 January 2027',
+    theme: 'The Grand Finale & Star Pronite',
+    highlights: [
+      {
+        time: '02:00 PM – 06:00 PM',
+        title: 'Fashion Show: National College Runway Clash',
+        category: 'FASHION & VOGUE',
+        venue: 'Grand Runway Arena',
+        description: 'Couture collections, creative themes, and Best Walk honours.',
+        slug: 'fashion-show',
+      },
+      {
+        time: '06:30 PM – 07:30 PM',
+        title: 'Valedictory & Awards Ceremony',
+        category: 'AWARDS',
+        venue: 'Main Arena',
+        description:
+          'Felicitation of competition champions, overall trophies, and sponsor gratitude.',
+      },
+      {
+        time: '08:00 PM – 10:30 PM',
+        title: 'Celebrity Headline Pronite Concert',
+        category: 'FLAGSHIP PRONITE',
+        venue: 'Dublin Square Main Arena',
+        description: 'Massive star musical performance concluding MANZAR 21.0 in grand style.',
+      },
+    ],
+  },
+];
 
 export function RevealingChronologyMap() {
-  const [revealedCount, setRevealedCount] = useState(0);
-  const [activeStageId, setActiveStageId] = useState<number>(4);
+  const [activeTab, setActiveTab] = useState<'stages' | 'days'>('stages');
+  const [selectedDayId, setSelectedDayId] = useState<string>('day-1');
+  const [selectedStageId, setSelectedStageId] = useState<number>(4);
+  const prefersReducedMotion = useReducedMotion();
 
-  // Progressive reveal sequence along the M calligraphic path
-  useEffect(() => {
-    setRevealedCount(0);
-    setActiveStageId(1);
-
-    const stepDuration = 600; // ms per milestone
-    const timers: NodeJS.Timeout[] = [];
-
-    CHRONOLOGY_STAGES.forEach((stage, index) => {
-      const timer = setTimeout(() => {
-        setRevealedCount(index + 1);
-        setActiveStageId(stage.id);
-        if (index === CHRONOLOGY_STAGES.length - 1) {
-          // Focus on Manzar Main Event crest upon completion
-          setActiveStageId(4);
-        }
-      }, (index + 1) * stepDuration);
-      timers.push(timer);
-    });
-
-    return () => {
-      timers.forEach((t) => clearTimeout(t));
-    };
-  }, []);
+  const selectedDay = FESTIVAL_DAYS.find((d) => d.dayId === selectedDayId) || FESTIVAL_DAYS[0];
 
   return (
-    <div className="w-full h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] max-h-[calc(100dvh-3.5rem)] sm:max-h-[calc(100dvh-4rem)] flex flex-col justify-between overflow-hidden relative select-none px-3 sm:px-6 py-2">
-      {/* Ambient Logo Golden Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 blur-[150px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[450px] h-[350px] bg-purple-600/8 blur-[150px] rounded-full pointer-events-none" />
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10 space-y-12">
+      {/* 1. Header Section */}
+      <div className="text-center max-w-3xl mx-auto space-y-6">
+        <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-heading text-[#F3EDE2] leading-[1.05]">
+          <CinematicLetterDrop
+            text="SCHEDULE & TIMELINE"
+            delayStart={0.05}
+            stagger={0.03}
+            dropHeight={-40}
+          />
+        </h1>
 
-      {/* Top Header Bar */}
-      <div className="shrink-0 flex items-center justify-end z-20 pb-2 border-b border-white/5">
-        <Link
-          href="/events"
-          className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-300 transition-colors px-2.5 py-1 rounded-lg hover:bg-white/5"
-        >
-          <span>All Events</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-        </Link>
+        {/* View Mode Toggle Buttons */}
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab('stages')}
+            className={`px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
+              activeTab === 'stages'
+                ? 'bg-[#A06932] text-[#F3EDE2] shadow-[0_0_25px_rgba(160,105,50,0.45)] border border-[#c4894e]/40 scale-105'
+                : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
+            }`}
+          >
+            Festival Stages Timeline
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('days')}
+            className={`px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
+              activeTab === 'days'
+                ? 'bg-[#A06932] text-[#F3EDE2] shadow-[0_0_25px_rgba(160,105,50,0.45)] border border-[#c4894e]/40 scale-105'
+                : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
+            }`}
+          >
+            Arena Days Breakdown (8–12 Jan)
+          </button>
+        </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* DESKTOP VIEW: CALLIGRAPHIC "M" CHRONOLOGY LINE (Inspired by Manzar Logo)  */}
-      {/* ========================================================================= */}
-      <div className="hidden md:flex flex-1 relative items-center justify-center min-h-0 w-full max-w-7xl mx-auto my-auto">
-        <svg
-          viewBox="0 0 1100 530"
-          className="w-full h-full max-h-[calc(100dvh-8rem)] drop-shadow-[0_0_35px_rgba(245,158,11,0.12)]"
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <defs>
-            {/* Manzar Emblem Gold Calligraphy Gradient */}
-            <linearGradient id="manzarMGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="25%" stopColor="#f59e0b" />
-              <stop offset="50%" stopColor="#14b8a6" />
-              <stop offset="70%" stopColor="#fbbf24" />
-              <stop offset="88%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#06b6d4" />
-            </linearGradient>
+      {/* 2. Main Tab View 1: Festival Stages Timeline */}
+      {activeTab === 'stages' && (
+        <div className="relative pt-6">
+          {/* Vertical glowing timeline center line (hidden on mobile, left-aligned) */}
+          <div className="absolute top-10 bottom-10 left-4 sm:left-1/2 -translate-x-1/2 w-0.5 bg-linear-to-b from-zinc-800 via-[#A06932]/60 to-zinc-800 pointer-events-none" />
 
-            {/* Radiant Bloom Filter */}
-            <filter id="mGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
-          </defs>
+          <div className="space-y-12 sm:space-y-16 relative">
+            {FESTIVAL_STAGES.map((stage, idx) => {
+              const isEven = idx % 2 === 0;
+              const isSelected = selectedStageId === stage.id;
+              const Icon = stage.icon;
 
-          {/* Background Ambient Guide Conduit */}
-          <path
-            d={DESKTOP_M_PATH}
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.05)"
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+              return (
+                <div
+                  key={stage.id}
+                  className={`relative flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-12 pl-12 sm:pl-0 ${
+                    isEven ? 'sm:flex-row-reverse text-left' : 'text-left'
+                  }`}
+                  onClick={() => setSelectedStageId(stage.id)}
+                >
+                  {/* Timeline Center Node */}
+                  <div className="absolute left-4 sm:left-1/2 -translate-x-1/2 top-6 sm:top-1/2 sm:-translate-y-1/2 z-20 flex items-center justify-center">
+                    <div
+                      className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-300 border ${
+                        isSelected || stage.isFlagship
+                          ? 'bg-[#A06932] border-[#F3EDE2] text-[#F3EDE2] shadow-[0_0_20px_rgba(160,105,50,0.8)] scale-110'
+                          : 'bg-zinc-950 border-zinc-700 text-zinc-400 hover:border-[#A06932] hover:text-[#A06932]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </div>
+                  </div>
 
-          {/* Subtle Dashed Flow Line */}
-          <path
-            d={DESKTOP_M_PATH}
-            fill="none"
-            stroke="rgba(245, 158, 11, 0.18)"
-            strokeWidth="1.5"
-            strokeDasharray="6 6"
-          />
+                  {/* Empty side for two-column balance on desktop */}
+                  <div className="hidden sm:block sm:w-1/2" />
 
-          {/* MAIN CALLIGRAPHIC "M" LINE */}
-          <motion.path
-            d={DESKTOP_M_PATH}
-            fill="none"
-            stroke="url(#manzarMGrad)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            filter="url(#mGlow)"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 3.8, ease: 'easeInOut' }}
-          />
+                  {/* Stage Card */}
+                  <div className="w-full sm:w-1/2 perspective-[1000px]">
+                    <motion.div
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, x: isEven ? 28 : -28, scale: 0.97 }
+                      }
+                      whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                      whileHover={prefersReducedMotion ? undefined : { scale: 1.015 }}
+                      className={`group relative rounded-2xl sm:rounded-3xl overflow-hidden border p-6 sm:p-7 backdrop-blur-xl transition-all duration-500 cursor-pointer shadow-xl ${
+                        stage.isFlagship
+                          ? 'border-[#A06932] bg-zinc-950/90 shadow-[0_0_35px_rgba(160,105,50,0.22)]'
+                          : isSelected
+                            ? 'border-[#A06932]/70 bg-zinc-950/80 shadow-[0_0_25px_rgba(160,105,50,0.15)]'
+                            : 'border-zinc-800/80 bg-zinc-950/70 hover:border-[#F5EDE0]/40'
+                      }`}
+                    >
+                      {/* Subtle Ambient Card Background Image with Vignette */}
+                      <div
+                        className="absolute inset-0 bg-cover bg-center opacity-15 group-hover:opacity-25 transition-opacity duration-700 pointer-events-none"
+                        style={{ backgroundImage: `url(${stage.bgImage})` }}
+                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/90 to-transparent pointer-events-none" />
 
-          {/* Looping Comet Particle on Path */}
-          <motion.path
-            d={DESKTOP_M_PATH}
-            fill="none"
-            stroke="#fef08a"
-            strokeWidth="4.5"
-            strokeDasharray="25 600"
-            strokeLinecap="round"
-            filter="url(#mGlow)"
-            animate={{ strokeDashoffset: [0, -1250] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
-          />
+                      {/* Title & Description */}
+                      <div className="relative z-10 space-y-2">
+                        <h3 className="text-xl sm:text-2xl font-bold font-heading text-[#F3EDE2] group-hover:text-white transition-colors">
+                          {stage.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-body">
+                          {stage.description}
+                        </p>
+                      </div>
 
-          {/* ALL 6 STAGE MILESTONES ON THE "M" PATH */}
-          {CHRONOLOGY_STAGES.map((stage) => (
-            <ChronologyMilestoneMarker
-              key={stage.id}
-              stage={stage}
-              isMobile={false}
-              isRevealed={stage.id <= revealedCount}
-              isSelected={stage.id === activeStageId}
-              onClick={() => setActiveStageId(stage.id)}
-            />
-          ))}
-        </svg>
-      </div>
+                      {/* Date & Venue Meta */}
+                      <div className="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                        <div className="flex items-center gap-1.5 text-[#F3EDE2] font-semibold">
+                          <Calendar className="w-3.5 h-3.5 text-[#A06932] shrink-0" />
+                          <span>{stage.dates}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-zinc-400 truncate max-w-55">
+                          <MapPin className="w-3.5 h-3.5 text-[#A06932] shrink-0" />
+                          <span className="truncate">{stage.venue}</span>
+                        </div>
+                      </div>
 
-      {/* ========================================================================= */}
-      {/* MOBILE VIEW: VERTICAL CALLIGRAPHIC "M" TIMELINE (Guaranteed Zero Overlap) */}
-      {/* ========================================================================= */}
-      <div className="flex md:hidden flex-1 relative items-center justify-center min-h-0 w-full py-1">
-        <svg
-          viewBox="0 0 390 690"
-          className="w-full h-full max-h-[calc(100dvh-5.5rem)] drop-shadow-[0_0_20px_rgba(245,158,11,0.12)]"
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <defs>
-            <linearGradient id="mobMGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="20%" stopColor="#f59e0b" />
-              <stop offset="42%" stopColor="#14b8a6" />
-              <stop offset="65%" stopColor="#fbbf24" />
-              <stop offset="85%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#06b6d4" />
-            </linearGradient>
-          </defs>
+                      {/* Action Link Button */}
+                      <div className="relative z-10 mt-4 pt-1 flex justify-end">
+                        <Link
+                          href={stage.ctaLink}
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#A06932] group-hover:text-amber-300 transition-colors"
+                        >
+                          <span>{stage.ctaText}</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-          {/* Guide Track */}
-          <path
-            d={MOBILE_M_PATH}
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.05)"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
+      {/* 3. Main Tab View 2: Arena Days Breakdown (8–12 Jan 2027) */}
+      {activeTab === 'days' && (
+        <div className="space-y-8 pt-4">
+          {/* Day selection tabs */}
+          <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+            {FESTIVAL_DAYS.map((day) => {
+              const isSelected = day.dayId === selectedDayId;
+              return (
+                <button
+                  key={day.dayId}
+                  type="button"
+                  onClick={() => setSelectedDayId(day.dayId)}
+                  className={`px-4 sm:px-6 py-3 rounded-2xl text-xs font-mono transition-all duration-300 cursor-pointer flex flex-col items-center gap-0.5 border ${
+                    isSelected
+                      ? 'bg-[#A06932] text-[#F3EDE2] border-[#c4894e] shadow-[0_0_20px_rgba(160,105,50,0.45)] scale-105'
+                      : 'bg-zinc-950/80 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'
+                  }`}
+                >
+                  <span className="font-bold tracking-wider">{day.dayNumber}</span>
+                  <span className="text-[10px] opacity-80">{day.dateStr.split(' ')[0]} Jan</span>
+                </button>
+              );
+            })}
+          </div>
 
-          <path
-            d={MOBILE_M_PATH}
-            fill="none"
-            stroke="rgba(245, 158, 11, 0.18)"
-            strokeWidth="1.5"
-            strokeDasharray="5 5"
-          />
+          {/* Active Day Detail Card */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedDay.dayId}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -14, scale: 0.98 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-zinc-950/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-10 space-y-8 backdrop-blur-xl shadow-2xl relative overflow-hidden"
+            >
+              {/* Header for the Day */}
+              <div className="border-b border-zinc-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-xs font-mono uppercase tracking-widest text-[#A06932] font-bold">
+                    {selectedDay.dayNumber} • {selectedDay.dateStr}
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-extrabold font-heading text-[#F3EDE2]">
+                    {selectedDay.theme}
+                  </h2>
+                </div>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A06932] hover:bg-[#b57a3d] text-[#F3EDE2] text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(160,105,50,0.3)] shrink-0"
+                >
+                  <Ticket className="w-3.5 h-3.5" />
+                  <span>Get Passes &amp; Slots</span>
+                </Link>
+              </div>
 
-          {/* Animated Main Vertical M Path */}
-          <motion.path
-            d={MOBILE_M_PATH}
-            fill="none"
-            stroke="url(#mobMGrad)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 3.5, ease: 'easeInOut' }}
-          />
+              {/* List of Day Schedule Items */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {selectedDay.highlights.map((item, idx) => (
+                  <motion.div
+                    key={`${selectedDay.dayId}-${idx}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.55, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                    className="rounded-2xl bg-zinc-900/60 border border-zinc-800/80 hover:border-[#F5EDE0]/45 p-5 space-y-3 transition-all duration-300 hover:-translate-y-1 group"
+                  >
+                    <div className="flex items-center justify-end gap-2 text-xs font-mono">
+                      <span className="flex items-center gap-1 text-[#A06932] font-semibold text-[11px]">
+                        <Clock className="w-3 h-3" />
+                        <span>{item.time}</span>
+                      </span>
+                    </div>
 
-          {/* Looping pulse */}
-          <motion.path
-            d={MOBILE_M_PATH}
-            fill="none"
-            stroke="#fef08a"
-            strokeWidth="4"
-            strokeDasharray="20 400"
-            strokeLinecap="round"
-            animate={{ strokeDashoffset: [0, -850] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-          />
+                    <h4 className="text-lg font-bold font-heading text-[#F3EDE2] group-hover:text-amber-300 transition-colors leading-snug">
+                      {item.title}
+                    </h4>
 
-          {/* Mobile Milestones, Tethers & Sleek Cards */}
-          {CHRONOLOGY_STAGES.map((stage) => (
-            <ChronologyMilestoneMarker
-              key={stage.id}
-              stage={stage}
-              isMobile={true}
-              isRevealed={stage.id <= revealedCount}
-              isSelected={stage.id === activeStageId}
-              onClick={() => setActiveStageId(stage.id)}
-            />
-          ))}
-        </svg>
+                    <p className="text-xs text-zinc-400 font-body leading-relaxed">
+                      {item.description}
+                    </p>
+
+                    <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
+                      <div className="flex items-center gap-1.5 text-zinc-400 truncate max-w-40">
+                        <MapPin className="w-3 h-3 text-[#A06932] shrink-0" />
+                        <span className="truncate">{item.venue}</span>
+                      </div>
+
+                      {item.slug && (
+                        <Link
+                          href={`/events/${item.slug}`}
+                          className="text-[#A06932] hover:text-white font-bold inline-flex items-center gap-1 shrink-0 transition-colors"
+                        >
+                          <span>Rulebook</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* 4. Bottom Link Section */}
+      <div className="pt-6 pb-2 text-center border-t border-zinc-900">
+        <p className="text-xs text-zinc-500 font-mono">
+          Official schedules are subject to final auditorium clearances. Registered participants
+          receive live SMS &amp; email notifications.
+        </p>
       </div>
     </div>
   );
 }
+export default RevealingChronologyMap;

@@ -46,7 +46,14 @@ export async function GET() {
 export async function DELETE() {
   try {
     await deleteSession();
-    return NextResponse.json({ success: true });
+    return NextResponse.json(
+      { success: true },
+      {
+        headers: {
+          'Clear-Site-Data': '"cookies", "storage", "cache"',
+        },
+      }
+    );
   } catch {
     return NextResponse.json({ success: false }, { status: 500 });
   }

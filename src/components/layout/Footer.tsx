@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Instagram, Linkedin, Phone, Mail, MapPin } from 'lucide-react';
+import { SectionEntrance } from '@/components/animations/AaaMotionPrimitives';
 
 export function Footer() {
   const pathname = usePathname();
@@ -15,17 +16,18 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative border-t border-white/[0.08] bg-[#070709] pt-14 pb-10 overflow-hidden text-white">
-      {/* Subtle ambient gradient highlight at the top edge */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-[1px] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
+    <footer className="relative border-t border-white/8 bg-[#070709] pt-14 pb-10 overflow-hidden text-white cv-defer-footer">
+      {/* Subtle warm white ambient highlight + radar sweep beam at top edge */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-px bg-linear-to-r from-transparent via-[#F5EDE0]/20 to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 w-1/3 h-[1.5px] bg-linear-to-r from-transparent via-[#F5EDE0]/55 to-transparent pointer-events-none animate-radar-beam" />
 
       <div className="container mx-auto px-6 md:px-12">
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 mb-12">
           
           {/* Brand & Purpose (Full width on mobile/tablet, 4 cols on lg) */}
-          <div className="col-span-2 lg:col-span-4 space-y-4">
+          <SectionEntrance variant="terminal-boot" delay={0.02} className="col-span-2 lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 shrink-0 bg-white/[0.03]">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 shrink-0 bg-white/3">
                 <Image
                   src="/manzar-logo.png"
                   alt="MANZAR 21.0 Logo"
@@ -54,7 +56,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram (@manzarict)"
-                className="w-8 h-8 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-white/20 hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/4 border border-white/8 hover:border-white/20 hover:bg-white/8 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Instagram className="w-3.5 h-3.5" />
               </a>
@@ -63,15 +65,15 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn (MANZAR ICT)"
-                className="w-8 h-8 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-white/20 hover:bg-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/4 border border-white/8 hover:border-white/20 hover:bg-white/8 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Linkedin className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          </SectionEntrance>
           
           {/* Quick Navigation (Left column on mobile, 2 cols on lg) */}
-          <div className="col-span-1 lg:col-span-2">
+          <SectionEntrance variant="terminal-boot" delay={0.1} className="col-span-1 lg:col-span-2">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
               Navigation
             </h3>
@@ -79,6 +81,7 @@ export function Footer() {
               {[
                 { name: 'Events', href: '/events' },
                 { name: 'Schedule', href: '/schedule' },
+                { name: 'Archive', href: '/archive' },
                 { name: 'Gallery', href: '/gallery' },
                 { name: 'About', href: '/about' },
                 { name: 'AWAAZ (CSR)', href: '/awaaz' },
@@ -86,17 +89,17 @@ export function Footer() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="hover:text-white transition-colors duration-150 inline-block"
+                    className="hover:text-white hover:translate-x-1 transition-all duration-150 inline-block"
                   >
                     {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </SectionEntrance>
           
           {/* Secretaries Desk (Right column on mobile, 3 cols on lg) */}
-          <div className="col-span-1 lg:col-span-3 min-w-0">
+          <SectionEntrance variant="terminal-boot" delay={0.18} className="col-span-1 lg:col-span-3 min-w-0">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
               Secretaries Desk
             </h3>
@@ -139,10 +142,10 @@ export function Footer() {
                 </a>
               </div>
             </div>
-          </div>
+          </SectionEntrance>
 
           {/* Festival Venue (Full width on mobile/tablet, 3 cols on lg) */}
-          <div className="col-span-2 lg:col-span-3">
+          <SectionEntrance variant="terminal-boot" delay={0.26} className="col-span-2 lg:col-span-3">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
               Festival Venue
             </h3>
@@ -154,11 +157,11 @@ export function Footer() {
                 </span>
               </div>
             </div>
-          </div>
+          </SectionEntrance>
         </div>
         
         {/* Sub-footer Copyright & Tagline */}
-        <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
+        <div className="border-t border-white/6 pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
           <p>© 2026 MANZAR 21.0 • Technological Association (TA), Institute of Chemical Technology Mumbai.</p>
           <p className="font-mono text-zinc-600">
             Technological Association, ICT Mumbai.

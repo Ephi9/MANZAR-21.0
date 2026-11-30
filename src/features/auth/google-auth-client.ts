@@ -121,7 +121,7 @@ export async function executeGoogleAuth({
 
 export interface GoogleSignInFlowParams {
   mode?: 'signin' | 'signup';
-  category?: 'other_college' | 'alumni';
+  category?: 'ict_student' | 'other_college' | 'alumni';
   instituteName?: string;
   redirectUrl?: string;
   setServerError: (error: string | null) => void;

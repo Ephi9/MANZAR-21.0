@@ -118,10 +118,10 @@ export function HeroMerchTeaser() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 30, scale: 0.96 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="relative w-full max-w-[390px] xl:max-w-[430px] select-none"
+      initial={{ opacity: 0, x: 40, rotateY: -18, scale: 0.92 }}
+      animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+      transition={{ duration: 0.8, delay: 0.3, type: 'spring', stiffness: 180, damping: 20 }}
+      className="relative w-full max-w-[390px] xl:max-w-[430px] select-none [perspective:1000px]"
     >
       {/* Ambient Outer Glow matching festival lighting */}
       <div
@@ -190,6 +190,11 @@ export function HeroMerchTeaser() {
 
         {/* Center Stage: Interactive Garment Viewport */}
         <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-gradient-to-b from-white/[0.03] to-black/40 border border-white/5 flex items-center justify-center overflow-hidden group">
+          {/* Holographic HUD Scan Sweep */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-amber-400/10 to-transparent animate-hud-scan z-20"
+          />
           {/* Circular Stage Glow */}
           <div
             className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40 blur-2xl transition-colors duration-500"
@@ -335,8 +340,13 @@ export function HeroMobileMerchPill() {
   return (
     <Link
       href="/merch"
-      className="group relative flex items-center justify-between gap-3 w-full max-w-xl p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-transparent border border-amber-500/25 hover:border-amber-500/40 backdrop-blur-xl shadow-lg transition-all duration-300 active:scale-[0.98]"
+      className="group relative flex items-center justify-between gap-3 w-full max-w-xl p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-transparent border border-amber-500/25 hover:border-amber-500/45 backdrop-blur-xl shadow-lg transition-all duration-300 active:scale-[0.98] overflow-hidden"
     >
+      {/* Subtle Radar Sheen Sweep */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-amber-300/10 to-transparent animate-radar-beam"
+      />
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
           <Flame className="w-3.5 h-3.5 animate-pulse" />

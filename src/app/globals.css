@@ -357,15 +357,196 @@ body::-webkit-scrollbar {
   animation: beamSheen 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(20px, -25px) scale(1.04);
+  }
+  66% {
+    transform: translate(-15px, 15px) scale(0.97);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-25px, 20px) scale(0.96);
+  }
+  66% {
+    transform: translate(15px, -15px) scale(1.05);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-150%) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-15deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 14s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 18s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 3.5s ease-in-out infinite;
+}
+
+/* =========================================
+   Aesthetic Warm White Breathing Border & Glow
+   ========================================= */
+
+@keyframes warmWhiteBreathe {
+  0%, 100% {
+    background-position: 0% 50%;
+    box-shadow: 0 0 14px rgba(255, 249, 240, 0.24), 0 0 28px rgba(245, 237, 224, 0.10);
+    filter: brightness(0.96);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 0 22px rgba(255, 250, 242, 0.42), 0 0 44px rgba(245, 237, 224, 0.20);
+    filter: brightness(1.08);
+  }
+}
+
+.rgb-breathing-border {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.72),
+    rgba(247, 238, 223, 0.92),
+    rgba(255, 252, 246, 0.98),
+    rgba(236, 224, 206, 0.85),
+    rgba(255, 255, 255, 0.72)
+  );
+  background-size: 240% 240%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: warmWhiteBreathe 4.8s ease-in-out infinite;
+  }
+}
+
+/* =========================================
+   Smooth Cinematic Keyframes
+   ========================================= */
+
+@keyframes hudScanLine {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateY(400%);
+    opacity: 0;
+  }
+}
+
+@keyframes radarBeam {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes scrollKineticReveal {
+  from {
+    opacity: 0.45;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-hud-scan {
+    animation: hudScanLine 6.2s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .animate-radar-beam {
+    animation: radarBeam 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scroll-kinetic-reveal {
+      animation: scrollKineticReveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+  }
+}
+
+/* =========================================
+   Offscreen Content Rendering Containment
+   Strictly for below-the-fold sections
+   ========================================= */
+
+.cv-defer-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+.cv-defer-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
 /* =========================================
    Reduced Motion Accessibility
    ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-pulse-glow,
+  .animate-shimmer-sweep,
+  .animate-beam-sweep,
+  .animate-beam-sheen,
+  .animate-route-progress {
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

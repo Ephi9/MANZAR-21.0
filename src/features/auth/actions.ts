@@ -15,7 +15,7 @@ import { authRateLimiter } from '@/lib/rate-limit';
 const preRegisterSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
-  category: z.enum(['alumni', 'other_college']).default('other_college'),
+  category: z.enum(['ict_student', 'alumni', 'other_college']).default('other_college'),
   instituteName: z.string().optional(),
 });
 
@@ -69,6 +69,7 @@ export const preRegisterAction = actionClient
           where: { id: user.id },
           data: {
             ...(data.category ? { attendeeType: data.category } : {}),
+            ...(data.category === 'ict_student' ? { college: 'Institute of Chemical Technology, Mumbai', instituteName: 'Institute of Chemical Technology, Mumbai' } : {}),
             ...(data.category === 'other_college' && cleanInstitute ? { instituteName: cleanInstitute, college: cleanInstitute } : {}),
             ...(data.category === 'alumni' ? { college: 'ICT Mumbai Alumni' } : {}),
           },
@@ -101,7 +102,9 @@ export const preRegisterAction = actionClient
       : 'Festival Delegate';
 
     const collegeLabel =
-      data.category === 'alumni'
+      data.category === 'ict_student'
+        ? 'Institute of Chemical Technology, Mumbai'
+        : data.category === 'alumni'
         ? 'ICT Mumbai Alumni'
         : (cleanInstitute || 'Visiting College Student');
 
@@ -111,7 +114,7 @@ export const preRegisterAction = actionClient
         email,
         passwordHash: hashedPassword,
         college: collegeLabel,
-        instituteName: data.category === 'other_college' ? cleanInstitute : null,
+        instituteName: data.category === 'ict_student' ? 'Institute of Chemical Technology, Mumbai' : (data.category === 'other_college' ? cleanInstitute : null),
         attendeeType: data.category,
         role: 'STUDENT',
       },

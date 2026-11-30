@@ -2,13 +2,16 @@ import HolographicBeams from '@/components/ui/beams-background';
 import React from 'react';
 import Link from 'next/link';
 import {
+  CinematicLetterDrop,
+  SectionEntrance,
+  TacticalSliceText,
+} from '@/components/animations/AaaMotionPrimitives';
+import {
   GraduationCap,
   Award,
-  Building2,
   HeartHandshake,
   Music,
   Trophy,
-  Flame,
   Smile,
 } from 'lucide-react';
 
@@ -53,19 +56,29 @@ export default function AboutPage() {
         {/* HERO SECTION */}
         {/* ========================================================= */}
         <section className="text-center space-y-6 max-w-4xl mx-auto">
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-heading bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
-            ABOUT MANZAR
+          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-heading">
+            <CinematicLetterDrop
+              text="ABOUT MANZAR"
+              delayStart={0.08}
+              stagger={0.045}
+              dropHeight={-75}
+              showImpactRing={true}
+              charClassName="bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent"
+            />
           </h1>
-          <p className="text-lg sm:text-2xl text-slate-300 font-light leading-relaxed max-w-3xl mx-auto">
-            Where moments become memories. The flagship annual inter-collegiate cultural festival of the{' '}
-            <span className="text-white font-semibold">Institute of Chemical Technology (ICT), Mumbai</span>.
-          </p>
+          <TacticalSliceText direction="up" delay={0.45}>
+            <p className="text-lg sm:text-2xl text-slate-300 font-light leading-relaxed max-w-3xl mx-auto">
+              Where moments become memories. The flagship annual inter-collegiate cultural festival of the{' '}
+              <span className="text-white font-semibold">Institute of Chemical Technology (ICT), Mumbai</span>.
+            </p>
+          </TacticalSliceText>
         </section>
 
         {/* ========================================================= */}
         {/* ABOUT ICT MUMBAI (UDCT) */}
         {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-zinc-950/90 via-slate-950/80 to-zinc-900/90 border border-zinc-800/80 backdrop-blur-xl space-y-8">
+        <SectionEntrance variant="blast-door">
+          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-zinc-950/90 via-slate-950/80 to-zinc-900/90 border border-zinc-800/80 backdrop-blur-xl space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
             <div className="space-y-1">
 
@@ -134,12 +147,14 @@ export default function AboutPage() {
               </ul>
             </div>
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ========================================================= */}
         {/* DISTINGUISHED ALUMNI (HALL OF FAME) */}
         {/* ========================================================= */}
-        <section className="space-y-8">
+        <SectionEntrance variant="flip-roster">
+          <section className="space-y-8">
           <div className="text-center space-y-2 max-w-2xl mx-auto">
 
             <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
@@ -157,18 +172,12 @@ export default function AboutPage() {
                 className="p-6 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col justify-between space-y-4 group hover:-translate-y-1 duration-300"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">
-                      {alum.badge}
-                    </span>
-                    <span className="text-[11px] font-mono text-zinc-500">{alum.batch}</span>
-                  </div>
-
                   <div>
                     <h3 className="text-lg font-bold text-white group-hover:text-amber-400 transition-colors">
                       {alum.name}
                     </h3>
                     <p className="text-xs font-semibold text-zinc-400 mt-0.5">{alum.role}</p>
+                    <p className="text-[11px] font-mono text-zinc-500 mt-1">{alum.batch}</p>
                   </div>
 
                   <p className="text-xs text-zinc-400 leading-relaxed">{alum.description}</p>
@@ -181,12 +190,14 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ========================================================= */}
         {/* ABOUT MANZAR CULTURAL FESTIVAL */}
         {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-zinc-950/80 border border-zinc-800 space-y-8">
+        <SectionEntrance variant="shutter">
+          <section className="p-8 md:p-12 rounded-3xl bg-zinc-950/80 border border-zinc-800 space-y-8">
           <div className="max-w-3xl space-y-4">
 
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-heading">
@@ -234,12 +245,14 @@ export default function AboutPage() {
               <p className="text-xs text-zinc-400">Massive environmental, blood donation, and clothing charity drives.</p>
             </div>
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ========================================================= */}
         {/* COMEDY NIGHT ARENA */}
         {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-purple-950/40 via-zinc-950 to-black border border-purple-500/20 backdrop-blur-xl space-y-8">
+        <SectionEntrance variant="glitch-lock">
+          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-purple-950/40 via-zinc-950 to-black border border-purple-500/20 backdrop-blur-xl space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
 
@@ -266,12 +279,14 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ========================================================= */}
         {/* AWAAZ — SOCIAL INITIATIVES & CSR */}
         {/* ========================================================= */}
-        <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <SectionEntrance variant="reactor-surge">
+          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
 
             <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
@@ -288,7 +303,8 @@ export default function AboutPage() {
           >
             Explore AWAAZ Portal &rarr;
           </Link>
-        </section>
+          </section>
+        </SectionEntrance>
       </div>
     </div>
   );

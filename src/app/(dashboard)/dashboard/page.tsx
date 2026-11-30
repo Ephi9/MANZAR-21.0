@@ -40,7 +40,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">My Festival Dashboard</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage your competition pre-registration, notification status, and festival merchandise.</p>
+          <p className="text-slate-400 text-sm mt-1">Manage your competition registrations, entry passes, and festival merchandise.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
@@ -53,7 +53,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Competition Pre-Registration Explanatory Notice */}
+      {/* Competition Registration Explanatory Notice */}
       <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent p-5 backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -63,20 +63,20 @@ export default async function DashboardPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
-                  Competition Pre-Registration Active
+                  Competition Registration Active
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
-                  EARLY NOTIFICATION ACCESS
+                  OFFICIAL ENTRY CONFIRMED
                 </span>
               </div>
               <h2 className="text-lg sm:text-xl font-bold font-heading text-white mt-0.5">
                 MANZAR 21.0 Competitions (8–12 Jan 2027)
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Your pre-registration secures early notifications and priority slot booking for competitive events across Dance, Music, Drama, Fine Arts, Literary, Fashion, and Tech. You will receive priority email alerts the moment event-wise registrations open.
+                Your registration is confirmed for MANZAR 21.0 competitive events across Dance, Music, Drama, Fine Arts, Literary, Fashion, and Tech. You can view your participation details and entry passes below.
               </p>
               <p className="text-[11px] font-mono text-amber-400/90 mt-2 flex items-center gap-1.5">
-                <span>ℹ️ Notice: Pre-registration is exclusively for festival competitions. Celebrity concert passes &amp; pronite entry tickets are separate and will be announced subsequently.</span>
+                <span>ℹ️ Notice: Registrations cover festival competitions. Celebrity concert passes &amp; pronite entry tickets are separate and available via the pass cart.</span>
               </p>
             </div>
           </div>

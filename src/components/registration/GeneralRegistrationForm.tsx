@@ -16,7 +16,7 @@ interface Props {
 
 export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }: Props) {
   const router = useRouter();
-  const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [category, setCategory] = useState<'ict_student' | 'other_college' | 'alumni'>('other_college');
   const [instituteName, setInstituteName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
     createAuthActionHandlers({
       redirectUrl: '/dashboard',
       onRedirect: (dest) => {
-        setSuccessMessage('Pre-registration verified! Redirecting to festival dashboard...');
+        setSuccessMessage('Registration verified! Redirecting to festival dashboard...');
         setTimeout(() => {
           if (onClose) onClose();
           router.push(dest);
@@ -110,15 +110,15 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
       <div className="space-y-2 relative z-10 mb-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/25">
           <Sparkles className="w-3 h-3 text-amber-400" />
-          <span>MANZAR 21.0 Pre-Registration</span>
+          <span>MANZAR 21.0 Official Registration</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white tracking-tight">
-          {eventTitle ? eventTitle : 'Pre-Register for Competitions'}
+          {eventTitle ? eventTitle : 'Register for Competitions'}
         </h2>
 
         <p className="text-xs text-zinc-400 leading-relaxed">
-          Pre-register for MANZAR 21.0 competitions to receive early notification &amp; priority booking when registration opens. (Concert passes announced separately).
+          Register for MANZAR 21.0 competitions to confirm your spot, submit credentials, and access festival entry passes.
         </p>
       </div>
 
@@ -145,11 +145,22 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
             Attendee Type
           </label>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setCategory('ict_student')}
+              className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
+                category === 'ict_student'
+                  ? 'bg-amber-500 text-black shadow-sm font-bold'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              ICT Student
+            </button>
             <button
               type="button"
               onClick={() => setCategory('other_college')}
-              className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                 category === 'other_college'
                   ? 'bg-amber-500 text-black shadow-sm font-bold'
                   : 'text-zinc-400 hover:text-white'
@@ -160,7 +171,7 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
             <button
               type="button"
               onClick={() => setCategory('alumni')}
-              className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                 category === 'alumni'
                   ? 'bg-amber-500 text-black shadow-sm font-bold'
                   : 'text-zinc-400 hover:text-white'
@@ -170,6 +181,14 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
             </button>
           </div>
         </div>
+
+        {/* ICT Student Campus Indicator */}
+        {category === 'ict_student' && (
+          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono flex items-center gap-2">
+            <span>🎓</span>
+            <span>Institute of Chemical Technology (ICT Mumbai)</span>
+          </div>
+        )}
 
         {/* Institute Name (Revealed if 'Other Student' selected) */}
         {category === 'other_college' && (
@@ -247,11 +266,11 @@ export function GeneralRegistrationForm({ onClose, isModal = false, eventTitle }
             {isExecuting ? (
               <span className="flex items-center gap-2">
                 <span className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                <span>Processing Pre-Registration...</span>
+                <span>Processing Registration...</span>
               </span>
             ) : (
               <>
-                <span>Pre-Register for Competitions</span>
+                <span>Register for Competitions</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

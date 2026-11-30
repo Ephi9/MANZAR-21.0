@@ -16,8 +16,10 @@ export interface NavbarProps {
 
 const navLinks = [
   { name: 'Events', href: '/events' },
+  { name: 'Register', href: '/register' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Merch', href: '/merch' },
+  { name: 'Archive', href: '/archive' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'About', href: '/about' },
 ];
@@ -110,6 +112,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                 fill
                 sizes="40px"
                 className="object-cover"
+                loading="eager"
                 priority
               />
             </div>
@@ -127,7 +130,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
           {/* Mathematically Centered Frosted Glass Pill Navigation */}
           <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
-            <div className="flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
+            <div className="relative flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
               {navLinks.map((link) => {
                 const isActive =
                   pathname === link.href ||
@@ -136,12 +139,19 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`px-3.5 py-2 text-sm font-medium font-sans rounded-full transition-colors ${
+                    className={`relative px-3.5 py-2 text-sm font-medium font-sans rounded-full transition-colors ${
                       isActive
-                        ? 'text-white/90 bg-white/10'
+                        ? 'text-white'
                         : 'text-white/80 hover:text-white hover:bg-white/5'
                     }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbarActivePill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        className="absolute inset-0 rounded-full bg-white/12 border border-white/15 shadow-[0_0_16px_rgba(245,158,11,0.2)] -z-10"
+                      />
+                    )}
                     {link.name}
                   </Link>
                 );

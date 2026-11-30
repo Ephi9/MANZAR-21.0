@@ -1,106 +1,58 @@
 import { getPublishedEvents } from '@/features/events/repository';
-import { EventPreviewCard } from '@/components/events/EventPreviewCard';
-import Link from 'next/link';
+import { EventsDeckShowcase, type DeckEventItem } from './EventsDeckShowcase';
+
+const COMPETITION_SLUGS = [
+  'bandwars',
+  'open-mic',
+  'fashion-show',
+  'street-dance-battle',
+  'belladonna-pageant',
+  'dance-competition',
+  'mingle-matrix',
+  'instrumentals',
+  'cine-maa',
+  'e-clash',
+];
+
+const EVENT_COVER_FALLBACKS: Record<string, string> = {
+  'bandwars': 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80',
+  'open-mic': 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=1200&q=80',
+  'fashion-show': 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80',
+  'street-dance-battle': 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=80',
+  'belladonna-pageant': 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=1200&q=80',
+  'dance-competition': 'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80',
+  'mingle-matrix': 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
+  'instrumentals': 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=80',
+  'cine-maa': 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
+  'e-clash': 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
+};
 
 export async function EventsPreview() {
   const allEvents = await getPublishedEvents();
 
-  // Active Lineup cards explicitly ordered: Orientation > Main Event > Camp
-  const activeLineupEvents = [
-    allEvents.find((e: any) => e.slug === 'orientation-21'),
-    allEvents.find((e: any) => e.slug === 'manzar-main-event'),
-  ].filter(Boolean);
-
-  // Specific 3 archive events requested: Bollywood Night, Camp, and Belladonna
-  const archiveEvents = [
-    allEvents.find((e: any) => e.slug === 'asees-kaur-live'),
-    allEvents.find((e: any) => e.slug === 'camp-archive') || {
-      id: 'evt-camp-archive-card',
-      title: 'Camp',
-      slug: 'camp-21',
-      coverImage: '/images/camp-night.jpg',
-      category: { name: 'Workshops & Camp', slug: 'camp', color: '#f59e0b' },
-      description: 'An iconic annual tradition of MANZAR featuring creative arts workshops, midnight stage craft, and collaborative retreats under the stars.',
-      isCurrentTenure: false,
-      edition: 'Archive',
-      tenureBadge: 'PREVIOUS YEARS ARCHIVE',
-    },
-    allEvents.find((e: any) => e.slug === 'belladonna-pageant'),
-  ].filter(Boolean);
+  // All 10 official MANZAR 21.0 competitions from rulebook
+  const competitionEvents: DeckEventItem[] = COMPETITION_SLUGS.map((slug) =>
+    allEvents.find((e: any) => e.slug === slug)
+  )
+    .filter(Boolean)
+    .map((event: any) => ({
+      id: String(event.id),
+      slug: String(event.slug),
+      title: String(event.title),
+      categoryName: event.category?.name ? String(event.category.name) : undefined,
+      bgImage:
+        event.coverImage ||
+        EVENT_COVER_FALLBACKS[event.slug] ||
+        '/images/gallery/events/live-performer-energy.jpg',
+    }));
 
   return (
-    <section id="events-section" className="py-24 px-4 md:px-12 bg-black text-white relative overflow-hidden">
-      {/* Removed radial gradient for cleaner background */}
+    <section id="events-section" className="py-24 px-4 md:px-12 bg-[#09090b] text-white relative overflow-hidden">
+      {/* Ambient background light orbs */}
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-[#A06932]/10 blur-[130px] pointer-events-none animate-float-slow" />
+      <div className="absolute bottom-1/3 -right-32 w-96 h-96 rounded-full bg-[#A06932]/10 blur-[140px] pointer-events-none animate-float-reverse" />
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center mb-16">
-          <h2 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-4 font-heading">
-            EVENTS
-          </h2>
-          <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
-            Explore our official MANZAR 21.0 active initiatives alongside iconic traditions from past editions.
-          </p>
-        </div>
-
-        {/* 2. Active 21.0 Lineup Grid */}
-        {activeLineupEvents.length > 0 && (
-          <div className="mb-20 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-
-                <h3 className="text-2xl sm:text-3xl font-black font-heading text-white">
-                  MANZAR 21.0 ACTIVE LINEUP
-                </h3>
-              </div>
-              <p className="text-xs text-slate-400 max-w-md sm:text-right">
-                Inaugural orientation, flagship cultural arena spectacle, and creative Camp retreat.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {activeLineupEvents.map((event: any) => (
-                <EventPreviewCard key={event.id} event={event} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 3. Previous Events Archive Section */}
-        {archiveEvents.length > 0 && (
-          <div className="mb-20 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-
-                <h3 className="text-2xl sm:text-3xl font-black font-heading text-slate-200">
-                  PREVIOUS EVENTS ARCHIVE
-                </h3>
-              </div>
-              <p className="text-xs text-slate-400 max-w-md sm:text-right">
-                Explore iconic spectacles and landmark traditions of MANZAR.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {archiveEvents.map((event: any) => (
-                <EventPreviewCard key={event.id} event={event} />
-              ))}
-            </div>
-          </div>
-        )}
-
-
-
-        {/* Bottom CTA */}
-        <div className="mt-16 text-center">
-          <Link 
-            href="/events"
-            className="inline-block px-10 py-4 bg-slate-900 border border-zinc-800 hover:border-orange-500 hover:bg-slate-800 text-white rounded-xl transition-all font-bold tracking-widest text-xs uppercase hover:-translate-y-0.5"
-          >
-            Explore Events
-          </Link>
-        </div>
-      </div>
+      <EventsDeckShowcase events={competitionEvents} />
     </section>
   );
 }

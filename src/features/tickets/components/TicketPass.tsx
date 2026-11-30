@@ -61,7 +61,7 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
         <div className="w-full text-center border-b border-amber-500/25 pb-4 mb-5 border-dashed print:border-neutral-300">
           <div className="flex items-center justify-center gap-1.5 text-amber-400 font-mono text-[11px] tracking-widest uppercase mb-1">
             <Sparkles size={12} />
-            <span>COMPETITION PRE-REGISTRATION PASS</span>
+            <span>COMPETITION REGISTRATION PASS</span>
           </div>
           <h2 className="text-3xl font-normal font-stencil tracking-wider bg-linear-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent print:text-black">
             MANZAR 21.0

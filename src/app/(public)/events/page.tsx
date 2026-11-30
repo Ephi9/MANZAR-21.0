@@ -8,7 +8,8 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const events = await getPublishedEvents();
+  const allEvents = await getPublishedEvents();
+  const currentEvents = allEvents.filter((e: any) => e.isCurrentTenure);
 
   return (
     <div className="relative min-h-screen bg-black text-white pt-20 sm:pt-24 pb-20 overflow-hidden">
@@ -21,7 +22,7 @@ export default async function EventsPage() {
         className="fixed inset-0 pointer-events-none z-0"
       />
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8">
-        <EventsPageClient initialEvents={events} />
+        <EventsPageClient initialEvents={currentEvents} />
       </div>
     </div>
   );

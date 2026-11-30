@@ -3,9 +3,13 @@
 import React, { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { HeroMobileMerchPill } from './HeroMerchTeaser';
+import {
+  CinematicLetterDrop,
+  TacticalSliceText,
+} from '@/components/animations/AaaMotionPrimitives';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -13,19 +17,7 @@ const containerVariants = {
     opacity: 1,
     transition: {
       staggerChildren: 0.1,
-      delayChildren: 0.08,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1],
+      delayChildren: 0.05,
     },
   },
 };
@@ -34,143 +26,60 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    // On desktop, static online hero image is used; video is reserved for mobile
+    if (mediaQuery.matches || prefersReducedMotion) {
+      return;
+    }
+
+    // Respect Save-Data and constrained cellular links so mobile LCP stays instant
+    const navConn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (
+      navConn?.saveData ||
+      (navConn?.effectiveType && ['slow-2g', '2g', '3g'].includes(navConn.effectiveType))
+    ) {
+      return;
+    }
+
+    const startVideoLoad = () => setShouldLoadVideo(true);
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(startVideoLoad, { timeout: 1200 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timer = globalThis.setTimeout(startVideoLoad, 650);
+    return () => globalThis.clearTimeout(timer);
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
     const video = videoRef.current;
     if (!video) return;
 
-    // Force muted & playsInline for guaranteed mobile & desktop autoplay across WebKit/iOS and Blink
+    // Force muted & playsInline for guaranteed mobile autoplay
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
 
-    const mediaQuery = window.matchMedia('(min-width: 768px)');
-
-    // Sync poster and video source based on viewport
-    const syncSource = (isDesktop: boolean) => {
-      const targetPoster = isDesktop
-        ? '/assets/manzar21/hero-poster-desktop.jpg'
-        : '/assets/manzar21/hero-poster-mobile.jpg';
-      const targetSrc = isDesktop
-        ? '/assets/manzar21/hero-video-desktop.mp4'
-        : '/assets/manzar21/hero-video-mobile.mp4';
-
-      if (video.poster !== targetPoster) {
-        video.poster = targetPoster;
-      }
-
-      // If the browser (like WebKit/Safari) ignored <source media="...">, currentSrc will mismatch
-      if (video.currentSrc && !video.currentSrc.includes(isDesktop ? 'hero-video-desktop' : 'hero-video-mobile')) {
-        video.src = targetSrc;
-        video.load();
-      }
-    };
-
-    // Initial synchronization on mount
-    syncSource(mediaQuery.matches);
-
-    // Track playback to crossfade smoothly between poster and video with zero ghosting
     const handlePlaying = () => {
       setIsVideoPlaying(true);
-      if (video) {
-        const isDesk = window.matchMedia('(min-width: 768px)').matches;
-        video.playbackRate = isDesk ? 1.0 : 0.75;
-      }
     };
 
     video.addEventListener('playing', handlePlaying);
-
-    if (!video.paused && video.currentTime > 0) {
-      setIsVideoPlaying(true);
-    }
-
-    // Feature-detect reduced motion and saveData preferences
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isSaveData = Boolean(
-      typeof navigator !== 'undefined' &&
-      'connection' in navigator &&
-      (navigator as any).connection?.saveData === true
-    );
-    const shouldAutoPlay = !prefersReducedMotion && !isSaveData;
-
-    // Cinematic slow-motion playback calibration for extra smoothness
-    const isInitialDesktop = mediaQuery.matches;
-    video.playbackRate = isInitialDesktop ? 1.0 : 0.75;
-    if (shouldAutoPlay) {
-      video.play().catch(() => {
-        // Handled silently if browser power-save mode prevents autoplay; poster remains fully visible
-      });
-    }
-
-    // Pause video playback when hero section is offscreen to preserve GPU/CPU decode bandwidth
-    const section = sectionRef.current;
-    let observer: IntersectionObserver | null = null;
-    if (section && typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting && !document.hidden && shouldAutoPlay) {
-              video.play().catch(() => {});
-            } else {
-              video.pause();
-            }
-          }
-        },
-        { threshold: 0.05 }
-      );
-      observer.observe(section);
-    }
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        video.pause();
-      } else {
-        const rect = section?.getBoundingClientRect();
-        if (rect && rect.bottom > 0 && rect.top < window.innerHeight && shouldAutoPlay) {
-          video.play().catch(() => {});
-        }
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    let lastIsDesktop = mediaQuery.matches;
-
-    const handleMediaChange = (e: MediaQueryListEvent) => {
-      if (e.matches !== lastIsDesktop) {
-        lastIsDesktop = e.matches;
-        setIsVideoPlaying(false);
-        const isDesktop = e.matches;
-        video.poster = isDesktop
-          ? '/assets/manzar21/hero-poster-desktop.jpg'
-          : '/assets/manzar21/hero-poster-mobile.jpg';
-        video.src = isDesktop
-          ? '/assets/manzar21/hero-video-desktop.mp4'
-          : '/assets/manzar21/hero-video-mobile.mp4';
-        video.load();
-        video.playbackRate = isDesktop ? 1.0 : 0.75;
-        video.play().catch(() => {});
-      }
-    };
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleMediaChange);
-    } else {
-      mediaQuery.addListener(handleMediaChange);
-    }
+    video.load();
+    video.play().catch(() => {});
 
     return () => {
       video.removeEventListener('playing', handlePlaying);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      if (observer) {
-        observer.disconnect();
-      }
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handleMediaChange);
-      } else {
-        mediaQuery.removeListener(handleMediaChange);
-      }
     };
-  }, []);
+  }, [shouldLoadVideo]);
 
   return (
     <section
@@ -179,83 +88,91 @@ export function HeroSection() {
       className="relative w-full min-h-[100svh] h-auto lg:h-[100svh] max-h-[1080px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
-      {/* 1. Cinematic Full-Width Responsive Video Background with Max Scaling & Seamless Loop */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {/* Responsive poster image fallback: Zero layout shift, instant LCP paint */}
-        {/* Fades out seamlessly when video begins playback to eliminate static ghosting */}
-        <div
-          data-testid="hero-poster-fallback"
-          className={`absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
-            isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          }`}
-        >
-          <div className="hidden md:block w-full h-full relative">
-            <Image
-              src="/assets/manzar21/hero-poster-desktop.jpg"
-              alt="MANZAR 21.0 Live Concert Arena"
-              fill
-              priority
-              quality={90}
-              sizes="(min-width: 768px) 100vw, 1px"
-              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.96] contrast-[1.06] saturate-[1.10]"
-            />
-          </div>
-          <div className="block md:hidden w-full h-full relative">
+      {/* 1. Cinematic Full-Width Responsive Hero Background with AAA Camera Push-In */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { scale: 1.09, opacity: 0.45 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 1.45, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-0 z-0 overflow-hidden pointer-events-none will-change-transform"
+      >
+        {/* Desktop Static Image: Atmospheric online concert arena matching Ivory, Camel, and Black palette */}
+        <div className="hidden md:block absolute inset-0 w-full h-full">
+          <Image
+            src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=2560&q=85"
+            alt="MANZAR 21.0 Cultural Arena Concert"
+            fill
+            priority
+            loading="eager"
+            fetchPriority="high"
+            quality={90}
+            sizes="(min-width: 768px) 100vw, 1px"
+            className="object-cover object-center scale-[1.02] filter brightness-[0.76] contrast-[1.12] saturate-[1.15]"
+          />
+          {/* Subtle camel and dark stage gradient overlays for superior typography contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/40 pointer-events-none" />
+        </div>
+
+        {/* Mobile: LCP poster first, deferred streaming video */}
+        <div className="block md:hidden absolute inset-0 w-full h-full">
+          <div
+            data-testid="hero-poster-fallback"
+            className={`absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+              isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
             <Image
               src="/assets/manzar21/hero-poster-mobile.jpg"
               alt="MANZAR 21.0 Live Concert Arena Mobile"
               fill
               priority
+              loading="eager"
+              fetchPriority="high"
               quality={90}
               sizes="(max-width: 767px) 100vw, 1px"
               className="object-cover object-center scale-[1.04] select-none filter brightness-[0.98] contrast-[1.04] saturate-[1.08]"
             />
           </div>
-        </div>
 
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          onLoadedData={() => {
-            if (videoRef.current) {
-              const isDesk = window.matchMedia('(min-width: 768px)').matches;
-              videoRef.current.playbackRate = isDesk ? 1.0 : 0.75;
-            }
-          }}
-          onRateChange={() => {
-            if (videoRef.current) {
-              const isDesk = window.matchMedia('(min-width: 768px)').matches;
-              const targetRate = isDesk ? 1.0 : 0.75;
-              if (Math.abs(videoRef.current.playbackRate - targetRate) > 0.02) {
-                videoRef.current.playbackRate = targetRate;
-              }
-            }
-          }}
-          className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none transition-opacity duration-700 md:filter md:brightness-[0.96] md:contrast-[1.06] md:saturate-[1.10] ${
-            isVideoPlaying ? 'opacity-100' : 'opacity-0'
-          }`}
+          {shouldLoadVideo && (
+            <video
+              ref={videoRef}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="none"
+              poster="/assets/manzar21/hero-poster-mobile.jpg"
+              className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none transition-opacity duration-700 ${
+                isVideoPlaying ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <source
+                src="/assets/manzar21/hero-video-mobile.mp4"
+                type="video/mp4"
+              />
+              <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
+            </video>
+          )}
+        </div>
+      </motion.div>
+
+      {/* Minimal Warm-White Corner Framing (Non-blocking) */}
+      <div
+        className="hidden md:block absolute inset-4 lg:inset-7 z-[3] pointer-events-none"
+        aria-hidden="true"
+      >
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full h-full"
         >
-          {/* Mobile user video (1080x1920 portrait) - listed first for mobile-first preference */}
-          <source
-            src="/assets/manzar21/hero-video-mobile.mp4"
-            type="video/mp4"
-            media="(max-width: 767px)"
-          />
-          {/* Desktop surfing video (1920x1080) */}
-          <source
-            src="/assets/manzar21/hero-video-desktop.mp4"
-            type="video/mp4"
-            media="(min-width: 768px)"
-          />
-          {/* Universal fallback */}
-          <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
-        </video>
-        {/* Cinematic atmospheric depth overlay (Desktop only - mobile keeps pure video visibility) */}
-        <div className="hidden md:block absolute inset-0 bg-[#08090C]/20 pointer-events-none" />
+          <span className="absolute top-16 left-0 w-5 h-5 border-t border-l border-[#F5EDE0]/25" />
+          <span className="absolute top-16 right-0 w-5 h-5 border-t border-r border-[#F5EDE0]/25" />
+          <span className="absolute bottom-2 left-0 w-5 h-5 border-b border-l border-[#F5EDE0]/25" />
+          <span className="absolute bottom-2 right-0 w-5 h-5 border-b border-r border-[#F5EDE0]/25" />
+        </motion.div>
       </div>
 
       {/* 2. Left-Side Readability & Video Blend Shield with Slight Gaussian Blur (Desktop only; on mobile text is directly inside the video) */}
@@ -295,16 +212,18 @@ export function HeroSection() {
         className="hidden md:block absolute inset-0 pointer-events-none z-[2] overflow-hidden"
         aria-hidden="true"
       >
-        {/* Volumetric red/crimson spotlight beam wash matching video angle (~130deg) */}
+        {/* Soft ambient stage light wash (no pulsing/growing glow ring) */}
         <div
-          className="absolute -top-24 -right-16 w-[130%] h-[125%] pointer-events-none mix-blend-screen opacity-80"
+          className="absolute -top-24 -right-16 w-[130%] h-[125%] pointer-events-none mix-blend-screen opacity-65"
           style={{
             background:
-              'radial-gradient(circle at 80% 16%, rgba(244,63,94,0.22) 0%, rgba(225,29,72,0.14) 30%, rgba(245,158,11,0.08) 52%, transparent 75%)',
+              'radial-gradient(circle at 80% 16%, rgba(244,63,94,0.18) 0%, rgba(225,29,72,0.10) 30%, rgba(245,158,11,0.06) 52%, transparent 75%)',
           }}
         />
-        {/* Warm amber stage bounce glow */}
-        <div className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-72 sm:w-80 h-72 sm:h-80 rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
+        {/* Warm amber/camel stage bounce glow */}
+        <div className="absolute top-1/3 left-6 sm:left-12 lg:left-24 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-amber-500/12 blur-[140px] pointer-events-none animate-float-slow" />
+        {/* Secondary floating camel aura */}
+        <div className="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-[#A06932]/12 blur-[120px] pointer-events-none animate-float-reverse" />
       </div>
 
       {/* 6. Physical Stage Light Reflection OVER Text on Left (Origin: Top-Right Stage Lights beaming at ~130deg across typography) */}
@@ -340,33 +259,62 @@ export function HeroSection() {
           className="w-full max-w-2xl lg:max-w-xl xl:max-w-2xl flex flex-col items-start text-left space-y-4 sm:space-y-4.5 lg:space-y-5"
         >
 
-          {/* Manzar 21.0 - Authentic Saira Stencil Fest Identity (Clean stencil cuts, boldness removed matching reference) */}
-          <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left select-none">
+          {/* Manzar 21.0 - Silky Cinematic Letter Drop Reveal */}
+          <div className="w-full flex flex-col items-start text-left select-none relative">
             <h1 className="flex flex-col items-start text-left leading-[0.92] tracking-tight">
-              <span className="font-stencil text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white/95 uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_14px_rgba(244,63,94,0.24)]">
-                MANZAR
+              <span className="font-stencil text-[clamp(2.75rem,5.2vw,5.25rem)] font-normal text-white/95 uppercase tracking-wider drop-shadow-[0_10px_35px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_14px_rgba(255,248,236,0.18)]">
+                <CinematicLetterDrop
+                  text="MANZAR"
+                  delayStart={0.08}
+                  stagger={0.055}
+                  dropHeight={-46}
+                />
               </span>
-              <span className="font-stencil text-[clamp(1.75rem,3.2vw,3.25rem)] font-normal tracking-widest text-amber-400 drop-shadow-[0_8px_30px_rgba(245,158,11,0.50)] drop-shadow-[2px_-2px_12px_rgba(251,191,36,0.30)] mt-0.5">
-                21.0
+              <span className="relative font-stencil text-[clamp(1.75rem,3.2vw,3.25rem)] font-normal tracking-widest text-amber-400 drop-shadow-[0_8px_30px_rgba(245,158,11,0.45)] mt-0.5">
+                <CinematicLetterDrop
+                  text="21.0"
+                  delayStart={0.38}
+                  stagger={0.05}
+                  dropHeight={-30}
+                />
+                {/* Warm-white underline lock sweep */}
+                <motion.span
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ delay: 0.65, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="block h-[1.5px] w-full origin-left bg-gradient-to-r from-[#FFFDF8] via-[#F5EDE0]/70 to-transparent mt-1"
+                />
               </span>
             </h1>
-          </motion.div>
+          </div>
 
-          {/* Three Opening Statements in Anton (Dynamic Fluid Scaling & Light Reflection) */}
-          <motion.div variants={itemVariants} className="w-full flex flex-col items-start text-left space-y-0.5 sm:space-y-1 pt-0.5">
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
-              FEEL THE ADRENALINE.
-            </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
-              EMBRACE THE CHAOS.
-            </h2>
-            <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] drop-shadow-[2px_-2px_12px_rgba(244,63,94,0.18)]">
-              IGNITE THE SPIRIT.
-            </h2>
-          </motion.div>
+          {/* Three Opening Statements in Anton — Smooth Velocity Slice Reveals */}
+          <div className="w-full flex flex-col items-start text-left space-y-0.5 sm:space-y-1 pt-0.5">
+            <TacticalSliceText direction="left" delay={0.55}>
+              <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+                FEEL THE ADRENALINE.
+              </h2>
+            </TacticalSliceText>
+            <TacticalSliceText direction="right" delay={0.68}>
+              <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+                EMBRACE THE CHAOS.
+              </h2>
+            </TacticalSliceText>
+            <TacticalSliceText direction="left" delay={0.81}>
+              <h2 className="font-anton text-[clamp(1.2rem,2.6vw,2.5rem)] uppercase tracking-tight text-white/95 leading-[1.02] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+                IGNITE THE SPIRIT.
+              </h2>
+            </TacticalSliceText>
+          </div>
 
-          {/* Supporting Descriptive Paragraph in Space Grotesk Medium with Syne ExtraBold Focal Point */}
-          <motion.div variants={itemVariants} className="w-full text-left">
+          {/* Supporting Descriptive Paragraph */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full text-left"
+          >
             <p className="text-[clamp(0.8125rem,1.1vw,1rem)] text-zinc-300 font-heading font-medium leading-relaxed max-w-xl text-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
               A collision of art, music, talent and limitless imagination awaits. This is where ordinary ends and{' '}
               <span className="font-syne font-extrabold uppercase tracking-wide bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent px-0.5 drop-shadow-[0_0_15px_rgba(245,158,11,0.45)]">
@@ -376,11 +324,16 @@ export function HeroSection() {
             </p>
           </motion.div>
 
-          {/* Primary CTA - Glassmorphism Explore Events Button (Comfortably Visible Above Fold) */}
-          <motion.div variants={itemVariants} className="pt-1.5 sm:pt-2 w-full sm:w-auto text-left">
+          {/* Primary CTA - Smooth Explore Events & Register Buttons */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.0, duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+            className="pt-1.5 sm:pt-2 w-full flex flex-wrap items-center gap-3 text-left"
+          >
             <Link
               href="/events"
-              className="relative inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] active:bg-white/[0.20] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 backdrop-blur-xl border border-white/20 hover:border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_12px_40px_0_rgba(255,255,255,0.12),inset_0_1px_2px_0_rgba(255,255,255,0.35)] hover:scale-[1.02] active:scale-[0.98] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-black overflow-hidden"
+              className="relative inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] active:bg-white/[0.20] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 backdrop-blur-xl border border-white/20 hover:border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_12px_40px_0_rgba(255,255,255,0.12),inset_0_1px_2px_0_rgba(255,255,255,0.35)] hover:scale-[1.02] active:scale-[0.98] group cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-black overflow-hidden"
             >
               {/* Subtle glass reflection highlight sweep */}
               <div
@@ -389,10 +342,24 @@ export function HeroSection() {
               <span className="relative z-10">EXPLORE EVENTS</span>
               <ArrowRight className="w-3.5 h-3.5 relative z-10 transition-transform duration-300 group-hover:translate-x-1.5" />
             </Link>
+            <Link
+              href="/register"
+              className="relative inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#A06932] hover:bg-[#b57a3d] text-[#F3EDE2] text-xs font-bold uppercase tracking-widest transition-all duration-300 shadow-[0_4px_20px_rgba(160,105,50,0.45)] hover:shadow-[0_8px_30px_rgba(160,105,50,0.65)] hover:scale-[1.04] active:scale-[0.97] cursor-pointer overflow-hidden group border border-[#c4894e]/30"
+            >
+              {/* Dynamic light sheen sweep on hover */}
+              <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+              <span className="relative z-10">REGISTER</span>
+              <ArrowRight className="w-3.5 h-3.5 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </motion.div>
 
-          {/* Live Merch Teaser chip (Shown below Explore Events on both desktop and mobile) */}
-          <motion.div variants={itemVariants} className="w-full max-w-xl pt-1">
+          {/* Live Merch Teaser chip */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 1.28, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-xl pt-1"
+          >
             <HeroMobileMerchPill />
           </motion.div>
 

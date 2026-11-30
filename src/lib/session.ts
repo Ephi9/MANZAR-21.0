@@ -61,6 +61,9 @@ export async function deleteSession() {
     path: '/',
   });
   cookieStore.set(SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
     path: '/',
     expires: new Date(0),
     maxAge: 0,

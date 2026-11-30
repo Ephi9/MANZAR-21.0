@@ -16,7 +16,7 @@ export function validateAuthCredentials({
 }: {
   email: string;
   password?: string;
-  category?: 'other_college' | 'alumni';
+  category?: 'ict_student' | 'other_college' | 'alumni';
   instituteName?: string;
   requireInstitute?: boolean;
 }): ValidationResult {

@@ -18,12 +18,68 @@ export {
 };
 
 export const ACTIVE_LINEUP_SLUG_ORDER = [
-  'joy-of-giving',
   'orientation-21',
   'manzar-main-event',
+  'bandwars',
+  'open-mic',
+  'fashion-show',
+  'street-dance-battle',
+  'belladonna-pageant',
+  'dance-competition',
+  'mingle-matrix',
+  'instrumentals',
+  'cine-maa',
+  'e-clash',
   'mangrove-cleanup',
   'beach-cleanup-21',
+  'joy-of-giving',
 ];
+
+const SLUG_ALIASES: Record<string, string> = {
+  camp: 'camp-21',
+  belladonna: 'belladonna-pageant',
+  'band-wars': 'bandwars',
+  cinemaa: 'cine-maa',
+  eclash: 'e-clash',
+  'street-dance': 'street-dance-battle',
+};
+
+function mergeWithOfficialEvent(dbEvent: any, official: any) {
+  return {
+    ...dbEvent,
+    id: dbEvent.id || official.id,
+    title: official.title,
+    slug: official.slug,
+    coverImage: official.coverImage,
+    description: official.description,
+    venue: official.venue,
+    startDate: official.startDate,
+    endDate: official.endDate,
+    registrationDeadline: official.registrationDeadline,
+    isCurrentTenure: official.isCurrentTenure,
+    tenureBadge: official.tenureBadge,
+    edition: official.edition,
+    registrationFee: Number(official.registrationFee ?? dbEvent.registrationFee) || 0,
+    isTeamEvent: official.isTeamEvent,
+    minTeamSize: official.minTeamSize,
+    maxTeamSize: official.maxTeamSize,
+    category: official.category,
+    rules: official.rules || dbEvent.rules,
+    eligibility: official.eligibility || dbEvent.eligibility,
+    status: official.status || dbEvent.status,
+    dateLabel: official.dateLabel,
+    scheduleDetail: official.scheduleDetail,
+    feeLabel: official.feeLabel,
+    prizeLabel: official.prizeLabel,
+    participationLabel: official.participationLabel,
+    isFeeTba: official.isFeeTba,
+    isPrizeTba: official.isPrizeTba,
+    isScheduleTba: official.isScheduleTba,
+    coordinators: official.coordinators !== undefined ? official.coordinators : MANZAR_SECRETARIES,
+    coordinator: official.coordinator || DEFAULT_EVENT_COORDINATOR,
+    rulebook: official.rulebook,
+  };
+}
 
 export function sanitizeEvents(rawEvents: any[]): any[] {
   const officialMap = new Map<string, any>(OFFICIAL_MANZAR_EVENTS.map((e: any) => [e.slug, e]));
@@ -59,23 +115,7 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
     const official = officialMap.get(slug);
 
     if (official) {
-      processed.push({
-        ...item,
-        id: item.id || official.id,
-        title: official.title,
-        slug: official.slug,
-        coverImage: official.coverImage,
-        description: official.description,
-        isCurrentTenure: official.isCurrentTenure,
-        tenureBadge: official.tenureBadge,
-        edition: official.edition,
-        registrationFee: Number(item.registrationFee ?? official.registrationFee) || 0,
-        category: official.category || item.category,
-        rules: official.rules || item.rules,
-        eligibility: official.eligibility || item.eligibility,
-        status: official.status || item.status,
-        coordinators: MANZAR_SECRETARIES,
-      });
+      processed.push(mergeWithOfficialEvent(item, official));
       seenSlugs.add(slug);
     } else {
       const isBloodDonation =
@@ -98,7 +138,7 @@ export function sanitizeEvents(rawEvents: any[]): any[] {
       processed.push({
         ...official,
         registrationFee: Number(official.registrationFee) || 0,
-        coordinators: MANZAR_SECRETARIES,
+        coordinators: official.coordinators !== undefined ? official.coordinators : MANZAR_SECRETARIES,
       });
       seenSlugs.add(official.slug);
     }
@@ -145,12 +185,6 @@ export async function getPublishedEvents(options?: {
     } else if (options?.categoryId) {
       where.categoryId = options.categoryId;
     }
-    if (options?.search) {
-      where.OR = [
-        { title: { contains: options.search, mode: 'insensitive' } },
-        { description: { contains: options.search, mode: 'insensitive' } },
-      ];
-    }
 
     const events = await prisma.event.findMany({
       where,
@@ -178,7 +212,12 @@ export async function getPublishedEvents(options?: {
   if (options?.search) {
     const q = options.search.toLowerCase();
     filtered = filtered.filter(
-      (e) => e.title.toLowerCase().includes(q) || e.description?.toLowerCase().includes(q)
+      (e) =>
+        e.title.toLowerCase().includes(q) ||
+        e.description?.toLowerCase().includes(q) ||
+        e.category?.name?.toLowerCase().includes(q) ||
+        e.venue?.toLowerCase().includes(q) ||
+        e.rulebook?.subtitle?.toLowerCase().includes(q)
     );
   }
 
@@ -186,7 +225,8 @@ export async function getPublishedEvents(options?: {
 }
 
 export async function getEventBySlug(slug: string) {
-  const targetSlug = slug === 'camp' ? 'camp-21' : slug;
+  const normalizedSlug = slug.toLowerCase();
+  const targetSlug = SLUG_ALIASES[normalizedSlug] || slug;
   const official = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === targetSlug);
 
   try {
@@ -205,23 +245,13 @@ export async function getEventBySlug(slug: string) {
     });
 
     if (event) {
-      const merged = {
-        ...event,
-        ...(official
-          ? {
-              title: official.title,
-              coverImage: official.coverImage,
-              isCurrentTenure: official.isCurrentTenure,
-              tenureBadge: official.tenureBadge,
-              description: official.description,
-              rules: official.rules,
-              eligibility: official.eligibility,
-              category: official.category,
-            }
-          : {}),
-        slug: targetSlug,
-        coordinators: MANZAR_SECRETARIES,
-      };
+      const merged = official
+        ? mergeWithOfficialEvent(event, official)
+        : {
+            ...event,
+            slug: targetSlug,
+            coordinators: MANZAR_SECRETARIES,
+          };
       if (merged.slug === 'blood-donation-camp') merged.isCurrentTenure = false;
       return merged as any;
     }
@@ -229,7 +259,7 @@ export async function getEventBySlug(slug: string) {
     if (official) {
       return {
         ...official,
-        coordinators: MANZAR_SECRETARIES,
+        coordinators: official.coordinators !== undefined ? official.coordinators : MANZAR_SECRETARIES,
       } as any;
     }
     return null;
@@ -237,7 +267,7 @@ export async function getEventBySlug(slug: string) {
     if (official) {
       return {
         ...official,
-        coordinators: MANZAR_SECRETARIES,
+        coordinators: official.coordinators !== undefined ? official.coordinators : MANZAR_SECRETARIES,
       } as any;
     }
     return null;

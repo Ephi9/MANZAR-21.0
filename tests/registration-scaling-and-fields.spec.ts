@@ -17,7 +17,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
       await expect(heading).toBeVisible();
 
       // Verify submit button and google button are visible in the viewport
-      const registerBtn = page.getByRole('button', { name: /Pre-Register/i });
+      const registerBtn = page.getByRole('button', { name: /Register for Competitions|Register/i });
       await expect(registerBtn).toBeVisible();
 
       const googleBtn = page.getByRole('button', { name: /Continue with Google/i });
@@ -89,6 +89,13 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
     await expect(instituteInput).toHaveCount(0);
     await expect(instituteLabel).toHaveCount(0);
 
+    // Click ICT Student -> Institute Name stays hidden, ICT campus badge appears
+    const ictStudentBtn = page.getByRole('button', { name: 'ICT Student' });
+    await expect(ictStudentBtn).toBeVisible();
+    await ictStudentBtn.click();
+    await expect(instituteInput).toHaveCount(0);
+    await expect(page.getByText(/Institute of Chemical Technology \(ICT Mumbai\)/i)).toBeVisible();
+
     // Click Other Student -> Institute Name reappears
     await otherStudentBtn.click();
     await expect(instituteInput).toBeVisible();
@@ -106,7 +113,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
     await page.locator('input[name="password"]').fill('secret123');
 
     // Attempt to submit
-    const submitBtn = page.getByRole('button', { name: /Pre-Register/i });
+    const submitBtn = page.getByRole('button', { name: /Register for Competitions|Register/i });
     await submitBtn.click();
 
     // Error alert should be displayed
@@ -151,7 +158,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
     await expect(page.getByText('CREATE PASSWORD')).toHaveCount(0);
 
     // Switch to Sign Up
-    const signUpTab = page.getByRole('button', { name: /Sign Up \(Pre-Register\)/i });
+    const signUpTab = page.getByRole('button', { name: /Sign Up \(Register\)|Sign Up/i });
     await signUpTab.click();
 
     // Now it should show CREATE PASSWORD and Institute Name

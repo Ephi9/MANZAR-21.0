@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { WorksWheel, type WorksWheelItem } from '@/components/ui/works-wheel';
-import { Sparkles, LayoutGrid, Disc3, X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { LayoutGrid, Disc3, X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 
 const GALLERY_DATA: [string, string, string][] = [
   ['Star Concerts & Pronites', '/images/gallery/events/live-performer-energy.jpg', '/events#pronites'],
@@ -53,13 +53,7 @@ export function GalleryClient() {
       <div className="fixed top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-orange-600/[0.03] blur-[140px] rounded-full pointer-events-none" />
 
       {/* Top Controls Toolbar */}
-      <div className="relative z-30 flex items-center justify-between px-4 sm:px-8 pt-20 sm:pt-24 pb-2 max-w-7xl mx-auto w-full">
-        <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-amber-400 uppercase bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-500/25">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          <span className="hidden xs:inline">MANZAR Festival Archives</span>
-          <span className="xs:hidden">Gallery</span>
-        </div>
-
+      <div className="relative z-30 flex items-center justify-end px-4 sm:px-8 pt-20 sm:pt-24 pb-2 max-w-7xl mx-auto w-full">
         {/* View Switcher Pill */}
         <div className="flex items-center bg-zinc-950/80 border border-white/15 p-1 rounded-full backdrop-blur-md shadow-lg">
           <button
@@ -94,8 +88,7 @@ export function GalleryClient() {
         <div className="relative flex-1 w-full min-h-[70vh] flex flex-col justify-center">
           <WorksWheel
             items={GALLERY_ITEMS}
-            label="MANZAR '26"
-            action="Explore"
+            label="MANZAR"
             className="bg-transparent text-white"
           />
         </div>
@@ -107,7 +100,7 @@ export function GalleryClient() {
               <div
                 key={item.title}
                 onClick={() => setLightboxIndex(index)}
-                className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 hover:border-amber-400/60 transition-all duration-300 bg-zinc-950 cursor-pointer shadow-md hover:shadow-amber-500/10 hover:-translate-y-1"
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 hover:border-[#F5EDE0]/65 transition-all duration-300 bg-zinc-950 cursor-pointer shadow-md hover:shadow-[0_0_25px_rgba(255,248,236,0.18)] hover:-translate-y-1"
               >
                 <Image
                   src={item.image}
@@ -116,15 +109,7 @@ export function GalleryClient() {
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                <div className="absolute bottom-0 inset-x-0 p-2.5 sm:p-3 flex flex-col">
-                  <span className="text-[11px] sm:text-xs font-heading font-bold text-white line-clamp-1 drop-shadow-md">
-                    {item.title}
-                  </span>
-                  <span className="text-[10px] font-mono text-amber-400 flex items-center gap-1 mt-0.5 opacity-90">
-                    Tap to view
-                  </span>
-                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
               </div>
             ))}
           </div>
@@ -143,9 +128,6 @@ export function GalleryClient() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-400">
-                {String(lightboxIndex + 1).padStart(2, '0')} / {String(GALLERY_ITEMS.length).padStart(2, '0')}
-              </span>
               <h3 className="text-sm sm:text-lg font-heading font-black text-white line-clamp-1">
                 {GALLERY_ITEMS[lightboxIndex].title}
               </h3>

@@ -8,6 +8,8 @@ const PUBLIC_ROUTES = [
   '/register',
   '/events',
   '/schedule',
+  '/archive',
+  '/cart',
   '/gallery',
   '/about',
   '/awaaz',
@@ -109,7 +111,23 @@ async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  
+
+  // Fetch Metadata resource isolation for state-changing API routes (fast early exit)
+  if (pathname.startsWith('/api/')) {
+    const resHeaders = new Headers();
+    resHeaders.set('Vary', 'Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site');
+
+    if (!pathname.startsWith('/api/webhooks/')) {
+      const fetchSite = request.headers.get('sec-fetch-site');
+      const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method);
+      if (isMutation && fetchSite === 'cross-site') {
+        return new NextResponse('Forbidden', { status: 403, headers: resHeaders });
+      }
+    }
+
+    return NextResponse.next({ headers: resHeaders });
+  }
+
   // Exclude static routes and files with extensions
   if (
     pathname.startsWith('/_next') ||
@@ -181,6 +199,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js)$).*)',
   ],
 };

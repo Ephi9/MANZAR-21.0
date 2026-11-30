@@ -45,18 +45,18 @@ export default function GuestRegisterPage({ params }: PageProps) {
             {event.title}
           </h1>
           <p className="text-sm text-slate-300 max-w-xl mx-auto">
-            Registrations for individual competitions and stage events will be starting soon. Complete your general pre-registration below to receive priority access and festival updates.
+            Official registration for {event.title} is now open. Complete your details below to register and secure your competition entry.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-slate-400 pt-2">
             <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-              <span>MANZAR 21.0</span>
+              <Calendar className="w-3.5 h-3.5 text-amber-400" />
+              <span>MANZAR 21.0 Official Registration</span>
             </span>
           </div>
         </div>
 
-        {/* General Pre-Registration Form */}
-        <GeneralRegistrationForm eventTitle={`Pre-Register for ${event.title}`} />
+        {/* General Registration Form */}
+        <GeneralRegistrationForm eventTitle={`Register for ${event.title}`} />
       </div>
     </div>
   );

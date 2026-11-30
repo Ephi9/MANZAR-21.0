@@ -79,6 +79,7 @@ export async function GET(req: NextRequest) {
 
     // 4. Upsert all official events
     for (const evt of OFFICIAL_MANZAR_EVENTS) {
+      if (!evt.category?.slug) continue;
       const cat = await prisma.eventCategory.findUnique({
         where: { slug: evt.category.slug },
       });

@@ -35,12 +35,12 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">🎫</span>
           </div>
-          <h1 className="text-xl font-extrabold text-white font-heading mb-2">No Active Pass Issued</h1>
+          <h1 className="text-xl font-extrabold text-white font-heading mb-2">No Active Pass Found</h1>
           <p className="text-xs sm:text-sm text-slate-300 mb-3 leading-relaxed">
-            All passes have been withdrawn as passes have not been released yet. Pre-registration for MANZAR 21.0 serves exclusively for early notifications and priority booking for competitions.
+            This pass could not be located or has not yet been confirmed. Please verify your registration status or browse the competitions to register.
           </p>
           <p className="text-xs text-amber-400 font-mono mb-6">
-            Concert passes and competitive event credentials will be announced subsequently.
+            Official registrations for MANZAR 21.0 competitions are active.
           </p>
           <a
             href="/dashboard"

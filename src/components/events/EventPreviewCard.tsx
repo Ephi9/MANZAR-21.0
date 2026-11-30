@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
-import { Calendar } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
+import type { EventStructuredRulebook } from '@/features/events/types';
 
 interface EventProps {
   event: {
@@ -22,21 +23,44 @@ interface EventProps {
     isCurrentTenure?: boolean;
     tenureBadge?: string;
     edition?: string;
+    dateLabel?: string;
+    feeLabel?: string;
+    prizeLabel?: string;
+    participationLabel?: string;
+    isFeeTba?: boolean;
+    isPrizeTba?: boolean;
+    isScheduleTba?: boolean;
+    rulebook?: EventStructuredRulebook;
   };
 }
+
+const EVENT_COVER_FALLBACKS: Record<string, string> = {
+  'bandwars': 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80',
+  'open-mic': 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=1200&q=80',
+  'fashion-show': 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80',
+  'street-dance-battle': 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=80',
+  'belladonna-pageant': 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=1200&q=80',
+  'dance-competition': 'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80',
+  'mingle-matrix': 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
+  'instrumentals': 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=80',
+  'cine-maa': 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
+  'e-clash': 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
+  'orientation-21': 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
+  'manzar-main-event': '/images/ict-mumbai-concert.jpg',
+};
 
 export function EventPreviewCard({ event }: EventProps) {
   const {
     title,
     slug,
     description,
-    category,
     coverImage,
-    isCurrentTenure,
+    rulebook,
   } = event;
 
-  // Format clean brochure description for the card preview
-  const cleanDescription = description
+  const cleanDescription = rulebook?.overviewParagraphs?.[0]
+    ? rulebook.overviewParagraphs[0]
+    : description
     ? description
         .replace(/^[🪩✨🩸🌱🌊🎪🎨\s]+/u, '')
         .replace(/^[A-Z0-9\s:×!]+(PRESENTS|INITIATIVE|CEREMONY|SPECTACLE)[^\n]*\n+/i, '')
@@ -46,61 +70,62 @@ export function EventPreviewCard({ event }: EventProps) {
         .trim() || description
     : '';
 
+  const bgImage = coverImage || EVENT_COVER_FALLBACKS[slug] || '/images/gallery/events/live-performer-energy.jpg';
+
   return (
-    <Link href={`/events/${slug}`} className="block group h-full">
-      <Card
-        tilt={true}
-        className="relative h-[460px] border-zinc-800 group-hover:border-orange-500 transition-all duration-500 overflow-hidden"
-      >
-        {/* Background Image Layer */}
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
-          style={{
-            backgroundImage: coverImage
-              ? `url(${coverImage})`
-              : 'linear-gradient(135deg, #27272a 0%, #09090b 100%)',
-          }}
+    <Link
+      href={`/events/${slug}`}
+      className="group relative h-95 sm:h-105 rounded-2xl transition-all duration-500 flex flex-col justify-between p-6 hover:-translate-y-1.5 cursor-pointer shadow-2xl"
+    >
+      {/* Warm White Breathing Border on Hover */}
+      <div className="absolute inset-[-1.5px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0 rgb-breathing-border" />
+
+      {/* Default Subtle Dark Border */}
+      <div className="absolute inset-0 rounded-2xl border border-zinc-800/80 transition-opacity duration-300 group-hover:opacity-0 pointer-events-none z-20" />
+
+      {/* Inner Clipped Surface Container */}
+      <div className="absolute inset-[1.5px] rounded-[14.5px] overflow-hidden pointer-events-none z-0">
+        {/* Background Image Layer with AVIF/WebP optimization */}
+        <Image
+          src={bgImage}
+          alt={title}
+          fill
+          loading="lazy"
+          sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 31vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
-        <div className="absolute inset-0 z-0 bg-gradient-to-t from-black via-black/80 to-black/35" />
 
-        {/* Card Body with strict flex spacing */}
-        <div className="relative z-10 flex flex-col justify-end h-full p-6">
-          {/* Content Info */}
-          <div className="flex flex-col gap-2.5 pt-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent -mx-6 -mb-6 p-6 rounded-b-xl backdrop-blur-[4px]">
-            {category && (
-              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
-                {category.name}
-              </span>
-            )}
-            <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-400 transition-colors font-heading leading-snug line-clamp-2">
-              {title}
-            </h3>
+        {/* Smooth Full-Bleed Dark Gradient Vignette */}
+        <div className="absolute inset-0 bg-linear-to-t from-black via-black/50 to-black/20 group-hover:from-black group-hover:via-black/60 transition-all duration-500" />
 
-            {/* Authentic Brochure Excerpt / Description directly inside the Card */}
-            {cleanDescription && (
-              <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed font-normal">
-                {cleanDescription}
-              </p>
-            )}
+        {/* Warm White Specular Light Reflection Sweep on Hover */}
+        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-linear-to-r from-transparent via-[#FFF9F0]/15 to-transparent pointer-events-none z-10" />
+      </div>
 
-            {/* Schedule Date */}
-            {isCurrentTenure && (
-              <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
-                <Calendar className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <span className="truncate">
-                  {slug === 'joy-of-giving'
-                    ? '28 Sept – 2 Oct 2026'
-                    : slug === 'orientation-21'
-                    ? '31st December 2026'
-                    : (slug === 'manzar-main-event' || slug === 'manzar-night')
-                    ? '8–12 Jan 2027'
-                    : 'Dates To Be Announced (TBA)'}
-                </span>
-              </div>
-            )}
-          </div>
+      {/* Top Right Action Icon */}
+      <div className="relative z-10 flex items-center justify-end gap-2">
+        <div className="w-8 h-8 rounded-full bg-black/50 border border-white/10 flex items-center justify-center text-zinc-400 group-hover:text-white group-hover:border-[#F5EDE0]/70 group-hover:bg-white/15 transition-all duration-300 shrink-0">
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
         </div>
-      </Card>
+      </div>
+
+      {/* Bottom Content: Event Title, Description & Hover Reveal Action */}
+      <div className="relative z-10 space-y-2 pt-4">
+        <h3 className="text-xl sm:text-2xl font-extrabold text-white group-hover:text-[#FFF8EC] transition-colors font-heading leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+          {title}
+        </h3>
+
+        {cleanDescription && (
+          <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            {cleanDescription}
+          </p>
+        )}
+
+        <div className="flex items-center gap-1.5 text-xs font-mono text-[#F5EDE0] group-hover:text-white font-semibold transform translate-y-1 opacity-85 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 pt-1">
+          <span>Explore &amp; Register</span>
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+        </div>
+      </div>
     </Link>
   );
 }

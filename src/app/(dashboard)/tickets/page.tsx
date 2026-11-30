@@ -148,10 +148,10 @@ export default async function TicketsPage() {
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-white font-heading mb-2">No Passes Issued As Of Now</h2>
             <p className="text-xs sm:text-sm text-slate-300 mb-2 leading-relaxed">
-              Pre-registration for MANZAR 21.0 serves exclusively for early notifications and priority access for inter-college competitions (8–12 Jan 2027).
+              Registrations for MANZAR 21.0 inter-college competitions (8–12 Jan 2027) are active. Once you confirm your competition participation or cart pass, your passes will show here.
             </p>
             <p className="text-xs text-amber-400/90 font-mono mb-6 leading-relaxed">
-              Entry passes and pronite concert tickets have not been released yet and will be announced closer to the festival.
+              Entry passes and QR check-in badges update dynamically upon verification.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -161,10 +161,10 @@ export default async function TicketsPage() {
                 <span>Return to Dashboard</span>
               </Link>
               <Link
-                href="/events"
+                href="/cart"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold font-mono uppercase tracking-wider transition-all border border-white/10"
               >
-                <span>Browse Competitions</span>
+                <span>View Registration Cart</span>
               </Link>
             </div>
           </div>
@@ -173,7 +173,7 @@ export default async function TicketsPage() {
 
       <div className="p-4 rounded-xl bg-zinc-950/60 border border-white/10 text-center max-w-2xl mx-auto">
         <p className="text-xs text-slate-400 font-mono leading-relaxed">
-          ✨ Pre-registration grants early notification &amp; priority access for inter-college competitions (8–12 Jan 2027). Concert passes &amp; pronite tickets will be released separately.
+          ✨ Official registrations for inter-college competitions (8–12 Jan 2027) are active. Passes are valid for festival entry and competition reporting.
         </p>
       </div>
     </div>

@@ -2,6 +2,11 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
+  CinematicLetterDrop,
+  SectionEntrance,
+  TacticalSliceText,
+} from '@/components/animations/AaaMotionPrimitives';
+import {
   Droplet,
   HeartHandshake,
   Calendar,
@@ -209,15 +214,30 @@ export default function AwaazPage() {
 
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-heading tracking-tight leading-[1.05]">
-              THE VOICE OF <br />
-              <span className="bg-linear-to-r from-emerald-300 via-teal-200 to-green-400 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(16,185,129,0.4)]">
-                NATURE & COMMUNITY
-              </span>
+              <CinematicLetterDrop
+                text="THE VOICE OF"
+                delayStart={0.05}
+                stagger={0.03}
+                dropHeight={-60}
+                showImpactRing={false}
+              />{' '}
+              <br />
+              <CinematicLetterDrop
+                text="NATURE & COMMUNITY"
+                delayStart={0.28}
+                stagger={0.025}
+                dropHeight={-65}
+                showImpactRing={true}
+                accentColor="rgba(16, 185, 129, 0.5)"
+                charClassName="bg-linear-to-r from-emerald-300 via-teal-200 to-green-400 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(16,185,129,0.4)]"
+              />
             </h1>
-            <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl mx-auto font-sans leading-relaxed">
-              Beyond the stage lights and musical euphoria of MANZAR lies our purpose: <strong className="text-emerald-300 font-semibold">AWAAZ</strong>.
-              A student-powered movement driving environmental restoration, donation campaigns, and life-saving welfare across Mumbai.
-            </p>
+            <TacticalSliceText direction="up" delay={0.55}>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl mx-auto font-sans leading-relaxed">
+                Beyond the stage lights and musical euphoria of MANZAR lies our purpose: <strong className="text-emerald-300 font-semibold">AWAAZ</strong>.
+                A student-powered movement driving environmental restoration, donation campaigns, and life-saving welfare across Mumbai.
+              </p>
+            </TacticalSliceText>
           </div>
 
           {/* Quick Action Navigation */}
@@ -241,7 +261,8 @@ export default function AwaazPage() {
         </section>
 
         {/* ===================== CSR & COMMUNITY DRIVES (OFFICIAL BROCHURE) ===================== */}
-        <section className="p-8 md:p-12 rounded-3xl bg-linear-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
+        <SectionEntrance variant="blast-door">
+          <section className="p-8 md:p-12 rounded-3xl bg-linear-to-br from-emerald-950/60 via-zinc-950/90 to-black border border-emerald-500/40 backdrop-blur-xl space-y-8 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-6">
             <div className="space-y-1">
 
@@ -292,15 +313,13 @@ export default function AwaazPage() {
               </p>
             </div>
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ===================== ACTIVE INITIATIVES ===================== */}
-        <section id="active-initiatives" className="space-y-10">
+        <SectionEntrance variant="shutter">
+          <section id="active-initiatives" className="space-y-10">
           <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <span className="text-xs font-mono font-bold tracking-[0.25em] text-emerald-400 uppercase flex items-center justify-center gap-1.5">
-              <Trees className="w-4 h-4" />
-              <span>Current Social Campaigns</span>
-            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-white">
               AWAAZ INITIATIVES
             </h2>
@@ -329,16 +348,8 @@ export default function AwaazPage() {
 
                   </div>
 
-                  {/* Header & Badges */}
+                  {/* Header */}
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className="px-3 py-1 rounded-full text-[10px] font-mono font-medium uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10"
-                      >
-                        {item.badge}
-                      </span>
-                    </div>
-
                     <h3 className="text-xl sm:text-2xl font-extrabold font-heading text-white tracking-tight leading-tight">
                       {item.title}
                     </h3>
@@ -387,14 +398,13 @@ export default function AwaazPage() {
               </div>
             ))}
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ===================== PILLARS OF PHILOSOPHY ===================== */}
-        <section className="space-y-10">
+        <SectionEntrance variant="flip-roster">
+          <section className="space-y-10">
           <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <span className="text-xs font-mono font-bold tracking-[0.25em] text-emerald-400 uppercase">
-              Core Principles
-            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-white">
               FOUNDATIONAL PILLARS
             </h2>
@@ -422,17 +432,16 @@ export default function AwaazPage() {
               );
             })}
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
 
         {/* ===================== CSR COORDINATION DESK ===================== */}
-        <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/40 bg-linear-to-r from-zinc-950/80 via-[#042015]/75 to-zinc-950/85 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.18)] backdrop-blur-xl">
+        <SectionEntrance variant="reactor-surge">
+          <section id="csr-desk" className="relative rounded-3xl border border-emerald-500/40 bg-linear-to-r from-zinc-950/80 via-[#042015]/75 to-zinc-950/85 p-8 sm:p-12 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.18)] backdrop-blur-xl">
           <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <span className="text-xs font-mono font-bold tracking-[0.25em] text-emerald-400 uppercase">
-                Direct Coordination Desk
-              </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-heading text-white">
                 CONNECT WITH AWAAZ
               </h2>
@@ -483,7 +492,8 @@ export default function AwaazPage() {
               </div>
             </div>
           </div>
-        </section>
+          </section>
+        </SectionEntrance>
       </div>
     </div>
   );

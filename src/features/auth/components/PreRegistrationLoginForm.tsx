@@ -80,7 +80,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   }: {
     email: string;
     password: string;
-    category: 'other_college' | 'alumni';
+    category: 'ict_student' | 'other_college' | 'alumni';
     mode: AuthMode;
     instituteName?: string;
   }) => {
@@ -111,7 +111,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     instituteName = '',
     mode = 'signup',
   }: {
-    category?: 'other_college' | 'alumni';
+    category?: 'ict_student' | 'other_college' | 'alumni';
     instituteName?: string;
     mode?: 'signin' | 'signup';
   }) => {

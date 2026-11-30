@@ -15,23 +15,39 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const lenisRef = React.useRef<any>(null);
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
+  const [isTouchOnly, setIsTouchOnly] = React.useState(false);
 
   React.useEffect(() => {
-    if (prefersReducedMotion) return;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    setIsTouchOnly(coarse && !fine);
+  }, []);
+
+  const disableLenis = Boolean(prefersReducedMotion || isTouchOnly);
+
+  React.useEffect(() => {
+    if (disableLenis) return;
 
     function update(time: number) {
       lenisRef.current?.lenis?.raf(time * 1000);
     }
-    
+
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(500, 33);
 
     return () => {
       gsap.ticker.remove(update);
     };
-  }, [prefersReducedMotion]);
+  }, [disableLenis]);
 
   React.useEffect(() => {
+    if (disableLenis) {
+      if (typeof window !== 'undefined' && !window.location.hash) {
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+
     const lenis = lenisRef.current?.lenis;
     if (lenis) {
       if (typeof window !== 'undefined') {
@@ -50,9 +66,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         ScrollTrigger.refresh();
       });
     }
-  }, [pathname]);
+  }, [pathname, disableLenis]);
 
-  if (prefersReducedMotion) {
+  if (disableLenis) {
     return <>{children}</>;
   }
 

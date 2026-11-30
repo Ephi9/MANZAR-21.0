@@ -44,12 +44,12 @@ interface SignInPageProps {
   onSubmit?: (data: {
     email: string;
     password: string;
-    category: 'other_college' | 'alumni';
+    category: 'ict_student' | 'other_college' | 'alumni';
     mode: AuthMode;
     instituteName?: string;
   }) => void;
   onGoogleSignIn?: (data: {
-    category: 'other_college' | 'alumni';
+    category: 'ict_student' | 'other_college' | 'alumni';
     instituteName?: string;
   }) => void;
   onResetPassword?: () => void;
@@ -94,7 +94,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
 }) => {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
-  const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [category, setCategory] = useState<'ict_student' | 'other_college' | 'alumni'>('other_college');
   const [instituteName, setInstituteName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -146,7 +146,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <div className="space-y-0.5 sm:space-y-1 [@media(min-height:860px)]:space-y-1.5">
             <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              {mode === 'signup' ? 'Competitions Priority Pre-Registration' : 'Official Delegate Portal'}
+              {mode === 'signup' ? 'Competitions Official Registration' : 'Official Delegate Portal'}
             </div>
             <h1 className="animate-element animate-delay-50 text-xl sm:text-2xl lg:text-3xl [@media(min-height:860px)]:text-4xl font-extrabold tracking-tight leading-tight">
               {mode === 'signup' ? (
@@ -161,7 +161,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </h1>
             <p className="animate-element animate-delay-100 text-[11px] sm:text-xs [@media(min-height:860px)]:text-sm text-muted-foreground leading-snug">
               {mode === 'signup'
-                ? 'Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) to receive early notification when competitive registrations open. (Concert passes announced separately).'
+                ? 'Register for MANZAR 21.0 Competitions (8–12 Jan 2027) to confirm your participation slots and festival passes.'
                 : 'Sign in to access your festival dashboard, priority passes, and event schedule.'}
             </p>
           </div>
@@ -180,7 +180,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              Sign Up (Pre-Register)
+              Sign Up (Register)
             </button>
             <button
               type="button"
@@ -224,14 +224,28 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 <label className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                   Attendee Type <span className="text-amber-500">*</span>
                 </label>
-                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-xl border border-border bg-foreground/5 backdrop-blur-sm">
+                <div className="grid grid-cols-3 gap-1 p-0.5 rounded-xl border border-border bg-foreground/5 backdrop-blur-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory('ict_student');
+                      if (clientError) setClientError(null);
+                    }}
+                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                      category === 'ict_student'
+                        ? 'bg-amber-500 text-black shadow-sm font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    ICT Student
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
                       setCategory('other_college');
                       if (clientError) setClientError(null);
                     }}
-                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'other_college'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -245,7 +259,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                       setCategory('alumni');
                       if (clientError) setClientError(null);
                     }}
-                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                    className={`py-1 sm:py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       category === 'alumni'
                         ? 'bg-amber-500 text-black shadow-sm font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -254,6 +268,14 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     Alumni
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* ICT Student Notice Indicator */}
+            {mode === 'signup' && category === 'ict_student' && (
+              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[10px] sm:text-[11px] font-mono flex items-center gap-1.5">
+                <span>🎓</span>
+                <span>Institute of Chemical Technology, Mumbai</span>
               </div>
             )}
 
@@ -364,7 +386,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                     <span>Processing...</span>
                   </span>
                 ) : (
-                  <span>{mode === 'signup' ? 'Pre-Register for Competitions' : 'Sign In'}</span>
+                  <span>{mode === 'signup' ? 'Register for Competitions' : 'Sign In'}</span>
                 )}
               </button>
             </div>
@@ -415,7 +437,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   }}
                   className="text-amber-400 hover:underline font-bold transition-colors cursor-pointer"
                 >
-                  Sign Up &amp; Pre-Register
+                  Sign Up &amp; Register
                 </button>
               </>
             )}

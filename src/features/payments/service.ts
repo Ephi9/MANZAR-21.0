@@ -89,6 +89,7 @@ export async function fulfillPayment({ razorpayOrderId, razorpayPaymentId, amoun
     });
 
     if (!payment) throw new Error('Payment record not found');
+    if (!payment.registration) throw new Error('Payment registration not found');
     if (payment.status === 'SUCCEEDED') {
       return { status: 'ALREADY_FULFILLED', ticketId: payment.registration.tickets[0]?.id };
     }
@@ -101,20 +102,22 @@ export async function fulfillPayment({ razorpayOrderId, razorpayPaymentId, amoun
       },
     });
 
-    await tx.registration.update({
-      where: { id: payment.registrationId },
-      data: {
-        status: 'CONFIRMED',
-        expiresAt: null,
-      },
-    });
+    if (payment.registrationId) {
+      await tx.registration.update({
+        where: { id: payment.registrationId },
+        data: {
+          status: 'CONFIRMED',
+          expiresAt: null,
+        },
+      });
+    }
 
     const ticketCode = `MNZ-${payment.registration.event.slug.substring(0, 4).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const qrToken = generateQRToken();
 
     const ticket = await tx.ticket.create({
       data: {
-        registrationId: payment.registrationId,
+        registrationId: payment.registrationId!,
         status: TicketStatus.VALID,
         ticketCode,
         qrToken,

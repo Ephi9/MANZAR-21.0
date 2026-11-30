@@ -245,12 +245,12 @@ export interface AuthUIProps {
   onSubmit?: (data: {
     email: string;
     password: string;
-    category: 'other_college' | 'alumni';
+    category: 'ict_student' | 'other_college' | 'alumni';
     mode: 'signin' | 'signup';
     instituteName?: string;
   }) => void;
   onGoogleSignIn?: (data: {
-    category?: 'other_college' | 'alumni';
+    category?: 'ict_student' | 'other_college' | 'alumni';
     instituteName?: string;
     mode?: 'signin' | 'signup';
   }) => void;
@@ -353,8 +353,8 @@ function SignUpForm({
 }: {
   onSubmit: (email: string, pass: string, name: string) => void;
   isLoading: boolean;
-  category: 'other_college' | 'alumni';
-  setCategory: (cat: 'other_college' | 'alumni') => void;
+  category: 'ict_student' | 'other_college' | 'alumni';
+  setCategory: (cat: 'ict_student' | 'other_college' | 'alumni') => void;
   instituteName: string;
   setInstituteName: (name: string) => void;
   setClientError: (err: string | null) => void;
@@ -372,26 +372,38 @@ function SignUpForm({
     <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2 sm:gap-2.5" noValidate>
       <div className="flex flex-col items-center gap-0.5 text-center">
         <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
-          Competitions Priority Pre-Registration
+          Competitions Official Registration
         </span>
         <h1 className="text-xl sm:text-2xl font-bold">Join MANZAR 21.0</h1>
         <p className="text-balance text-xs text-muted-foreground line-clamp-2">
-          Pre-register for MANZAR 21.0 Competitions (8–12 Jan 2027) for early notifications and priority entry access.
+          Register for MANZAR 21.0 Competitions (8–12 Jan 2027) to confirm your participation and access festival passes.
         </p>
       </div>
 
       <div className="grid gap-1.5 sm:gap-2">
-        {/* Attendee Type Toggle (Preserved Logic in Clean Prompted Style) */}
+        {/* Attendee Type Toggle */}
         <div className="grid gap-1">
           <Label>
             Attendee Type <span className="text-primary">*</span>
           </Label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <Button
+              type="button"
+              variant={category === 'ict_student' ? 'default' : 'outline'}
+              size="sm"
+              className="h-8 text-[11px] sm:text-xs px-1"
+              onClick={() => {
+                setCategory('ict_student');
+                setClientError(null);
+              }}
+            >
+              ICT Student
+            </Button>
             <Button
               type="button"
               variant={category === 'other_college' ? 'default' : 'outline'}
               size="sm"
-              className="h-8 text-xs"
+              className="h-8 text-[11px] sm:text-xs px-1"
               onClick={() => {
                 setCategory('other_college');
                 setClientError(null);
@@ -403,7 +415,7 @@ function SignUpForm({
               type="button"
               variant={category === 'alumni' ? 'default' : 'outline'}
               size="sm"
-              className="h-8 text-xs"
+              className="h-8 text-[11px] sm:text-xs px-1"
               onClick={() => {
                 setCategory('alumni');
                 setClientError(null);
@@ -413,6 +425,14 @@ function SignUpForm({
             </Button>
           </div>
         </div>
+
+        {/* ICT Student Banner Indicator */}
+        {category === 'ict_student' && (
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] font-mono flex items-center gap-2">
+            <span>🎓</span>
+            <span>Institute of Chemical Technology (ICT Mumbai)</span>
+          </div>
+        )}
 
         {/* Dynamic Institute Name (Preserved Logic) */}
         {category === 'other_college' && (
@@ -485,7 +505,7 @@ function SignUpForm({
 
         {/* Submit Button */}
         <Button type="submit" variant="outline" disabled={isLoading} className="mt-1">
-          {isLoading ? 'Processing...' : 'Pre-Register for Competitions'}
+          {isLoading ? 'Processing...' : 'Register for Competitions'}
         </Button>
       </div>
     </form>
@@ -508,7 +528,7 @@ export function AuthUI({
   className,
 }: AuthUIProps) {
   const [isSignIn, setIsSignIn] = useState<boolean>(initialMode === 'signin');
-  const [category, setCategory] = useState<'other_college' | 'alumni'>('other_college');
+  const [category, setCategory] = useState<'ict_student' | 'other_college' | 'alumni'>('other_college');
   const [instituteName, setInstituteName] = useState('');
   const [clientError, setClientError] = useState<string | null>(null);
 
@@ -632,7 +652,7 @@ export function AuthUI({
           <div className="text-center text-sm">
             {isSignIn ? "Don't have an account?" : 'Already have an account?'}{' '}
             <Button variant="link" className="pl-1 text-foreground" onClick={toggleForm}>
-              {isSignIn ? 'Sign Up (Pre-Register)' : 'Sign in'}
+              {isSignIn ? 'Sign Up (Register)' : 'Sign in'}
             </Button>
           </div>
 

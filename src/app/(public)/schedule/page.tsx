@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SchedulePage() {
   return (
-    <main className="h-screen max-h-screen overflow-hidden bg-black text-white pt-14 sm:pt-16 flex flex-col relative selection:bg-amber-400 selection:text-black">
+    <main className="min-h-screen bg-[#09090b] text-[#F3EDE2] pt-20 sm:pt-24 pb-20 relative selection:bg-[#A06932] selection:text-[#F3EDE2]">
       <RevealingChronologyMap />
     </main>
   );
