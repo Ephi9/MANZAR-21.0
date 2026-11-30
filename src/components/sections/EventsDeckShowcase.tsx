@@ -181,8 +181,8 @@ export function EventsDeckShowcase({ events }: EventsDeckShowcaseProps) {
                               x: offset.x,
                               y: offset.y,
                               rotateZ: offset.rotZ,
-                              rotateY: idx === 0 ? -75 : -135,
-                              rotateX: 12,
+                              rotateY: 0,
+                              rotateX: 0,
                               scale: idx === 0 ? 0.96 : 0.88,
                               opacity: idx < 5 ? 0.95 : 0.65,
                             }
