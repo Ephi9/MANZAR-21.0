@@ -33,6 +33,7 @@ export function Footer() {
                   alt="MANZAR 21.0 Logo"
                   fill
                   sizes="40px"
+                  loading="eager"
                   className="object-cover"
                 />
               </div>

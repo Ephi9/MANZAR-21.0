@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { HeroMobileMerchPill } from './HeroMerchTeaser';
+import { MobileConcertCanvas } from './MobileConcertCanvas';
 import {
   CinematicLetterDrop,
   TacticalSliceText,
@@ -23,68 +24,11 @@ const containerVariants = {
 };
 
 export function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(min-width: 768px)');
-    // On desktop, static online hero image is used; video is reserved for mobile
-    if (mediaQuery.matches || prefersReducedMotion) {
-      return;
-    }
-
-    // Respect Save-Data and constrained cellular links so mobile LCP stays instant
-    const navConn = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
-    if (
-      navConn?.saveData ||
-      (navConn?.effectiveType && ['slow-2g', '2g', '3g'].includes(navConn.effectiveType))
-    ) {
-      return;
-    }
-
-    const startVideoLoad = () => setShouldLoadVideo(true);
-    if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(startVideoLoad, { timeout: 1200 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-    const timer = globalThis.setTimeout(startVideoLoad, 650);
-    return () => globalThis.clearTimeout(timer);
-  }, [prefersReducedMotion]);
-
-  useEffect(() => {
-    if (!shouldLoadVideo) return;
-    const video = videoRef.current;
-    if (!video) return;
-
-    // Force muted & playsInline for guaranteed mobile autoplay
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    const handlePlaying = () => {
-      setIsVideoPlaying(true);
-    };
-
-    video.addEventListener('playing', handlePlaying);
-    video.load();
-    video.play().catch(() => {});
-
-    return () => {
-      video.removeEventListener('playing', handlePlaying);
-    };
-  }, [shouldLoadVideo]);
 
   return (
     <section
       id="hero"
-      ref={sectionRef}
       className="relative w-full min-h-[100svh] h-auto lg:h-[100svh] max-h-[1080px] flex items-center overflow-hidden bg-[#08090C] text-white select-none"
       aria-label="MANZAR 21.0 Hero"
     >
@@ -113,47 +57,11 @@ export function HeroSection() {
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/40 pointer-events-none" />
         </div>
 
-        {/* Mobile: LCP poster first, deferred streaming video */}
+        {/* Mobile: Pure Coded Concert Stage & Confetti Canvas (0 KB video payload) */}
         <div className="block md:hidden absolute inset-0 w-full h-full">
-          <div
-            data-testid="hero-poster-fallback"
-            className={`absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
-              isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
-          >
-            <Image
-              src="/assets/manzar21/hero-poster-mobile.jpg"
-              alt="MANZAR 21.0 Live Concert Arena Mobile"
-              fill
-              priority
-              loading="eager"
-              fetchPriority="high"
-              quality={90}
-              sizes="(max-width: 767px) 100vw, 1px"
-              className="object-cover object-center scale-[1.04] select-none filter brightness-[0.98] contrast-[1.04] saturate-[1.08]"
-            />
-          </div>
-
-          {shouldLoadVideo && (
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="none"
-              poster="/assets/manzar21/hero-poster-mobile.jpg"
-              className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.04] transform-gpu will-change-transform select-none transition-opacity duration-700 ${
-                isVideoPlaying ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              <source
-                src="/assets/manzar21/hero-video-mobile.mp4"
-                type="video/mp4"
-              />
-              <source src="/assets/manzar21/hero-video.mp4" type="video/mp4" />
-            </video>
-          )}
+          <MobileConcertCanvas />
+          {/* Gentle upper-left readability shadow only, keeping lower stage lights vibrant */}
+          <div className="absolute inset-x-0 top-0 h-[60%] bg-linear-to-b from-black/45 via-black/15 to-transparent pointer-events-none" />
         </div>
       </motion.div>
 
