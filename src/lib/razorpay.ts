@@ -1,13 +1,28 @@
 import 'server-only';
 import Razorpay from 'razorpay';
 
-if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-  throw new Error('Razorpay environment variables are missing');
+let client: Razorpay | null = null;
+
+function getRazorpayClient(): Razorpay {
+  if (client) return client;
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    throw new Error('Razorpay environment variables are missing');
+  }
+  client = new Razorpay({
+    key_id: keyId,
+    key_secret: keySecret,
+  });
+  return client;
 }
 
-export const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
+export const razorpay = new Proxy({} as Razorpay, {
+  get(_target, prop, receiver) {
+    const instance = getRazorpayClient();
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
 });
 
 export default razorpay;
