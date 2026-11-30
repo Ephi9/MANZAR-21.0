@@ -109,7 +109,7 @@ async function checkGlobalCfMode(request: NextRequest): Promise<boolean> {
   return cfEnabledCache;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Fetch Metadata resource isolation for state-changing API routes (fast early exit)

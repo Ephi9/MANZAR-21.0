@@ -8,15 +8,6 @@ import { getStorageProvider } from '@/lib/storage';
 import { recordMerchBackupSnapshot } from '@/lib/merch-backup-pool';
 
 export const dynamic = 'force-dynamic';
-// Raise Vercel serverless body limit from default 4.5MB to 6MB
-// so multipart/form-data with a compressed JPEG proof (≤~1MB) fits.
-export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '6mb',
-    },
-  },
-};
 
 async function getSessionUser() {
   try {
