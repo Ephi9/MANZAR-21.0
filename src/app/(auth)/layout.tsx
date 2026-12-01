@@ -30,7 +30,7 @@ export default function AuthLayout({
       </div>
 
       {/* Full-width content — SignInPage manages its own internal layout */}
-      <div className="relative z-10 w-full">
+      <div data-route-content className="relative z-10 w-full">
         {children}
       </div>
     </div>

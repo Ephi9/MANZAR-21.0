@@ -1,0 +1,47 @@
+.page { --muted: #aaa9b9; --paper: #f5f4fc; color: var(--paper); background: #08080b; padding: 132px max(24px, calc((100vw - 1320px) / 2)) 0; }
+.page h1, .page h2, .page h3 { font-family: var(--font-heading), sans-serif; font-weight: 500; }
+.page h2 { font-size: clamp(32px, 4vw, 56px); line-height: 1.08; letter-spacing: -.055em; }
+.page p { max-width: 55ch; color: var(--muted); font-size: 15px; line-height: 1.85; }
+.hero { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; align-items: center; padding-bottom: 88px; }
+.intro { padding-block: 40px; }
+.intro h1 { font-size: clamp(52px, 5.9vw, 88px); line-height: .99; letter-spacing: -.065em; }
+.intro p { margin: 30px 0; max-width: 39ch; }
+.heroImage { position: relative; min-height: 580px; border-radius: 36px; overflow: hidden; margin: 0; background: #201720; }
+.heroImage img { object-fit: cover; object-position: 55% center; }
+.heroImage::after, .performance::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #0009); pointer-events: none; }
+.page figcaption { position: absolute; bottom: 28px; left: 28px; right: 24px; font-size: 13px; color: #fff; z-index: 1; }
+.button { display: inline-flex; justify-content: center; align-items: center; gap: 28px; padding: 16px 23px; border-radius: 18px; background: #b9a7ef; color: #171221; font-size: 14px; font-weight: 600; transition: background .2s; }
+.button:hover { background: #d4c5ff; }
+.textLink { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; padding-block: 12px; }
+.page a:focus-visible { outline: 2px solid #e0bc65; outline-offset: 6px; }
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding: 80px 0; border-top: 1px solid #ffffff20; }
+.story .lead { font-size: clamp(21px, 2.2vw, 28px); line-height: 1.5; color: var(--paper); margin-bottom: 22px; }
+.story .textLink { margin-top: 22px; }
+.experiences { display: grid; grid-template-columns: .85fr 1.15fr; gap: 72px; align-items: center; padding-bottom: 100px; }
+.performance { position: relative; height: 540px; margin: 0; overflow: hidden; border-radius: 32px; }
+.performance img { object-fit: cover; object-position: center 58%; }
+.experienceList a { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #ffffff20; padding: 32px 0; }
+.experienceList a:first-child { border-top: 1px solid #ffffff20; }
+.experienceList h3 { font-size: 30px; letter-spacing: -.04em; margin-bottom: 10px; }
+.experienceList p { max-width: 38ch; }
+.experienceList svg { flex-shrink: 0; color: #b9a7ef; transition: transform .2s; }
+.experienceList a:hover svg { transform: translate(3px, -3px); }
+.institute { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; padding: 80px 0 100px; border-top: 1px solid #ffffff20; }
+.institute h2 { margin-bottom: 28px; }
+.institute p + p { margin-top: 16px; }
+.alumni h3 { font-size: 24px; margin-bottom: 8px; letter-spacing: -.035em; }
+.alumni > p { font-size: 13px; }
+.alumni ul { margin-top: 22px; }
+.alumni li { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid #ffffff16; font-size: 15px; }
+.alumni li span + span { color: var(--muted); font-size: 13px; }
+.awaaz { display: grid; grid-template-columns: 1fr 1fr; background: #151c19; border-radius: 36px; overflow: hidden; }
+.awaazImage { position: relative; min-height: 430px; }
+.awaazImage img { object-fit: cover; }
+.awaazCopy { padding: 56px; align-self: center; }
+.awaazCopy p { margin: 24px 0 30px; color: #bac6be; }
+.awaazCopy .button { background: #d1dfcc; }
+.closing { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: 100px 0; }
+.closing > div { display: flex; align-items: center; gap: 28px; }
+@media (min-width: 1600px) { .heroImage { min-height: 640px; } }
+@media (max-width: 1000px) { .hero { gap: 28px; } .heroImage { min-height: 520px; } .story, .experiences, .institute { gap: 40px; } .awaazCopy { padding: 32px; } .closing > div { flex-direction: column; align-items: start; gap: 12px; } }
+@media (max-width: 760px) { .page { padding-top: 110px; } .hero, .story, .experiences, .institute, .awaaz { grid-template-columns: 1fr; } .hero { gap: 30px; padding-bottom: 56px; } .intro { padding-block: 12px; } .intro h1 { font-size: clamp(52px, 12vw, 78px); } .heroImage { min-height: 380px; border-radius: 28px; } .story { padding-block: 48px; gap: 28px; } .experiences { padding-bottom: 56px; gap: 30px; } .performance { height: 430px; } .experienceList a { padding: 24px 0; } .experienceList h3 { font-size: 26px; } .institute { padding: 48px 0 56px; } .awaaz { border-radius: 28px; } .awaazImage { min-height: 280px; } .awaazCopy { padding: 30px 24px; } .closing { padding-block: 64px; flex-direction: column; align-items: start; } .closing > div { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 24px; } }

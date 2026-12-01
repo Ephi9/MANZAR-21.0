@@ -1,311 +1,54 @@
-import HolographicBeams from '@/components/ui/beams-background';
-import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import {
-  CinematicLetterDrop,
-  SectionEntrance,
-  TacticalSliceText,
-} from '@/components/animations/AaaMotionPrimitives';
-import {
-  GraduationCap,
-  Award,
-  HeartHandshake,
-  Music,
-  Trophy,
-  Smile,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import styles from './about.module.css';
 
 export const metadata = {
   title: 'About | MANZAR 21.0 - ICT Mumbai',
-  description:
-    'Discover the legacy of MANZAR, the annual cultural festival of the Institute of Chemical Technology (ICT), Mumbai. Learn about our history, distinguished alumni, and AWAAZ CSR initiatives.',
+  description: 'Meet MANZAR, the cultural festival of ICT Mumbai. Explore the campus, its creative community, and the AWAAZ social initiatives.',
 };
 
+const alumni = [
+  ['Mukesh Ambani', '1979'], ['M. M. Sharma', '1958'], ['G. D. Yadav', '1974'],
+  ['Narotam Sekhsaria', '1972'], ['M. B. Parekh', '1965'],
+];
+
 export default function AboutPage() {
-  const alumni = [
-    ['Mr. Mukesh Ambani', 'B.Chem. Engg. 1979', 'Chairman & MD, Reliance Industries Ltd.', 'Visionary industrialist and global business leader who transformed India’s telecommunications, digital economy, petrochemicals, and retail landscape.', 'Reliance Industries', '#3b82f6'],
-    ['Prof. M.M. Sharma', 'B.Chem. Engg. 1958', 'Former Director UDCT & Professor of Eminence', 'Padma Vibhushan and Padma Bhushan awardee, Fellow of the Royal Society (FRS). A monumental icon of chemical engineering research and education globally.', 'Padma Vibhushan • FRS', '#eab308'],
-    ['Prof. G.D. Yadav', 'B.Chem. Engg. 1974', 'Former Vice Chancellor, ICT Mumbai', 'Padma Shri awardee, pioneering researcher, and prolific inventor with hundreds of patents in green chemistry, catalysis, and sustainable energy technology.', 'Padma Shri • Green Tech', '#10b981'],
-    ['Mr. Narotam Sekhsaria', 'B.Chem. Engg. 1972', 'Founder, Ambuja Cements', 'Trailblazer of the modern Indian cement and manufacturing sector, revered philanthropist, and champion of education, healthcare, and rural empowerment.', 'Ambuja Cement Founder', '#f97316'],
-    ['Mr. M.B. Parekh', 'B.Chem. Engg. 1965', 'Managing Director, Pidilite Industries Ltd.', 'The driving force behind legendary household and industrial adhesive brands like Fevicol, Fevi Kwik, and Dr. Fixit, redefining consumer adhesives across Asia.', 'Pidilite • Fevicol', '#ec4899'],
-  ].map(([name, batch, role, description, badge, color]) => ({ name, batch, role, description, badge, color }));
-
-  const comedyLegends = [
-    ['All India Bakchod (AIB)', 'Manzar 10'],
-    ['Kenny Sebastian & Rahul Subramanian', 'Manzar 11'],
-    ['Biswa Kalyan Rath', 'Manzar 12'],
-    ['Anubhav Singh Bassi & Akash Mehta', 'Manzar 14'],
-    ['Abhishek Upmanyu', 'Manzar 15'],
-    ['Karunesh Talwar', 'Manzar 16'],
-    ['Jaspreet Singh', 'Manzar 17'],
-    ['Rohan Gujral', 'Manzar 18'],
-    ['Gurleen Pannu', 'Manzar 19'],
-  ].map(([name, edition]) => ({ name, edition }));
-
-  return (
-    <div className="min-h-screen bg-black text-white selection:bg-amber-400 selection:text-black">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <HolographicBeams density={20} speed={0.6} aberration={2} opacity={35} className="absolute inset-0" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[500px] bg-gradient-to-b from-indigo-900/20 via-purple-900/10 to-transparent blur-[120px]" />
-        <div className="absolute bottom-1/3 right-0 w-[40vw] h-[400px] bg-amber-500/10 blur-[140px]" />
+  return <div className={styles.page}>
+    <header className={styles.hero}>
+      <div className={styles.intro}>
+        <h1>A campus.<br />A culture.<br />A little chaos.</h1>
+        <p>We are MANZAR, the annual cultural festival of the Institute of Chemical Technology, Mumbai. Built by students. Brought to life by everyone who shows up.</p>
+        <Link href="/events" className={styles.button}>Find your event <ArrowUpRight size={19} aria-hidden="true" /></Link>
       </div>
-
-      <div className="relative z-10 pt-28 md:pt-36 pb-24 px-4 md:px-8 max-w-7xl mx-auto space-y-24">
-        {/* ========================================================= */}
-        {/* HERO SECTION */}
-        {/* ========================================================= */}
-        <section className="text-center space-y-6 max-w-4xl mx-auto">
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-heading">
-            <CinematicLetterDrop
-              text="ABOUT MANZAR"
-              delayStart={0.08}
-              stagger={0.045}
-              dropHeight={-75}
-              showImpactRing={true}
-              charClassName="bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent"
-            />
-          </h1>
-          <TacticalSliceText direction="up" delay={0.45}>
-            <p className="text-lg sm:text-2xl text-slate-300 font-light leading-relaxed max-w-3xl mx-auto">
-              Where moments become memories. The flagship annual inter-collegiate cultural festival of the{' '}
-              <span className="text-white font-semibold">Institute of Chemical Technology (ICT), Mumbai</span>.
-            </p>
-          </TacticalSliceText>
-        </section>
-
-        {/* ========================================================= */}
-        {/* ABOUT ICT MUMBAI (UDCT) */}
-        {/* ========================================================= */}
-        <SectionEntrance variant="blast-door">
-          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-zinc-950/90 via-slate-950/80 to-zinc-900/90 border border-zinc-800/80 backdrop-blur-xl space-y-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
-            <div className="space-y-1">
-
-              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-                Institute of Chemical Technology, Mumbai
-              </h2>
-              <p className="text-sm text-zinc-400">Formerly UDCT (University Department of Chemical Technology)</p>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-mono font-semibold shrink-0">
-              <Award className="w-4 h-4 text-indigo-400" />
-              <span>NAAC A++ Rating (3.77 CGPA)</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 text-zinc-300 text-sm leading-relaxed">
-            <div className="space-y-4">
-              <p>
-                Established on <span className="text-white font-semibold">1st October 1933</span> by the University of Bombay in collaboration with enlightened industrialists of Maharashtra, ICT is a World-Class Deemed-to-be University devoted to elite education, research, and industrial innovation in Chemical Engineering, Chemical Technology, and Applied Chemistry.
-              </p>
-              <p>
-                Conferred with <span className="text-white font-semibold">Elite Status and Centre of Excellence</span> by the Government of Maharashtra—on par with the IITs and IISc Bangalore—ICT stands as an undisputed beacon of scientific leadership in India.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <p>
-                Globally celebrated for high-impact research, ICT was ranked{' '}
-                <span className="text-amber-400 font-bold">4th best in chemical engineering in the world</span> by Georgia Institute of Technology, USA.
-              </p>
-              <p>
-                It is also ranked <span className="text-white font-semibold">122nd</span> in the prestigious Times Higher Education Asia University Rankings, producing groundbreaking patents, industrial solutions, and world-shaping technological advancements every year.
-              </p>
-            </div>
-
-            {/* Quick Fact Badges */}
-            <div className="p-6 rounded-2xl bg-black/60 border border-zinc-800 space-y-4">
-              <h3 className="text-xs uppercase tracking-widest font-mono text-zinc-400 font-bold">
-                Institutional Accolades
-              </h3>
-              <ul className="space-y-3 text-xs">
-                <li className="flex items-start gap-2.5 text-zinc-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-white">Ranked 4th Globally:</strong> Chemical Engineering global ranking by Georgia Tech.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5 text-zinc-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-white">NAAC A++ Accreditation:</strong> High score of 3.77 out of 4.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5 text-zinc-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-white">Times Higher Education:</strong> 122nd in Asia University Rankings.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5 text-zinc-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-white">Elite Status:</strong> Accorded Centre of Excellence status alongside IITs and IISc.
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-          </section>
-        </SectionEntrance>
-
-        {/* ========================================================= */}
-        {/* DISTINGUISHED ALUMNI (HALL OF FAME) */}
-        {/* ========================================================= */}
-        <SectionEntrance variant="flip-roster">
-          <section className="space-y-8">
-          <div className="text-center space-y-2 max-w-2xl mx-auto">
-
-            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-              Distinguished Alumni
-            </h2>
-            <p className="text-sm text-zinc-400">
-              Pioneers who walked the corridors of ICT (UDCT) and transformed India’s industry, science, and economy.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {alumni.map((alum, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col justify-between space-y-4 group hover:-translate-y-1 duration-300"
-              >
-                <div className="space-y-3">
-                  <div>
-                    <h3 className="text-lg font-bold text-white group-hover:text-amber-400 transition-colors">
-                      {alum.name}
-                    </h3>
-                    <p className="text-xs font-semibold text-zinc-400 mt-0.5">{alum.role}</p>
-                    <p className="text-[11px] font-mono text-zinc-500 mt-1">{alum.batch}</p>
-                  </div>
-
-                  <p className="text-xs text-zinc-400 leading-relaxed">{alum.description}</p>
-                </div>
-
-                <div className="pt-3 border-t border-zinc-800/60 flex items-center gap-1.5 text-[11px] text-zinc-500 font-mono">
-                  <GraduationCap className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>ICT Mumbai Alumnus</span>
-                </div>
-              </div>
-            ))}
-          </div>
-          </section>
-        </SectionEntrance>
-
-        {/* ========================================================= */}
-        {/* ABOUT MANZAR CULTURAL FESTIVAL */}
-        {/* ========================================================= */}
-        <SectionEntrance variant="shutter">
-          <section className="p-8 md:p-12 rounded-3xl bg-zinc-950/80 border border-zinc-800 space-y-8">
-          <div className="max-w-3xl space-y-4">
-
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-heading">
-              The Essence of MANZAR
-            </h2>
-            <p className="text-base text-zinc-300 leading-relaxed">
-              MANZAR is the vibrant cultural pulse of ICT Mumbai. Conceptualized to nurture youth passion, artistic virtuosity, and collegiate unity, it has grown into one of Mumbai’s most revered inter-collegiate festivals.
-            </p>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Every year, over 20,000 attendees and participants from 150+ colleges across India converge on the heritage campus for 3 days of non-stop adrenaline—spanning Bollywood concerts, rock band battles, street plays, runway pageants, slam poetry, and live mural showcases.
-            </p>
-          </div>
-
-          {/* Core Pillars */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-zinc-800/80">
-            <div className="p-5 rounded-xl bg-black/50 border border-zinc-800/60 space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400">
-                <Music className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-white text-sm">Star Concerts</h3>
-              <p className="text-xs text-zinc-400">Electrifying Pronites with Bollywood voices and EDM chart-toppers.</p>
-            </div>
-
-            <div className="p-5 rounded-xl bg-black/50 border border-zinc-800/60 space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
-                <Smile className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-white text-sm">Comedy Arenas</h3>
-              <p className="text-xs text-zinc-400">Annual stand-up comedy shows drawing 2,000+ laughing attendees.</p>
-            </div>
-
-            <div className="p-5 rounded-xl bg-black/50 border border-zinc-800/60 space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <Trophy className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-white text-sm">National Clashes</h3>
-              <p className="text-xs text-zinc-400">Band Wars, Belladonna Pageant, Nritya dance, and literary battles.</p>
-            </div>
-
-            <div className="p-5 rounded-xl bg-black/50 border border-zinc-800/60 space-y-2">
-              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                <HeartHandshake className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-white text-sm">AWAAZ Social Wing</h3>
-              <p className="text-xs text-zinc-400">Massive environmental, blood donation, and clothing charity drives.</p>
-            </div>
-          </div>
-          </section>
-        </SectionEntrance>
-
-        {/* ========================================================= */}
-        {/* COMEDY NIGHT ARENA */}
-        {/* ========================================================= */}
-        <SectionEntrance variant="glitch-lock">
-          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-purple-950/40 via-zinc-950 to-black border border-purple-500/20 backdrop-blur-xl space-y-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-
-              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-                Comedy Night: Over 2,000+ Attendees Yearly
-              </h2>
-              <p className="text-sm text-zinc-400">
-                India’s leading comedians have ignited the MANZAR auditorium across editions.
-              </p>
-            </div>
-            <div className="px-4 py-2 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono shrink-0 font-semibold">
-              2,000+ Capacity Arena
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {comedyLegends.map((comedian, i) => (
-              <div
-                key={i}
-                className="p-4 rounded-xl bg-black/60 border border-zinc-800/80 hover:border-purple-500/40 transition-colors text-center space-y-1"
-              >
-                <div className="text-xs font-mono text-purple-400 font-bold">{comedian.edition}</div>
-                <div className="text-xs font-semibold text-white leading-snug">{comedian.name}</div>
-              </div>
-            ))}
-          </div>
-          </section>
-        </SectionEntrance>
-
-        {/* ========================================================= */}
-        {/* AWAAZ — SOCIAL INITIATIVES & CSR */}
-        {/* ========================================================= */}
-        <SectionEntrance variant="reactor-surge">
-          <section className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-zinc-950 to-black border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-
-            <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white font-heading">
-              AWAAZ: CSR &amp; Community Drives
-            </h2>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              400–500 dedicated student volunteers making real impact every year across coastal mangrove cleanups, health and stem cell camps with JJ Hospital, and the Joy of Giving donation drives.
-            </p>
-          </div>
-
-          <Link
-            href="/awaaz"
-            className="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all shrink-0 hover:scale-105 inline-flex items-center gap-2 self-start md:self-center shadow-[0_0_20px_rgba(16,185,129,0.3)]"
-          >
-            Explore AWAAZ Portal &rarr;
-          </Link>
-          </section>
-        </SectionEntrance>
+      <figure className={styles.heroImage}>
+        <Image src="/images/ict-mumbai-concert.jpg" alt="A crowd filling the ICT Mumbai concert venue beneath pink stage lights" fill priority sizes="(max-width: 760px) 100vw, 58vw" />
+        <figcaption>From the first soundcheck to the last encore.</figcaption>
+      </figure>
+    </header>
+    <section className={styles.story} aria-labelledby="festival-story">
+      <h2 id="festival-story">More than what<br />happens on stage.</h2>
+      <div><p className={styles.lead}>The rehearsals after class. The crew behind the curtain. That one song an entire room knows by heart.</p><p>MANZAR brings music, dance, fashion, cinema and conversation into the same space. It is a place to try something, find your people, and take a piece of campus life home with you.</p><Link href="/gallery" className={styles.textLink}>See the moments <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
+    </section>
+    <section className={styles.experiences} aria-label="Life at MANZAR">
+      <figure className={styles.performance}>
+        <Image src="/images/gallery/events/curtain-call.jpg" alt="A dancer performing on the MANZAR stage" fill sizes="(max-width: 760px) 100vw, 42vw" />
+        <figcaption>A space to make it your own.</figcaption>
+      </figure>
+      <div className={styles.experienceList}>
+        <Link href="/events"><div><h3>Take the stage</h3><p>Solo performances, team competitions and your next creative challenge.</p></div><ArrowUpRight aria-hidden="true" /></Link>
+        <Link href="/schedule"><div><h3>Stay for the night</h3><p>Live performances, shared choruses and a campus that comes alive.</p></div><ArrowUpRight aria-hidden="true" /></Link>
+        <Link href="/awaaz"><div><h3>Make a difference</h3><p>Community drives and environmental action through AWAAZ.</p></div><ArrowUpRight aria-hidden="true" /></Link>
       </div>
-    </div>
-  );
+    </section>
+    <section className={styles.institute} aria-labelledby="ict-heading">
+      <div><h2 id="ict-heading">Creative energy.<br />Scientific roots.</h2><p>Our home is the Institute of Chemical Technology in Matunga, Mumbai. Established in 1933 as the University Department of Chemical Technology, ICT brings a long tradition of research, education and industry to a campus full of new ideas.</p><p>MANZAR is where that same curiosity finds a different expression.</p></div>
+      <div className={styles.alumni}><h3>Part of a remarkable legacy</h3><p>Among ICT Mumbai’s chemical engineering alumni</p><ul>{alumni.map(([name, year]) => <li key={name}><span>{name}</span><span>Class of {year}</span></li>)}</ul></div>
+    </section>
+    <section className={styles.awaaz} aria-labelledby="awaaz-heading">
+      <div className={styles.awaazImage}><Image src="/images/gallery/awaaz/cleanup-volunteers.jpg" alt="AWAAZ volunteers taking part in a community cleanup" fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
+      <div className={styles.awaazCopy}><h2 id="awaaz-heading">The impact goes<br />beyond campus.</h2><p>AWAAZ is MANZAR’s social initiative. Through mangrove and beach cleanups, donation drives and health initiatives, students turn the energy of the festival into action for the community.</p><Link href="/awaaz" className={styles.button}>Meet AWAAZ <ArrowUpRight size={19} aria-hidden="true" /></Link></div>
+    </section>
+    <section className={styles.closing}><h2>There’s a place<br />for you here.</h2><div><Link href="/events" className={styles.button}>Explore events <ArrowUpRight size={19} aria-hidden="true" /></Link><Link href="/schedule" className={styles.textLink}>Plan your visit <ArrowUpRight size={18} aria-hidden="true" /></Link></div></section>
+  </div>;
 }
