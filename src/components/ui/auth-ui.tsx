@@ -8,6 +8,9 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Eye, EyeOff } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import Link from 'next/link';
+import Image from 'next/image';
+import styles from './auth-ui.module.css';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -80,6 +83,7 @@ export function Typewriter({
     delay,
     displayText,
     text,
+    textArray.length,
   ]);
 
   return (
@@ -260,23 +264,23 @@ export interface AuthUIProps {
 
 const defaultSignInContent = {
   image: {
-    src: '/images/auth/astronaut-signin.jpg',
-    alt: 'MANZAR 21.0 astronaut in space',
+    src: '/images/gallery/events/manzar-main-event.jpg',
+    alt: 'Live performances at MANZAR',
   },
   quote: {
-    text: 'Welcome Back! The journey continues.',
-    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
+    text: 'Back for an encore.',
+    author: 'MANZAR 21.0 · ICT Mumbai',
   },
 };
 
 const defaultSignUpContent = {
   image: {
-    src: '/images/auth/astronaut-signup.jpg',
-    alt: 'MANZAR 21.0 floating astronaut in space',
+    src: '/images/gallery/events/crowd-surge.jpg',
+    alt: 'The crowd at a MANZAR performance',
   },
   quote: {
-    text: 'Ready to be part of MANZAR 21.0? Join thousands of others in the biggest cultural fest.',
-    author: 'MANZAR 21.0 Secretariat · ICT Mumbai',
+    text: 'The stage is yours.',
+    author: '8–12 January 2027 · ICT Mumbai',
   },
 };
 
@@ -302,9 +306,6 @@ function SignInForm({
   return (
     <form onSubmit={handleSignIn} autoComplete="on" className="flex flex-col gap-3 sm:gap-4" noValidate>
       <div className="flex flex-col items-center gap-1.5 text-center">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-          Official Delegate Portal
-        </span>
         <h1 className="text-xl sm:text-2xl font-bold">Sign in to your account</h1>
         <p className="text-balance text-xs sm:text-sm text-muted-foreground">
           Enter your email below to sign in
@@ -351,7 +352,7 @@ function SignUpForm({
   setInstituteName,
   setClientError,
 }: {
-  onSubmit: (email: string, pass: string, name: string) => void;
+  onSubmit: (email: string, pass: string) => void;
   isLoading: boolean;
   category: 'ict_student' | 'other_college' | 'alumni';
   setCategory: (cat: 'ict_student' | 'other_college' | 'alumni') => void;
@@ -359,24 +360,20 @@ function SignUpForm({
   setInstituteName: (name: string) => void;
   setClientError: (err: string | null) => void;
 }) {
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const handleSignUp = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit(email, password, name);
+    onSubmit(email, password);
   };
 
   return (
     <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2 sm:gap-2.5" noValidate>
       <div className="flex flex-col items-center gap-0.5 text-center">
-        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
-          Competitions Official Registration
-        </span>
-        <h1 className="text-xl sm:text-2xl font-bold">Join MANZAR 21.0</h1>
+        <h1 className="text-xl sm:text-2xl font-bold">Make your entrance.</h1>
         <p className="text-balance text-xs text-muted-foreground line-clamp-2">
-          Register for MANZAR 21.0 Competitions (8–12 Jan 2027) to confirm your participation and access festival passes.
+          Create your account, choose your events and get ready for MANZAR 21.0.
         </p>
       </div>
 
@@ -389,6 +386,7 @@ function SignUpForm({
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
             <Button
               type="button"
+              aria-pressed={category === 'ict_student'}
               variant={category === 'ict_student' ? 'default' : 'outline'}
               size="sm"
               className="h-8 text-[11px] sm:text-xs px-1"
@@ -401,6 +399,7 @@ function SignUpForm({
             </Button>
             <Button
               type="button"
+              aria-pressed={category === 'other_college'}
               variant={category === 'other_college' ? 'default' : 'outline'}
               size="sm"
               className="h-8 text-[11px] sm:text-xs px-1"
@@ -413,6 +412,7 @@ function SignUpForm({
             </Button>
             <Button
               type="button"
+              aria-pressed={category === 'alumni'}
               variant={category === 'alumni' ? 'default' : 'outline'}
               size="sm"
               className="h-8 text-[11px] sm:text-xs px-1"
@@ -438,7 +438,7 @@ function SignUpForm({
         {category === 'other_college' && (
           <div className="grid gap-1">
             <Label htmlFor="instituteName">
-              INSTITUTE NAME <span className="text-primary">*</span>
+              Institute name <span className="text-primary">*</span>
             </Label>
             <Input
               id="instituteName"
@@ -454,21 +454,6 @@ function SignUpForm({
             />
           </div>
         )}
-
-        {/* Full Name */}
-        <div className="grid gap-1">
-          <Label htmlFor="name">Full Name</Label>
-          <Input
-            id="name"
-            name="name"
-            type="text"
-            placeholder="John Doe"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            autoComplete="name"
-          />
-        </div>
 
         {/* Email */}
         <div className="grid gap-1">
@@ -492,7 +477,7 @@ function SignUpForm({
         <PasswordInput
           id="password"
           name="password"
-          label="CREATE PASSWORD"
+          label="Create password"
           required
           autoComplete="new-password"
           placeholder="Create a secure password"
@@ -505,7 +490,7 @@ function SignUpForm({
 
         {/* Submit Button */}
         <Button type="submit" variant="outline" disabled={isLoading} className="mt-1">
-          {isLoading ? 'Processing...' : 'Register for Competitions'}
+          {isLoading ? 'Creating your account…' : 'Create account & choose events'}
         </Button>
       </div>
     </form>
@@ -571,7 +556,7 @@ export function AuthUI({
     }
   };
 
-  const handleSignUpSubmit = (email: string, pass: string, fullName: string) => {
+  const handleSignUpSubmit = (email: string, pass: string) => {
     setClientError(null);
     if (category === 'other_college' && !instituteName.trim()) {
       setClientError('Please enter your Institute Name.');
@@ -612,7 +597,7 @@ export function AuthUI({
   };
 
   return (
-    <div className={cn('w-full min-h-screen md:grid md:grid-cols-2', className)}>
+    <div className={cn(styles.auth, className)}>
       <style>{`
         input[type="password"]::-ms-reveal,
         input[type="password"]::-ms-clear {
@@ -621,8 +606,9 @@ export function AuthUI({
       `}</style>
 
       {/* Left Form Column */}
-      <section className="flex min-h-screen items-center justify-center p-3 sm:p-4 md:py-2 overflow-y-auto">
-        <div className="mx-auto grid w-full max-w-[350px] gap-1.5 sm:gap-2">
+      <section className={styles.formSide}>
+        <Link href="/" className={styles.brand} aria-label="MANZAR Home">MANZAR <span>21.0</span></Link>
+        <div className={styles.formContent}>
           {/* Error Banner */}
           {activeError && (
             <div
@@ -670,10 +656,13 @@ export function AuthUI({
             disabled={isLoading}
             onClick={handleGoogleClick}
           >
-            <img
+            <Image
               src="https://cdn.21st.dev/assets/mirror/38/38146bfd9eff6dbf0d74771f2e625c70d87d3770e0d080dbb6e50db1d5403f46.svg"
               alt="Google icon"
               className="mr-2 h-4 w-4"
+              width={16}
+              height={16}
+              unoptimized
             />
             Continue with Google
           </Button>
@@ -681,28 +670,18 @@ export function AuthUI({
       </section>
 
       {/* Right Hero Image Column */}
-      <div
-        className="hidden md:block relative bg-[#0a0a0f] bg-cover bg-center transition-all duration-500 ease-in-out"
-        style={{ backgroundImage: `url(${activeImage})` }}
-        key={activeImage}
-      >
-        <div className="absolute inset-x-0 bottom-0 h-[100px] bg-gradient-to-t from-background to-transparent" />
-
-        <div className="relative z-10 flex h-full flex-col items-center justify-end p-2 pb-6">
-          <blockquote className="space-y-2 text-center text-foreground">
-            <p className="text-lg font-semibold">
-              “<Typewriter
-                key={currentContent.quote.text}
-                text={currentContent.quote.text}
-                speed={60}
-              />”
-            </p>
-            <cite className="block text-sm font-light text-muted-foreground not-italic">
-              — {currentContent.quote.author}
-            </cite>
-          </blockquote>
+      <aside className={styles.hero}>
+        <Image src={activeImage} alt={currentContent.image.alt} fill sizes="50vw" className={styles.heroImage} />
+        <div className={styles.heroCopy}>
+          <h2>{currentContent.quote.text}</h2>
+          <p>{currentContent.quote.author}</p>
+          <ol className={styles.flowGuide}>
+            <li><span>1</span><div>Create your account<small>Your college and contact details.</small></div></li>
+            <li><span>2</span><div>Choose your stage<small>Solo, crew or a night in the crowd.</small></div></li>
+            <li><span>3</span><div>Complete your registration<small>UPI payment. Proof upload. Team verification.</small></div></li>
+          </ol>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

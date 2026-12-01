@@ -176,7 +176,8 @@ test.describe('MANZAR 21.0 Events Rulebook & Responsive QA', () => {
   test('/register/cine-maa registration route works cleanly', async ({ page }) => {
     const res = await page.goto('/register/cine-maa');
     expect(res?.status()).toBeLessThan(400);
-    await expect(page.getByRole('heading', { level: 1, name: /Cine-Maa/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Register for Competitions/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/cart\?event=cine-maa/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Your next big moment.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Choose events & team' })).toBeVisible();
   });
 });

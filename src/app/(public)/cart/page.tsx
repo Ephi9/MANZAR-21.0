@@ -7,6 +7,7 @@ export const metadata: Metadata = {
     'Register for individual and group MANZAR 21.0 competitions, unlock tiered Manzar Night discounts, verify institutional eligibility, and receive individual entry QR passes.',
 };
 
-export default function CartPage() {
-  return <RegistrationCartExperience />;
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
+  const { event } = await searchParams;
+  return <RegistrationCartExperience initialEventSlug={typeof event === 'string' ? event : undefined} />;
 }

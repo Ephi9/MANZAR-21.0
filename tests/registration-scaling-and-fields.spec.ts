@@ -13,14 +13,15 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
       await page.goto('/register');
 
       // Wait for heading
-      const heading = page.getByRole('heading', { name: /Join MANZAR 21\.0/i });
+      const heading = page.getByRole('heading', { name: 'Make your entrance.' });
       await expect(heading).toBeVisible();
 
       // Verify submit button and google button are visible in the viewport
-      const registerBtn = page.getByRole('button', { name: /Register for Competitions|Register/i });
+      const registerBtn = page.getByRole('button', { name: 'Create account & choose events' });
       await expect(registerBtn).toBeVisible();
 
       const googleBtn = page.getByRole('button', { name: /Continue with Google/i });
+      await googleBtn.scrollIntoViewIfNeeded();
       await expect(googleBtn).toBeVisible();
 
       // Verify bottom switcher link is visible
@@ -113,7 +114,7 @@ test.describe('Registration Page - Scaling, Field Titles, Dynamic Institute Name
     await page.locator('input[name="password"]').fill('secret123');
 
     // Attempt to submit
-    const submitBtn = page.getByRole('button', { name: /Register for Competitions|Register/i });
+    const submitBtn = page.getByRole('button', { name: 'Create account & choose events' });
     await submitBtn.click();
 
     // Error alert should be displayed

@@ -158,17 +158,7 @@ export function RegistrationCartProvider({ children }: { children: React.ReactNo
 export function useRegistrationCart() {
   const ctx = React.useContext(RegistrationCartContext);
   if (!ctx) {
-    return {
-      items: [],
-      includeManzarNight: false,
-      setIncludeManzarNight: () => {},
-      addCompetition: () => {},
-      removeCompetition: () => {},
-      updateCompetition: () => {},
-      clearCart: () => {},
-      isInCart: () => false,
-      totalCompetitions: 0,
-    };
+    throw new Error('useRegistrationCart must be used within RegistrationCartProvider');
   }
   return ctx;
 }

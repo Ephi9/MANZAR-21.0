@@ -1,7 +1,4 @@
-import Link from 'next/link';
-import { ArrowLeft, Calendar } from 'lucide-react';
-import { getEventBySlug } from '@/features/events/repository';
-import { GeneralRegistrationForm } from '@/components/registration/GeneralRegistrationForm';
+import { redirect } from 'next/navigation';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -10,51 +7,5 @@ interface PageProps {
 export default async function GuestRegisterPage({ params }: PageProps) {
   const { slug } = await params;
 
-  // Find event details
-  const event = await getEventBySlug(slug) || {
-    title: slug.replace(/-/g, ' ').toUpperCase(),
-    slug,
-    startDate: new Date('2026-10-16T10:00:00Z'),
-    category: { name: 'MANZAR Event', color: '#10b981' },
-  };
-
-  return (
-    <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 md:px-12 selection:bg-amber-400 selection:text-black">
-      {/* Background radial glow */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-indigo-600/10 blur-[150px] rounded-full" />
-      </div>
-
-      <div className="max-w-3xl mx-auto relative z-10 space-y-8">
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-          <Link href="/events" className="hover:text-amber-400 transition-colors flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Events</span>
-          </Link>
-          <span>/</span>
-          <span className="text-white truncate">{event.title}</span>
-        </div>
-
-        {/* Notice Card for Event Registration */}
-        <div className="p-6 rounded-2xl bg-zinc-950/80 border border-zinc-800 text-center space-y-3 backdrop-blur-xl">
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-white">
-            {event.title}
-          </h1>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto">
-            Official registration for {event.title} is now open. Complete your details below to register and secure your competition entry.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-slate-400 pt-2">
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-amber-400" />
-              <span>MANZAR 21.0 Official Registration</span>
-            </span>
-          </div>
-        </div>
-
-        {/* General Registration Form */}
-        <GeneralRegistrationForm eventTitle={`Register for ${event.title}`} />
-      </div>
-    </div>
-  );
+  redirect(`/cart?event=${encodeURIComponent(slug)}`);
 }

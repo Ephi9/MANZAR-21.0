@@ -17,7 +17,7 @@ interface Props {
 export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect'), '/dashboard');
+  const redirectUrl = getSafeRedirectUrl(searchParams.get('redirect'), initialMode === 'signup' ? '/cart' : '/dashboard');
   const urlError = searchParams.get('error');
   const googleNotConfigured = searchParams.get('google_not_configured');
 
@@ -54,7 +54,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     preRegisterAction,
     createAuthActionHandlers({
       redirectUrl,
-      onRedirect: authNav,
+      onRedirect: () => authNav(redirectUrl),
       setServerError,
       defaultErrorMsg: 'Registration failed. Please check your details.',
     })
@@ -65,7 +65,7 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     loginAction,
     createAuthActionHandlers({
       redirectUrl,
-      onRedirect: authNav,
+      onRedirect: () => authNav(redirectUrl),
       setServerError,
       defaultErrorMsg: 'Invalid email or password.',
     })
@@ -122,8 +122,8 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
       redirectUrl,
       setServerError,
       setLoading: setGoogleLoading,
-      onRedirect: (dest) => {
-        router.push(dest);
+      onRedirect: () => {
+        router.push(redirectUrl);
         router.refresh();
       },
     });

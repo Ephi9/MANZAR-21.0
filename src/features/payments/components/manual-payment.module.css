@@ -1,0 +1,47 @@
+.payments { scroll-margin-top: 110px; }
+.payments:empty { display: none; }
+.order { background: #11131f; border: 1px solid #ffffff20; border-radius: 18px; overflow: hidden; }
+.order + .order { margin-top: 20px; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 26px 30px; border-bottom: 1px solid #ffffff14; }
+.heading h2 { font-size: clamp(20px, 2vw, 27px); letter-spacing: -.04em; font-weight: 600; }
+.heading p { font-size: 12px; margin-top: 8px; color: #a1a5bd; overflow-wrap: anywhere; }
+.amount { text-align: right; flex-shrink: 0; }
+.amount span { color: #a1a5bd; font-size: 12px; display: block; }
+.amount strong { display: block; margin-top: 4px; font-family: var(--font-heading), sans-serif; font-size: 32px; color: #d0c4ff; letter-spacing: -.04em; }
+.paymentGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.scan, .proof { padding: 30px; min-width: 0; }
+.scan { display: flex; flex-direction: column; align-items: center; gap: 18px; background: #0c0e18; border-right: 1px solid #ffffff14; }
+.paymentGrid h3 { font-family: var(--font-heading), sans-serif; font-size: 19px; letter-spacing: -.025em; font-weight: 600; }
+.paymentGrid p, .submitted p { color: #a1a5bd; font-size: 13px; line-height: 1.8; max-width: 50ch; }
+.qr { background: white; padding: 12px; border-radius: 14px; width: min(232px, 100%); }
+.qr img { width: 100%; height: auto; }
+.upi { display: flex; align-items: center; gap: 12px; max-width: 100%; }
+.upi span { font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
+.upi button { padding: 8px; color: #cbbdff; cursor: pointer; }
+.appLink { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border: 1px solid #ffffff29; border-radius: 8px; color: #eee9ff; font-size: 13px; }
+.proof { display: flex; flex-direction: column; gap: 18px; }
+.proof > h3 + p { margin-top: -10px; }
+.proof label { display: grid; gap: 10px; font-size: 13px; }
+.proof input:not([type=file]) { background: #0a0b14; padding: 13px; color: #f5f4fc; width: 100%; border: 1px solid #ffffff25; border-radius: 8px; }
+.upload { border: 1px dashed #80749d; background: #b8a9ff08; border-radius: 12px; padding: 20px; color: #ded8f4; }
+.upload small { color: #a1a5bd; line-height: 1.7; }
+.upload input { width: 100%; font-size: 12px; }
+.upload input::file-selector-button { background: #ffffff10; color: #eee9ff; border: 0; border-radius: 6px; margin-right: 10px; padding: 8px 10px; cursor: pointer; }
+.preview { width: 100%; max-height: 180px; object-fit: contain; background: #0a0b14; border-radius: 8px; }
+.fileName { overflow-wrap: anywhere; }
+.submit { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 15px; border-radius: 8px; background: #bdadff; color: #151027; font-size: 14px; font-weight: 700; cursor: pointer; }
+.submit:disabled { opacity: .5; cursor: not-allowed; }
+.submitted { padding: 30px; display: flex; align-items: start; gap: 18px; }
+.submitted > svg { color: #81deb7; flex-shrink: 0; }
+.submitted h3 { font-size: 19px; font-weight: 600; margin-bottom: 8px; }
+.error { color: #ffb9c8; font-size: 14px; line-height: 1.8; padding: 20px; background: #ff63890a; overflow-wrap: anywhere; }
+.error button { text-decoration: underline; margin-left: 12px; cursor: pointer; }
+.loading { display: flex; align-items: center; gap: 10px; color: #a1a5bd; font-size: 13px; }
+.payments :is(button, a, input):focus-visible { outline: 2px solid #c6bbff; outline-offset: 4px; }
+@media (max-width: 700px) {
+  .heading { align-items: start; padding: 20px; gap: 12px; }
+  .amount strong { font-size: 26px; }
+  .paymentGrid { grid-template-columns: minmax(0, 1fr); }
+  .scan { border-right: 0; border-bottom: 1px solid #ffffff14; }
+  .scan, .proof, .submitted { padding: 22px; }
+}

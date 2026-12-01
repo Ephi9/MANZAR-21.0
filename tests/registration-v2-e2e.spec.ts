@@ -12,12 +12,13 @@ test.describe('MANZAR 21.0 — Unified Cart, Pricing, Eligibility, Group QRs & V
     await page.goto('/cart');
 
     await expect(
-      page.getByRole('heading', { name: /Competition & Manzar Night Cart/i })
+      page.getByRole('heading', { name: 'Your next big moment.' })
     ).toBeVisible();
 
     // Select ICT Mumbai Student -> Manzar Night should show FREE
     await page.getByRole('button', { name: /ICT Mumbai Student/i }).click();
     await expect(page.getByText(/FREE \(₹0\)/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Choose events & team' }).click();
     // Fashion Show should show Restricted for ICT Students
     await expect(page.getByText(/Restricted for ICT Students/i).first()).toBeVisible();
 
@@ -29,7 +30,9 @@ test.describe('MANZAR 21.0 — Unified Cart, Pricing, Eligibility, Group QRs & V
     }
 
     // Switch to Other College Student -> Manzar Night ₹750 by default (0-4 competitions)
+    await page.getByRole('navigation', { name: 'Registration steps' }).getByRole('button', { name: /Your details/ }).click();
     await page.getByRole('button', { name: /Other College Student/i }).click();
+    await page.getByRole('button', { name: 'Choose events & team' }).click();
     await expect(page.getByText(/Standard Pass \(0–4 competitions\)/i)).toBeVisible();
 
     // Add 4 competitions -> still ₹750
@@ -68,7 +71,7 @@ test.describe('MANZAR 21.0 — Unified Cart, Pricing, Eligibility, Group QRs & V
     await page.goto('/cart');
 
     await expect(
-      page.getByRole('heading', { name: /Competition & Manzar Night Cart/i })
+      page.getByRole('heading', { name: 'Your next big moment.' })
     ).toBeVisible();
 
     const overflow = await page.evaluate(() => {
@@ -100,10 +103,9 @@ test.describe('MANZAR 21.0 — Unified Cart, Pricing, Eligibility, Group QRs & V
     // Register via delegate form
     await page.goto('/register?redirect=/cart');
     await page.locator('input[name="instituteName"]').fill('ICT Guest Test College');
-    await page.locator('input[name="name"]').fill('Playwright Delegate');
     await page.locator('input[name="email"]').fill(uniqueEmail);
     await page.locator('input[name="password"]').fill('Pass@12345');
-    await page.getByRole('button', { name: /Pre-Register/i }).click();
+    await page.getByRole('button', { name: 'Create account & choose events' }).click();
 
     await page.waitForURL(
       (url) => url.pathname === '/dashboard' || url.pathname === '/cart',

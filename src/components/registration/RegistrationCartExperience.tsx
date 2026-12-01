@@ -11,7 +11,6 @@ import {
   Upload,
   ShieldCheck,
   AlertTriangle,
-  Sparkles,
   Ticket,
   ArrowRight,
   GraduationCap,
@@ -20,7 +19,9 @@ import {
 } from 'lucide-react';
 import { useRegistrationCart, type CartTeammate } from './RegistrationCartContext';
 import { computeManzarNightPrice } from '@/features/registration/night-pricing';
+import { DEFAULT_REGISTRATION_POLICY } from '@/features/registration/policy-definition';
 import { ManualPaymentOrders } from '@/features/payments/components/ManualPaymentOrders';
+import styles from './registration.module.css';
 
 type CategoryKey = 'ICT_STUDENT' | 'OTHER_COLLEGE' | 'ICT_ALUMNI';
 
@@ -125,7 +126,7 @@ function VerificationBadge({ status }: { status: string }) {
   );
 }
 
-export function RegistrationCartExperience() {
+export function RegistrationCartExperience({ initialEventSlug }: { initialEventSlug?: string }) {
   const {
     items,
     includeManzarNight,
@@ -139,6 +140,9 @@ export function RegistrationCartExperience() {
 
   const [state, setState] = React.useState<CartStateResponse | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [step, setStep] = React.useState(0);
+  const initialEventAdded = React.useRef(false);
+  const flowRef = React.useRef<HTMLElement>(null);
 
   const [category, setCategory] = React.useState<CategoryKey>('ICT_STUDENT');
   const [leaderName, setLeaderName] = React.useState('');
@@ -167,6 +171,7 @@ export function RegistrationCartExperience() {
 
   const [submittingCheckout, setSubmittingCheckout] = React.useState(false);
   const [paymentRefresh, setPaymentRefresh] = React.useState(0);
+  const [awaitingPayment, setAwaitingPayment] = React.useState(false);
   const [errorBanner, setErrorBanner] = React.useState<string | null>(null);
   const [issuedTickets, setIssuedTickets] = React.useState<IssuedTicketPass[]>([]);
   const [confirmedOrderNum, setConfirmedOrderNum] = React.useState<string | null>(null);
@@ -174,6 +179,7 @@ export function RegistrationCartExperience() {
   const fetchCartState = React.useCallback(async () => {
     try {
       const res = await fetch('/api/cart/state', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Unable to load registration. Please refresh to retry.');
       const data = (await res.json()) as CartStateResponse;
       setState(data);
       if (data.user) {
@@ -186,10 +192,12 @@ export function RegistrationCartExperience() {
         if (data.user.alumniDegree) setAlumniDegree(data.user.alumniDegree);
         if (data.user.alumniRollOrRef) setAlumniRoll(data.user.alumniRollOrRef);
       }
+    } catch {
+      setErrorBanner('Unable to load registration. Please refresh to retry.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setState, setCategory, setLeaderName, setLeaderPhone, setInstituteName, setAlumniYear, setAlumniDept, setAlumniDegree, setAlumniRoll, setErrorBanner, setLoading]);
 
   React.useEffect(() => {
     void fetchCartState();
@@ -204,14 +212,13 @@ export function RegistrationCartExperience() {
     const compSubtotal = items.reduce((sum, it) => sum + Number(it.unitPrice || 0), 0);
     const effectivePaid = prior + items.length;
     const night = computeManzarNightPrice(
-      category as any,
+      category,
       effectivePaid,
       state?.policy
         ? ({
-            manzarNightBasePrice: state.policy.manzarNightBasePrice,
-            manzarNightFreeForIct: state.policy.manzarNightFreeForIct,
-            manzarNightTiers: state.policy.manzarNightTiers,
-          } as any)
+            ...DEFAULT_REGISTRATION_POLICY,
+            ...state.policy,
+          })
         : undefined
     );
     const alreadyOwned = state?.hasManzarNightPass ?? false;
@@ -254,6 +261,8 @@ export function RegistrationCartExperience() {
         setIdMessage('College ID uploaded securely. Status: Pending Verification.');
         await fetchCartState();
       }
+    } catch {
+      setErrorBanner('College ID could not be uploaded. Please retry.');
     } finally {
       setUploadingId(false);
     }
@@ -282,12 +291,14 @@ export function RegistrationCartExperience() {
         setAlumniMessage('ICT Mumbai alumni details submitted for verification.');
         await fetchCartState();
       }
+    } catch {
+      setErrorBanner('Verification could not be submitted. Please retry.');
     } finally {
       setSubmittingAlumni(false);
     }
   };
 
-  const handleAddCompetition = (comp: CatalogCompetition) => {
+  const handleAddCompetition = React.useCallback((comp: CatalogCompetition) => {
     const track = comp.hasDualTracks ? trackChoiceBySlug[comp.slug] || 'SOLO' : undefined;
     const isGroup =
       track === 'GROUP' || (!comp.hasDualTracks && comp.isTeamEvent && comp.maxTeamSize > 1);
@@ -323,7 +334,29 @@ export function RegistrationCartExperience() {
       teammates: initialTeammates,
       customFormData: {},
     });
-  };
+  }, [addCompetition, trackChoiceBySlug]);
+
+  React.useEffect(() => {
+    if (!state || !initialEventSlug || initialEventAdded.current) return;
+    initialEventAdded.current = true;
+    const competition = state.competitions.find((item) => item.slug === initialEventSlug);
+    if (competition && !state.ownedCompetitionSlugs.includes(competition.slug) && !isInCart(competition.slug)) {
+      handleAddCompetition(competition);
+    }
+  }, [state, initialEventSlug, isInCart, handleAddCompetition]);
+
+  React.useEffect(() => {
+    if (paymentRefresh > 0) {
+      document.getElementById('registration-payments')?.scrollIntoView({ block: 'start' });
+    }
+  }, [paymentRefresh]);
+
+  function changeStep(next: number) {
+    setErrorBanner(null);
+    setStep(next);
+    flowRef.current?.focus();
+    flowRef.current?.scrollIntoView({ block: 'start' });
+  }
 
   const handleCheckout = async () => {
     setErrorBanner(null);
@@ -376,6 +409,7 @@ export function RegistrationCartExperience() {
 
       if (data.status === 'PAYMENT_REQUIRED') {
         clearCart();
+        setAwaitingPayment(true);
         setPaymentRefresh((value) => value + 1);
       }
     } catch {
@@ -395,30 +429,22 @@ export function RegistrationCartExperience() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-24 pb-20 space-y-8 text-[var(--ink-primary)]">
+    <div className={styles.page}>
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#A06932]/15 border border-[#A06932]/35 text-[11px] font-mono uppercase tracking-wider text-[var(--accent-brand)]">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-brand)]" />
-            <span>MANZAR 21.0 · Unified Registration Cart</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black font-heading text-[var(--ink-primary)] tracking-tight">
-            Competition &amp; Manzar Night Cart
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)] max-w-2xl">
-            Add individual or team competitions, verify your institutional eligibility, and unlock automatic Manzar Night tier discounts up to ₹350 off.
-          </p>
+      <header className={styles.header}>
+        <div>
+          <h1>Your next big moment.</h1>
+          <p>Choose your competitions. Bring your crew. Make it MANZAR.</p>
         </div>
 
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-brand)] text-xs font-mono text-[var(--accent-brand)] transition-colors self-start"
+          className={styles.passLink}
         >
           <Ticket className="w-3.5 h-3.5" />
-          <span>My Issued QR Passes</span>
+          <span>My passes</span>
         </Link>
-      </div>
+      </header>
 
       {state?.authenticated && <ManualPaymentOrders refreshKey={paymentRefresh} />}
 
@@ -477,14 +503,30 @@ export function RegistrationCartExperience() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {awaitingPayment || issuedTickets.length > 0 ? (
+        <button type="button" className={styles.textButton} onClick={() => {
+          setAwaitingPayment(false);
+          setIssuedTickets([]);
+          changeStep(0);
+        }}>Start another registration</button>
+      ) : <>
+      <nav aria-label="Registration steps" className={styles.steps}>
+        {['Your details', 'Events & team', 'Review & pay'].map((label, index) => (
+          <button key={label} type="button" aria-current={step === index ? 'step' : undefined}
+            onClick={() => changeStep(index)}>
+            <span>{index < step ? <CheckCircle2 size={18} /> : index + 1}</span>{label}
+          </button>
+        ))}
+      </nav>
+
+      <section ref={flowRef} tabIndex={-1} aria-label={`Registration: ${['Your details', 'Events & team', 'Review & pay'][step]}`} className={styles.flow}>
         {/* Left 8 Cols: Category, Verification, Events & Team Roster */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* 1. Participant Category */}
-          <section className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-4">
+          <section hidden={step !== 0} className={`${styles.panel} space-y-5`}>
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">
-                1. Participant Eligibility Category
+                First, a little about you
               </h2>
               {state?.user && <VerificationBadge status={state.user.verificationStatus} />}
             </div>
@@ -515,6 +557,7 @@ export function RegistrationCartExperience() {
                   <button
                     key={opt.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setCategory(opt.key);
                       setErrorBanner(null);
@@ -550,10 +593,12 @@ export function RegistrationCartExperience() {
               <div className="space-y-4 pt-2 border-t border-[var(--border-subtle)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
+                    <label htmlFor="leader-name" className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
                       Full Name / Team Leader *
                     </label>
                     <input
+                      id="leader-name"
+                      autoComplete="name"
                       type="text"
                       value={leaderName}
                       onChange={(e) => setLeaderName(e.target.value)}
@@ -561,10 +606,12 @@ export function RegistrationCartExperience() {
                     />
                   </div>
                   <div>
-                    <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
+                    <label htmlFor="leader-phone" className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
                       Contact Number *
                     </label>
                     <input
+                      id="leader-phone"
+                      autoComplete="tel"
                       type="tel"
                       value={leaderPhone}
                       onChange={(e) => setLeaderPhone(e.target.value)}
@@ -574,10 +621,12 @@ export function RegistrationCartExperience() {
                   </div>
                   {category === 'OTHER_COLLEGE' && (
                     <div className="sm:col-span-2">
-                      <label className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
+                      <label htmlFor="leader-institute" className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
                         College / University Name *
                       </label>
                       <input
+                        id="leader-institute"
+                        autoComplete="organization"
                         type="text"
                         value={instituteName}
                         onChange={(e) => setInstituteName(e.target.value)}
@@ -608,6 +657,7 @@ export function RegistrationCartExperience() {
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="file"
+                        aria-label="College ID proof"
                         accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
                         onChange={(e) => setIdFile(e.target.files?.[0] || null)}
                         className="flex-1 text-xs text-[var(--ink-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#A06932]/20 file:text-[var(--accent-brand)] hover:file:bg-[#A06932]/30"
@@ -647,6 +697,7 @@ export function RegistrationCartExperience() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                       <input
                         type="number"
+                        aria-label="Graduation year"
                         placeholder="Graduation Year (e.g. 2021) *"
                         value={alumniYear}
                         onChange={(e) => setAlumniYear(e.target.value)}
@@ -656,6 +707,7 @@ export function RegistrationCartExperience() {
                       <input
                         type="text"
                         placeholder="ICT Department (e.g. Chemical Engg) *"
+                        aria-label="ICT department"
                         value={alumniDept}
                         onChange={(e) => setAlumniDept(e.target.value)}
                         required
@@ -664,6 +716,7 @@ export function RegistrationCartExperience() {
                       <input
                         type="text"
                         placeholder="Degree (e.g. B.Chem.Engg / M.Tech)"
+                        aria-label="Degree"
                         value={alumniDegree}
                         onChange={(e) => setAlumniDegree(e.target.value)}
                         className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)]"
@@ -671,6 +724,7 @@ export function RegistrationCartExperience() {
                       <input
                         type="text"
                         placeholder="ICT Roll / Registration Number"
+                        aria-label="ICT roll or registration number"
                         value={alumniRoll}
                         onChange={(e) => setAlumniRoll(e.target.value)}
                         className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)]"
@@ -678,6 +732,7 @@ export function RegistrationCartExperience() {
                       <div className="sm:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-2">
                         <input
                           type="file"
+                          aria-label="Alumni proof"
                           accept=".jpg,.jpeg,.png,.webp,.pdf"
                           onChange={(e) => setAlumniFile(e.target.files?.[0] || null)}
                           className="flex-1 text-xs text-[var(--ink-secondary)] file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-[var(--bg-surface)] file:text-[var(--ink-primary)]"
@@ -713,12 +768,12 @@ export function RegistrationCartExperience() {
           </section>
 
           {/* 2. Browse & Add Eligible Competitions */}
-          <section className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-4">
+          <section hidden={step !== 1} className={`${styles.panel} space-y-5`}>
             <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">
-              2. Select Competitions
+              Find your stage
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-3.5 ${styles.catalog}`}>
               {(state?.competitions || []).map((comp) => {
                 const alreadyOwned = state?.ownedCompetitionSlugs?.includes(comp.slug) ?? false;
                 const inCart = isInCart(comp.slug);
@@ -730,6 +785,7 @@ export function RegistrationCartExperience() {
                 return (
                   <div
                     key={comp.id}
+                    data-selected={inCart}
                     className={`rounded-2xl p-4 border transition-all space-y-2.5 ${
                       inCart
                         ? 'bg-[#A06932]/12 border-[var(--accent-brand)]'
@@ -804,7 +860,7 @@ export function RegistrationCartExperience() {
                         <button
                           type="button"
                           onClick={() => handleAddCompetition(comp)}
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#A06932] hover:bg-[#B57B3E] text-[#000000] text-xs font-bold cursor-pointer"
+                          className={styles.addButton}
                         >
                           <Plus className="w-3.5 h-3.5" /> Add Competition
                         </button>
@@ -824,12 +880,12 @@ export function RegistrationCartExperience() {
           </section>
 
           {/* 3. Team Leader & Teammate Details for Group Events in Cart */}
-          {items.some((it) => it.isTeamEvent || it.maxTeamSize > 1) && (
-            <section className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-5">
+          {step === 1 && items.some((it) => it.isTeamEvent || it.maxTeamSize > 1) && (
+            <section className={`${styles.panel} space-y-5`}>
               <div>
                 <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading flex items-center gap-2">
                   <Users className="w-5 h-5 text-[var(--accent-brand)]" />
-                  <span>3. Team Leader &amp; Roster Details</span>
+                  <span>Your crew</span>
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                   You act as Team Leader. Add all teammates below — each teammate receives their own unique registration ID and entry QR pass.
@@ -864,7 +920,7 @@ export function RegistrationCartExperience() {
                                 teammates: [...item.teammates, makeTeammate()],
                               })
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#A06932]/15 border border-[#A06932]/35 text-[var(--accent-brand)] text-xs font-semibold cursor-pointer self-start"
+                            className={styles.addButton}
                           >
                             <Plus className="w-3.5 h-3.5" /> Add Teammate
                           </button>
@@ -875,6 +931,7 @@ export function RegistrationCartExperience() {
                         <input
                           type="text"
                           placeholder="Team / Crew Name *"
+                          aria-label={`${item.title} team name`}
                           value={item.teamName || ''}
                           onChange={(e) =>
                             updateCompetition(item.slug, { teamName: e.target.value })
@@ -884,6 +941,7 @@ export function RegistrationCartExperience() {
                         <input
                           type="text"
                           placeholder="Event Notes (Track / Instrument / Screening link)"
+                          aria-label={`${item.title} event notes`}
                           value={item.customFormData?.notes || ''}
                           onChange={(e) =>
                             updateCompetition(item.slug, {
@@ -930,6 +988,7 @@ export function RegistrationCartExperience() {
                               <input
                                 type="text"
                                 placeholder="Full Name *"
+                                aria-label={`${item.title} teammate ${idx + 2} full name`}
                                 value={tm.name}
                                 onChange={(e) =>
                                   updateCompetition(item.slug, {
@@ -943,6 +1002,7 @@ export function RegistrationCartExperience() {
                               <input
                                 type="email"
                                 placeholder="Email Address *"
+                                aria-label={`${item.title} teammate ${idx + 2} email`}
                                 value={tm.email}
                                 onChange={(e) =>
                                   updateCompetition(item.slug, {
@@ -956,6 +1016,7 @@ export function RegistrationCartExperience() {
                               <input
                                 type="tel"
                                 placeholder="Contact Number *"
+                                aria-label={`${item.title} teammate ${idx + 2} phone`}
                                 value={tm.phone}
                                 onChange={(e) =>
                                   updateCompetition(item.slug, {
@@ -969,6 +1030,7 @@ export function RegistrationCartExperience() {
                               <input
                                 type="text"
                                 placeholder="College / Institution *"
+                                aria-label={`${item.title} teammate ${idx + 2} college`}
                                 value={tm.college}
                                 onChange={(e) =>
                                   updateCompetition(item.slug, {
@@ -988,11 +1050,38 @@ export function RegistrationCartExperience() {
                 })}
             </section>
           )}
+          {step === 2 && (
+            <section className={`${styles.panel} ${styles.review}`}>
+              <h2>One last look.</h2>
+              <p>Check your details and selections before creating your registration.</p>
+              <dl className={styles.reviewDetails}>
+                <div><dt>Participant</dt><dd>{leaderName || 'Add your name in Your details'}</dd></div>
+                <div><dt>Contact</dt><dd>{leaderPhone || 'Add your phone number'}<br />{state?.user?.email}</dd></div>
+                <div><dt>Category</dt><dd>{category === 'ICT_STUDENT' ? 'ICT Mumbai student' : category === 'ICT_ALUMNI' ? 'ICT Mumbai alumni' : instituteName || 'Other college student'}</dd></div>
+              </dl>
+              <button type="button" onClick={() => changeStep(0)} className={styles.textButton}>Edit your details</button>
+              <div className={styles.reviewEvents}>
+                {items.map((item) => (
+                  <div key={item.slug}>
+                    <div><strong>{item.title}</strong><p>{item.isTeamEvent ? `${item.teamName || 'Team'} · ${1 + item.teammates.length} members` : 'Individual entry'}{item.subCategory ? ` · ${item.subCategory.toLowerCase()}` : ''}</p></div>
+                    <span>₹{item.unitPrice}</span>
+                  </div>
+                ))}
+                {!items.length && <p>No competitions selected. You can still register for Manzar Night.</p>}
+              </div>
+              <button type="button" onClick={() => changeStep(1)} className={styles.textButton}>Edit events & team</button>
+              <div className={styles.paymentNote}>
+                <ShieldCheck size={22} aria-hidden="true" />
+                <div><h3>{pricingPreview.total > 0 ? 'Pay by UPI, then upload proof' : 'No payment needed'}</h3>
+                <p>{pricingPreview.total > 0 ? 'Your order will show the official QR and exact amount. Pay once, then upload your screenshot and UTR. Passes are issued after the team verifies your payment.' : 'Confirm your registration to receive your passes. All eligibility checks still apply.'}</p></div>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Right 4 Cols: Sticky Cart Summary & Manzar Night Tier Meter */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24">
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6 space-y-5 shadow-xl">
+        <aside className={styles.summary} aria-label="Registration order summary">
+          <div className={`${styles.panel} space-y-5`}>
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
               <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">Order Summary</h2>
               <span className="font-mono text-xs text-[var(--accent-brand)]">
@@ -1092,16 +1181,21 @@ export function RegistrationCartExperience() {
               </div>
             </div>
 
-            {state?.authenticated ? (
+            {step < 2 ? (
+              <button type="button" className={styles.primary} onClick={() => changeStep(step + 1)}>
+                {step === 0 ? 'Choose events & team' : 'Review registration'} <ArrowRight size={17} />
+              </button>
+            ) : state?.authenticated ? (
               <button
                 type="button"
                 disabled={
                   submittingCheckout ||
+                  !state ||
                   externalLockedForCategory ||
                   (items.length === 0 && (!includeManzarNight || pricingPreview.alreadyOwned))
                 }
                 onClick={handleCheckout}
-                className="w-full py-3.5 rounded-full bg-[#A06932] hover:bg-[#B57B3E] text-[#000000] font-extrabold text-xs uppercase tracking-widest transition-all shadow-lg cursor-pointer disabled:opacity-45 flex items-center justify-center gap-2"
+                className={styles.primary}
               >
                 {submittingCheckout ? (
                   <>
@@ -1113,7 +1207,7 @@ export function RegistrationCartExperience() {
                     <span>
                       {pricingPreview.total === 0
                         ? 'Confirm Free Registration'
-                        : `Proceed to Pay ₹${pricingPreview.total}`}
+                        : `Continue to UPI · ₹${pricingPreview.total}`}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
@@ -1122,15 +1216,18 @@ export function RegistrationCartExperience() {
             ) : (
               <Link
                 href="/register?redirect=/cart"
-                className="w-full py-3.5 rounded-full bg-[#A06932] hover:bg-[#B57B3E] text-[#000000] font-extrabold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+                className={styles.primary}
               >
                 <span>Sign In / Register to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             )}
+            {step > 0 && <button type="button" className={styles.back} onClick={() => changeStep(step - 1)}>Back</button>}
+            <p className={styles.summaryNote}>Your selections stay saved on this device. Paid passes are issued only after payment verification.</p>
           </div>
         </aside>
-      </div>
+      </section>
+      </>}
     </div>
   );
 }
