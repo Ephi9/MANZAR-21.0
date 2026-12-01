@@ -16,6 +16,11 @@
   font-family: var(--font-body), sans-serif;
 }
 .page > * + * { margin-top: 28px; }
+.offerBanner { overflow: hidden; border-block: 1px solid var(--border-subtle); padding: 12px 0; color: var(--accent-brand); }
+.offerBanner span { display: inline-block; white-space: nowrap; animation: offerMove 26s linear infinite; }
+.offerBanner:hover span { animation-play-state: paused; }
+@keyframes offerMove { from { transform: translateX(30%); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .offerBanner span { animation: none; white-space: normal; } }
 .header { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 32px; }
 .header h1 { max-width: 760px; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.03; letter-spacing: -.065em; font-weight: 650; }
 .header p { max-width: 55ch; margin-top: 18px; color: var(--ink-muted); font-size: 15px; line-height: 1.7; }

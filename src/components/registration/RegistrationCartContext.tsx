@@ -9,6 +9,7 @@ export interface CartTeammate {
   phone: string;
   college: string;
   roleNotes?: string;
+  proofId?: string;
 }
 
 export interface CompetitionCartItem {

@@ -57,7 +57,7 @@ export const cartCheckoutInputSchema = z.object({
     name: z.string().trim().min(2, 'Full name is required').max(100),
     phone: z.string().trim().min(8, 'Valid contact number is required').max(20),
   }),
-  items: z.array(cartCompetitionInputSchema).default([]),
+  items: z.array(cartCompetitionInputSchema).max(1, 'Register for one event at a time.').default([]),
   includeManzarNight: z.boolean().default(false),
   clientExpectedTotal: z.number().finite().nonnegative().optional(),
   idempotencyKey: z.string().trim().max(120).optional(),
@@ -156,6 +156,18 @@ export async function validateAndPriceCartCheckout(
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) {
     throw new CheckoutValidationError('Authenticated user not found.', 'UNAUTHORIZED', 401);
+  }
+  const accountCategory = normalizeParticipantCategory(user.participantCategory || user.attendeeType || 'ict_student');
+  if (!accountCategory.valid || accountCategory.category !== category) {
+    throw new CheckoutValidationError('Use the participant category saved in your account.', 'CATEGORY_MISMATCH', 400);
+  }
+
+  async function resolveProof(proofId?: string) {
+    if (!proofId) throw new CheckoutValidationError('Upload an ID proof for every participant.', 'ID_REQUIRED', 400);
+    const proof = await prisma.auditLog.findFirst({ where: { id: proofId, entity: 'RegistrationProof', performedBy: userId, entityId: userId } });
+    const values = proof?.newValues as { url?: string } | null;
+    if (!values?.url) throw new CheckoutValidationError('ID proof is invalid. Upload it again.', 'INVALID_ID', 400);
+    return values.url;
   }
 
   if (
@@ -338,7 +350,7 @@ export async function validateAndPriceCartCheckout(
         participantCategory: isIctInstitutionClaim(tm.college)
           ? ParticipantCategory.ICT_STUDENT
           : ParticipantCategory.OTHER_COLLEGE,
-        extraDetails: tm.extraFields,
+        extraDetails: { ...tm.extraFields, collegeIdProofUrl: await resolveProof(tm.extraFields?.proofId) },
       });
     }
 
@@ -374,7 +386,14 @@ export async function validateAndPriceCartCheckout(
       });
     }
 
-    const officialFee = getOfficialCompetitionPrice(slug, dbEvent.registrationFee);
+    if (slug === 'e-clash') throw new CheckoutValidationError('E-Clash registration will start soon.', 'REGISTRATION_CLOSED', 400);
+    if (slug === 'mingle-matrix' && category !== ParticipantCategory.ICT_STUDENT) throw new CheckoutValidationError('Mingle Matrix is only for ICT students.', 'ICT_ONLY', 403);
+    const leaderProof = item.customFormData?.proofId
+      ? await resolveProof(item.customFormData.proofId)
+      : user.collegeIdProofUrl || user.alumniProofUrl;
+    if (!leaderProof) throw new CheckoutValidationError('Upload your ID proof before registering.', 'ID_REQUIRED', 400);
+    participants[0].extraDetails = { ...participants[0].extraDetails, collegeIdProofUrl: leaderProof };
+    const officialFee = getOfficialCompetitionPrice(slug, dbEvent.registrationFee, resolvedSubCategory);
 
     validatedItems.push({
       eventId: dbEvent.id,
@@ -670,7 +689,7 @@ export async function createCartCheckoutOrder(
               ? VerificationStatus.NOT_REQUIRED
               : VerificationStatus.PENDING_VERIFICATION,
           collegeIdProofSnapshot:
-            participantUser.id === user.id ? user.collegeIdProofUrl : null,
+            participant.extraDetails?.collegeIdProofUrl || (participantUser.id === user.id ? user.collegeIdProofUrl : null),
           customFormData: (participant.extraDetails ||
             item.customFormData ||
             rawInput.customFields ||

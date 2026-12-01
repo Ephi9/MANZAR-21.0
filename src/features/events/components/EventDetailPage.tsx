@@ -21,6 +21,7 @@ import {
   SectionEntrance,
 } from '@/components/animations/AaaMotionPrimitives';
 import styles from './event-detail.module.css';
+import { NightPassOffer } from '@/components/registration/NightPassOffer';
 
 export { MANZAR_SECRETARIES };
 
@@ -309,17 +310,12 @@ export function EventDetailPage({ event }: Props) {
                     Official registrations are now live. Register below to secure your competition slot and confirm your participation.
                   </p>
                   <div className="space-y-2 pt-1">
+                    <NightPassOffer />
                     <Link
                       href={`/register/${slug}`}
                       className={styles.registerButton}
                     >
                       <span className="relative z-10">Register for {title} &rarr;</span>
-                    </Link>
-                    <Link
-                      href="/cart"
-                      className={styles.cartLink}
-                    >
-                      Multi-Event Registration Cart
                     </Link>
                   </div>
                 </div>

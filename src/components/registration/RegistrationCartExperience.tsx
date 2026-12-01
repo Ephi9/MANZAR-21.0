@@ -22,6 +22,8 @@ import { computeManzarNightPrice } from '@/features/registration/night-pricing';
 import { DEFAULT_REGISTRATION_POLICY } from '@/features/registration/policy-definition';
 import { ManualPaymentOrders } from '@/features/payments/components/ManualPaymentOrders';
 import styles from './registration.module.css';
+import { IdProofInput } from './IdProofInput';
+import { NightPassOffer } from './NightPassOffer';
 
 type CategoryKey = 'ICT_STUDENT' | 'OTHER_COLLEGE' | 'ICT_ALUMNI';
 
@@ -128,15 +130,17 @@ function VerificationBadge({ status }: { status: string }) {
 
 export function RegistrationCartExperience({ initialEventSlug }: { initialEventSlug?: string }) {
   const {
-    items,
+    items: savedItems,
     includeManzarNight,
     setIncludeManzarNight,
     addCompetition,
-    removeCompetition,
     updateCompetition,
     clearCart,
     isInCart,
   } = useRegistrationCart();
+  const items = savedItems.filter((item) => item.slug === initialEventSlug);
+  const latestItems = React.useRef(savedItems);
+  React.useEffect(() => { latestItems.current = savedItems; }, [savedItems]);
 
   const [state, setState] = React.useState<CartStateResponse | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -150,7 +154,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   const [instituteName, setInstituteName] = React.useState('');
 
   // Dance track choice for catalog browsing
-  const [trackChoiceBySlug, setTrackChoiceBySlug] = React.useState<Record<string, 'SOLO' | 'GROUP'>>({
+  const [trackChoiceBySlug] = React.useState<Record<string, 'SOLO' | 'GROUP'>>({
     'dance-competition': 'SOLO',
     'street-dance-battle': 'SOLO',
   });
@@ -175,6 +179,19 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   const [errorBanner, setErrorBanner] = React.useState<string | null>(null);
   const [issuedTickets, setIssuedTickets] = React.useState<IssuedTicketPass[]>([]);
   const [confirmedOrderNum, setConfirmedOrderNum] = React.useState<string | null>(null);
+  const [proofUploads, setProofUploads] = React.useState(0);
+  async function uploadProof(file: File, save: (proofId: string) => void) {
+    setProofUploads((count) => count + 1);
+    setErrorBanner(null);
+    try {
+      const body = new FormData(); body.append('mode', 'event_id'); body.append('file', file);
+      const response = await fetch('/api/verification/upload', { method: 'POST', body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'ID upload failed.');
+      save(result.proofId);
+    } catch (error) { setErrorBanner(error instanceof Error ? error.message : 'ID upload failed.'); }
+    finally { setProofUploads((count) => count - 1); }
+  }
 
   const fetchCartState = React.useCallback(async () => {
     try {
@@ -325,7 +342,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
     addCompetition({
       slug: comp.slug,
       title: comp.title,
-      unitPrice: comp.registrationFee,
+      unitPrice: comp.slug === 'dance-competition' && track === 'GROUP' ? 499 : comp.registrationFee,
       isTeamEvent: isGroup,
       minTeamSize: minSize,
       maxTeamSize: maxSize,
@@ -339,11 +356,15 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   React.useEffect(() => {
     if (!state || !initialEventSlug || initialEventAdded.current) return;
     initialEventAdded.current = true;
+    setIncludeManzarNight(initialEventSlug === 'manzar-night');
     const competition = state.competitions.find((item) => item.slug === initialEventSlug);
     if (competition && !state.ownedCompetitionSlugs.includes(competition.slug) && !isInCart(competition.slug)) {
       handleAddCompetition(competition);
+    } else if (competition && isInCart(competition.slug)) {
+      const saved = latestItems.current.find((item) => item.slug === competition.slug);
+      updateCompetition(competition.slug, { unitPrice: competition.slug === 'dance-competition' && saved?.subCategory === 'GROUP' ? 499 : competition.registrationFee });
     }
-  }, [state, initialEventSlug, isInCart, handleAddCompetition]);
+  }, [state, initialEventSlug, isInCart, handleAddCompetition, setIncludeManzarNight, updateCompetition]);
 
   React.useEffect(() => {
     if (paymentRefresh > 0) {
@@ -379,7 +400,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
             email: tm.email,
             phone: tm.phone,
             college: tm.college,
-            extraFields: tm.roleNotes ? { roleNotes: tm.roleNotes } : undefined,
+            extraFields: { ...(tm.roleNotes ? { roleNotes: tm.roleNotes } : {}), ...(tm.proofId ? { proofId: tm.proofId } : {}) },
           })),
           customFormData: it.customFormData,
         })),
@@ -427,10 +448,16 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
     );
   }
 
+  if (!initialEventSlug || (initialEventSlug !== 'manzar-night' && !state?.competitions.some((comp) => comp.slug === initialEventSlug))) {
+    return <div className={styles.page}><h1>Choose your event</h1><p>Open an event to read its rules and register.</p><Link href="/events" className={styles.primary}>Explore events</Link><Link href="/cart?event=manzar-night" className={styles.textButton}>Manzar Night entry pass</Link></div>;
+  }
+  const selectedCompetition = state?.competitions.find((comp) => comp.slug === initialEventSlug) || { title: 'Manzar Night', feeLabel: 'Your entry price includes discounts from confirmed competition registrations.', hasDualTracks: false, maxTeamSize: 1, registrationFee: 0 };
+  if (initialEventSlug === 'e-clash') return <div className={styles.page}><h1>E-Clash registration will start soon.</h1><Link href="/events/e-clash" className={styles.textButton}>Back to event details</Link></div>;
   return (
     <div className={styles.page}>
       {/* Header */}
       <header className={styles.header}>
+        <h1>{selectedCompetition.title} registration</h1>
         <Link
           href="/dashboard"
           className={styles.passLink}
@@ -439,6 +466,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
           <span>My passes</span>
         </Link>
       </header>
+      <NightPassOffer />
 
       {state?.authenticated && <ManualPaymentOrders refreshKey={paymentRefresh} />}
 
@@ -505,7 +533,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
         }}>Start another registration</button>
       ) : <>
       <nav aria-label="Registration steps" className={styles.steps}>
-        {['Your details', 'Events & team', 'Review & pay'].map((label, index) => (
+        {['Your details & ID', 'Participation & team', 'Review & pay'].map((label, index) => (
           <button key={label} type="button" aria-current={step === index ? 'step' : undefined}
             onClick={() => changeStep(index)}>
             <span>{index < step ? <CheckCircle2 size={18} /> : index + 1}</span>{label}
@@ -539,6 +567,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
             {state?.authenticated && state.user ? (
               <div className="space-y-4 pt-2 border-t border-[var(--border-subtle)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <p className="sm:col-span-2">Account email: {state.user.email}</p>
                   <div>
                     <label htmlFor="leader-name" className="block font-mono text-[10px] uppercase text-[var(--ink-muted)] mb-1">
                       Full Name / Team Leader *
@@ -584,6 +613,8 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                   )}
                 </div>
 
+                {category === 'ICT_STUDENT' && <IdProofInput label="Your ID proof" onFile={(file) => { void uploadProof(file, (proofId) => updateCompetition(initialEventSlug, { customFormData: { ...items[0]?.customFormData, proofId } })); }} />}
+                {items[0]?.customFormData?.proofId && <p role="status">ID proof uploaded.</p>}
                 {/* Mandatory College ID Upload for External College Students */}
                 {category === 'OTHER_COLLEGE' && (
                   <form
@@ -602,13 +633,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                       )}
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="file"
-                        aria-label="College ID proof"
-                        accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
-                        onChange={(e) => setIdFile(e.target.files?.[0] || null)}
-                        className="flex-1 text-xs text-[var(--ink-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#A06932]/20 file:text-[var(--accent-brand)] hover:file:bg-[#A06932]/30"
-                      />
+                      <IdProofInput label="College ID proof" onFile={setIdFile} />
                       <button
                         type="submit"
                         disabled={uploadingId}
@@ -677,13 +702,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                         className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-primary)]"
                       />
                       <div className="sm:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                        <input
-                          type="file"
-                          aria-label="Alumni proof"
-                          accept=".jpg,.jpeg,.png,.webp,.pdf"
-                          onChange={(e) => setAlumniFile(e.target.files?.[0] || null)}
-                          className="flex-1 text-xs text-[var(--ink-secondary)] file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-[var(--bg-surface)] file:text-[var(--ink-primary)]"
-                        />
+                        <IdProofInput label="Alumni proof" onFile={setAlumniFile} />
                         <button
                           type="submit"
                           disabled={submittingAlumni}
@@ -702,10 +721,10 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
             ) : (
               <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Sign in or create your delegate account to save verification proofs and complete checkout. Your cart items stay saved.
+                  Sign in to fill your account details and register for this event.
                 </p>
                 <Link
-                  href="/register?redirect=/cart"
+                  href={`/login?redirect=${encodeURIComponent(`/cart?event=${initialEventSlug}`)}`}
                   className="shrink-0 px-4 py-2 rounded-full bg-[#A06932] hover:bg-[#B57B3E] text-[#000000] text-xs font-bold"
                 >
                   Sign In / Register &rarr;
@@ -714,119 +733,13 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
             )}
           </section>
 
-          {/* 2. Browse & Add Eligible Competitions */}
-          <section hidden={step !== 1} className={`${styles.panel} space-y-5`}>
-            <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">
-              Find your stage
-            </h2>
-
-            <div className={`grid grid-cols-1 md:grid-cols-2 gap-3.5 ${styles.catalog}`}>
-              {(state?.competitions || []).map((comp) => {
-                const alreadyOwned = state?.ownedCompetitionSlugs?.includes(comp.slug) ?? false;
-                const inCart = isInCart(comp.slug);
-                const selectedTrack = trackChoiceBySlug[comp.slug] || 'SOLO';
-                const blockedForIct =
-                  category === 'ICT_STUDENT' &&
-                  (comp.ictBlocked || (comp.ictGroupBlocked && selectedTrack === 'GROUP'));
-
-                return (
-                  <div
-                    key={comp.id}
-                    data-selected={inCart}
-                    className={`rounded-2xl p-4 border transition-all space-y-2.5 ${
-                      inCart
-                        ? 'bg-[#A06932]/12 border-[var(--accent-brand)]'
-                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-mono uppercase text-[var(--accent-brand)]">
-                          {comp.category}
-                        </span>
-                        <h3 className="font-bold text-[var(--ink-primary)] text-sm">{comp.title}</h3>
-                      </div>
-                      <span className="font-mono text-xs font-bold text-[var(--ink-primary)] px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                        {comp.registrationFee > 0 ? `₹${comp.registrationFee}` : comp.feeLabel}
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] font-mono text-[var(--ink-muted)]">
-                      {comp.participationLabel}
-                    </p>
-
-                    {comp.hasDualTracks && !inCart && (
-                      <div className="flex items-center gap-1.5 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setTrackChoiceBySlug((p) => ({ ...p, [comp.slug]: 'SOLO' }))
-                          }
-                          className={`px-2.5 py-1 rounded-full border cursor-pointer ${
-                            selectedTrack === 'SOLO'
-                              ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] border-[var(--cta-bg)] font-bold'
-                              : 'border-[var(--border-subtle)] text-[var(--ink-secondary)]'
-                          }`}
-                        >
-                          Solo
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setTrackChoiceBySlug((p) => ({ ...p, [comp.slug]: 'GROUP' }))
-                          }
-                          className={`px-2.5 py-1 rounded-full border cursor-pointer ${
-                            selectedTrack === 'GROUP'
-                              ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] border-[var(--cta-bg)] font-bold'
-                              : 'border-[var(--border-subtle)] text-[var(--ink-secondary)]'
-                          }`}
-                        >
-                          Group {category === 'ICT_STUDENT' ? '(Restricted for ICT)' : ''}
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="pt-1 flex items-center justify-between gap-2">
-                      {alreadyOwned ? (
-                        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-300">
-                          Already Confirmed
-                        </span>
-                      ) : blockedForIct ? (
-                        <span className="text-[11px] font-mono text-rose-500 flex items-center gap-1">
-                          <Lock className="w-3 h-3" /> Restricted for ICT Students
-                        </span>
-                      ) : inCart ? (
-                        <button
-                          type="button"
-                          onClick={() => removeCompetition(comp.slug)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-500 text-xs font-semibold cursor-pointer"
-                        >
-                          <Trash2 className="w-3 h-3" /> Remove
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleAddCompetition(comp)}
-                          className={styles.addButton}
-                        >
-                          <Plus className="w-3.5 h-3.5" /> Add Competition
-                        </button>
-                      )}
-
-                      <Link
-                        href={`/events/${comp.slug}`}
-                        className="text-[11px] font-mono text-[var(--ink-muted)] hover:text-[var(--accent-brand)]"
-                      >
-                        Rules &rarr;
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
 
           {/* 3. Team Leader & Teammate Details for Group Events in Cart */}
+          {step === 1 && <section className={`${styles.panel} space-y-4`}><h2>{selectedCompetition.title}</h2><p>{selectedCompetition.feeLabel}</p>{selectedCompetition.hasDualTracks && <label>Participation<select className="block rounded-xl p-3 bg-[var(--bg-canvas)]" value={items[0]?.subCategory || 'SOLO'} onChange={(e) => {
+            const track = e.target.value as 'SOLO' | 'GROUP';
+            const min = track === 'GROUP' ? initialEventSlug === 'dance-competition' ? 5 : 6 : 1;
+            updateCompetition(initialEventSlug, { subCategory: track, isTeamEvent: track === 'GROUP', minTeamSize: min, maxTeamSize: track === 'GROUP' ? selectedCompetition.maxTeamSize : 1, unitPrice: initialEventSlug === 'dance-competition' && track === 'GROUP' ? 499 : selectedCompetition.registrationFee, teammates: Array.from({ length: min - 1 }, makeTeammate) });
+          }}><option value="SOLO">Solo</option><option value="GROUP">Group</option></select></label>}<Link href={`/events/${initialEventSlug}`} className={styles.textButton}>Read event rules</Link></section>}
           {step === 1 && items.some((it) => it.isTeamEvent || it.maxTeamSize > 1) && (
             <section className={`${styles.panel} space-y-5`}>
               <div>
@@ -932,6 +845,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                               </button>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="sm:col-span-2"><IdProofInput label={`Teammate ${idx + 2} ID proof`} onFile={(file) => { void uploadProof(file, (proofId) => updateCompetition(item.slug, { teammates: (latestItems.current.find((entry) => entry.slug === item.slug)?.teammates || []).map((member) => member.id === tm.id ? { ...member, proofId } : member) })); }} />{tm.proofId && <p role="status">ID proof uploaded.</p>}</div>
                               <input
                                 type="text"
                                 placeholder="Full Name *"
@@ -1000,7 +914,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
           {step === 2 && (
             <section className={`${styles.panel} ${styles.review}`}>
               <h2>One last look.</h2>
-              <p>Check your details and selections before creating your registration.</p>
+              <p>Check your details before registering for this event.</p>
               <dl className={styles.reviewDetails}>
                 <div><dt>Participant</dt><dd>{leaderName || 'Add your name in Your details'}</dd></div>
                 <div><dt>Contact</dt><dd>{leaderPhone || 'Add your phone number'}<br />{state?.user?.email}</dd></div>
@@ -1016,7 +930,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                 ))}
                 {!items.length && <p>No competitions selected. You can still register for Manzar Night.</p>}
               </div>
-              <button type="button" onClick={() => changeStep(1)} className={styles.textButton}>Edit events & team</button>
+              <button type="button" onClick={() => changeStep(1)} className={styles.textButton}>Edit participation & team</button>
               <div className={styles.paymentNote}>
                 <ShieldCheck size={22} aria-hidden="true" />
                 <div><h3>{pricingPreview.total > 0 ? 'Pay by UPI, then upload proof' : 'No payment needed'}</h3>
@@ -1030,7 +944,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
         <aside className={styles.summary} aria-label="Registration order summary">
           <div className={`${styles.panel} space-y-5`}>
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
-              <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">Order Summary</h2>
+              <h2 className="text-lg font-bold text-[var(--ink-primary)] font-heading">Registration summary</h2>
               <span className="font-mono text-xs text-[var(--accent-brand)]">
                 {items.length} Event{items.length === 1 ? '' : 's'}
               </span>
@@ -1130,13 +1044,13 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
 
             {step < 2 ? (
               <button type="button" className={styles.primary} onClick={() => changeStep(step + 1)}>
-                {step === 0 ? 'Choose events & team' : 'Review registration'} <ArrowRight size={17} />
+                {step === 0 ? 'Continue to participation & team' : 'Review registration'} <ArrowRight size={17} />
               </button>
             ) : state?.authenticated ? (
               <button
                 type="button"
                 disabled={
-                  submittingCheckout ||
+                  submittingCheckout || proofUploads > 0 || initialEventSlug === 'e-clash' ||
                   !state ||
                   externalLockedForCategory ||
                   (items.length === 0 && (!includeManzarNight || pricingPreview.alreadyOwned))
@@ -1162,7 +1076,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
               </button>
             ) : (
               <Link
-                href="/register?redirect=/cart"
+                href={`/login?redirect=${encodeURIComponent(`/cart?event=${initialEventSlug}`)}`}
                 className={styles.primary}
               >
                 <span>Sign In / Register to Checkout</span>

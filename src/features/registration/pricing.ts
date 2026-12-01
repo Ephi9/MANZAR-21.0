@@ -38,13 +38,15 @@ export interface CartPricingBreakdown {
   items: PricedCompetitionLineItem[];
 }
 
-export function getOfficialCompetitionPrice(slug: string, dbFee?: unknown): number {
+export function getOfficialCompetitionPrice(slug: string, dbFee?: unknown, subCategory?: string | null): number {
+  if (slug === 'dance-competition') return subCategory === 'GROUP' ? 499 : 199;
+  const official = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug);
+  if (official) return Number(official.registrationFee || 0);
   if (dbFee !== undefined && dbFee !== null) {
     const num = Number(dbFee);
     if (!Number.isNaN(num) && num >= 0) return num;
   }
-  const official = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug);
-  return official ? Number(official.registrationFee || 0) : 0;
+  return 0;
 }
 
 export { computeManzarNightPrice } from './night-pricing';

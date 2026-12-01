@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifySession } from '@/features/auth/dal';
 import { prisma } from '@/lib/db';
+import { storeVerificationDocument, MAX_VERIFICATION_FILE_BYTES } from '@/infrastructure/storage/documents';
 import {
   submitCollegeIdProof,
   submitIctAlumniVerification,
@@ -66,6 +67,18 @@ export async function POST(request: NextRequest) {
       const formData = await request.formData();
       const mode = String(formData.get('mode') || 'college_id').trim();
       const fileEntry = formData.get('file');
+
+      if (mode === 'event_id') {
+        if (!(fileEntry instanceof File) || !fileEntry.size || fileEntry.size > MAX_VERIFICATION_FILE_BYTES) {
+          return NextResponse.json({ error: 'Choose an ID document up to 5 MB.' }, { status: 400 });
+        }
+        const stored = await storeVerificationDocument({ buffer: Buffer.from(await fileEntry.arrayBuffer()), fileName: fileEntry.name, mimeType: fileEntry.type });
+        const proof = await prisma.auditLog.create({ data: {
+          entity: 'RegistrationProof', entityId: session.userId, action: 'ID_UPLOADED', performedBy: session.userId,
+          newValues: { url: stored.url, fileName: fileEntry.name.slice(0, 120) },
+        } });
+        return NextResponse.json({ proofId: proof.id });
+      }
 
       if (mode === 'ict_alumni') {
         const graduationYear = Number(formData.get('graduationYear') || 0);
