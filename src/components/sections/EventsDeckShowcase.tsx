@@ -1,9 +1,8 @@
 'use client';
 
-import { type PointerEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion, useSpring, type MotionStyle } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import styles from './landing.module.css';
 
@@ -18,37 +17,11 @@ export interface DeckEventItem {
   imageAlt: string;
 }
 
-function CompetitionCard({ event, index }: { event: DeckEventItem; index: number }) {
-  const reducedMotion = useReducedMotion();
-  const rotateX = useSpring(0, { stiffness: 220, damping: 24 });
-  const rotateY = useSpring(0, { stiffness: 220, damping: 24 });
-
-  function tilt(event: PointerEvent<HTMLDivElement>) {
-    if (reducedMotion || event.pointerType !== 'mouse') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    rotateX.set(((event.clientY - bounds.top) / bounds.height - 0.5) * -8);
-    rotateY.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 10);
-  }
-
-  function resetTilt() {
-    rotateX.set(0);
-    rotateY.set(0);
-  }
-
+function CompetitionCard({ event }: { event: DeckEventItem }) {
   return (
-    <motion.div
+    <div
       className={styles.cardFrame}
-      style={{ '--card-accent': event.accent, rotateX: reducedMotion ? 0 : rotateX, rotateY: reducedMotion ? 0 : rotateY } as MotionStyle}
-      layout={reducedMotion ? false : 'position'}
-      initial={reducedMotion ? false : { opacity: 0.35, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-      transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : index * 0.035 }}
-      onPointerMove={tilt}
-      onPointerLeave={resetTilt}
-      onPointerCancel={resetTilt}
+      style={{ '--card-accent': event.accent } as CSSProperties}
     >
       <Link href={'/events/' + event.slug} className={styles.eventCard}>
         <div className={styles.eventImage}>
@@ -61,7 +34,7 @@ function CompetitionCard({ event, index }: { event: DeckEventItem; index: number
         </div>
         <span className={styles.eventArrow}><ArrowUpRight size={23} aria-hidden="true" /></span>
       </Link>
-    </motion.div>
+    </div>
   );
 }
 
@@ -69,9 +42,7 @@ export function EventsDeckShowcase({ events }: { events: DeckEventItem[] }) {
   return (
     <>
       <div className={styles.eventGrid}>
-        <AnimatePresence>
-          {events.map((event, index) => <CompetitionCard key={event.id} event={event} index={index} />)}
-        </AnimatePresence>
+        {events.map((event) => <CompetitionCard key={event.id} event={event} />)}
       </div>
     </>
   );

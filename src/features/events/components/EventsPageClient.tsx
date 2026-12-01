@@ -53,8 +53,13 @@ export function EventsPageClient({ initialEvents }: Props) {
 
   const competitionAndSocialEvents = useMemo(() => {
     const activeSlugs = new Set(['orientation-21', 'manzar-main-event']);
-    return filteredEvents.filter((e) => !activeSlugs.has(e.slug));
+    return filteredEvents.filter((e) => !activeSlugs.has(e.slug) && e.category?.slug !== 'social');
   }, [filteredEvents]);
+
+  const socialEvents = useMemo(
+    () => filteredEvents.filter((e) => e.category?.slug === 'social'),
+    [filteredEvents],
+  );
 
   return (
     <div className={styles.directory}>
@@ -101,6 +106,17 @@ export function EventsPageClient({ initialEvents }: Props) {
                       <EventPreviewCard event={event} />
                     </div>
                   ))}
+              </div>
+            </section>
+          )}
+
+          {socialEvents.length > 0 && (
+            <section className={styles.section} aria-labelledby="awaaz-events-title">
+              <div className={styles.sectionHeading}>
+                <h2 id="awaaz-events-title" className={styles.sectionTitle}>Awaaz initiatives</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {socialEvents.map((event: any) => <div key={event.id}><EventPreviewCard event={event} /></div>)}
               </div>
             </section>
           )}
