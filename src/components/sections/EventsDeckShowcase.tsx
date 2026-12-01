@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type PointerEvent } from 'react';
+import { type PointerEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion, useSpring, type MotionStyle } from 'framer-motion';
@@ -66,23 +66,11 @@ function CompetitionCard({ event, index }: { event: DeckEventItem; index: number
 }
 
 export function EventsDeckShowcase({ events }: { events: DeckEventItem[] }) {
-  const [filter, setFilter] = useState('All events');
-  const groups = ['All events', ...new Set(events.map((event) => event.group))];
-  const filtered = events.filter((event) => filter === 'All events' || event.group === filter);
-
   return (
     <>
-      <div className={styles.eventToolbar}>
-        <div className={styles.eventFilters} role="group" aria-label="Competition categories">
-          {groups.map((group) => (
-            <button key={group} type="button" aria-pressed={filter === group} onClick={() => setFilter(group)}>{group}</button>
-          ))}
-        </div>
-        <p role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'experience' : 'experiences'}</p>
-      </div>
       <div className={styles.eventGrid}>
         <AnimatePresence>
-          {filtered.map((event, index) => <CompetitionCard key={event.id} event={event} index={index} />)}
+          {events.map((event, index) => <CompetitionCard key={event.id} event={event} index={index} />)}
         </AnimatePresence>
       </div>
     </>
