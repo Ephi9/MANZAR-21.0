@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { format } from "date-fns";
 import Link from "next/link";
+import styles from '@/features/admin/components/admin-workspace.module.css';
 import {
   Search,
   FileSpreadsheet,
@@ -283,7 +284,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   return (
     <div className="space-y-5 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className={styles.recordHeader}>
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-white font-heading">Attendee Registrations</h1>

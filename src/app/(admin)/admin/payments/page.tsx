@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CreditCard, CheckCircle2, Clock, XCircle, IndianRupee, ShoppingBag } from "lucide-react";
 import { ManualPaymentReview } from '@/features/payments/components/ManualPaymentReview';
 import { MANUAL_UPI_PROVIDER, readPaymentMetadata } from '@/features/payments/manual-policy';
+import styles from '@/features/admin/components/admin-workspace.module.css';
 
 export default async function PaymentsPage() {
   const rawPayments = await getPaymentsAdmin().catch(() => []);
@@ -57,7 +58,7 @@ export default async function PaymentsPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className={styles.recordHeader}>
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-white">Payments</h1>

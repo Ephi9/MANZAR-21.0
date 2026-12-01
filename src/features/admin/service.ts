@@ -3,7 +3,7 @@ import { UserRole, TicketStatus, EventStatus } from '@prisma/client';
 
 export async function getAdminStats() {
   try {
-    const [totalStudents, totalEvents, totalRegistrations, successfulPayments, checkInsCount, ticketsIssued, pendingPayments, confirmedRegistrations] = await Promise.all([
+    const [totalStudents, totalEvents, totalRegistrations, successfulPayments, checkInsCount, ticketsIssued, pendingPayments, confirmedRegistrations, merchByStatus] = await Promise.all([
       prisma.user.count(), // totalUsers
       prisma.event.count(), // totalEvents
       prisma.registration.count(), // totalRegistrations
@@ -11,10 +11,14 @@ export async function getAdminStats() {
       prisma.ticket.count({ where: { status: TicketStatus.CHECKED_IN } }), // checkInsCount
       prisma.ticket.count(), // ticketsIssued
       prisma.payment.count({ where: { status: 'PENDING' } }), // pendingPayments
-      prisma.registration.count({ where: { status: 'CONFIRMED' } }) // confirmedRegistrations
+      prisma.registration.count({ where: { status: 'CONFIRMED' } }), // confirmedRegistrations
+      prisma.merchOrder.groupBy({ by: ['status'], _count: { _all: true } }),
     ]);
     
     return {
+      available: true,
+      merchOrders: merchByStatus.reduce((total, group) => total + group._count._all, 0),
+      pendingMerchOrders: merchByStatus.find((group) => group.status === 'PENDING')?._count._all ?? 0,
       totalUsers: totalStudents || 0,
       totalEvents: totalEvents || 0,
       totalRegistrations: totalRegistrations || 0,
@@ -25,8 +29,8 @@ export async function getAdminStats() {
       confirmedRegistrations: confirmedRegistrations || 0
     };
   } catch (err) {
-    console.warn('DB not connected during prerender:', err);
-    return { totalUsers: 0, totalEvents: 0, totalRegistrations: 0, revenue: 0, checkInsCount: 0, ticketsIssued: 0, pendingPayments: 0, confirmedRegistrations: 0 };
+    console.warn('Admin overview counts unavailable', err instanceof Error ? err.name : 'DatabaseError');
+    return { available: false, merchOrders: 0, pendingMerchOrders: 0, totalUsers: 0, totalEvents: 0, totalRegistrations: 0, revenue: 0, checkInsCount: 0, ticketsIssued: 0, pendingPayments: 0, confirmedRegistrations: 0 };
   }
 }
 

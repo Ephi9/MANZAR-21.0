@@ -23,6 +23,7 @@ import {
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 import { openSafeScreenshot } from '@/lib/safe-screenshot';
 import type { MerchOrderItem, MerchOrderRecord } from '@/types/merch';
+import styles from '@/features/admin/components/admin-workspace.module.css';
 
 export type { MerchOrderItem, MerchOrderRecord };
 
@@ -92,11 +93,17 @@ interface MerchAdminClientProps {
   initialOrders: MerchOrderRecord[];
 }
 
+function customArtwork(item: MerchOrderItem) {
+  const back = item.product?.images?.back;
+  return item.product?.customBackArtwork || (back?.startsWith('data:image/') ? back : undefined);
+}
+
 export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
   const [orders, setOrders] = useState<MerchOrderRecord[]>(initialOrders);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'VERIFIED' | 'COLLECTED' | 'CANCELLED'>('ALL');
   const [pickupDayFilter, setPickupDayFilter] = useState<string>('ALL');
+  const [artworkOnly, setArtworkOnly] = useState(false);
   const [activeProofModal, setActiveProofModal] = useState<MerchOrderRecord | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -113,6 +120,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
 
   // Filtered orders
   const filteredOrders = orders.filter((order) => {
+    if (artworkOnly && (!Array.isArray(order.items) || !order.items.some(customArtwork))) return false;
     // Status filter
     if (statusFilter !== 'ALL' && order.status !== statusFilter) return false;
 
@@ -277,7 +285,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className={styles.recordHeader}>
         <div>
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30">
@@ -291,7 +299,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Review customer pre-orders, inspect uploaded UPI payment screenshots, and verify pickup allocations.
+            Review pre-orders, inspect UPI payment proofs, and download submitted custom tee artwork.
           </p>
         </div>
 
@@ -423,7 +431,11 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap gap-2">
+          <label className="inline-flex min-h-8 items-center gap-2 px-2 text-xs text-slate-200">
+            <input type="checkbox" checked={artworkOnly} onChange={(event) => setArtworkOnly(event.target.checked)} />
+            Custom artwork only
+          </label>
           {/* Fulfillment Mode Filter */}
           <select
             value={pickupDayFilter}
@@ -451,7 +463,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
 
       {/* Orders Table */}
       <div className="bg-[#0C0F17] border border-slate-800/80 rounded-xl overflow-hidden shadow-xs flex flex-col">
-        <div className="p-4 border-b border-slate-800/80 flex justify-between items-center bg-slate-900/40">
+        <div className="p-4 border-b border-slate-800/80 flex flex-wrap gap-2 justify-between items-center bg-slate-900/40">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">
             Merchandise Pre-Orders ({filteredOrders.length})
           </h2>
@@ -539,11 +551,11 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                                   Size {it.size} × {it.quantity}
                                 </span>
                               </div>
-                              {Boolean(it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
+                              {customArtwork(it) && (
                                 <div className="flex items-center gap-1.5 pt-0.5">
                                   <button
                                     type="button"
-                                    onClick={() => triggerArtworkDownload(it.product?.customBackArtwork || it.product?.images?.back, `${order.orderNumber}-custom-artwork.png`)}
+                                    onClick={() => triggerArtworkDownload(customArtwork(it), `${order.orderNumber}-custom-artwork.png`)}
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[9px] font-mono font-bold transition-colors cursor-pointer"
                                   >
                                     <Download className="w-2.5 h-2.5" />
@@ -730,13 +742,13 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                   <div className="border-t border-white/10 pt-2 flex justify-between items-baseline">
                     <span className="text-slate-400 font-bold">Payable Amount:</span>
                     {/* Custom A4 Artwork Downloads for this order */}
-                  {Array.isArray(activeProofModal.items) && activeProofModal.items.some((it: any) => it.product?.images?.back?.startsWith('data:image') || it.product?.customBackArtwork) && (
+                  {Array.isArray(activeProofModal.items) && activeProofModal.items.some(customArtwork) && (
                     <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
                       <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
                         Custom A4 Prints Attached
                       </span>
                       {activeProofModal.items.map((it: any, idx: number) => {
-                        const artUrl = it.product?.customBackArtwork || it.product?.images?.back;
+                        const artUrl = customArtwork(it);
                         if (!artUrl || !artUrl.startsWith('data:image')) return null;
                         return (
                           <div key={idx} className="flex items-center justify-between gap-2 pt-1">

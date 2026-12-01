@@ -24,7 +24,7 @@ async function loginAsAdmin(page: Page) {
   await uidInput.fill('admin@manzar21');
   await pwdInput.fill('ICTmumbai_26');
   await submitBtn.click();
-  await expect(page.getByText('Total Registrations')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Festival overview' })).toBeVisible({ timeout: 15000 });
 }
 
 test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
@@ -76,7 +76,7 @@ test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
   test('authenticates with UID: admin@manzar21 and PWD: ICTmumbai_26 into full Admin Workspace', async ({ page }) => {
     await loginAsAdmin(page);
 
-    await expect(page.getByText('Total Registrations')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('heading', { name: 'Festival overview' })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Festival Management')).toBeVisible();
   });
 
@@ -92,7 +92,7 @@ test.describe('Strict Admin Access Isolation & UID/PWD Portal', () => {
     await loginAsAdmin(page);
 
     // Navigate to Merchandise Orders console via sidebar link
-    const merchNavBtn = page.getByRole('link', { name: 'Merchandise Orders' });
+    const merchNavBtn = page.getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Merchandise', exact: true });
     await merchNavBtn.click();
 
     // Verify header and page content
