@@ -9,7 +9,7 @@ for (const width of [1440, 390, 320]) {
     await expect(page.getByRole('link', { name: 'Meet AWAAZ' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const alt of ['A crowd filling the ICT Mumbai concert venue beneath pink stage lights', 'A dancer performing on the MANZAR stage', 'AWAAZ volunteers taking part in a community cleanup']) {
-      const image = page.getByAltText(alt);
+      const image = page.getByRole('img', { name: alt, exact: true });
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
     }

@@ -324,7 +324,7 @@ export function RevealingChronologyMap() {
           <button
             type="button"
             onClick={() => setActiveTab('stages')}
-            className={`px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
+            className={`motion-press px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
               activeTab === 'stages'
                 ? 'bg-[#A06932] text-[#F3EDE2] shadow-[0_0_25px_rgba(160,105,50,0.45)] border border-[#c4894e]/40 scale-105'
                 : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
@@ -335,7 +335,7 @@ export function RevealingChronologyMap() {
           <button
             type="button"
             onClick={() => setActiveTab('days')}
-            className={`px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
+            className={`motion-press px-5 sm:px-6 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
               activeTab === 'days'
                 ? 'bg-[#A06932] text-[#F3EDE2] shadow-[0_0_25px_rgba(160,105,50,0.45)] border border-[#c4894e]/40 scale-105'
                 : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'

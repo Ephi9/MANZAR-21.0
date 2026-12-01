@@ -153,7 +153,7 @@ export default function InteractiveImageBentoGallery({ imageItems, title }: Inte
   return (
     <section ref={sectionRef} className={styles.gallery} aria-labelledby="gallery-title" data-lenis-prevent-wheel>
       <div className={styles.heading}>
-        <h1 id="gallery-title">{title}</h1>
+        <h1 id="gallery-title" className="scroll-kinetic-reveal">{title}</h1>
       </div>
 
       <div id="gallery-rail" ref={containerRef} className={styles.viewport} role="region" aria-label="Photo gallery" tabIndex={0} onKeyDown={handleRailKey}>

@@ -237,7 +237,7 @@ export function MerchClient() {
                 10% OFF ON ANY 3 T-SHIRTS
               </span>
             </div>
-            <h2 className={`text-2xl sm:text-4xl font-extrabold tracking-tight font-heading ${isDark ? 'text-white' : 'text-zinc-900'}`}>
+            <h2 className={`scroll-kinetic-reveal text-2xl sm:text-4xl font-extrabold tracking-tight font-heading ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               The 21.0 Collection
             </h2>
             <p className={`text-xs sm:text-sm mt-1 max-w-md ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>

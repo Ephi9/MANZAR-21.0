@@ -96,7 +96,7 @@ export function EventsPageClient({ initialEvents }: Props) {
 
           {competitionAndSocialEvents.length > 0 && (
             <section className={styles.section} aria-labelledby="events-lineup-title">
-              <div className={styles.sectionHeading}>
+              <div className={`${styles.sectionHeading} scroll-kinetic-reveal`}>
                 <h2 id="events-lineup-title" className={styles.sectionTitle}>Competitions &amp; initiatives</h2>
               </div>
 
@@ -112,7 +112,7 @@ export function EventsPageClient({ initialEvents }: Props) {
 
           {socialEvents.length > 0 && (
             <section className={styles.section} aria-labelledby="awaaz-events-title">
-              <div className={styles.sectionHeading}>
+              <div className={`${styles.sectionHeading} scroll-kinetic-reveal`}>
                 <h2 id="awaaz-events-title" className={styles.sectionTitle}>Awaaz initiatives</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

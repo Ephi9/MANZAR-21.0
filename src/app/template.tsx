@@ -10,8 +10,8 @@ export default function Template({ children }: { children: ReactNode }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Animate content only: layout transforms would also move fixed navigation.
     const content = container.current?.querySelector('[data-route-content], main');
-    const animation = content?.animate([{ opacity: 0.45 }, { opacity: 1 }], {
-      duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    const animation = content?.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+      duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
     });
     return () => animation?.cancel();
   }, [pathname]);

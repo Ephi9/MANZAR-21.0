@@ -21,7 +21,7 @@ export default function HomePage() {
       </Suspense>
 
       <section className={styles.about} aria-labelledby="about-title">
-        <div className={styles.aboutPhoto}>
+        <div className={`${styles.aboutPhoto} scroll-kinetic-reveal`}>
           <Image src="/images/gallery/events/crowd-surge.jpg" alt="MANZAR performers celebrating together after taking the stage" fill sizes="(max-width: 700px) 100vw, 45vw" className={styles.coverImage} />
           <span className={styles.photoFooter}>The moments that stay with you.</span>
         </div>
@@ -39,7 +39,7 @@ export default function HomePage() {
           <p>For the campus days, the late nights, and everything after. Meet your next favourite festival fit.</p>
           <Link href="/merch" className={styles.primaryLink}>Shop MANZAR merch <ArrowUpRight size={20} aria-hidden="true" /></Link>
         </SectionEntrance>
-        <div className={styles.productGrid}>
+        <div className={`${styles.productGrid} scroll-kinetic-reveal`}>
           {MERCH_PRODUCTS.slice(0, 2).map((product) => (
             <Link key={product.id} href="/merch" className={styles.product}>
               <div className={styles.productImage}><Image src={product.images.back} alt={product.name + ', back design'} fill sizes="(max-width: 700px) 45vw, 24vw" /></div>
@@ -56,7 +56,7 @@ export default function HomePage() {
           <p>Some of our best moments happen beyond the stage. Through Awaaz, we show up for our community with cleanups, giving, and a whole lot of heart.</p>
           <Link href="/awaaz" className={styles.textLink}>Discover Awaaz <ArrowUpRight size={20} aria-hidden="true" /></Link>
         </SectionEntrance>
-        <div className={styles.communityPhoto}><Image src="/images/gallery/awaaz/cleanup-volunteers.jpg" alt="Awaaz volunteers working together on a beach cleanup" fill sizes="(max-width: 700px) 100vw, 45vw" className={styles.coverImage} /></div>
+        <div className={`${styles.communityPhoto} scroll-kinetic-reveal`}><Image src="/images/gallery/awaaz/cleanup-volunteers.jpg" alt="Awaaz volunteers working together on a beach cleanup" fill sizes="(max-width: 700px) 100vw, 45vw" className={styles.coverImage} /></div>
       </section>
 
       <SponsorsSection />

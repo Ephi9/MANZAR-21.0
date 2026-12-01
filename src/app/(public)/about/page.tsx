@@ -26,7 +26,7 @@ export default function AboutPage() {
         <figcaption>From the first soundcheck to the last encore.</figcaption>
       </figure>
     </header>
-    <section className={styles.story} aria-labelledby="festival-story">
+    <section className={`${styles.story} scroll-kinetic-reveal`} aria-labelledby="festival-story">
       <h2 id="festival-story">More than what<br />happens on stage.</h2>
       <div><p className={styles.lead}>The rehearsals after class. The crew behind the curtain. That one song an entire room knows by heart.</p><p>MANZAR brings music, dance, fashion, cinema and conversation into the same space. It is a place to try something, find your people, and take a piece of campus life home with you.</p><Link href="/gallery" className={styles.textLink}>See the moments <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
     </section>
@@ -45,7 +45,7 @@ export default function AboutPage() {
       <div><h2 id="ict-heading">Creative energy.<br />Scientific roots.</h2><p>Our home is the Institute of Chemical Technology in Matunga, Mumbai. Established in 1933 as the University Department of Chemical Technology, ICT brings a long tradition of research, education and industry to a campus full of new ideas.</p><p>MANZAR is where that same curiosity finds a different expression.</p></div>
       <div className={styles.alumni}><h3>Part of a remarkable legacy</h3><p>Among ICT Mumbai’s chemical engineering alumni</p><ul>{alumni.map(([name, year]) => <li key={name}><span>{name}</span><span>Class of {year}</span></li>)}</ul></div>
     </section>
-    <section className={styles.awaaz} aria-labelledby="awaaz-heading">
+    <section className={`${styles.awaaz} scroll-kinetic-reveal`} aria-labelledby="awaaz-heading">
       <div className={styles.awaazImage}><Image src="/images/gallery/awaaz/cleanup-volunteers.jpg" alt="AWAAZ volunteers taking part in a community cleanup" fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
       <div className={styles.awaazCopy}><h2 id="awaaz-heading">The impact goes<br />beyond campus.</h2><p>AWAAZ is MANZAR’s social initiative. Through mangrove and beach cleanups, donation drives and health initiatives, students turn the energy of the festival into action for the community.</p><Link href="/awaaz" className={styles.button}>Meet AWAAZ <ArrowUpRight size={19} aria-hidden="true" /></Link></div>
     </section>
