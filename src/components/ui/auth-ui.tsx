@@ -371,7 +371,6 @@ function SignUpForm({
   return (
     <form onSubmit={handleSignUp} autoComplete="on" className="flex flex-col gap-2 sm:gap-2.5" noValidate>
       <div className="flex flex-col items-center gap-0.5 text-center">
-        <h1 className="text-xl sm:text-2xl font-bold">Make your entrance.</h1>
         <p className="text-balance text-xs text-muted-foreground line-clamp-2">
           Create your account, choose your events and get ready for MANZAR 21.0.
         </p>
