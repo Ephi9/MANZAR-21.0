@@ -1,0 +1,21 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
+.frame[data-photo-rotation='counterclockwise'] {
+  rotate: -90deg;
+}

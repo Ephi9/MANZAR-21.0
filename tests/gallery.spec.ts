@@ -40,6 +40,28 @@ test('gallery opens directly in the reference layout on desktop and mobile', asy
   expect(errors).toEqual([]);
 });
 
+test('rotated archive photos stay upright in the rail and lightbox', async ({ page }) => {
+  await page.goto('/gallery');
+  const correctedPhotos = [
+    ['Creative Preparations', '90deg'],
+    ['Camp Nights', '90deg'],
+    ['An Evening at Camp', '-90deg'],
+    ['Beach Cleanup', '90deg'],
+    ['Joy of Giving', '90deg'],
+  ];
+  for (const [title, rotation] of correctedPhotos) {
+    const tile = page.getByRole('button', { name: `View ${title}`, exact: true });
+    await expect(tile.locator('[data-photo-rotation]')).toHaveCSS('rotate', rotation);
+  }
+  await page.getByRole('button', { name: 'View An Evening at Camp', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[data-photo-rotation]')).toHaveCSS('rotate', '-90deg');
+  const photo = dialog.getByRole('img', { name: 'An Evening at Camp' });
+  await expect(photo).toHaveCSS('object-fit', 'contain');
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+});
+
 test('lightbox supports keyboard navigation, focus trapping, and focus restoration', async ({ page }) => {
   await page.goto('/gallery');
   const firstTile = page.getByRole('button', { name: 'View Manzar Night', exact: true });

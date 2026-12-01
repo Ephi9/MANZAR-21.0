@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
+import { ArchivePhoto } from '@/components/ui/archive-photo';
 import styles from './awaaz.module.css';
 
 const filters = ['All initiatives', 'Coastal cleanup', 'Community giving', 'Health'] as const;
@@ -24,7 +24,6 @@ const campaigns = [
     category: 'Coastal cleanup',
     title: 'Coastal Beach Cleanup',
     image: 'beach-cleanup.jpg',
-    sideways: true,
     alt: 'AWAAZ volunteers taking part in a beach cleanup',
     description: 'Work alongside volunteers to collect and sort waste along the shoreline.',
     date: 'Date to be announced',
@@ -34,8 +33,8 @@ const campaigns = [
     slug: 'joy-of-giving',
     category: 'Community giving',
     title: 'Joy of Giving',
-    image: 'blood-stem-cell-donation.jpg',
-    alt: 'Students sorting donated clothing',
+    image: 'joy-of-giving.jpg',
+    alt: 'Student volunteers beneath the Joy of Giving banner',
     description: 'A campus donation drive for clothing, blankets, books and stationery, run with RCKCM.',
     date: '28 September – 2 October 2026 · Concluded',
     venue: 'Godrej Canteen, ICT Mumbai',
@@ -69,14 +68,11 @@ export function CampaignExplorer() {
           <article className={styles.campaign} key={campaign.slug}>
             {campaign.image ? (
               <div className={styles.campaignPhoto}>
-                <div className={campaign.sideways ? styles.sidewaysPhoto : styles.photoFrame}>
-                  <Image
-                    src={`/images/gallery/awaaz/${campaign.image}`}
-                    alt={campaign.alt}
-                    fill
-                    sizes="(max-width: 720px) 100vw, (max-width: 1320px) 50vw, 600px"
-                  />
-                </div>
+                <ArchivePhoto
+                  src={`/images/gallery/awaaz/${campaign.image}`}
+                  alt={campaign.alt}
+                  sizes="(max-width: 720px) 100vw, (max-width: 1320px) 50vw, 600px"
+                />
               </div>
             ) : (
               <div className={`${styles.campaignPhoto} ${styles.healthArtwork}`} aria-hidden="true" />

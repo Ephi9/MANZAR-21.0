@@ -10,6 +10,10 @@ test('AWAAZ filters distinct drives and keeps campaign and contact navigation ac
     await expect(page).toHaveURL(/#active-initiatives$/);
     const campaigns = page.locator('#active-initiatives article');
     await expect(campaigns).toHaveCount(4);
+    const beach = page.getByRole('img', { name: 'AWAAZ volunteers taking part in a beach cleanup' });
+    const giving = page.getByRole('img', { name: 'Student volunteers beneath the Joy of Giving banner' });
+    await expect(beach.locator('..')).toHaveCSS('rotate', '90deg');
+    await expect(giving.locator('..')).toHaveCSS('rotate', '90deg');
     const coastal = page.getByRole('button', { name: 'Coastal cleanup' });
     await coastal.focus();
     await page.keyboard.press('Enter');

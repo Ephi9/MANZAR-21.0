@@ -40,8 +40,6 @@
 .campaign { display: flex; flex-direction: column; min-width: 0; border: 1px solid #17302929; border-radius: 28px; overflow: hidden; background: #fcf9ef; }
 .campaignPhoto { position: relative; aspect-ratio: 1.85; overflow: hidden; background: #e0e4d7; }
 .campaignPhoto img { object-position: 50% 54%; }
-.photoFrame { position: absolute; inset: 0; }
-.sidewaysPhoto { position: absolute; top: 50%; left: 50%; width: calc(100% / 1.85); height: 185%; translate: -50% -50%; rotate: 90deg; }
 .healthArtwork { display: grid; place-items: center; background: #682f30; }
 .healthArtwork::before { content: ''; width: 33%; max-height: 75%; aspect-ratio: 1; background: #eed4c0; border-radius: 100%; box-shadow: 0 0 0 20px #f0c5af30, 0 0 0 40px #f0c5af16; }
 .healthArtwork::after { content: ''; position: absolute; width: 14%; aspect-ratio: 1; background: #682f30; clip-path: polygon(36% 0, 64% 0, 64% 36%, 100% 36%, 100% 64%, 64% 64%, 64% 100%, 36% 100%, 36% 64%, 0 64%, 0 36%, 36% 36%); }

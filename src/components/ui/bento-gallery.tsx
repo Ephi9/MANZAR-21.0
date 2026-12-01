@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import Image from 'next/image';
+import { ArchivePhoto } from './archive-photo';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -77,7 +77,7 @@ function ImageModal({ item, index, count, onClose, onNavigate }: {
         <button type="button" onClick={onClose} aria-label="Close image view"><X size={22} aria-hidden="true" /></button>
       </header>
       <motion.figure className={styles.modalFigure} key={item.id} initial={{ opacity: reducedMotion ? 1 : 0.5 }} animate={{ opacity: 1 }}>
-        <Image src={item.url} alt={item.title} fill sizes="(max-width: 1100px) 95vw, 1100px" className={styles.expandedImage} />
+        <ArchivePhoto src={item.url} alt={item.title} sizes="(max-width: 1100px) 95vw, 1100px" className={styles.expandedImage} />
       </motion.figure>
       <div className={styles.modalFooter}>
         <p id="gallery-image-description">{item.desc}</p>
@@ -184,7 +184,7 @@ export default function InteractiveImageBentoGallery({ imageItems, title }: Inte
                 else if (tile.offsetLeft + tile.offsetWidth + x.get() > width) moveTo(width - tile.offsetLeft - tile.offsetWidth);
               }}
             >
-              <Image src={item.url} alt={item.title} fill sizes="(max-width: 767px) 80vw, 560px" draggable={false} className={styles.tileImage} priority={index === 0} />
+              <ArchivePhoto src={item.url} alt={item.title} sizes="(max-width: 767px) 80vw, 560px" draggable={false} className={styles.tileImage} priority={index === 0} />
               <span className={styles.caption}><span className={styles.tileTitle}>{item.title}</span><span className={styles.tileDescription}>{item.desc}</span></span>
             </motion.button>
           ))}
