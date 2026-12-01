@@ -422,8 +422,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-[var(--ink-secondary)] font-mono text-sm gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-brand)]" />
-        <span>Loading MANZAR 21.0 Registration Cart...</span>
+        <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-brand)]" aria-label="Loading registration" />
       </div>
     );
   }
@@ -432,11 +431,6 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
     <div className={styles.page}>
       {/* Header */}
       <header className={styles.header}>
-        <div>
-          <h1>Your next big moment.</h1>
-          <p>Choose your competitions. Bring your crew. Make it MANZAR.</p>
-        </div>
-
         <Link
           href="/dashboard"
           className={styles.passLink}
@@ -529,53 +523,6 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                 First, a little about you
               </h2>
               {state?.user && <VerificationBadge status={state.user.verificationStatus} />}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
-                {
-                  key: 'ICT_STUDENT' as CategoryKey,
-                  title: 'ICT Mumbai Student',
-                  desc: 'Open now • Manzar Night FREE',
-                  locked: false,
-                },
-                {
-                  key: 'OTHER_COLLEGE' as CategoryKey,
-                  title: 'Other College Student',
-                  desc: phase2Open ? 'Open • College ID mandatory' : 'Opens 1 Dec 2026',
-                  locked: !phase2Open,
-                },
-                {
-                  key: 'ICT_ALUMNI' as CategoryKey,
-                  title: 'ICT Mumbai Alumni',
-                  desc: phase2Open ? 'ICT Alumni ONLY' : 'Opens 1 Dec 2026 · ICT ONLY',
-                  locked: !phase2Open,
-                },
-              ].map((opt) => {
-                const active = category === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setCategory(opt.key);
-                      setErrorBanner(null);
-                    }}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#A06932]/15 border-[var(--accent-brand)] text-[var(--ink-primary)] shadow-md'
-                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-sm">{opt.title}</span>
-                      {opt.locked && <Lock className="w-3.5 h-3.5 text-[var(--accent-brand)]" />}
-                    </div>
-                    <p className="text-[11px] font-mono text-[var(--ink-muted)] mt-1">{opt.desc}</p>
-                  </button>
-                );
-              })}
             </div>
 
             {externalLockedForCategory && (
