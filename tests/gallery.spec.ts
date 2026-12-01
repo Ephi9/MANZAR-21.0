@@ -14,7 +14,7 @@ test('gallery opens directly in the reference layout on desktop and mobile', asy
       const source = new URL(image.getAttribute('src') || '', location.origin).searchParams.get('url') || '';
       return source.startsWith('/images/gallery/') || source === '/images/ict-mumbai-concert.jpg';
     }))).toBe(true);
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'MANZAR Home', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Explore the frames' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Scroll gallery right' })).toHaveCount(0);
     await expect(page.getByText('Sound. Movement. Community.')).toHaveCount(0);
@@ -28,7 +28,7 @@ test('gallery opens directly in the reference layout on desktop and mobile', asy
       const desert = await rail.getByRole('button', { name: 'View In the Spotlight', exact: true }).boundingBox();
       expect(mountain!.width).toBe(500);
       expect(mountain!.height).toBe(500);
-      expect(mountain!.y).toBeLessThan(200);
+      expect(mountain!.y).toBeGreaterThan(90);
       expect(coast!.x).toBe(forest!.x);
       expect(forest!.y).toBeGreaterThan(coast!.y);
       expect(desert!.height).toBe(mountain!.height);

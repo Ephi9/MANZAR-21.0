@@ -93,7 +93,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
   };
 
   // Remove top bar when in awaaz page
-  if (pathname === '/awaaz' || pathname === '/awwaz' || pathname === '/gallery') {
+  if (pathname === '/awaaz' || pathname === '/awwaz') {
     return null;
   }
 
