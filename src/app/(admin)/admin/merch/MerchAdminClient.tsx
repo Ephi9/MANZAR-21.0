@@ -141,7 +141,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
   };
 
     const handleDeleteOrder = async (orderId: string, orderNumber: string) => {
-    const pin = window.prompt(`Privileged Action: Enter 4-digit Admin PIN to permanently delete merch order "${orderNumber}":`);
+    const pin = window.prompt(`Enter Admin PIN to cancel order "${orderNumber}". Its details and payment proof will be retained:`);
     if (!pin) return;
     if (pin.trim() !== '2126') {
       alert('Access Denied: Incorrect Admin PIN.');
@@ -158,17 +158,17 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
       });
 
       if (res.ok) {
-        setOrders((prev) => prev.filter((o) => o.id !== orderId));
+        setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status: 'CANCELLED' } : o));
         if (activeProofModal?.id === orderId) {
           setActiveProofModal(null);
         }
       } else {
         const data = await res.json().catch(() => null);
-        alert(data?.error || 'Failed to delete merchandise order.');
+        alert(data?.error || 'Failed to cancel merchandise order.');
       }
     } catch (err) {
       console.error('Delete error:', err);
-      alert('Error deleting merchandise order.');
+      alert('Error cancelling merchandise order.');
     } finally {
       setDeletingOrderId(null);
     }
@@ -647,7 +647,7 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
                                 type="button"
                                 disabled={deletingOrderId === order.id}
                                 onClick={() => handleDeleteOrder(order.id, order.orderNumber)}
-                                title="Privileged Delete (Requires PIN)"
+                                title="Cancel order (keeps details and proof)"
                                 className="p-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 hover:border-rose-500/40 transition-colors cursor-pointer disabled:opacity-40"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

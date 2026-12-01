@@ -257,11 +257,11 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
       if (res.data?.success) {
         router.push('/admin/events');
       } else {
-        setToastMessage({ type: 'error', text: 'Failed to delete event' });
+        setToastMessage({ type: 'error', text: 'Failed to cancel event' });
       }
     },
     onError: (err) => {
-      setToastMessage({ type: 'error', text: err.error?.serverError || 'Failed to delete event' });
+      setToastMessage({ type: 'error', text: err.error?.serverError || 'Failed to cancel event' });
     },
   });
 
@@ -304,7 +304,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
   };
 
   const handleDelete = () => {
-    if (confirm('Delete this event permanently? This cannot be undone.')) {
+    if (confirm('Cancel this event? Existing registrations and history will be retained.')) {
       executeDelete({ id: event.id });
     }
   };
@@ -339,7 +339,7 @@ export function EventForm({ mode, event = {}, categories }: EventFormProps) {
               disabled={isDeleting}
               className="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors disabled:opacity-50"
             >
-              Delete
+              Cancel event
             </button>
           )}
 

@@ -117,7 +117,7 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
   };
 
   const handleDeleteEvent = async (id: string, title: string) => {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) {
+    if (!confirm(`Cancel "${title}"? Existing registration and payment history will be retained.`)) {
       return;
     }
     setDeletingId(id);
@@ -128,13 +128,13 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
       });
 
       if (!res.ok) {
-        throw new Error('Failed to delete event');
+        throw new Error('Failed to cancel event');
       }
 
-      setEvents((prev) => prev.filter((item) => item.id !== id));
+      setEvents((prev) => prev.map((item) => item.id === id ? { ...item, status: 'CANCELLED' } : item));
     } catch (err) {
       console.error(err);
-      alert('Could not delete event.');
+      alert('Could not cancel event.');
     } finally {
       setDeletingId(null);
     }
@@ -374,7 +374,7 @@ export default function EventsClient({ initialEvents }: { initialEvents: AdminEv
                             onClick={() => handleDeleteEvent(event.id, event.title)}
                             disabled={deletingId === event.id}
                             className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded-md transition-colors disabled:opacity-50"
-                            title="Delete"
+                            title="Cancel event (keeps history)"
                           >
                             <Trash2 size={13} />
                           </button>

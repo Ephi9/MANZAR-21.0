@@ -35,7 +35,7 @@ const COMPETITION_CHECKS = [
   {
     slug: 'mingle-matrix',
     title: 'Mingle Matrix',
-    mustContain: ['Interactive social game', '3 minutes', '4, 5, or 6', 'Soumya Naidu', 'Jonna Omkar'],
+    mustContain: ['social experience', '3 minutes', '4, 5, or 6', 'Soumya Naidu', 'Jonna Omkar'],
   },
   {
     slug: 'instrumentals',
@@ -166,11 +166,9 @@ test.describe('MANZAR 21.0 Events Rulebook & Responsive QA', () => {
       await page.setViewportSize(vp);
       for (const route of routes) {
         await page.goto(route);
-        const overflow = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
-        }));
-        expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
+        await expect.poll(() => page.evaluate(() =>
+          document.documentElement.scrollWidth - window.innerWidth
+        )).toBeLessThanOrEqual(1);
       }
     }
   });

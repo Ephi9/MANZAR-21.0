@@ -39,6 +39,7 @@ export interface GoogleSheetsSyncPayload {
  * or database SiteContent setting.
  */
 export async function getGoogleSheetWebhookUrl(): Promise<string | null> {
+  if (process.env.NODE_ENV !== 'production' || process.env.MANZAR_ALLOW_REMOTE_WRITES !== 'true') return null;
   // 1. Check environment variable first
   if (process.env.GOOGLE_SHEET_WEBHOOK_URL?.trim()) {
     return process.env.GOOGLE_SHEET_WEBHOOK_URL.trim();

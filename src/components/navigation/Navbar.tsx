@@ -46,7 +46,6 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
   const pathname = usePathname();
   const router = useRouter();
-  const isHomePage = pathname === '/';
   const isMerchPage = pathname === '/merch' || pathname.startsWith('/merch/');
   const { totalItems, totalPrice, openCart } = useMerchCart();
   const { scrollY } = useScroll();
@@ -83,7 +82,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
   };
 
   // Remove top bar when in awaaz page
-  if (pathname === '/awaaz' || pathname === '/awwaz') {
+  if (pathname === '/awaaz' || pathname === '/awwaz' || pathname === '/gallery') {
     return null;
   }
 
@@ -98,7 +97,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
         transition={{ duration: 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10 transform-gpu will-change-transform"
       >
-        <div className="relative max-w-7xl mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
+        <div className="relative max-w-[1600px] mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
           {/* Brand Logo & Title (Top-Left) */}
           <Link
             href="/"
@@ -116,21 +115,19 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                 priority
               />
             </div>
-            {!isHomePage && (
-              <div className="hidden sm:flex items-baseline gap-1.5 font-stencil">
+            <div className={`${isMerchPage ? 'hidden sm:flex' : 'flex'} items-baseline gap-1.5 font-stencil`}>
                 <span className="text-xl sm:text-2xl font-normal tracking-wider text-white group-hover:text-amber-300 transition-colors leading-none">
                   MANZAR
                 </span>
                 <span className="text-xs sm:text-sm font-normal tracking-widest text-amber-400 leading-none">
                   21.0
                 </span>
-              </div>
-            )}
+            </div>
           </Link>
 
           {/* Mathematically Centered Frosted Glass Pill Navigation */}
-          <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
-            <div className="relative flex items-center gap-1 rounded-full bg-white/5 px-1 py-1 ring-1 ring-white/10 backdrop-blur-xl shadow-2xl">
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
+            <div className="relative flex items-center gap-1 rounded-full bg-white/10 px-1 py-1 ring-1 ring-white/15 backdrop-blur-xl shadow-2xl">
               {navLinks.map((link) => {
                 const isActive =
                   pathname === link.href ||
@@ -139,7 +136,8 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`relative px-3.5 py-2 text-sm font-medium font-sans rounded-full transition-colors ${
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative px-3 py-2 text-sm font-medium font-sans rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-amber-300 ${
                       isActive
                         ? 'text-white'
                         : 'text-white/80 hover:text-white hover:bg-white/5'
@@ -158,7 +156,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
               })}
               <Link
                 href="/awaaz"
-                className="ml-1 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-neutral-900 hover:bg-white/90 font-sans transition-colors"
+                className="ml-1 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-neutral-900 hover:bg-white/90 font-sans transition-colors focus-visible:outline-2 focus-visible:outline-amber-300"
               >
                 <span>Awaaz</span>
                 <svg
@@ -181,7 +179,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
           </nav>
 
           {/* Right Action: Merch Cart Button (on /merch) + User Profile Pill or Login Button */}
-          <div className="hidden md:flex items-center gap-3 z-10 shrink-0">
+          <div className="hidden xl:flex items-center gap-3 z-10 shrink-0">
             {isMerchPage && (
               <button
                 type="button"
@@ -218,7 +216,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
             {user ? (
               <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
-                <span className="text-xs font-medium text-slate-200 font-sans">
+                <span className="max-w-24 truncate text-xs font-medium text-slate-200 font-sans">
                   {user.name}
                 </span>
                 {user.role === 'ADMIN' ? (
@@ -248,7 +246,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-bold uppercase tracking-wider font-mono shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-bold uppercase tracking-wider font-mono shadow-[0_0_15px_rgba(245,158,11,0.25)] transition-colors focus-visible:outline-2 focus-visible:outline-white"
               >
                 <span>Login</span>
                 <svg
@@ -271,7 +269,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
           </div>
 
           {/* Mobile Right Controls: Merch Cart Button (on /merch) + Circular Frosted Glass Toggle */}
-          <div className="flex items-center gap-2 md:hidden z-10 shrink-0">
+          <div className="flex items-center gap-2 xl:hidden z-10 shrink-0">
             {isMerchPage && (
               <button
                 type="button"

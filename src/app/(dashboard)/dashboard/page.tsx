@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { verifySession } from '@/features/auth/dal';
-import { getUserRegistrations, ensureFestivalRegistration } from '@/features/registration/service';
+import { getUserRegistrations } from '@/features/registration/service';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { Ticket, Calendar, MapPin, CheckCircle, Clock, AlertTriangle, ArrowRight, Sparkles, ShoppingBag } from 'lucide-react';
@@ -14,9 +14,6 @@ export default async function DashboardPage() {
   if (!session.isAuth || !session.userId) {
     redirect('/login');
   }
-
-  // Ensure user has at least one active festival registration pass
-  await ensureFestivalRegistration(session.userId).catch(() => null);
 
   let registrations: any[] = [];
   try {

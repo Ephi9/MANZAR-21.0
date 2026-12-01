@@ -440,23 +440,22 @@ export async function createRegistrationAdmin(params: CreateRegistrationAdminPar
 }
 
 /**
- * Administrative action to permanently delete or purge a registration safely inside a transaction.
+ * Cancel without removing participant details, tickets, or payment history.
  */
-export async function deleteRegistrationAdmin(id: string) {
+export async function cancelRegistrationAdmin(id: string) {
   return await prisma.$transaction(async (tx) => {
-    // 1. Delete associated tickets
-    await tx.ticket.deleteMany({
-      where: { registrationId: id },
+    const previous = await tx.registration.findUniqueOrThrow({ where: { id } });
+    await tx.ticket.updateMany({
+      where: { registrationId: id, status: 'VALID' },
+      data: { status: 'REVOKED' },
     });
-
-    // 2. Delete associated payments
-    await tx.payment.deleteMany({
-      where: { registrationId: id },
+    await tx.auditLog.create({
+      data: { entity: 'Registration', entityId: id, action: 'REGISTRATION_CANCELLED', oldValues: JSON.parse(JSON.stringify(previous)) },
     });
-
-    // 3. Delete registration
-    return await tx.registration.delete({
+    return await tx.registration.update({
       where: { id },
+      data: { status: 'CANCELLED', expiresAt: null },
+      include: { tickets: true },
     });
   });
 }

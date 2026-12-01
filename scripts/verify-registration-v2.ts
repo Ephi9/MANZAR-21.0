@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import {
@@ -16,15 +15,14 @@ import {
 } from '@/features/verification/service';
 import {
   createCartCheckoutOrder,
-  markCheckoutPaymentFailed,
   CheckoutValidationError,
 } from '@/features/registration/checkout-service';
-import { fulfillPayment } from '@/features/payments/service';
+import { reviewManualPayment, submitManualPaymentProof } from '@/features/payments/manual-service';
 import {
   performAtomicCheckIn,
   inspectTicketForScanner,
 } from '@/features/tickets/check-in-service';
-import { ParticipantCategory, TicketStatus, UserRole } from '@prisma/client';
+import { ParticipantCategory, UserRole } from '@prisma/client';
 
 const PREFIX = `v2test_${Date.now()}`;
 const BEFORE_DEC1 = new Date('2026-11-30T23:59:00+05:30');
@@ -37,6 +35,7 @@ const TINY_PNG = Buffer.from(
 );
 
 async function main() {
+  assert.match(new URL(process.env.DATABASE_URL || '').hostname, /^(localhost|127\.0\.0\.1|\[::1\])$/, 'Integration checks require a disposable local database');
   console.log('Running MANZAR 21.0 Registration V2 Domain & Integration Tests...');
   const hash = await bcrypt.hash('TestPass#123', 10);
 
@@ -229,7 +228,6 @@ async function main() {
     const coordAssigned = await makeUser('coord_assigned', UserRole.COORDINATOR);
     const coordOther = await makeUser('coord_other', UserRole.COORDINATOR);
 
-    const openMicEvent = await prisma.event.findUniqueOrThrow({ where: { slug: 'open-mic' } });
     const bandwarsEvent = await prisma.event.findUniqueOrThrow({ where: { slug: 'bandwars' } });
     await prisma.coordinatorEventAssignment.create({
       data: { userId: coordAssigned.id, eventId: bandwarsEvent.id },
@@ -323,11 +321,8 @@ async function main() {
     );
     assert.equal(pendingPaid.status, 'PAYMENT_REQUIRED');
     assert.equal(pendingPaid.tickets.length, 0);
-    await markCheckoutPaymentFailed({
-      checkoutOrderId: pendingPaid.checkoutOrderId,
-      razorpayOrderId: pendingPaid.razorpayOrder!.id,
-      reason: 'Simulated payment decline',
-    });
+    const rejectedProof = await submitManualPaymentProof(extStudent.id, { checkoutOrderId: pendingPaid.checkoutOrderId, transactionRef: 'TEST-REJECT-0001' }, new File([new Uint8Array(TINY_PNG)], 'proof.png', { type: 'image/png' }));
+    await reviewManualPayment(adminUser.id, { paymentId: rejectedProof.paymentId, approved: false, reason: 'Simulated invalid bank reference' });
     const extTicketsAfterFail = await prisma.ticket.count({
       where: { registration: { userId: extStudent.id } },
     });
@@ -350,13 +345,9 @@ async function main() {
     );
     assert.equal(ictPaidOrder.status, 'PAYMENT_REQUIRED');
     assert.equal(ictPaidOrder.amount, 59);
-    const fulfilled = await fulfillPayment({
-      razorpayOrderId: ictPaidOrder.razorpayOrder!.id,
-      razorpayPaymentId: `pay_test_${Date.now()}`,
-      amountPaid: 59,
-      source: 'TEST_VERIFY',
-    });
-    assert.equal(fulfilled.status, 'FULFILLED');
+    const submittedProof = await submitManualPaymentProof(ictStudent.id, { checkoutOrderId: ictPaidOrder.checkoutOrderId, transactionRef: 'TEST-APPROVE-0001' }, new File([new Uint8Array(TINY_PNG)], 'proof.png', { type: 'image/png' }));
+    const fulfilled = await reviewManualPayment(adminUser.id, { paymentId: submittedProof.paymentId, approved: true });
+    assert.equal(fulfilled.status, 'VERIFIED');
     // Independent event registration records + QRs for Open Mic, Dance Solo, and Manzar Night!
     const ictTickets = await prisma.ticket.findMany({
       where: { registration: { checkoutOrderId: ictPaidOrder.checkoutOrderId } },
@@ -453,43 +444,9 @@ async function main() {
 
     console.log('ALL_V2_DOMAIN_AND_DB_TESTS_PASSED');
   } finally {
-    // Clean up ONLY test records created by this test run
-    if (createdUserIds.length > 0) {
-      await prisma.checkInAttempt.deleteMany({
-        where: {
-          OR: [
-            { scannerId: { in: createdUserIds } },
-            { ticket: { registration: { userId: { in: createdUserIds } } } },
-          ],
-        },
-      });
-      await prisma.auditLog.deleteMany({
-        where: { performedBy: { in: createdUserIds } },
-      });
-      await prisma.ticket.deleteMany({
-        where: { registration: { userId: { in: createdUserIds } } },
-      });
-      await prisma.payment.deleteMany({
-        where: { userId: { in: createdUserIds } },
-      });
-      await prisma.registration.deleteMany({
-        where: { userId: { in: createdUserIds } },
-      });
-      await prisma.teamMember.deleteMany({
-        where: { userId: { in: createdUserIds } },
-      });
-      await prisma.team.deleteMany({
-        where: { leaderId: { in: createdUserIds } },
-      });
-      await prisma.checkoutOrder.deleteMany({
-        where: { userId: { in: createdUserIds } },
-      });
-      await prisma.coordinatorEventAssignment.deleteMany({
-        where: { userId: { in: createdUserIds } },
-      });
-      await prisma.user.deleteMany({
-        where: { id: { in: createdUserIds } },
-      });
+    // Retain test history; this script is restricted to a disposable local database.
+    if (createdUserIds.length) {
+      await prisma.user.updateMany({ where: { id: { in: createdUserIds } }, data: { deletedAt: new Date() } });
     }
     await prisma.$disconnect();
   }

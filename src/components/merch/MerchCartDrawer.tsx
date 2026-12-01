@@ -26,6 +26,7 @@ import { useModalDismiss } from '@/hooks/useModalDismiss';
 import { openSafeScreenshot } from '@/lib/safe-screenshot';
 import { MerchOrderStatusBadge, MerchOrderItemRow } from '@/components/merch/MerchOrderStatusBadge';
 import type { CartItem, MerchOrderRecord } from '@/types/merch';
+import styles from './merch-cart.module.css';
 
 export type { CartItem, MerchOrderRecord };
 
@@ -489,26 +490,26 @@ export function MerchCartDrawer({
             className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
           />
 
-          {/* Modal Container: Single non-scrollable page on desktop, fluid on mobile */}
+          {/* One scroll surface keeps every checkout field reachable on short screens. */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             data-lenis-prevent
-            className="relative z-10 flex h-full w-full lg:h-[92vh] lg:max-h-212.5 lg:max-w-5xl xl:max-w-6xl flex-col bg-[#0b0d13] border border-white/10 text-white shadow-2xl lg:rounded-3xl overflow-hidden"
+            className={styles.shell}
           >
             {/* Top Bar with Navigation Tabs and Close Button */}
-            <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0e1017] px-3 py-2 sm:px-6 sm:py-3">
+            <div className={styles.header}>
               <div className="flex items-center gap-2 sm:gap-3">
                 <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400">
                   <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-base font-bold font-heading text-white">
+                  <h3 className={styles.title}>
                     MANZAR 21.0 Bag
                   </h3>
-                  <p className="text-[9px] sm:text-[11px] text-zinc-400 font-mono">
+                  <p className={styles.subtitle}>
                     Festival Pre-Order Desk · ICT Mumbai
                   </p>
                 </div>
@@ -516,10 +517,11 @@ export function MerchCartDrawer({
 
               <div className="flex items-center gap-1.5 sm:gap-3">
                 {/* Tabs */}
-                <div className="flex rounded-lg sm:rounded-xl bg-white/5 p-0.5 sm:p-1 border border-white/10">
+                <div className={styles.tabs}>
                   <button
                     type="button"
                     onClick={() => setActiveTab('bag')}
+                    aria-pressed={activeTab === 'bag'}
                     className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'bag'
                         ? 'bg-orange-500 text-black shadow-sm'
@@ -538,6 +540,7 @@ export function MerchCartDrawer({
                   <button
                     type="button"
                     onClick={() => setActiveTab('my-orders')}
+                    aria-pressed={activeTab === 'my-orders'}
                     className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer ${
                       activeTab === 'my-orders'
                         ? 'bg-orange-500 text-black shadow-sm'
@@ -568,10 +571,10 @@ export function MerchCartDrawer({
 
             {/* TAB 1: BAG & CHECKOUT */}
             {activeTab === 'bag' && (
-              <div className="flex-1 overflow-hidden">
+              <div className={styles.body}>
                 {reservationPass ? (
-                  /* Success Digital Pass Card — Single non-scrollable view on desktop */
-                  <div className="h-full overflow-y-auto lg:overflow-hidden p-4 sm:p-6 flex flex-col justify-between">
+                  /* Success Digital Pass Card */
+                  <div className="min-h-full p-6 sm:p-8 flex flex-col justify-between">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
                       {/* Left side: Digital Pass */}
                       <div className="lg:col-span-7">
@@ -766,11 +769,10 @@ export function MerchCartDrawer({
                     </div>
                   </div>
                 ) : (
-                  /* Single non-scrollable page layout for desktop, fluid compact on mobile */
-                  <div className="h-full overflow-y-auto lg:overflow-hidden p-2 sm:p-4 lg:p-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3 lg:gap-5 xl:gap-6 items-stretch lg:h-full">
-                      {/* Left Column: Items & Summary (5 columns on desktop) */}
-                      <div className="lg:col-span-5 flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full lg:overflow-hidden">
+                  <div className={styles.checkout}>
+                    <div className={styles.checkoutGrid}>
+                      {/* Items & order summary */}
+                      <div className={styles.bag}>
                         {currentUser ? (
                           <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-1.5 sm:p-2.5 text-xs font-mono text-emerald-300 shrink-0">
                             <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-emerald-400" />
@@ -794,7 +796,7 @@ export function MerchCartDrawer({
                         )}
 
                         {/* Items in Bag List */}
-                        <div className="space-y-1 sm:space-y-2 lg:flex-1 lg:overflow-y-auto pr-1">
+                        <div className={styles.items}>
                           <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono text-zinc-400 pb-0.5">
                             <span>
                               Reserved Items ({items.reduce((acc, i) => acc + i.quantity, 0)})
@@ -835,19 +837,19 @@ export function MerchCartDrawer({
                           {items.map((item) => (
                             <div
                               key={`${item.product.id}-${item.size}`}
-                              className="flex items-center gap-2 sm:gap-3 rounded-xl border border-white/10 bg-white/2 p-1.5 sm:p-2.5"
+                              className={styles.item}
                             >
-                              <div className="relative h-10 w-9 sm:h-14 sm:w-12 shrink-0 rounded-lg border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
+                              <div className={styles.itemImage}>
                                 <Image
                                   src={item.product.images.front}
                                   alt={item.product.name}
                                   fill
-                                  sizes="50px"
+                                  sizes="72px"
                                   className="object-contain p-0.5 sm:p-1"
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-[11px] sm:text-xs font-bold text-white truncate">
+                                <h4 className={styles.itemName}>
                                   {item.product.name}
                                 </h4>
                                 {item.product.badge === 'BESPOKE CUSTOM' && (
@@ -879,7 +881,7 @@ export function MerchCartDrawer({
                                       )
                                     }
                                     aria-label={`Decrease quantity of ${item.product.name}`}
-                                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
+                                    className={styles.quantityButton}
                                   >
                                     -
                                   </button>
@@ -896,7 +898,7 @@ export function MerchCartDrawer({
                                       )
                                     }
                                     aria-label={`Increase quantity of ${item.product.name}`}
-                                    className="h-4.5 w-4.5 sm:h-5 sm:w-5 rounded bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 cursor-pointer text-xs"
+                                    className={styles.quantityButton}
                                   >
                                     +
                                   </button>
@@ -915,7 +917,7 @@ export function MerchCartDrawer({
                         </div>
 
                         {/* Order Summary Breakdown (Coupon removed) */}
-                        <div className="rounded-xl lg:rounded-2xl border border-white/10 bg-white/2 p-2 sm:p-3.5 font-mono text-xs space-y-1 sm:space-y-2 shrink-0">
+                        <div className={styles.totals}>
                           <div className="flex justify-between text-zinc-400 text-[10px] sm:text-xs">
                             <span>Subtotal</span>
                             <span className="text-white font-bold">₹{subtotal}</span>
@@ -951,15 +953,15 @@ export function MerchCartDrawer({
                         </div>
                       </div>
 
-                      {/* Right Column: Fast Registration & UPI QR Payment Form (7 columns on desktop) */}
-                      <div className="lg:col-span-7 flex flex-col justify-between lg:h-full lg:overflow-y-auto pr-1">
+                      {/* Pickup details & UPI payment proof */}
+                      <div className={styles.details}>
                         <form
                           onSubmit={handleConfirmReservation}
-                          className="flex flex-col gap-2 sm:gap-2.5 lg:gap-3.5 lg:h-full justify-between"
+                          className={styles.form}
                         >
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 lg:gap-3.5 items-start">
+                          <div className={styles.formSections}>
                             {/* Panel 1: Customer Pickup Details */}
-                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-white/10 bg-white/2 p-2 sm:p-3.5">
+                            <div className={styles.panel}>
                               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-zinc-200 font-bold border-b border-white/5 pb-1">
                                 <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
                                 <span>1. Pickup Details</span>
@@ -967,10 +969,11 @@ export function MerchCartDrawer({
 
                               <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                 <div>
-                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                  <label htmlFor="merch-pickup-name" className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     Full Name *
                                   </label>
                                   <input
+                                    id="merch-pickup-name"
                                     type="text"
                                     required
                                     value={formData.name}
@@ -982,10 +985,11 @@ export function MerchCartDrawer({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                  <label htmlFor="merch-pickup-college" className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     Roll / College *
                                   </label>
                                   <input
+                                    id="merch-pickup-college"
                                     type="text"
                                     required
                                     value={formData.roll}
@@ -1000,10 +1004,11 @@ export function MerchCartDrawer({
 
                               <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                 <div>
-                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                  <label htmlFor="merch-pickup-phone" className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     WhatsApp *
                                   </label>
                                   <input
+                                    id="merch-pickup-phone"
                                     type="tel"
                                     required
                                     value={formData.phone}
@@ -1015,10 +1020,11 @@ export function MerchCartDrawer({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
+                                  <label htmlFor="merch-pickup-email" className="block text-[9px] sm:text-[10px] font-mono text-zinc-400 mb-0.5">
                                     Email Address *
                                   </label>
                                   <input
+                                    id="merch-pickup-email"
                                     type="email"
                                     required
                                     value={formData.email}
@@ -1042,7 +1048,7 @@ export function MerchCartDrawer({
                             </div>
 
                             {/* Panel 2: UPI QR Payment & Screenshot Proof */}
-                            <div className="space-y-1.5 sm:space-y-2 rounded-xl lg:rounded-2xl border border-orange-500/30 bg-linear-to-b from-orange-500/10 via-black/40 to-black/80 p-2 sm:p-3.5">
+                            <div className={styles.panel}>
                               <div className="flex items-center justify-between border-b border-orange-500/20 pb-1">
                                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-orange-400 font-bold">
                                   <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1054,13 +1060,13 @@ export function MerchCartDrawer({
                               </div>
 
                               {/* High-Resolution QR Container */}
-                              <div className="flex items-center gap-2 sm:gap-3 bg-black/60 border border-white/10 p-1.5 sm:p-2.5 rounded-xl">
-                                <div className="relative w-18 h-22 sm:w-24 sm:h-28 shrink-0 bg-white p-1 rounded-lg shadow-md border border-orange-500/40 overflow-hidden">
+                              <div className={styles.payment}>
+                                <div className={styles.qr}>
                                   <Image
                                     src="/merch/payment-qr.png"
                                     alt="MANZAR 21.0 UPI Payment QR Code - Arnav Gupta"
                                     fill
-                                    sizes="100px"
+                                    sizes="132px"
                                     className="object-contain"
                                     priority
                                   />
@@ -1104,10 +1110,11 @@ export function MerchCartDrawer({
 
                               {/* Upload Payment Screenshot Proof */}
                               <div>
-                                <label className="block text-[10px] font-mono text-zinc-300 font-bold mb-1">
+                                <label htmlFor="merch-payment-proof" className="block text-[10px] font-mono text-zinc-300 font-bold mb-1">
                                   Payment Screenshot Proof *
                                 </label>
                                 <input
+                                  id="merch-payment-proof"
                                   type="file"
                                   ref={fileInputRef}
                                   accept="image/*"
@@ -1178,7 +1185,7 @@ export function MerchCartDrawer({
                             <button
                               type="submit"
                               disabled={isSubmitting || (!screenshotPreview && !screenshotFile)}
-                              className="w-full py-2.5 sm:py-3 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl disabled:opacity-40 disabled:cursor-not-allowed"
+                              className={styles.confirm}
                             >
                               {isSubmitting ? (
                                 <span>Verifying &amp; Saving Pre-Order...</span>
@@ -1203,7 +1210,7 @@ export function MerchCartDrawer({
 
             {/* TAB 2: MY PRE-ORDERS */}
             {activeTab === 'my-orders' && (
-              <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
+              <div className="min-h-full p-6 sm:p-8">
                 <div className="max-w-4xl mx-auto space-y-4">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm sm:text-base font-bold font-heading text-white">

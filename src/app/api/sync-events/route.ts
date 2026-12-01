@@ -4,7 +4,7 @@ import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+export async function POST(req: NextRequest) {
   const secret = req.nextUrl.searchParams.get('secret') || req.headers.get('x-sync-secret');
   const validSecret = process.env.SYNC_SECRET || process.env.ADMIN_SEED_PASSWORD;
   const isSecretValid = Boolean(validSecret && secret && secret.trim() === validSecret.trim());
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     });
     log.push(`Updated blood-donation-camp isCurrentTenure: false (count: ${bdUpdate.count})`);
 
-    // 2. Clear foreign key references and delete legacy 'camp', 'nritya', and 'vogue' rows if present
+    // Preserve event IDs and all related registration/payment/ticket history.
     const legacyStaleEvents = await prisma.event.findMany({
       where: {
         OR: [
@@ -49,11 +49,8 @@ export async function GET(req: NextRequest) {
       },
     });
     for (const stale of legacyStaleEvents) {
-      await prisma.eventTheme.deleteMany({ where: { eventId: stale.id } });
-      await prisma.ticket.deleteMany({ where: { registration: { eventId: stale.id } } });
-      await prisma.registration.deleteMany({ where: { eventId: stale.id } });
-      await prisma.event.delete({ where: { id: stale.id } });
-      log.push(`Cleaned up and deleted unapproved event record: ${stale.slug} (${stale.title})`);
+      await prisma.event.update({ where: { id: stale.id }, data: { status: 'CANCELLED', isCurrentTenure: false } });
+      log.push(`Archived legacy event without deleting records: ${stale.slug}`);
     }
 
     // 3. Ensure categories exist

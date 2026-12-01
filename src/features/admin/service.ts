@@ -124,11 +124,9 @@ export async function getMerchOrdersAdmin() {
   }
 }
 
-export async function updateMerchOrderStatusAdmin(id: string, status: any) {
-  return await prisma.merchOrder.update({
-    where: { id },
-    data: { status },
-  });
+export async function updateMerchOrderStatusAdmin(id: string, status: unknown, actorId: string) {
+  const { updateMerchOrderStatus } = await import('@/features/merch/service');
+  return updateMerchOrderStatus(id, status, actorId);
 }
 
 export async function getAuditLogsAdmin(limit: number = 100) {
@@ -271,8 +269,7 @@ export async function updateEventAdmin(id: string, data: any) {
 }
 
 export async function deleteEventAdmin(id: string) {
-  await prisma.eventTheme.deleteMany({ where: { eventId: id } });
-  return prisma.event.delete({ where: { id } });
+  return prisma.event.update({ where: { id }, data: { status: 'CANCELLED' } });
 }
 
 export async function exportRegistrationsCSV(eventId?: string) {
@@ -437,7 +434,8 @@ export async function upsertSiteContentAdmin(key: string, value: any, updatedBy?
 export async function deleteSiteContentAdmin(idOrKey: string) {
   return await prisma.siteContent.deleteMany({
     where: {
-      OR: [{ id: idOrKey }, { key: idOrKey }]
+      OR: [{ id: idOrKey }, { key: idOrKey }],
+      NOT: { key: { startsWith: 'merch_backup_order_' } },
     }
   });
 }

@@ -1,10 +1,8 @@
 import { z } from 'zod';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/db';
-import { razorpay } from '@/lib/razorpay';
+import { MANUAL_UPI_PROVIDER } from '@/features/payments/manual-policy';
 import { generateQRToken } from '@/lib/qr';
-import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/constants';
-import { syncOfficialRegistrationCatalog } from './bootstrap';
 import {
   evaluateParticipantEligibility,
   getEffectiveNow,
@@ -147,12 +145,12 @@ export async function validateAndPriceCartCheckout(
   const policy = await getRegistrationPolicy();
   const effectiveNow = getEffectiveNow(options?.nowOverride);
 
-  // Ensure DB events match catalog if missing
+  // Pricing/preview never mutates the event catalog.
   const existingCompetitionCount = await prisma.event.count({
     where: { slug: { in: policy.competitionSlugs } },
   });
   if (existingCompetitionCount < policy.competitionSlugs.length) {
-    await syncOfficialRegistrationCatalog();
+    throw new CheckoutValidationError('The event catalog is incomplete. Ask an administrator to initialize the local catalog.', 'CATALOG_INCOMPLETE', 409);
   }
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -406,7 +404,7 @@ export async function validateAndPriceCartCheckout(
         userId: { in: existingUsers.map((u) => u.id) },
         eventId: { in: allEventIds },
         deletedAt: null,
-        status: { in: [RegistrationStatus.CONFIRMED, RegistrationStatus.WAITLISTED] },
+        status: { in: [RegistrationStatus.CONFIRMED, RegistrationStatus.WAITLISTED, RegistrationStatus.PENDING] },
       },
       select: { userId: true, eventId: true },
     });
@@ -416,7 +414,7 @@ export async function validateAndPriceCartCheckout(
       const uid = userIdByEmail.get(check.email);
       if (uid && activeSet.has(`${uid}::${check.eventId}`)) {
         throw new CheckoutValidationError(
-          `Participant ${check.email} is already confirmed for ${check.eventTitle}. Remove duplicate entry before proceeding.`,
+          `Participant ${check.email} already has an active registration for ${check.eventTitle}. Resolve the existing order first.`,
           'DUPLICATE_PARTICIPANT_REGISTRATION',
           409
         );
@@ -646,9 +644,9 @@ export async function createCartCheckoutOrder(
           where: { userId: participantUser.id, eventId: item.eventId },
         });
 
-        if (existingReg && existingReg.status === RegistrationStatus.CONFIRMED && !existingReg.deletedAt) {
+        if (existingReg && existingReg.status !== RegistrationStatus.CANCELLED && !existingReg.deletedAt) {
           throw new CheckoutValidationError(
-            `${participant.email} is already confirmed for ${item.title}.`,
+            `${participant.email} already has a registration for ${item.title}. Resolve the existing order first.`,
             'DUPLICATE_REGISTRATION',
             409
           );
@@ -677,7 +675,7 @@ export async function createCartCheckoutOrder(
             item.customFormData ||
             rawInput.customFields ||
             {}) as unknown as Prisma.InputJsonValue,
-          expiresAt: isZeroAmount ? null : new Date(Date.now() + 30 * 60 * 1000),
+          expiresAt: null,
           deletedAt: null,
         };
 
@@ -731,6 +729,10 @@ export async function createCartCheckoutOrder(
         where: { userId: user.id, eventId: manzarNightEventId },
       });
 
+      if (existingNight && existingNight.status !== RegistrationStatus.CANCELLED && !existingNight.deletedAt) {
+        throw new CheckoutValidationError('A Manzar Night registration already exists. Resolve the existing order first.', 'DUPLICATE_REGISTRATION', 409);
+      }
+
       const nightData = {
         checkoutOrderId: order.id,
         leaderUserId: user.id,
@@ -745,7 +747,7 @@ export async function createCartCheckoutOrder(
           appliedTierLabel: breakdown.appliedTierLabel,
           discountApplied: breakdown.manzarNightDiscount,
         } as unknown as Prisma.InputJsonValue,
-        expiresAt: isZeroAmount ? null : new Date(Date.now() + 30 * 60 * 1000),
+        expiresAt: null,
         deletedAt: null,
       };
 
@@ -808,12 +810,21 @@ export async function createCartCheckoutOrder(
       });
     }
 
+    if (!isZeroAmount) {
+      await tx.payment.create({ data: {
+        checkoutOrderId: order.id, registrationId: createdRegistrationIds[0] ?? null,
+        userId: user.id, amount: breakdown.totalAmount, currency: 'INR', status: PaymentStatus.PENDING,
+        provider: MANUAL_UPI_PROVIDER, idempotencyKey: rawInput.idempotencyKey || `manual_${order.id}`,
+        metadata: { orderNumber: order.orderNumber, reviewState: 'AWAITING_PROOF' },
+      } });
+    }
+
     return {
       order,
       createdRegistrationIds,
       createdTickets,
     };
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
   if (isZeroAmount) {
     return {
@@ -827,53 +838,6 @@ export async function createCartCheckoutOrder(
     };
   }
 
-  // Step 2: Paid order -> Create Razorpay Order on server
-  const amountPaise = Math.round(breakdown.totalAmount * 100);
-  const idempotencyKey =
-    rawInput.idempotencyKey || `cart_${txResult.order.id}_${Date.now()}`;
-
-  let rzpOrderId = `order_local_${randomBytes(8).toString('hex')}`;
-  let rzpCurrency = 'INR';
-
-  try {
-    const rzpOrder = await razorpay.orders.create({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt: txResult.order.orderNumber,
-      notes: {
-        checkoutOrderId: txResult.order.id,
-        orderNumber: txResult.order.orderNumber,
-        userId: user.id,
-        participantCategory: category,
-      },
-    });
-    rzpOrderId = rzpOrder.id;
-    rzpCurrency = rzpOrder.currency;
-  } catch (err) {
-    if (process.env.NODE_ENV === 'production') {
-      throw err;
-    }
-    console.warn('Razorpay API unavailable in local environment; using signed local test order:', err);
-  }
-
-  await prisma.payment.create({
-    data: {
-      checkoutOrderId: txResult.order.id,
-      registrationId: txResult.createdRegistrationIds[0] ?? null,
-      userId: user.id,
-      amount: breakdown.totalAmount,
-      currency: rzpCurrency,
-      status: PaymentStatus.PENDING,
-      provider: 'RAZORPAY',
-      providerOrderId: rzpOrderId,
-      idempotencyKey,
-      metadata: {
-        orderNumber: txResult.order.orderNumber,
-        breakdown,
-      } as unknown as Prisma.InputJsonValue,
-    },
-  });
-
   return {
     status: 'PAYMENT_REQUIRED' as const,
     checkoutOrderId: txResult.order.id,
@@ -881,65 +845,7 @@ export async function createCartCheckoutOrder(
     amount: breakdown.totalAmount,
     breakdown,
     tickets: [],
-    razorpayOrder: {
-      id: rzpOrderId,
-      amount: amountPaise,
-      currency: rzpCurrency,
-      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || '',
-    },
+    paymentMethod: MANUAL_UPI_PROVIDER,
+    razorpayOrder: null,
   };
-}
-
-export async function markCheckoutPaymentFailed(params: {
-  checkoutOrderId?: string;
-  razorpayOrderId?: string;
-  reason?: string;
-  cancelled?: boolean;
-}) {
-  const payment = params.razorpayOrderId
-    ? await prisma.payment.findUnique({ where: { providerOrderId: params.razorpayOrderId } })
-    : params.checkoutOrderId
-    ? await prisma.payment.findFirst({
-        where: { checkoutOrderId: params.checkoutOrderId },
-        orderBy: { createdAt: 'desc' },
-      })
-    : null;
-
-  const targetOrderId = params.checkoutOrderId || payment?.checkoutOrderId;
-
-  await prisma.$transaction(async (tx) => {
-    if (payment && payment.status === PaymentStatus.PENDING) {
-      await tx.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: PaymentStatus.FAILED,
-          failureReason:
-            params.reason || (params.cancelled ? 'Cancelled by participant' : 'Payment failed'),
-        },
-      });
-    }
-
-    if (targetOrderId) {
-      const order = await tx.checkoutOrder.findUnique({ where: { id: targetOrderId } });
-      if (order && order.status === CheckoutStatus.PENDING_PAYMENT) {
-        await tx.checkoutOrder.update({
-          where: { id: order.id },
-          data: {
-            status: params.cancelled ? CheckoutStatus.CANCELLED : CheckoutStatus.FAILED,
-          },
-        });
-      }
-
-      // Release PENDING registrations back to CANCELLED (only PENDING ones; never touch CONFIRMED)
-      await tx.registration.updateMany({
-        where: {
-          checkoutOrderId: targetOrderId,
-          status: RegistrationStatus.PENDING,
-        },
-        data: {
-          status: RegistrationStatus.CANCELLED,
-        },
-      });
-    }
-  });
 }

@@ -4,7 +4,6 @@ import {
   cartCheckoutInputSchema,
   CheckoutValidationError,
   createCartCheckoutOrder,
-  markCheckoutPaymentFailed,
 } from '@/features/registration/checkout-service';
 
 export const dynamic = 'force-dynamic';
@@ -22,13 +21,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body?.action === 'mark_failed') {
-      await markCheckoutPaymentFailed({
-        checkoutOrderId: body.checkoutOrderId ? String(body.checkoutOrderId) : undefined,
-        razorpayOrderId: body.razorpayOrderId ? String(body.razorpayOrderId) : undefined,
-        reason: body.reason ? String(body.reason) : undefined,
-        cancelled: Boolean(body.cancelled),
-      });
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ error: 'Automatic gateway cancellation is disabled for manual UPI orders. Contact the festival team.' }, { status: 409 });
     }
 
     const parsed = cartCheckoutInputSchema.safeParse(body);

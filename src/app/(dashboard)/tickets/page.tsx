@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { verifySession } from '@/features/auth/dal';
 import { prisma } from '@/lib/db';
-import { ensureFestivalRegistration } from '@/features/registration/service';
 import { redirect } from 'next/navigation';
 import { Ticket, QrCode, ArrowRight, Calendar, MapPin, Sparkles } from 'lucide-react';
 
@@ -13,9 +12,6 @@ export default async function TicketsPage() {
   if (!session.isAuth || !session.userId) {
     redirect('/login');
   }
-
-  // Ensure delegate has at least one active ticket
-  await ensureFestivalRegistration(session.userId).catch(() => null);
 
   let tickets: any[] = [];
   try {

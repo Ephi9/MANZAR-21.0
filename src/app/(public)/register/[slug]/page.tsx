@@ -1,20 +1,17 @@
-'use client';
-
-import React, { use } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calendar } from 'lucide-react';
-import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/repository';
+import { getEventBySlug } from '@/features/events/repository';
 import { GeneralRegistrationForm } from '@/components/registration/GeneralRegistrationForm';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default function GuestRegisterPage({ params }: PageProps) {
-  const { slug } = use(params);
+export default async function GuestRegisterPage({ params }: PageProps) {
+  const { slug } = await params;
 
   // Find event details
-  const event = OFFICIAL_MANZAR_EVENTS.find((e) => e.slug === slug) || {
+  const event = await getEventBySlug(slug) || {
     title: slug.replace(/-/g, ' ').toUpperCase(),
     slug,
     startDate: new Date('2026-10-16T10:00:00Z'),

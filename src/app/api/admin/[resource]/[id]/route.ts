@@ -13,7 +13,8 @@ import {
   updateUserRole,
   deleteSiteContentAdmin,
 } from '@/features/admin/service';
-import { deleteRegistrationAdmin } from '@/features/registration/service';
+import { cancelRegistrationAdmin } from '@/features/registration/service';
+import { updateMerchOrderStatus } from '@/features/merch/service';
 import { EventStatus, RegistrationStatus, TicketStatus, UserRole } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
@@ -205,6 +206,13 @@ export async function PATCH(req: NextRequest, props: RouteProps) {
           updateData.status = body.status;
         }
 
+        if (body.status === RegistrationStatus.CONFIRMED) {
+          const current = await prisma.registration.findUniqueOrThrow({ where: { id }, include: { checkoutOrder: true, payments: true } });
+          if (current.checkoutOrder && Number(current.checkoutOrder.totalAmount) > 0 && current.checkoutOrder.status !== 'PAID') {
+            return NextResponse.json({ error: 'Verify the order payment in the payment review queue before confirming registrations.' }, { status: 409 });
+          }
+        }
+
         const updated = await prisma.registration.update({
           where: { id },
           data: updateData,
@@ -360,29 +368,14 @@ export async function DELETE(req: NextRequest, props: RouteProps) {
 
       case 'merch':
       case 'merch-orders': {
-        await prisma.merchOrder.delete({
-          where: { id },
-        });
+        const order = await updateMerchOrderStatus(id, 'CANCELLED', session.userId);
         revalidatePath('/admin/merch');
         revalidatePath('/admin/payments');
-        return NextResponse.json({ data: { id, deleted: true } });
+        return NextResponse.json({ data: order });
       }
 
       case 'registrations': {
-        const permanent = req.nextUrl.searchParams.get('permanent') === 'true';
-        if (permanent) {
-          await deleteRegistrationAdmin(id);
-          revalidatePath('/admin/registrations');
-          return NextResponse.json({ data: { id, deleted: true } });
-        }
-        const cancelled = await prisma.registration.update({
-          where: { id },
-          data: { status: RegistrationStatus.CANCELLED },
-        });
-        await prisma.ticket.updateMany({
-          where: { registrationId: id, status: TicketStatus.VALID },
-          data: { status: TicketStatus.REVOKED },
-        });
+        const cancelled = await cancelRegistrationAdmin(id);
         revalidatePath('/admin/registrations');
         return NextResponse.json({ data: cancelled });
       }

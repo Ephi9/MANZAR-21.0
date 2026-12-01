@@ -4,10 +4,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
-import {
-  CinematicLetterDrop,
-  TacticalSliceText,
-} from '@/components/animations/AaaMotionPrimitives';
+import styles from './events-directory.module.css';
 
 interface Props {
   initialEvents: any[];
@@ -61,94 +58,57 @@ export function EventsPageClient({ initialEvents }: Props) {
   }, [filteredEvents]);
 
   return (
-    <div className="space-y-8">
-      {/* Sleek toolbar: Search on left, Category Filters below */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-white">
-              <CinematicLetterDrop
-                text="MANZAR 21.0 EVENTS & COMPETITIONS"
-                delayStart={0.05}
-                stagger={0.018}
-                dropHeight={-45}
-                showImpactRing={false}
-              />
-            </h1>
-            <TacticalSliceText direction="left" delay={0.35}>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                Official flagship arena spectacles, inter-college competitions, and community initiatives.
-              </p>
-            </TacticalSliceText>
-          </div>
-
-          {/* Clean Search Input */}
-          <div className="relative w-full sm:w-72">
-            <Search
-              className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              aria-label="Search events, categories, or venues"
-              placeholder="Search events, venues..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#A06932] transition-colors backdrop-blur-md"
-            />
-          </div>
+    <div className={styles.directory}>
+      <header className={styles.masthead}>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>THE STAGE<br /><span>IS YOURS.</span></h1>
+          <p>Flagship spectacles, competitions, and the moments in between.</p>
         </div>
+        <label className={styles.search}>
+          <Search aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search events, categories, or venues"
+            placeholder="Search events, venues..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className={styles.searchInput}
+          />
+        </label>
+      </header>
 
-        {/* Category Quick Filter Strip */}
-        {availableCategories.length > 1 && (
-          <div
-            role="group"
-            aria-label="Filter events by category"
-            className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+      {availableCategories.length > 1 && (
+        <div className={styles.filterRail} role="group" aria-label="Filter events by category">
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'all'}
+            onClick={() => setSelectedCategory('all')}
+            className={`${styles.filterButton} ${selectedCategory === 'all' ? styles.filterActive : ''}`}
           >
+            All Categories ({initialEvents.length})
+          </button>
+          {availableCategories.map((cat) => (
             <button
+              key={cat.slug}
               type="button"
-              aria-pressed={selectedCategory === 'all'}
-              onClick={() => setSelectedCategory('all')}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
-                selectedCategory === 'all'
-                  ? 'bg-[#A06932] text-white border-[#A06932] font-semibold'
-                  : 'bg-zinc-950/60 text-zinc-400 border-zinc-800/80 hover:text-white hover:border-zinc-700'
-              }`}
+              aria-pressed={selectedCategory === cat.slug}
+              onClick={() => setSelectedCategory(cat.slug)}
+              className={`${styles.filterButton} ${selectedCategory === cat.slug ? styles.filterActive : ''}`}
             >
-              All Categories ({initialEvents.length})
+              {cat.name}
             </button>
-            {availableCategories.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                aria-pressed={selectedCategory === cat.slug}
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
-                  selectedCategory === cat.slug
-                    ? 'bg-[#A06932]/25 text-[#A06932] border-[#A06932] font-semibold'
-                    : 'bg-zinc-950/60 text-zinc-400 border-zinc-800/80 hover:text-white hover:border-zinc-700'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* When in default view (All Categories, no search): Display Active Lineup first, then All Competitions & Initiatives */}
       {isDefaultView ? (
-        <div className="space-y-12">
+        <div className={styles.results}>
           {activeLineupEvents.length > 0 && (
-            <div className="space-y-6 pt-2">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
-                    MANZAR 21.0 ACTIVE LINEUP
-                  </h2>
-                </div>
-                <p className="text-xs text-slate-400 max-w-md sm:text-right">
+            <section className={styles.section} aria-labelledby="active-lineup-title">
+              <div className={styles.sectionHeading}>
+                <h2 id="active-lineup-title" className={styles.sectionTitle}>THE HEADLINERS</h2>
+                <p className={styles.sectionDescription}>
                   Inaugural orientation and flagship cultural arena spectacle.
                 </p>
               </div>
@@ -180,18 +140,14 @@ export function EventsPageClient({ initialEvents }: Props) {
                   </motion.div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {competitionAndSocialEvents.length > 0 && (
-            <div className="space-y-6 pt-2">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
-                    ALL COMPETITIONS &amp; INITIATIVES
-                  </h2>
-                </div>
-                <p className="text-xs text-slate-400 max-w-md sm:text-right">
+            <section className={styles.section} aria-labelledby="events-lineup-title">
+              <div className={styles.sectionHeading}>
+                <h2 id="events-lineup-title" className={styles.sectionTitle}>PICK YOUR ARENA</h2>
+                <p className={styles.sectionDescription}>
                   Explore all official competitions with complete rulebooks and registration.
                 </p>
               </div>
@@ -234,7 +190,7 @@ export function EventsPageClient({ initialEvents }: Props) {
                   ))}
                 </AnimatePresence>
               </motion.div>
-            </div>
+            </section>
           )}
         </div>
       ) : (

@@ -112,7 +112,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
   };
 
   const handleDeleteRegistration = async (id: string, name: string) => {
-    const pin = window.prompt(`Privileged Action: Enter 4-digit Admin PIN to permanently delete registration for "${name}":`);
+    const pin = window.prompt(`Enter Admin PIN to cancel registration for "${name}". Participant and payment history will be retained:`);
     if (!pin) return;
     if (pin.trim() !== '2126') {
       alert('Access Denied: Incorrect Admin PIN.');
@@ -121,24 +121,25 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
 
     setDeletingId(id);
     try {
-      const res = await fetch(`/api/admin/registrations/${id}?permanent=true&pin=${encodeURIComponent(pin.trim())}`, {
+      const res = await fetch(`/api/admin/registrations/${id}?pin=${encodeURIComponent(pin.trim())}`, {
         method: "DELETE",
         headers: {
           "x-admin-pin": pin.trim(),
         },
       });
       if (res.ok) {
-        setRegistrations((prev) => prev.filter((r) => r.id !== id));
+        const result = await res.json();
+        setRegistrations((prev) => prev.map((r) => r.id === id ? { ...r, ...result.data } : r));
         if (selectedReg?.id === id) {
           setSelectedReg(null);
         }
       } else {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Failed to delete registration.");
+        alert(data?.error || "Failed to cancel registration.");
       }
     } catch (err) {
       console.error("Delete error:", err);
-      alert("Error deleting registration.");
+      alert("Error cancelling registration.");
     } finally {
       setDeletingId(null);
     }
@@ -485,7 +486,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                           onClick={() => handleDeleteRegistration(reg.id, reg.user.name)}
                           disabled={deletingId === reg.id}
                           className="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-50"
-                          title="Delete registration"
+                          title="Cancel registration (keeps history)"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -689,7 +690,7 @@ export default function RegistrationsClient({ initialData }: { initialData: Regi
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg text-xs font-medium cursor-pointer"
               >
                 <Trash2 size={13} />
-                <span>Delete Registration</span>
+                <span>Cancel Registration</span>
               </button>
 
               <button

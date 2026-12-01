@@ -19,7 +19,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useRegistrationCart, type CartTeammate } from './RegistrationCartContext';
-import { computeManzarNightPrice } from '@/features/registration/pricing';
+import { computeManzarNightPrice } from '@/features/registration/night-pricing';
+import { ManualPaymentOrders } from '@/features/payments/components/ManualPaymentOrders';
 
 type CategoryKey = 'ICT_STUDENT' | 'OTHER_COLLEGE' | 'ICT_ALUMNI';
 
@@ -165,6 +166,7 @@ export function RegistrationCartExperience() {
   const [alumniMessage, setAlumniMessage] = React.useState<string | null>(null);
 
   const [submittingCheckout, setSubmittingCheckout] = React.useState(false);
+  const [paymentRefresh, setPaymentRefresh] = React.useState(0);
   const [errorBanner, setErrorBanner] = React.useState<string | null>(null);
   const [issuedTickets, setIssuedTickets] = React.useState<IssuedTicketPass[]>([]);
   const [confirmedOrderNum, setConfirmedOrderNum] = React.useState<string | null>(null);
@@ -323,19 +325,6 @@ export function RegistrationCartExperience() {
     });
   };
 
-  const loadRazorpayScript = () =>
-    new Promise<boolean>((resolve) => {
-      if (typeof window !== 'undefined' && window.Razorpay) {
-        resolve(true);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-
   const handleCheckout = async () => {
     setErrorBanner(null);
     setSubmittingCheckout(true);
@@ -385,80 +374,12 @@ export function RegistrationCartExperience() {
         return;
       }
 
-      // Paid Razorpay flow
-      if (data.status === 'PAYMENT_REQUIRED' && data.razorpayOrder) {
-        const loaded = await loadRazorpayScript();
-        if (!loaded || !window.Razorpay) {
-          setErrorBanner('Unable to load Razorpay Checkout script. Please retry.');
-          return;
-        }
-
-        const rzp = new window.Razorpay({
-          key: data.razorpayOrder.key,
-          amount: data.razorpayOrder.amount,
-          currency: data.razorpayOrder.currency,
-          name: 'MANZAR 21.0 · ICT Mumbai',
-          description: `Order ${data.orderNumber}`,
-          order_id: data.razorpayOrder.id,
-          prefill: {
-            name: leaderName,
-            email: state?.user?.email,
-            contact: leaderPhone,
-          },
-          handler: async (response: {
-            razorpay_order_id: string;
-            razorpay_payment_id: string;
-            razorpay_signature: string;
-          }) => {
-            const verifyRes = await fetch('/api/cart/verify', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(response),
-            });
-            const verifyData = await verifyRes.json();
-            if (!verifyRes.ok) {
-              setErrorBanner(verifyData.error || 'Payment signature verification failed.');
-              return;
-            }
-            setConfirmedOrderNum(data.orderNumber);
-            setIssuedTickets(verifyData.tickets || []);
-            clearCart();
-            await fetchCartState();
-          },
-          modal: {
-            ondismiss: async () => {
-              await fetch('/api/cart/checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  action: 'mark_failed',
-                  checkoutOrderId: data.checkoutOrderId,
-                  razorpayOrderId: data.razorpayOrder.id,
-                  cancelled: true,
-                }),
-              });
-              setErrorBanner('Payment window dismissed. No registration was confirmed.');
-            },
-          },
-          theme: { color: '#38bdf8' },
-        });
-
-        rzp.on('payment.failed', async () => {
-          await fetch('/api/cart/checkout', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'mark_failed',
-              checkoutOrderId: data.checkoutOrderId,
-              razorpayOrderId: data.razorpayOrder.id,
-              reason: 'Payment failed at Razorpay gateway',
-            }),
-          });
-          setErrorBanner('Payment failed. No registration or QR pass was confirmed.');
-        });
-
-        rzp.open();
+      if (data.status === 'PAYMENT_REQUIRED') {
+        clearCart();
+        setPaymentRefresh((value) => value + 1);
       }
+    } catch {
+      setErrorBanner('Checkout could not be completed. Please retry.');
     } finally {
       setSubmittingCheckout(false);
     }
@@ -498,6 +419,8 @@ export function RegistrationCartExperience() {
           <span>My Issued QR Passes</span>
         </Link>
       </div>
+
+      {state?.authenticated && <ManualPaymentOrders refreshKey={paymentRefresh} />}
 
       {/* Confirmation Banner after Checkout */}
       {issuedTickets.length > 0 && (

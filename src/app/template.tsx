@@ -13,7 +13,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || pathname === '/' || pathname === '/gallery') {
     return (
       <div className="w-full h-full flex flex-col flex-1">
         {children}

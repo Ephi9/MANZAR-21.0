@@ -1,0 +1,12 @@
+{
+  "provider": "Unsplash",
+  "license": "https://unsplash.com/license",
+  "images": {
+    "bandwars.jpg": "https://images.unsplash.com/photo-1722506224653-bb5556e6b782",
+    "street-dance.jpg": "https://images.unsplash.com/photo-1641145927280-0af196517d03",
+    "open-mic.jpg": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618",
+    "fashion.jpg": "https://images.unsplash.com/photo-1509631179647-0177331693ae",
+    "dance.jpg": "https://images.unsplash.com/photo-1547153760-18fc86324498",
+    "cinema.jpg": "https://images.unsplash.com/photo-1485846234645-a62644f84728"
+  }
+}

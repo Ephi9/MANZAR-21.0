@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
@@ -18,10 +19,9 @@ import {
   CoordinatorContactsSection,
 } from './EventRulebookSections';
 import {
-  CinematicLetterDrop,
-  HudCornerBrackets,
   SectionEntrance,
 } from '@/components/animations/AaaMotionPrimitives';
+import styles from './event-detail.module.css';
 
 export { MANZAR_SECRETARIES };
 
@@ -106,13 +106,9 @@ export function EventDetailPage({ event }: Props) {
     (isCurrentTenure ? 'Official schedule to be announced' : 'Past Edition Archive');
 
   return (
-    <div className="min-h-screen bg-black text-white pb-24 selection:bg-amber-400 selection:text-black">
+    <div className={styles.page} style={{ '--event-accent': eventTheme.accent, '--event-end': category?.color || '#d8c6ff' } as CSSProperties}>
       {/* Hero Header - Mobile Responsive */}
-      <div className="relative h-[48vh] min-h-90 md:h-[65vh] md:min-h-120 w-full bg-slate-950 overflow-hidden">
-        {/* Ambient floating glow in hero */}
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-[#A06932]/15 blur-[140px] pointer-events-none animate-float-slow z-0" />
-        <div className="absolute bottom-10 left-10 w-72 h-72 rounded-full bg-amber-500/10 blur-[120px] pointer-events-none animate-float-reverse z-0" />
-
+      <div className={styles.hero}>
         <motion.div
           initial={{ scale: 1.09, opacity: 0.25 }}
           animate={{ scale: 1, opacity: 0.6 }}
@@ -124,7 +120,7 @@ export function EventDetailPage({ event }: Props) {
               : 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
           }}
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black via-black/45 to-transparent" />
+        <div className={styles.heroShade} />
 
         {/* Navigation Back */}
         <div className="absolute top-24 left-4 md:left-12 z-20">
@@ -138,23 +134,15 @@ export function EventDetailPage({ event }: Props) {
         </div>
 
         {/* Title */}
-        <div className="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10 max-w-7xl mx-auto">
+        <div className={styles.heroContent}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight font-heading max-w-4xl leading-[1.15] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
-              <CinematicLetterDrop
-                text={title}
-                delayStart={0.08}
-                stagger={0.032}
-                dropHeight={-42}
-                charClassName={`bg-linear-to-r ${eventTheme.gradient} bg-clip-text text-transparent`}
-              />
-            </h1>
+            <h1 className={styles.title}>{title}</h1>
             {rulebook?.subtitle && (
-              <p className="mt-2 text-sm sm:text-lg font-mono text-zinc-300/90 max-w-3xl">
+              <p className={styles.subtitle}>
                 {rulebook.subtitle}
               </p>
             )}
@@ -163,9 +151,9 @@ export function EventDetailPage({ event }: Props) {
       </div>
 
       {/* Main Content Grid */}
-      <div className="max-w-7xl mx-auto px-4 md:px-12 mt-10 md:mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+      <div className={styles.layout}>
         {/* Left 2 Cols: Structured Rulebook OR Fallback Details */}
-        <div className="lg:col-span-2 space-y-8 order-last lg:order-first">
+        <div className={`${styles.copy} lg:col-span-2 space-y-8 order-last lg:order-first`}>
           {rulebook ? (
             <EventRulebookSections
               slug={slug}
@@ -232,10 +220,9 @@ export function EventDetailPage({ event }: Props) {
             initial={{ opacity: 0, x: 32, scale: 0.96 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative lg:sticky lg:top-28 bg-zinc-950/90 border border-zinc-800/80 hover:border-zinc-700/80 rounded-3xl p-6 md:p-7 space-y-5 backdrop-blur-xl shadow-2xl transition-all duration-500 overflow-hidden"
+            className={styles.summary}
           >
-            <HudCornerBrackets colorClass="border-white/15 group-hover:border-[#F5EDE0]/55" size={12} />
-            <div className="space-y-4 text-sm">
+            <div className={styles.facts}>
               {/* Date & Schedule */}
               <div className="flex items-start gap-3">
                 <Calendar className="w-5 h-5 shrink-0 mt-0.5" style={{ color: eventTheme.accent }} aria-hidden="true" />
@@ -270,9 +257,9 @@ export function EventDetailPage({ event }: Props) {
 
               {/* Registration Fee & Prize Pool */}
               {(feeLabel || prizeLabel) && (
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-zinc-800/80">
+                <div className={styles.prices}>
                   {feeLabel && (
-                    <div className="rounded-xl bg-black/60 border border-zinc-800 p-3 space-y-1">
+                    <div>
                       <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                         <Ticket className="w-3.5 h-3.5 text-[#A06932]" aria-hidden="true" />
                         <span>Fee</span>
@@ -284,7 +271,7 @@ export function EventDetailPage({ event }: Props) {
                   )}
 
                   {prizeLabel && (
-                    <div className="rounded-xl bg-black/60 border border-zinc-800 p-3 space-y-1">
+                    <div>
                       <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                         <Trophy className="w-3.5 h-3.5 text-[#A06932]" aria-hidden="true" />
                         <span>Prize Pool</span>
@@ -298,7 +285,7 @@ export function EventDetailPage({ event }: Props) {
               )}
             </div>
 
-            <div className="pt-4 border-t border-zinc-800">
+            <div className={styles.registration}>
               {isPastEdition ? (
                 <div className="space-y-3">
                   <div className="w-full py-4 bg-zinc-900/80 border border-zinc-800 text-zinc-300 text-center font-bold rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2">
@@ -322,8 +309,7 @@ export function EventDetailPage({ event }: Props) {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="w-full py-3 bg-black/60 border border-[#A06932]/50 text-[#A06932] text-center font-bold rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(160,105,50,0.18)] animate-pulse-glow">
-                    <span>✨</span>
+                  <div className={styles.status}>
                     <span>
                       {rulebook?.isCompleteTba
                         ? 'Details Available Soon'
@@ -332,20 +318,19 @@ export function EventDetailPage({ event }: Props) {
                         : 'Registrations Open'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-center text-zinc-400 leading-relaxed font-mono">
+                  <p className={styles.registrationNote}>
                     Official registrations are now live. Register below to secure your competition slot and confirm your participation.
                   </p>
                   <div className="space-y-2 pt-1">
                     <Link
                       href={`/register/${slug}`}
-                      className="relative block w-full py-3.5 bg-[#A06932] hover:bg-[#b57a3d] text-[#F3EDE2] font-bold text-center rounded-xl shadow-[0_4px_20px_rgba(160,105,50,0.4)] hover:shadow-[0_8px_30px_rgba(160,105,50,0.6)] transition-all duration-300 text-xs uppercase tracking-wider hover:scale-[1.02] active:scale-[0.98] overflow-hidden group border border-[#c4894e]/30"
+                      className={styles.registerButton}
                     >
-                      <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-linear-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
                       <span className="relative z-10">Register for {title} &rarr;</span>
                     </Link>
                     <Link
                       href="/cart"
-                      className="block w-full py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-center font-medium rounded-xl transition-all duration-200 text-xs font-mono hover:border-white/20"
+                      className={styles.cartLink}
                     >
                       Multi-Event Registration Cart
                     </Link>

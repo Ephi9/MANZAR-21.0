@@ -125,7 +125,7 @@ export function rateLimit(options: RateLimitOptions): RateLimiterAdapter {
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
-  if (upstashUrl && upstashToken) {
+  if (process.env.NODE_ENV === 'production' && process.env.MANZAR_ALLOW_REMOTE_WRITES === 'true' && upstashUrl && upstashToken) {
     return new UpstashRedisRateLimiter(upstashUrl, upstashToken, options.interval);
   }
 

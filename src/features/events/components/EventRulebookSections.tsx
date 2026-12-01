@@ -22,6 +22,7 @@ import type {
 } from '@/features/events/types';
 import { getEventTheme } from '@/features/events/constants';
 import { SectionEntrance } from '@/components/animations/AaaMotionPrimitives';
+import styles from './event-detail.module.css';
 
 function TbaBadge({ text = 'TBA', accent = '#A06932' }: { text?: string; accent?: string }) {
   return (
@@ -36,7 +37,7 @@ function TbaBadge({ text = 'TBA', accent = '#A06932' }: { text?: string; accent?
 
 function RoundCard({ round, accent = '#A06932' }: { round: EventRound; accent?: string }) {
   return (
-    <article className="rounded-2xl bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700/80 p-5 md:p-6 space-y-4 transition-all duration-300">
+    <article className={`${styles.round} space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-bold font-heading text-white">{round.title}</h3>
         {round.badge && (
@@ -54,7 +55,7 @@ function RoundCard({ round, accent = '#A06932' }: { round: EventRound; accent?: 
       )}
 
       {(round.duration || round.format || round.language || round.theme || round.dressCode) && (
-        <div className="flex flex-wrap gap-2 text-xs font-mono">
+        <div className={`${styles.roundMeta} flex flex-wrap gap-2 text-xs`}>
           {round.duration && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-(--bg-canvas) border border-(--border-subtle) text-(--ink-secondary)">
               <Clock className="w-3.5 h-3.5 text-(--accent-brand) shrink-0" aria-hidden="true" />

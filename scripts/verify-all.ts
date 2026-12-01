@@ -17,9 +17,8 @@ async function runDeepVerification() {
   const {
     ensureFestivalRegistration,
     createRegistrationAdmin,
-    deleteRegistrationAdmin,
+    cancelRegistrationAdmin,
   } = await import('../src/features/registration/service');
-  const { verifyGoogleToken } = await import('../src/lib/google-auth');
   const { POST: googleAuthPost } = await import('../src/app/api/auth/google/route');
   const { NextRequest } = await import('next/server');
 
@@ -126,7 +125,7 @@ async function runDeepVerification() {
   console.log(`✓ Student auto-provisioned and granted session cookie: ${studentData.user.email}`);
 
   // Test 3: Admin Manual Registration and Ticket Pass Creation
-  console.log('\n--- TEST 3: Admin createRegistrationAdmin and deleteRegistrationAdmin ---');
+  console.log('\n--- TEST 3: Admin createRegistrationAdmin and cancelRegistrationAdmin ---');
   const manualAttendeeEmail = `manual-attendee-${Date.now()}@example.com`;
   const createdAttendee = await createRegistrationAdmin({
     name: 'Manual Attendee',
@@ -167,20 +166,20 @@ async function runDeepVerification() {
 
   // Test 5: Transaction-safe deletion of registration and tickets
   console.log('\n--- TEST 5: Transaction-safe deletion ---');
-  await deleteRegistrationAdmin(createdAttendee.id);
+  await cancelRegistrationAdmin(createdAttendee.id);
   const deletedCheck = await prisma.registration.findUnique({ where: { id: createdAttendee.id } });
   const ticketCheck = await prisma.ticket.findFirst({ where: { registrationId: createdAttendee.id } });
-  if (deletedCheck !== null || ticketCheck !== null) {
-    throw new Error('Registration or tickets were not completely purged on deletion');
+  if (deletedCheck?.status !== 'CANCELLED' || ticketCheck?.status !== 'REVOKED') {
+    throw new Error('Cancellation must preserve the registration and revoke its ticket');
   }
-  console.log('✓ Registration and tickets purged cleanly with zero foreign key violations');
+  console.log('✓ Registration, ticket and payment history retained after cancellation');
 
   // Cleanup test users
-  await deleteRegistrationAdmin(concurrentResults[0].registration.id).catch(() => null);
-  await prisma.user.delete({ where: { id: user.id } }).catch(() => null);
+  await cancelRegistrationAdmin(concurrentResults[0].registration.id).catch(() => null);
+  await prisma.user.update({ where: { id: user.id }, data: { deletedAt: new Date() } });
   const studentReg = await prisma.registration.findFirst({ where: { userId: studentData.user.id } });
-  if (studentReg) await deleteRegistrationAdmin(studentReg.id).catch(() => null);
-  await prisma.user.delete({ where: { id: studentData.user.id } }).catch(() => null);
+  if (studentReg) await cancelRegistrationAdmin(studentReg.id).catch(() => null);
+  await prisma.user.update({ where: { id: studentData.user.id }, data: { deletedAt: new Date() } });
 
   console.log('\n======================================================');
   console.log('ALL DEEP INTEGRATION VERIFICATION TESTS PASSED (100%)');

@@ -2,6 +2,8 @@ import { getPaymentsAdmin } from "@/features/admin/service";
 import { format } from "date-fns";
 import Link from "next/link";
 import { CreditCard, CheckCircle2, Clock, XCircle, IndianRupee, ShoppingBag } from "lucide-react";
+import { ManualPaymentReview } from '@/features/payments/components/ManualPaymentReview';
+import { MANUAL_UPI_PROVIDER, readPaymentMetadata } from '@/features/payments/manual-policy';
 
 export default async function PaymentsPage() {
   const rawPayments = await getPaymentsAdmin().catch(() => []);
@@ -64,7 +66,7 @@ export default async function PaymentsPage() {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Delegate ticket transactions, payment gateway logs, and festival revenues.
+            UPI proof review, historical transactions, and festival revenues.
           </p>
         </div>
       </div>
@@ -130,7 +132,7 @@ export default async function PaymentsPage() {
                 <th className="px-4 py-2.5 font-medium">Event</th>
                 <th className="px-4 py-2.5 font-medium">Amount</th>
                 <th className="px-4 py-2.5 font-medium">Date</th>
-                <th className="px-4 py-2.5 font-medium text-right">Status</th>
+                <th className="px-4 py-2.5 font-medium text-right">Status / Review</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -163,6 +165,11 @@ export default async function PaymentsPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {getStatusBadge(payment.status)}
+                      {payment.provider === MANUAL_UPI_PROVIDER && Boolean(readPaymentMetadata(payment.metadata).proofUrl) && <div className="mt-3 space-y-2 text-left">
+                        <p className="font-mono">UTR: {String(readPaymentMetadata(payment.metadata).transactionRef || 'Not provided')}</p>
+                        <a href={`/api/admin/payments/${payment.id}/proof`} target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">View payment proof</a>
+                        {payment.status === 'PENDING' && <ManualPaymentReview paymentId={payment.id} />}
+                      </div>}
                     </td>
                   </tr>
                 ))
