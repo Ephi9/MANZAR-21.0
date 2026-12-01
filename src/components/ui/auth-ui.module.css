@@ -24,9 +24,9 @@
 .formContent p { font-size: 13px; line-height: 1.5; -webkit-line-clamp: 2; }
 .formContent form > div:nth-child(2) { gap: 12px; }
 .formContent label { font-size: 13px; }
-.formContent input { min-height: 42px; border-radius: 8px; box-shadow: none; font-size: 14px; }
+.formContent input { min-height: 42px; border-radius: 14px; box-shadow: none; font-size: 14px; }
 .formContent form button[type=submit] { min-height: 42px; background: #bdadff; color: #151027; border: 0; font-weight: 700; margin-top: 2px; }
-.formContent button[aria-pressed] { height: auto; min-height: 40px; padding: 8px 4px; white-space: normal; border-radius: 8px; }
+.formContent button[aria-pressed] { height: auto; min-height: 40px; padding: 8px 4px; white-space: normal; border-radius: 14px; }
 .formContent button[aria-pressed=true] { background: #bdadff; color: #151027; }
 .formContent :is(button, a, input):focus-visible { outline: 2px solid #c6bbff; outline-offset: 3px; }
 .hero { position: relative; min-height: 100%; background: #181125; }
