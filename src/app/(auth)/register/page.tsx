@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen w-full flex items-center justify-center bg-background text-zinc-500 font-mono text-sm">Loading registration...</div>}>
+    <Suspense fallback={<div role="status" className="min-h-screen bg-black text-white px-8 py-32"><h1 className="text-3xl">Create your MANZAR account</h1><p className="mt-4 text-zinc-400">Preparing secure signup…</p></div>}>
       <PreRegistrationLoginForm initialMode="signup" />
     </Suspense>
   );

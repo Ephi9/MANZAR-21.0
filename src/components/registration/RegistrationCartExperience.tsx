@@ -442,9 +442,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center text-[var(--ink-secondary)] font-mono text-sm gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-brand)]" aria-label="Loading registration" />
-      </div>
+      <div className={styles.page} role="status" aria-label="Loading event registration"><h1>Event registration</h1><p>Preparing your events and account details…</p><div className="h-48 rounded-3xl bg-white/5 border border-white/10" /></div>
     );
   }
 

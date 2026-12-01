@@ -167,6 +167,7 @@ export async function proxy(request: NextRequest) {
 
   // Redirect to dashboard if logged in and trying to access login/register
   if (session && (pathname === '/login' || pathname === '/register')) {
+    if (pathname === '/register') return NextResponse.redirect(new URL('/cart', request.url));
     let redirectPath = '/dashboard';
     if (session.role === 'ADMIN') redirectPath = '/admin';
     return NextResponse.redirect(new URL(redirectPath, request.url));

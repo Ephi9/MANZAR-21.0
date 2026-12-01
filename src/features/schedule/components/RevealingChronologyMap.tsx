@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CinematicLetterDrop } from '@/components/animations/AaaMotionPrimitives';
+import styles from './schedule.module.css';
 import {
   HeartHandshake,
   Compass,
@@ -312,16 +312,11 @@ export function RevealingChronologyMap() {
   const selectedDay = FESTIVAL_DAYS.find((d) => d.dayId === selectedDayId) || FESTIVAL_DAYS[0];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10 space-y-12">
+    <div className={`${styles.schedule} w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10 space-y-12`}>
       {/* 1. Header Section */}
       <div className="text-center max-w-3xl mx-auto space-y-6">
         <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-heading text-[#F3EDE2] leading-[1.05]">
-          <CinematicLetterDrop
-            text="SCHEDULE & TIMELINE"
-            delayStart={0.05}
-            stagger={0.03}
-            dropHeight={-40}
-          />
+          Your festival, planned.
         </h1>
 
         {/* View Mode Toggle Buttons */}
@@ -335,7 +330,7 @@ export function RevealingChronologyMap() {
                 : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
             }`}
           >
-            Festival Stages Timeline
+            Festival timeline
           </button>
           <button
             type="button"
@@ -346,7 +341,7 @@ export function RevealingChronologyMap() {
                 : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
             }`}
           >
-            Arena Days Breakdown (8–12 Jan)
+            8–12 January
           </button>
         </div>
       </div>

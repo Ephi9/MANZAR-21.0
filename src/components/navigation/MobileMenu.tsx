@@ -23,7 +23,7 @@ interface NavLink {
 const navLinks: NavLink[] = [
   { name: 'Home', href: '/' },
   { name: 'Events', href: '/events' },
-  { name: 'Register', href: '/register' },
+  { name: 'Register', href: '/cart' },
   { name: 'Cart / Passes', href: '/cart' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Merch', href: '/merch' },

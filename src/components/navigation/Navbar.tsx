@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Search, ShoppingBag } from 'lucide-react';
+import { Home, Search, ShoppingBag } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { logoutAction } from '@/features/auth/actions';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
@@ -15,8 +15,9 @@ export interface NavbarProps {
 }
 
 const navLinks = [
+  { name: 'Home', href: '/' },
   { name: 'Events', href: '/events' },
-  { name: 'Register', href: '/register' },
+  { name: 'Register', href: '/cart' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Merch', href: '/merch' },
   { name: 'Archive', href: '/archive' },
@@ -160,7 +161,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                         className="absolute inset-0 rounded-full bg-white/12 border border-white/15 shadow-[0_0_16px_rgba(245,158,11,0.2)] -z-10"
                       />
                     )}
-                    {link.name}
+                    {link.name === 'Home' ? <><Home size={17} aria-hidden="true" /><span className="sr-only">Home</span></> : link.name}
                   </Link>
                 );
               })}
