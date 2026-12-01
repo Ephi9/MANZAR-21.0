@@ -107,7 +107,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
         transition={{ duration: 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10 transform-gpu will-change-transform"
       >
-        <div className="relative max-w-[1600px] mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
+        <div className="relative max-w-[1600px] mx-auto flex items-center justify-between pointer-events-auto min-h-[44px] rounded-full bg-black/30 px-3 py-2 ring-1 ring-white/10 backdrop-blur-xl shadow-[0_0_28px_rgba(245,158,11,0.16)] transition-shadow duration-500 hover:shadow-[0_0_34px_rgba(245,158,11,0.24)]">
           {/* Brand Logo & Title (Top-Left) */}
           <Link
             href="/"
