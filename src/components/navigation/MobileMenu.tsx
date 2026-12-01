@@ -1,246 +1,129 @@
 'use client';
 
-import * as React from 'react';
+import { useEffect, useRef, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, LogOut, LogIn, UserPlus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  ArrowRight, ArrowUpRight, CalendarDays, Camera, History, House, Info,
+  LogIn, LogOut, Search, ShoppingBag, Sprout, Ticket, UserRound, X,
+} from 'lucide-react';
+import styles from './mobile-navigation.module.css';
 
-export interface MobileMenuProps {
-  isOpen: boolean;
+interface MobileMenuProps {
   onClose: () => void;
   user?: { name: string; role: string } | null;
-  onLogout?: () => void;
+  onLogout: () => void;
 }
 
-interface NavLink {
-  name: string;
-  href: string;
-}
-
-const navLinks: NavLink[] = [
-  { name: 'Home', href: '/' },
-  { name: 'Events', href: '/events' },
-  { name: 'Register', href: '/cart' },
-  { name: 'Cart / Passes', href: '/cart' },
-  { name: 'Schedule', href: '/schedule' },
-  { name: 'Merch', href: '/merch' },
-  { name: 'Archive', href: '/archive' },
-  { name: 'Gallery', href: '/gallery' },
-  { name: 'About', href: '/about' },
-  { name: 'Awaaz', href: '/awaaz' },
+const navLinks = [
+  { name: 'Home', href: '/', icon: House },
+  { name: 'Events', href: '/events', icon: Ticket },
+  { name: 'Schedule', href: '/schedule', icon: CalendarDays },
+  { name: 'Merch', href: '/merch', icon: ShoppingBag },
+  { name: 'Gallery', href: '/gallery', icon: Camera },
+  { name: 'Archive', href: '/archive', icon: History },
+  { name: 'About', href: '/about', icon: Info },
+  { name: 'Awaaz', href: '/awaaz', icon: Sprout },
 ];
 
-export function MobileMenu({ isOpen, onClose, user, onLogout }: MobileMenuProps) {
+export function MobileMenu({ onClose, user, onLogout }: MobileMenuProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const trigger = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const desktop = window.matchMedia('(min-width: 80rem)');
+    if (desktop.matches) { onClose(); return; }
+
+    if (searchRef.current) {
+      searchRef.current.value = window.location.pathname === '/events'
+        ? new URLSearchParams(window.location.search).get('search') ?? ''
+        : '';
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+    dialog.showModal();
+    closeRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+    const closeOnDesktop = () => { if (desktop.matches) onClose(); };
+    desktop.addEventListener('change', closeOnDesktop);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', closeOnDesktop);
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [isOpen, onClose]);
+  }, [onClose]);
 
-  const handleLogoutClick = () => {
+  function searchEvents(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = searchRef.current?.value.trim();
     onClose();
-    if (onLogout) {
-      onLogout();
-    } else {
-      fetch('/api/auth/session', { method: 'DELETE' }).finally(() => {
-        document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; Secure; SameSite=Lax;';
-        router.push('/');
-        router.refresh();
-      });
-    }
-  };
+    router.push(query ? `/events?search=${encodeURIComponent(query)}` : '/events');
+  }
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          data-testid="mobile-menu"
-          data-lenis-prevent
-          initial={{ opacity: 0, y: '-100%' }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: '-100%' }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#09090b]/98 backdrop-blur-2xl p-6 overflow-y-auto"
-        >
-          {/* Header with Brand Logo Link and Close Button */}
-          <div className="flex items-center justify-between shrink-0 pb-4 border-b border-white/10">
-            <Link
-              href="/"
-              onClick={onClose}
-              className="flex items-center gap-3 group"
-              aria-label="MANZAR Home"
-            >
-              <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/40 group-hover:border-amber-400 transition-colors">
-                <Image
-                  src="/manzar-logo.png"
-                  alt="MANZAR 21.0 Logo"
-                  fill
-                  sizes="40px"
-                  className="object-cover"
-                />
-              </div>
-              <span className="font-stencil text-xl tracking-wider text-white group-hover:text-amber-300 transition-colors">
-                MANZAR <span className="text-amber-400 text-sm tracking-widest font-normal">21.0</span>
-              </span>
-            </Link>
-            <button
-              onClick={onClose}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
-              aria-label="Close menu"
-            >
-              <X className="h-5 w-5 text-white/90" />
-            </button>
-          </div>
+    <dialog
+      id="mobile-navigation"
+      ref={dialogRef}
+      data-testid="mobile-menu"
+      data-lenis-prevent
+      className={styles.dialog}
+      aria-label="MANZAR menu"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className={styles.sheet}>
+        <header className={styles.sheetHeader}>
+          <Link href="/" onClick={onClose} className={styles.sheetBrand} aria-label="MANZAR Home">
+            <Image src="/manzar-logo.png" alt="" width={36} height={36} />
+            <span>MANZAR <strong>21.0</strong></span>
+          </Link>
+          <button ref={closeRef} type="button" className={styles.close} aria-label="Close menu" onClick={onClose}><X size={20} aria-hidden="true" /></button>
+        </header>
 
-          {/* Navigation Links Area - scroll safe, all items visible */}
-          <div className="flex-1 flex flex-col justify-start py-4 sm:py-6 space-y-4 sm:space-y-6 min-h-0">
-            <nav className="flex flex-col space-y-1.5 sm:space-y-2" aria-label="Mobile Navigation">
-              {navLinks.map((link, i) => {
-                const isActive =
-                  pathname === link.href ||
-                  (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <motion.div
-                    key={link.name}
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.03 * (i + 1), duration: 0.3 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={onClose}
-                      className={`flex items-center justify-between text-xl sm:text-2xl font-bold tracking-tight transition-colors py-1.5 sm:py-2 px-3 rounded-xl ${
-                        isActive
-                          ? 'text-amber-400 bg-white/5 font-extrabold'
-                          : 'text-white/90 hover:text-white hover:bg-white/5'
-                      }`}
-                    >
-                      <span>{link.name}</span>
-                      {isActive && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.9)]" />
-                      )}
-                    </Link>
-                  </motion.div>
-                );
-              })}
-            </nav>
+        <form className={styles.search} onSubmit={searchEvents} role="search">
+          <Search size={18} aria-hidden="true" />
+          <input ref={searchRef} type="search" aria-label="Search events, categories, or venues" placeholder="Search events" />
+          <button type="submit" aria-label="Submit event search"><ArrowRight size={18} aria-hidden="true" /></button>
+        </form>
 
-            {/* Auth and Action Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.3 }}
-              className="mt-2 border-t border-white/10 pt-5"
-            >
-              {user ? (
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between px-2">
-                    <span className="text-sm font-medium text-zinc-400">
-                      Signed in as <span className="text-white font-semibold">{user.name}</span>
-                    </span>
-                    <span className="px-2 py-0.5 text-[10px] font-mono uppercase font-bold rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                      {user.role}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-2.5">
-                    {user.role === 'ADMIN' ? (
-                      <Link href="/admin" onClick={onClose} className="w-full">
-                        <Button className="w-full bg-amber-500 hover:bg-amber-400 text-black font-semibold">
-                          Admin Panel
-                        </Button>
-                      </Link>
-                    ) : (
-                      <Link href="/dashboard" onClick={onClose} className="w-full">
-                        <Button className="w-full bg-white/10 hover:bg-white/20 text-white font-semibold">
-                          Delegate Dashboard
-                        </Button>
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleLogoutClick}
-                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 text-sm font-medium transition-colors cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Log Out</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  <Link href="/login" onClick={onClose} className="w-full">
-                    <Button
-                      size="lg"
-                      className="w-full inline-flex items-center justify-center gap-2 text-base font-bold bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black shadow-[0_0_20px_rgba(245,158,11,0.3)] transition-all cursor-pointer"
-                    >
-                      <LogIn className="w-4 h-4" />
-                      <span>Sign In / Login</span>
-                    </Button>
-                  </Link>
-                  <Link href="/register" onClick={onClose} className="w-full">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="w-full inline-flex items-center justify-center gap-2 text-sm font-semibold border-white/20 hover:bg-white/10 text-white transition-all cursor-pointer"
-                    >
-                      <UserPlus className="w-4 h-4" />
-                      <span>Register for MANZAR</span>
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </motion.div>
-          </div>
+        <nav aria-label="Mobile Navigation" className={styles.destinations}>
+          {navLinks.map(({ name, href, icon: Icon }) => {
+            const active = pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
+            return <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={onClose}><Icon size={19} aria-hidden="true" /> {name}</Link>;
+          })}
+        </nav>
 
-          {/* Social Links Footer */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-            className="flex justify-center gap-6 pt-4 pb-2 border-t border-white/10 shrink-0"
-          >
-            {[
-              { name: 'Instagram', href: 'https://www.instagram.com/manzarict/' },
-              { name: 'LinkedIn', href: 'https://www.linkedin.com/company/manzarict/' },
-            ].map((social) => (
-              <a
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-zinc-400 hover:text-amber-400 transition-colors"
-              >
-                {social.name}
-              </a>
-            ))}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className={styles.menuActions}>
+          <Link href="/cart" onClick={onClose} className={styles.register} aria-current={pathname === '/cart' ? 'page' : undefined}>
+            <Ticket size={18} aria-hidden="true" /><span>Register</span><ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+          {user ? (
+            <>
+              <Link href={user.role === 'ADMIN' ? '/admin' : '/dashboard'} onClick={onClose} className={styles.account}>
+                <UserRound size={17} aria-hidden="true" />{user.role === 'ADMIN' ? 'Admin Panel' : 'My passes'}
+              </Link>
+              <button type="button" className={styles.account} onClick={() => { onClose(); onLogout(); }}><LogOut size={17} aria-hidden="true" /> Log out</button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className={styles.account} onClick={onClose}><LogIn size={17} aria-hidden="true" /> Sign in</Link>
+              <Link href="/register" className={styles.account} onClick={onClose}>Create account</Link>
+            </>
+          )}
+        </div>
+        <footer className={styles.social}>
+          <a href="https://www.instagram.com/manzarict/" target="_blank" rel="noopener noreferrer">Instagram <ArrowUpRight size={13} aria-hidden="true" /></a>
+          <a href="https://www.linkedin.com/company/manzarict/" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={13} aria-hidden="true" /></a>
+        </footer>
+      </div>
+    </dialog>
   );
 }

@@ -1,0 +1,88 @@
+.menuToggle, .bag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid #ffffff24;
+  background: #12111be8;
+  color: #f4f1fb;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.menuToggle { color: #f0d698; border-color: #e8c87854; }
+.bag { position: relative; min-width: 44px; }
+.menuToggle:hover, .bag:hover { background: #282335; }
+
+.dialog {
+  --ink: #f4f1fb;
+  --muted: #beb8ce;
+  --edge: #ffffff1e;
+  --gold: #f0d698;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: var(--ink);
+}
+.dialog[open] { display: grid; align-items: start; justify-items: end; }
+.dialog::backdrop { background: #080710b8; }
+.sheet {
+  width: min(100%, 430px);
+  padding: 15px;
+  border: 1px solid var(--edge);
+  border-radius: 25px;
+  background: #171521;
+  box-shadow: 0 14px 44px #0605108c;
+}
+.sheetHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; }
+.sheetBrand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-stencil), sans-serif; font-size: 20px; line-height: 1; white-space: nowrap; }
+.sheetBrand img { border-radius: 50%; }
+.sheetBrand strong { color: var(--gold); font-size: 12px; font-weight: 400; }
+.close, .search button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 13px; color: var(--ink); background: #ffffff0d; cursor: pointer; }
+.close:hover, .search button:hover { background: #ffffff1a; }
+.search { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 4px 4px 4px 13px; border: 1px solid var(--edge); border-radius: 16px; background: #100e17; color: var(--muted); }
+.search:focus-within { border-color: #f0d6989c; }
+.search input { flex: 1; min-width: 0; width: 100%; min-height: 44px; outline: none; color: var(--ink); background: transparent; font-size: 16px; }
+.search input::placeholder { color: var(--muted); }
+.destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.destinations a { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 9px 12px; border-radius: 14px; border: 1px solid transparent; background: #ffffff08; font-size: 14px; font-weight: 600; }
+.destinations svg { flex: none; color: var(--muted); }
+.destinations a:hover { background: #ffffff14; }
+.destinations a[aria-current] { border-color: #d5b46b6e; background: #d5b46b1c; }
+.destinations a[aria-current], .destinations a[aria-current] svg { color: var(--gold); }
+.menuActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-top: 15px; margin-top: 15px; border-top: 1px solid var(--edge); }
+.menuActions :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px; border-radius: 14px; font-size: 13px; font-weight: 650; cursor: pointer; }
+.register { grid-column: 1 / -1; background: var(--gold); color: #211828; }
+.register:hover { background: #ffe8b9; }
+.account { border: 1px solid var(--edge); color: var(--ink); }
+.account:hover { background: #ffffff14; }
+.social { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.social a { display: inline-flex; gap: 4px; align-items: center; min-height: 34px; }
+.social a:hover { color: var(--gold); }
+.sheet :is(button, a):focus-visible, .menuToggle:focus-visible, .bag:focus-visible { outline: 2px solid #f0d698; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] .sheet { animation: menu-appear .24s cubic-bezier(.22, 1, .36, 1); }
+  .menuToggle, .bag, .sheet :is(button, a) { transition: background-color .18s ease, border-color .18s ease; }
+  @keyframes menu-appear {
+    from { opacity: .5; translate: 0 -9px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+@media (max-width: 350px) {
+  .sheet { padding: 12px; }
+  .menuToggle { padding-inline: 10px; }
+}

@@ -72,11 +72,12 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
     await expect(brandLink).toHaveAttribute('href', '/');
 
     // Verify action buttons are present
-    const loginButton = mobileMenu.getByRole('button', { name: /Sign In \/ Login/i });
+    const loginButton = mobileMenu.getByRole('link', { name: 'Sign in', exact: true });
     await expect(loginButton).toBeVisible();
 
-    const registerButton = mobileMenu.getByRole('button', { name: /Register for MANZAR/i });
+    const registerButton = mobileMenu.getByRole('link', { name: 'Register', exact: true });
     await expect(registerButton).toBeVisible();
+    await expect(registerButton).toHaveAttribute('href', '/cart');
 
     // Verify close button dismisses menu
     const closeButton = mobileMenu.getByRole('button', { name: /Close menu/i });
@@ -136,13 +137,45 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
     await expect(homeLink).toBeVisible();
 
     // Verify last link (Awaaz) and action buttons are accessible via scroll
-    const registerButton = mobileMenu.getByRole('button', { name: /Register for MANZAR/i });
+    const registerButton = mobileMenu.getByRole('link', { name: 'Register', exact: true });
     await registerButton.scrollIntoViewIfNeeded();
     await expect(registerButton).toBeVisible();
 
     // Test dismiss via Escape key
     await page.keyboard.press('Escape');
     await expect(mobileMenu).not.toBeVisible();
+  });
+
+  test('menu search, focus restoration, and signed-in links work at 320px', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: { name: 'Test delegate', role: 'STUDENT' } } }));
+    await page.goto('/events');
+    const toggle = page.getByRole('button', { name: 'Toggle menu' });
+    await toggle.click();
+    const menu = page.getByRole('dialog', { name: 'MANZAR menu' });
+    await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'My passes' })).toHaveAttribute('href', '/dashboard');
+    await expect(menu.getByRole('link', { name: 'Events', exact: true })).toHaveAttribute('aria-current', 'page');
+    await page.screenshot({ path: testInfo.outputPath('mobile-menu-320.png') });
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await menu.getByRole('searchbox').fill('Open Mic');
+    await menu.getByRole('button', { name: 'Submit event search' }).click();
+    await expect(page).toHaveURL(/\/events\?search=Open%20Mic$/);
+    await expect(menu).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  test('mobile merch keeps the bag and menu controls available side by side', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/merch');
+    await expect(page.getByRole('button', { name: 'Toggle menu' })).toBeVisible();
+    await page.getByTestId('navbar-merch-cart-mobile').click();
+    await expect(page.getByRole('dialog', { name: 'Festival Merchandise Bag' })).toBeVisible();
   });
 });
 

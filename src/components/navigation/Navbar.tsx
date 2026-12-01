@@ -4,11 +4,12 @@ import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Home, Search, ShoppingBag } from 'lucide-react';
+import { motion, useScroll, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { Home, Menu, Search, ShoppingBag } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { logoutAction } from '@/features/auth/actions';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
+import styles from './mobile-navigation.module.css';
 
 export interface NavbarProps {
   user?: { name: string; role: string } | null;
@@ -33,16 +34,16 @@ export function Navbar({ user: initialUser }: NavbarProps) {
       setUser(initialUser);
       return;
     }
-    if (typeof document !== 'undefined' && document.cookie.includes('manzar-session')) {
-      fetch('/api/auth/session')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data?.user) {
-            setUser({ name: data.user.name, role: data.user.role });
-          }
-        })
-        .catch(() => {});
-    }
+    const request = new AbortController();
+    fetch('/api/auth/session', { signal: request.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!request.signal.aborted && data?.user) {
+          setUser({ name: data.user.name, role: data.user.role });
+        }
+      })
+      .catch(() => {});
+    return () => request.abort();
   }, [initialUser]);
 
   const pathname = usePathname();
@@ -50,8 +51,10 @@ export function Navbar({ user: initialUser }: NavbarProps) {
   const isMerchPage = pathname === '/merch' || pathname.startsWith('/merch/');
   const { totalItems, totalPrice, openCart } = useMerchCart();
   const { scrollY } = useScroll();
+  const reducedMotion = useReducedMotion();
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const closeMobileMenu = React.useCallback(() => setIsMobileMenuOpen(false), []);
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
   const [eventSearch, setEventSearch] = React.useState('');
   const lastYRef = React.useRef(0);
@@ -88,6 +91,8 @@ export function Navbar({ user: initialUser }: NavbarProps) {
       // safe-action ignore
     }
     document.cookie = 'manzar-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; Secure; SameSite=Lax;';
+    setUser(null);
+    setIsLoggingOut(false);
     router.push('/');
     router.refresh();
   };
@@ -105,7 +110,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
           hidden: { y: '-120%', opacity: 0 },
         }}
         animate={hidden && !isMerchPage ? 'hidden' : 'visible'}
-        transition={{ duration: 0.35, ease: 'easeInOut' }}
+        transition={{ duration: reducedMotion ? 0 : 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10 transform-gpu will-change-transform"
       >
         <div className="relative max-w-[1600px] mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
@@ -285,14 +290,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
             )}
           </div>
 
-          {/* Mobile Right Controls: Merch Cart Button (on /merch) + Circular Frosted Glass Toggle */}
           <div className="flex items-center gap-2 xl:hidden z-10 shrink-0">
-            {pathname === '/events' && (
-              <label className="inline-flex h-10 w-32 items-center gap-1.5 rounded-full bg-white/10 px-2.5 ring-1 ring-white/15 backdrop-blur" aria-label="Search events">
-                <Search className="h-4 w-4 text-white/90" aria-hidden="true" />
-                <input type="search" value={eventSearch} onChange={(e) => updateEventSearch(e.target.value)} placeholder="Search" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/45" aria-label="Search events, categories, or venues" />
-              </label>
-            )}
             {isMerchPage && (
               <button
                 type="button"
@@ -303,7 +301,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
                     : 'Open festival merch bag'
                 }
                 data-testid="navbar-merch-cart-mobile"
-                className="relative inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-mono font-bold text-white backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+                className={styles.bag}
               >
                 <div className="relative flex items-center justify-center">
                   <ShoppingBag className="w-4 h-4 text-white" />
@@ -322,38 +320,22 @@ export function Navbar({ user: initialUser }: NavbarProps) {
             )}
 
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/20 transition-colors"
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className={styles.menuToggle}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-haspopup="dialog"
               aria-label="Toggle menu"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5 text-white/90"
-              >
-                <path d="M4 5h16" />
-                <path d="M4 12h16" />
-                <path d="M4 19h16" />
-              </svg>
+              <Menu size={18} aria-hidden="true" />
+              <span>Menu</span>
             </button>
           </div>
         </div>
       </motion.header>
 
-      <MobileMenu
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-        user={user}
-        onLogout={handleLogout}
-      />
+      {isMobileMenuOpen && <MobileMenu onClose={closeMobileMenu} user={user} onLogout={handleLogout} />}
     </>
   );
 }
