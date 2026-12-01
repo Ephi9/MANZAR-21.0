@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
+import { Search, ShoppingBag } from 'lucide-react';
 import { MobileMenu } from './MobileMenu';
 import { logoutAction } from '@/features/auth/actions';
 import { useMerchCart } from '@/components/merch/MerchCartContext';
@@ -52,7 +52,17 @@ export function Navbar({ user: initialUser }: NavbarProps) {
   const [hidden, setHidden] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [eventSearch, setEventSearch] = React.useState('');
   const lastYRef = React.useRef(0);
+
+  React.useEffect(() => {
+    setEventSearch(pathname === '/events' ? new URLSearchParams(window.location.search).get('search') ?? '' : '');
+  }, [pathname]);
+
+  const updateEventSearch = (value: string) => {
+    setEventSearch(value);
+    router.replace(value ? `/events?search=${encodeURIComponent(value)}` : '/events', { scroll: false });
+  };
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     if (isMerchPage) return; // Keep top navbar fixed and visible on merch page so cart remains pinned at top right
@@ -180,6 +190,12 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
           {/* Right Action: Merch Cart Button (on /merch) + User Profile Pill or Login Button */}
           <div className="hidden xl:flex items-center gap-3 z-10 shrink-0">
+            {pathname === '/events' && (
+              <label className="inline-flex h-10 w-56 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 text-white/70 backdrop-blur-md">
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <input type="search" aria-label="Search events, categories, or venues" placeholder="Search events..." value={eventSearch} onChange={(e) => updateEventSearch(e.target.value)} className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/45" />
+              </label>
+            )}
             {isMerchPage && (
               <button
                 type="button"
@@ -270,6 +286,12 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
           {/* Mobile Right Controls: Merch Cart Button (on /merch) + Circular Frosted Glass Toggle */}
           <div className="flex items-center gap-2 xl:hidden z-10 shrink-0">
+            {pathname === '/events' && (
+              <label className="inline-flex h-10 w-32 items-center gap-1.5 rounded-full bg-white/10 px-2.5 ring-1 ring-white/15 backdrop-blur" aria-label="Search events">
+                <Search className="h-4 w-4 text-white/90" aria-hidden="true" />
+                <input type="search" value={eventSearch} onChange={(e) => updateEventSearch(e.target.value)} placeholder="Search" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/45" aria-label="Search events, categories, or venues" />
+              </label>
+            )}
             {isMerchPage && (
               <button
                 type="button"

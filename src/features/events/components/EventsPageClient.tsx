@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 import styles from './events-directory.module.css';
 
@@ -11,7 +11,8 @@ interface Props {
 
 export function EventsPageClient({ initialEvents }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get('search') ?? '';
 
   const availableCategories = useMemo(() => {
     const map = new Map<string, { slug: string; name: string }>();
@@ -57,45 +58,15 @@ export function EventsPageClient({ initialEvents }: Props) {
 
   return (
     <div className={styles.directory}>
-      <header className={styles.masthead}>
-        <div className={styles.intro}>
-          <h1 className={styles.title}>THE STAGE<br /><span>IS YOURS.</span></h1>
-          <p>Flagship spectacles, competitions, and the moments in between.</p>
-        </div>
-        <label className={styles.search}>
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="Search events, categories, or venues"
-            placeholder="Search events, venues..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={styles.searchInput}
-          />
-        </label>
-      </header>
-
       {availableCategories.length > 1 && (
-        <div className={styles.filterRail} role="group" aria-label="Filter events by category">
-          <button
-            type="button"
-            aria-pressed={selectedCategory === 'all'}
-            onClick={() => setSelectedCategory('all')}
-            className={`${styles.filterButton} ${selectedCategory === 'all' ? styles.filterActive : ''}`}
-          >
-            All Categories ({initialEvents.length})
-          </button>
-          {availableCategories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              aria-pressed={selectedCategory === cat.slug}
-              onClick={() => setSelectedCategory(cat.slug)}
-              className={`${styles.filterButton} ${selectedCategory === cat.slug ? styles.filterActive : ''}`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        <div className={styles.filterRail}>
+          <label className={styles.categorySelectLabel}>
+            Category
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className={styles.categorySelect}>
+              <option value="all">All categories ({initialEvents.length})</option>
+              {availableCategories.map((cat) => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+            </select>
+          </label>
         </div>
       )}
 
@@ -152,7 +123,7 @@ export function EventsPageClient({ initialEvents }: Props) {
                   type="button"
                   onClick={() => {
                     setSelectedCategory('all');
-                    setSearchQuery('');
+                    window.history.replaceState(null, '', '/events');
                   }}
                   className="px-4 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 hover:border-[#A06932] transition-colors cursor-pointer"
                 >

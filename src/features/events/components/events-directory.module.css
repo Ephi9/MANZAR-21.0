@@ -20,6 +20,9 @@
 .filterButton { flex: 0 0 auto; min-height: 38px; padding: 0 17px; border: 1px solid #ffffff23; border-radius: 999px; color: #aeb2c9; background: #ffffff04; font-family: var(--font-body), sans-serif; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
 .filterButton:hover { border-color: #ffffff65; color: #fff; }
 .filterButton.filterActive { border-color: var(--event-lime); background: var(--event-lime); color: #10120c; }
+.categorySelectLabel { display: inline-flex; align-items: center; gap: 10px; color: #aeb2c9; font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+.categorySelect { min-height: 40px; border: 1px solid #ffffff23; border-radius: 12px; padding: 0 34px 0 13px; color: #f6f4ff; background: #17171b; font: inherit; text-transform: none; letter-spacing: normal; }
+.categorySelect:focus-visible { outline: 2px solid var(--event-lime); outline-offset: 2px; }
 .results { display: grid; gap: 56px; }
 .section { display: grid; gap: 24px; }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid #ffffff24; }
