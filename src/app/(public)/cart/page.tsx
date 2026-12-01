@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 
 export default async function CartPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const { event } = await searchParams;
-  return <RegistrationCartExperience initialEventSlug={typeof event === 'string' ? event : undefined} />;
+  return <RegistrationCartExperience key={typeof event === 'string' ? event : 'events'} initialEventSlug={typeof event === 'string' ? event : undefined} />;
 }

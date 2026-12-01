@@ -977,7 +977,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
             </div>
 
             {/* Manzar Night Pass Line Item & Tier Meter */}
-            <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 space-y-2.5 text-xs">
+            {initialEventSlug === 'manzar-night' ? <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 space-y-2.5 text-xs">
               <label className="flex items-start justify-between gap-2 cursor-pointer">
                 <div className="flex items-start gap-2">
                   <input
@@ -1024,6 +1024,8 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
               )}
             </div>
 
+            : <Link href="/cart?event=manzar-night" className={styles.textButton}>Get a Manzar Night pass</Link>}
+
             {/* Price Breakdown */}
             <div className="space-y-1.5 text-xs font-mono pt-1">
               <div className="flex justify-between text-[var(--ink-muted)]">
@@ -1033,7 +1035,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
               <div className="flex justify-between text-[var(--ink-muted)]">
                 <span>Manzar Night Pass</span>
                 <span>
-                  {category === 'ICT_STUDENT' ? 'FREE (₹0)' : `₹${pricingPreview.nightFinal}`}
+                  {includeManzarNight ? category === 'ICT_STUDENT' ? 'FREE (₹0)' : `₹${pricingPreview.nightFinal}` : 'Not included'}
                 </span>
               </div>
               <div className="flex justify-between text-base font-bold text-[var(--ink-primary)] pt-2.5 border-t border-[var(--border-subtle)]">
