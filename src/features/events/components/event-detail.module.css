@@ -22,12 +22,13 @@
 .subtitle { max-width: 64ch; margin-top: 16px; font-size: clamp(14px, 1.4vw, 18px); color: #c2c1cf; line-height: 1.6; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1360px; margin: 36px auto 0; padding: 0 48px; gap: 48px; }
 .copy { min-width: 0; }
-.copy h2 { font-family: var(--font-heading), sans-serif; font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; line-height: 1.18; letter-spacing: -.045em; color: var(--event-accent); background: none; filter: none; }
+.copy h2 { font-family: var(--font-heading), sans-serif; font-size: clamp(21px, 2vw, 27px); font-weight: 600; line-height: 1.25; letter-spacing: -.035em; color: var(--event-accent); background: none; filter: none; }
 .copy h2 > span { color: inherit; background: none; filter: none; }
+.copy h2 > svg { display: none; }
 .copy h3 { font-family: var(--font-heading), sans-serif; letter-spacing: -.025em; line-height: 1.4; }
 .copy p, .copy li { line-height: 1.8; }
 .copy section { scroll-margin-top: 100px; }
-.copy section + section { padding-top: 12px; }
+.copy section + section { padding-top: 4px; }
 .round { padding: 24px; background: #101017; border: 1px solid #ffffff10; border-left: 2px solid color-mix(in srgb, var(--event-accent), transparent 40%); border-radius: 4px 16px 16px 4px; }
 .roundMeta > span { padding: 4px 0; border: 0; border-radius: 0; background: none; color: #bcbacb; }
 .roundMeta > span + span { padding-left: 12px; border-left: 1px solid #ffffff26; }

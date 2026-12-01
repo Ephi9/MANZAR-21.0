@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import {
@@ -109,17 +108,14 @@ export function EventDetailPage({ event }: Props) {
     <div className={styles.page} style={{ '--event-accent': eventTheme.accent, '--event-end': category?.color || '#d8c6ff' } as CSSProperties}>
       {/* Hero Header - Mobile Responsive */}
       <div className={styles.hero}>
-        <motion.div
-          initial={{ scale: 1.09, opacity: 0.25 }}
-          animate={{ scale: 1, opacity: 0.6 }}
-          transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+        <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
             backgroundImage: coverImage
               ? `url(${coverImage})`
               : 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
           }}
-        />
+        ></div>
         <div className={styles.heroShade} />
 
         {/* Navigation Back */}
@@ -135,18 +131,14 @@ export function EventDetailPage({ event }: Props) {
 
         {/* Title */}
         <div className={styles.heroContent}>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-          >
+          <div>
             <h1 className={styles.title}>{title}</h1>
             {rulebook?.subtitle && (
               <p className={styles.subtitle}>
                 {rulebook.subtitle}
               </p>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -166,7 +158,7 @@ export function EventDetailPage({ event }: Props) {
             />
           ) : (
             <>
-              <SectionEntrance variant="glitch-lock">
+              <SectionEntrance variant="none">
                 <section className="bg-zinc-950/40 rounded-2xl p-6 md:p-8 backdrop-blur-sm space-y-4">
                   <h2 className={`text-2xl font-black font-heading bg-linear-to-r ${eventTheme.gradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]`}>
                     About the Event
@@ -178,7 +170,7 @@ export function EventDetailPage({ event }: Props) {
               </SectionEntrance>
 
               {eligibility && (
-                <SectionEntrance variant="shutter">
+                <SectionEntrance variant="none">
                   <section className="bg-zinc-950/40 rounded-2xl p-6 md:p-8 backdrop-blur-sm space-y-4">
                     <h2 className={`text-2xl font-black font-heading flex items-center gap-2.5 bg-linear-to-r ${eventTheme.gradient} bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]`}>
                       <Users className="w-5 h-5" style={{ color: eventTheme.accent }} aria-hidden="true" />
@@ -192,7 +184,7 @@ export function EventDetailPage({ event }: Props) {
               )}
 
               {rules && (
-                <SectionEntrance variant="terminal-boot">
+                <SectionEntrance variant="none">
                   <section className="bg-zinc-950/40 rounded-2xl p-6 md:p-8 backdrop-blur-sm space-y-4">
                     <h2 className={`text-2xl font-black font-heading flex items-center gap-2.5 bg-linear-to-r ${eventTheme.gradient} bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]`}>
                       <ShieldCheck className="w-5 h-5" style={{ color: eventTheme.accent }} aria-hidden="true" />
@@ -216,12 +208,7 @@ export function EventDetailPage({ event }: Props) {
 
         {/* Right Col: Sticky Quick-Facts & Registration Action Box (First on Mobile) */}
         <aside className="space-y-6 order-first lg:order-last" aria-label="Event summary and registration">
-          <motion.div
-            initial={{ opacity: 0, x: 32, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={styles.summary}
-          >
+          <div className={styles.summary}>
             <div className={styles.facts}>
               {/* Date & Schedule */}
               <div className="flex items-start gap-3">
@@ -338,7 +325,7 @@ export function EventDetailPage({ event }: Props) {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </aside>
       </div>
     </div>

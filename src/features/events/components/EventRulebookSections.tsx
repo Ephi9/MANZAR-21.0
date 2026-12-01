@@ -231,9 +231,9 @@ export function EventRulebookSections({
   const themeAccent = eventTheme.accent;
 
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="space-y-10 sm:space-y-12">
       {/* 1. Event Overview */}
-      <SectionEntrance variant="glitch-lock">
+      <SectionEntrance variant="none">
         <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className={`text-2xl sm:text-3xl md:text-4xl font-black tracking-tight font-heading bg-linear-to-r ${themeGradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
@@ -294,7 +294,7 @@ export function EventRulebookSections({
 
       {/* 2. Performance Categories (Open Mic) */}
       {rulebook.performanceCategories && (
-        <SectionEntrance variant="shutter">
+        <SectionEntrance variant="none">
           <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight font-heading flex items-center gap-3">
             <Sparkles className="w-5 h-5 shrink-0" style={{ color: themeAccent }} aria-hidden="true" />
@@ -327,7 +327,7 @@ export function EventRulebookSections({
 
       {/* 3. Eligibility & Team Composition */}
       {rulebook.eligibilityAndTeam && rulebook.eligibilityAndTeam.length > 0 && (
-        <SectionEntrance variant="terminal-boot">
+        <SectionEntrance variant="none">
           <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight font-heading flex items-center gap-3">
             <Users className="w-5 h-5 shrink-0" style={{ color: themeAccent }} aria-hidden="true" />
@@ -353,7 +353,7 @@ export function EventRulebookSections({
 
       {/* 4A. Single-Track Rounds */}
       {rulebook.rounds && rulebook.rounds.length > 0 && (
-        <SectionEntrance variant="flip-roster">
+        <SectionEntrance variant="none">
           <section className="space-y-5">
           <h2 className={`text-2xl sm:text-3xl font-black tracking-tight font-heading bg-linear-to-r ${themeGradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
             Competition Format &amp; Rounds
@@ -369,7 +369,7 @@ export function EventRulebookSections({
 
       {/* 4B. Multi-Track Formats (Solo & Group) */}
       {rulebook.tracks && rulebook.tracks.length > 0 && (
-        <SectionEntrance variant="flip-roster">
+        <SectionEntrance variant="none">
           <section className="space-y-6">
           <h2 className={`text-2xl sm:text-3xl font-black tracking-tight font-heading bg-linear-to-r ${themeGradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
             Competition Format &amp; Categories
@@ -426,7 +426,7 @@ export function EventRulebookSections({
 
       {/* 5. Compulsory Themes (Cine-Maa) */}
       {rulebook.compulsoryThemes && (
-        <SectionEntrance variant="blast-door">
+        <SectionEntrance variant="none">
           <section className="space-y-4">
           <h2 className={`text-2xl sm:text-3xl font-black tracking-tight font-heading bg-linear-to-r ${themeGradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
             Compulsory Final-Round Themes
@@ -455,7 +455,7 @@ export function EventRulebookSections({
 
       {/* 6. Rules, Guidelines & Restrictions */}
       {rulebook.ruleSections && rulebook.ruleSections.length > 0 && (
-        <SectionEntrance variant="terminal-boot">
+        <SectionEntrance variant="none">
           <section className="space-y-6">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight font-heading flex items-center gap-3">
             <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: themeAccent }} aria-hidden="true" />
@@ -490,7 +490,7 @@ export function EventRulebookSections({
 
       {/* 7. Judging Criteria (Semantic Accessible Table or List) */}
       {(rulebook.judgingMarksTable || rulebook.judgingCriteriaList) && (
-        <SectionEntrance variant="shutter">
+        <SectionEntrance variant="none">
           <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black font-heading flex items-center gap-3">
             <Award className="w-5 h-5 shrink-0" style={{ color: themeAccent }} aria-hidden="true" />
@@ -581,7 +581,7 @@ export function EventRulebookSections({
       {(rulebook.registrationDetails ||
         rulebook.prizesDetails ||
         rulebook.pendingConfirmationNotes) && (
-        <SectionEntrance variant="reactor-surge">
+        <SectionEntrance variant="none">
           <section className="space-y-5">
           <h2 className={`text-2xl sm:text-3xl font-black tracking-tight font-heading bg-linear-to-r ${themeGradient} bg-clip-text text-transparent inline-block drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
             Registration &amp; Prizes
@@ -659,7 +659,7 @@ export function EventRulebookSections({
 
       {/* Closing Quote */}
       {rulebook.closingQuote && (
-        <SectionEntrance variant="glitch-lock">
+        <SectionEntrance variant="none">
           <div
             className="rounded-2xl bg-zinc-950/70 border border-zinc-800/80 p-5 flex items-center gap-3 text-sm sm:text-base italic"
             style={{ color: themeAccent }}
@@ -698,7 +698,7 @@ export function CoordinatorContactsSection({
   const eventTheme = getEventTheme(slug);
 
   return (
-    <SectionEntrance variant="terminal-boot">
+    <SectionEntrance variant="none">
       <section
         id="event-coordinators"
         className="space-y-4"

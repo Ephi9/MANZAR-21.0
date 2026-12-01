@@ -138,6 +138,7 @@ export function TacticalSliceText({
 }
 
 export type AaaEntranceVariant =
+  | 'none'
   | 'shutter'
   | 'blast-door'
   | 'glitch-lock'
@@ -146,6 +147,7 @@ export type AaaEntranceVariant =
   | 'terminal-boot';
 
 const SECTION_VARIANTS: Record<AaaEntranceVariant, Variants> = {
+  none: { hidden: {}, visible: {} },
   shutter: {
     hidden: {
       opacity: 0,
@@ -248,7 +250,7 @@ export function SectionEntrance({
 }: SectionEntranceProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  if (variant === 'none' || prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { EventPreviewCard } from '@/components/events/EventPreviewCard';
 import styles from './events-directory.module.css';
@@ -13,7 +12,6 @@ interface Props {
 export function EventsPageClient({ initialEvents }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const prefersReducedMotion = useReducedMotion();
 
   const availableCategories = useMemo(() => {
     const map = new Map<string, { slug: string; name: string }>();
@@ -107,37 +105,14 @@ export function EventsPageClient({ initialEvents }: Props) {
           {activeLineupEvents.length > 0 && (
             <section className={styles.section} aria-labelledby="active-lineup-title">
               <div className={styles.sectionHeading}>
-                <h2 id="active-lineup-title" className={styles.sectionTitle}>THE HEADLINERS</h2>
-                <p className={styles.sectionDescription}>
-                  Inaugural orientation and flagship cultural arena spectacle.
-                </p>
+                <h2 id="active-lineup-title" className={styles.sectionTitle}>Featured events</h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [perspective:1200px]">
-                {activeLineupEvents.map((event: any, idx: number) => (
-                  <motion.div
-                    key={event.id}
-                    initial={
-                      prefersReducedMotion
-                        ? false
-                        : {
-                            opacity: idx === 0 ? 1 : 0,
-                            x: idx === 0 ? 0 : idx * -140,
-                            y: idx === 0 ? 0 : idx * 6,
-                            rotateZ: idx === 0 ? 0 : idx * 3,
-                            scale: idx === 0 ? 1 : 0.92,
-                          }
-                    }
-                    animate={{ opacity: 1, x: 0, y: 0, rotateZ: 0, scale: 1 }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 130,
-                      damping: 22,
-                      delay: 0.08 + idx * 0.08,
-                    }}
-                  >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {activeLineupEvents.map((event: any) => (
+                  <div key={event.id}>
                     <EventPreviewCard event={event} />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </section>
@@ -146,74 +121,30 @@ export function EventsPageClient({ initialEvents }: Props) {
           {competitionAndSocialEvents.length > 0 && (
             <section className={styles.section} aria-labelledby="events-lineup-title">
               <div className={styles.sectionHeading}>
-                <h2 id="events-lineup-title" className={styles.sectionTitle}>PICK YOUR ARENA</h2>
-                <p className={styles.sectionDescription}>
-                  Explore all official competitions with complete rulebooks and registration.
-                </p>
+                <h2 id="events-lineup-title" className={styles.sectionTitle}>Competitions &amp; initiatives</h2>
               </div>
 
-              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [perspective:1200px]">
-                <AnimatePresence mode="popLayout">
-                  {competitionAndSocialEvents.map((event: any, idx: number) => (
-                    <motion.div
-                      key={event.id}
-                      layout
-                      initial={
-                        prefersReducedMotion
-                          ? { opacity: 0 }
-                          : {
-                              opacity: idx === 0 ? 1 : 0,
-                              scale: idx === 0 ? 1 : 0.9,
-                              y: idx === 0 ? 0 : -Math.floor(idx / 3) * 40,
-                              x: idx === 0 ? 0 : -(idx % 3) * 140,
-                              rotateZ: idx === 0 ? 0 : Math.min(10, idx * 1.5),
-                            }
-                      }
-                      whileInView={{
-                        opacity: 1,
-                        scale: 1,
-                        y: 0,
-                        x: 0,
-                        rotateZ: 0,
-                      }}
-                      viewport={{ once: true, amount: 0.08 }}
-                      exit={{ opacity: 0, scale: 0.92 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 125,
-                        damping: 22,
-                        delay: (idx % 6) * 0.065,
-                      }}
-                    >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {competitionAndSocialEvents.map((event: any) => (
+                    <div key={event.id}>
                       <EventPreviewCard event={event} />
-                    </motion.div>
+                    </div>
                   ))}
-                </AnimatePresence>
-              </motion.div>
+              </div>
             </section>
           )}
         </div>
       ) : (
         /* Filtered/Searched Events Grid */
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[40vh]">
-          <AnimatePresence mode="popLayout">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[40vh]">
             {filteredEvents.length > 0 ? (
               filteredEvents.map((event) => (
-                <motion.div
-                  key={event.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                >
+                <div key={event.id}>
                   <EventPreviewCard event={event} />
-                </motion.div>
+                </div>
               ))
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+              <div
                 className="col-span-full flex flex-col items-center justify-center h-64 text-zinc-500 text-base gap-3"
               >
                 <span>No events found matching your criteria.</span>
@@ -227,10 +158,9 @@ export function EventsPageClient({ initialEvents }: Props) {
                 >
                   Reset filters
                 </button>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       )}
     </div>
   );
