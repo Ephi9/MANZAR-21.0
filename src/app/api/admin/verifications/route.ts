@@ -3,6 +3,7 @@ import { verifyAdminSession } from '@/lib/admin-auth';
 import { prisma } from '@/lib/db';
 import { reviewParticipantVerification } from '@/features/verification/service';
 import { ParticipantCategory } from '@prisma/client';
+import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,17 +71,14 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
-    const userId = String(body?.userId || '').trim();
-    const decision = body?.decision === 'VERIFIED' ? 'VERIFIED' : body?.decision === 'REJECTED' ? 'REJECTED' : null;
-    const notes = body?.notes ? String(body.notes) : undefined;
-
-    if (!userId || !decision) {
+    const input = z.strictObject({ userId: z.string().uuid(), decision: z.enum(['VERIFIED', 'REJECTED']), notes: z.string().trim().max(500).optional() }).safeParse(await request.json());
+    if (!input.success) {
       return NextResponse.json(
         { error: 'userId and decision (VERIFIED | REJECTED) are required.' },
         { status: 400 }
       );
     }
+    const { userId, decision, notes } = input.data;
 
     const updated = await reviewParticipantVerification({
       targetUserId: userId,

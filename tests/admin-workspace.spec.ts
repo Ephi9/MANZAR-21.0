@@ -35,4 +35,12 @@ test('admin overview exposes registrations, proofs and custom artwork on desktop
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'Festival overview' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('admin-mobile.png') });
+  await page.goto('/admin/registration-controls');
+  await expect(page.getByRole('heading', { name: 'Registration controls', exact: true })).toBeVisible();
+});
+
+test('college ID documents require an admin session', async ({ request }) => {
+  const response = await request.get('/api/admin/verifications/document?kind=entry&id=fc38bdf8-9daf-44b6-8c9f-89d592880c10');
+  expect(response.status()).toBe(401);
+  expect(await response.text()).toBe('');
 });

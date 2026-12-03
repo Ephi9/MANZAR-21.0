@@ -1,11 +1,11 @@
 .workspace {
-  --canvas: #111116;
-  --rail: #17171e;
-  --surface: #1d1d25;
-  --edge: #33333d;
-  --ink: #f6f4fb;
-  --muted: #b8b5c7;
-  --accent: #d8cbff;
+  --canvas: #101714;
+  --rail: #15201a;
+  --surface: #1a2620;
+  --edge: #34453a;
+  --ink: #f0f7f2;
+  --muted: #b5c6ba;
+  --accent: #b9ecc8;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
   height: 100dvh;

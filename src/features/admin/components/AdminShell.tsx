@@ -17,6 +17,7 @@ const navigation = [
     items: [
       { name: 'Overview', href: '/admin', icon: LayoutDashboard },
       { name: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
+      { name: 'Registration controls', href: '/admin/registration-controls', icon: ClipboardList },
       { name: 'Payments', href: '/admin/payments', icon: CreditCard },
       { name: 'Merchandise', href: '/admin/merch', icon: ShoppingBag },
       { name: 'Gate check-in', href: '/admin/check-in', icon: ScanLine },

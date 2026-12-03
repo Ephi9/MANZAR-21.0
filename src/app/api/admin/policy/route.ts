@@ -7,6 +7,17 @@ import {
   RegistrationAccessPolicy,
 } from '@/features/registration/policy';
 import { prisma } from '@/lib/db';
+import { z } from 'zod';
+
+const policyUpdate = z.strictObject({
+  allowIctStudents: z.boolean().optional(),
+  allowOtherCollegeStudents: z.boolean().optional(),
+  allowIctAlumni: z.boolean().optional(),
+  externalRegistrationOverrideOpen: z.boolean().nullable().optional(),
+  requireCollegeIdForOtherCollege: z.boolean().optional(),
+  requireAlumniVerificationForIctAlumni: z.boolean().optional(),
+  competitionSlugs: z.array(z.enum(DEFAULT_REGISTRATION_POLICY.competitionSlugs)).optional(),
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +38,7 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const body = (await request.json()) as Partial<RegistrationAccessPolicy>;
+    const body = policyUpdate.parse(await request.json());
     const current = await getRegistrationPolicy();
 
     const updated: RegistrationAccessPolicy = {

@@ -1,0 +1,11 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.body { padding: 16px; display: grid; gap: 14px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13px; }
+.switch input { accent-color: #a8d8b6; }
+.body details { padding: 12px 0; border-block: 1px solid #ffffff26; }
+.body summary { cursor: pointer; margin-bottom: 8px; }
+.body details label { padding: 7px 4px; text-transform: capitalize; }
+.review { display: grid; gap: 8px; width: 100%; }
+.review input, .grid select { border: 1px solid #ffffff35; border-radius: 8px; background: #141b19; padding: 7px 9px; color: #f3f8f5; font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 970px) { .grid { grid-template-columns: minmax(0, 1fr); } }
