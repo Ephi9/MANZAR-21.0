@@ -17,6 +17,7 @@ const PUBLIC_ROUTES = [
   '/verify',
   '/merch',
   '/demo',
+  '/volunteer',
 ];
 
 const PUBLIC_PREFIXES = ['/events/', '/register/', '/verify/', '/merch/', '/api/webhooks/'];
@@ -164,6 +165,9 @@ export async function proxy(request: NextRequest) {
 
   const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || 
     PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
+  if (session?.role === 'COORDINATOR' && !isPublicRoute) {
+    return NextResponse.redirect(new URL('/volunteer', request.url));
+  }
 
   // Redirect to dashboard if logged in and trying to access login/register
   if (session && (pathname === '/login' || pathname === '/register')) {

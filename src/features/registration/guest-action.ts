@@ -1,6 +1,8 @@
 'use server';
 
 import { prisma } from '@/lib/db';
+import { verifyStaffSession } from '@/lib/admin-auth';
+import { performAtomicCheckIn } from '@/features/tickets/check-in-service';
 import QRCode from 'qrcode';
 import { randomBytes, randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
@@ -206,84 +208,20 @@ async function findTicketWithRegistration(cleanCode: string) {
 }
 
 export async function checkInTicketAction(codeOrUrl: string) {
+  const session = await verifyStaffSession();
+  if (!session) return { status: 'INVALID' as const, message: 'Volunteer or admin sign-in required.' };
+  if (typeof codeOrUrl !== 'string' || !codeOrUrl.trim() || codeOrUrl.length > 4096) {
+    return { status: 'INVALID' as const, message: 'Enter a valid ticket code.' };
+  }
   try {
-    const cleanCode = sanitizeTicketCode(codeOrUrl);
-    const ticket = await findTicketWithRegistration(cleanCode);
-
-    if (!ticket) {
-      return { status: 'INVALID' as const, message: 'Ticket pass code not recognized.' };
+    const result = await performAtomicCheckIn(codeOrUrl, { userId: session.userId, role: session.role });
+    if (result.status !== 'SUCCESS' && result.status !== 'ALREADY_CHECKED_IN') {
+      return { status: 'INVALID' as const, message: result.message };
     }
-
-    if (ticket.status === 'CHECKED_IN') {
-      const time = ticket.checkedInAt
-        ? new Date(ticket.checkedInAt).toLocaleTimeString('en-IN', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-          })
-        : 'Earlier';
-      return {
-        status: 'ALREADY_CHECKED_IN' as const,
-        message: `Already checked in at ${time}`,
-        ticket: {
-          code: ticket.ticketCode,
-          userName: ticket.registration.user.name,
-          eventTitle: ticket.registration.event.title,
-          college: ticket.registration.user.college,
-          checkedInAt: time,
-        },
-      };
-    }
-
-    const now = new Date();
-    const updated = await prisma.ticket.update({
-      where: { id: ticket.id },
-      data: {
-        status: 'CHECKED_IN',
-        checkedInAt: now,
-      },
-      include: TICKET_REGISTRATION_EVENT_USER_INCLUDE,
-    });
-
-    const checkInTime = now.toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true,
-    });
-
-    if (updated.registration?.user) {
-      syncRegistrationToGoogleSheets({
-        userKey: updated.ticketCode,
-        name: updated.registration.user.name,
-        email: updated.registration.user.email,
-        phone: updated.registration.user.phone || '',
-        category: updated.registration.user.college,
-        status: updated.registration.status,
-        checkInStatus: 'CHECKED_IN',
-        checkedInAt: now.toISOString(),
-        registeredAt: updated.registration.createdAt.toISOString(),
-        lastUpdatedAt: now.toISOString(),
-      }).catch((e) => console.warn('Check-in sheets sync notice:', e.message));
-    }
-
-    revalidatePath('/admin/check-in');
-    revalidatePath('/admin/registrations');
-    revalidatePath(`/verify/${cleanCode}`);
-
-    return {
-      status: 'SUCCESS' as const,
-      message: 'Check-in confirmed & attendance marked!',
-      ticket: {
-        code: updated.ticketCode,
-        userName: updated.registration.user.name,
-        eventTitle: updated.registration.event.title,
-        college: updated.registration.user.college,
-        checkedInAt: checkInTime,
-      },
-    };
-  } catch (error: any) {
-    return { status: 'INVALID' as const, message: error.message || 'Check-in verification failed.' };
+    const { code, userName, eventTitle, college, checkedInAt } = result.ticket;
+    return { status: result.status, message: result.message, ticket: { code, userName, eventTitle, college, checkedInAt: checkedInAt || undefined } };
+  } catch {
+    return { status: 'INVALID' as const, message: 'Check-in could not be completed. Try again.' };
   }
 }
 

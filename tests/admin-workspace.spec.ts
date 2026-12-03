@@ -44,3 +44,31 @@ test('college ID documents require an admin session', async ({ request }) => {
   expect(response.status()).toBe(401);
   expect(await response.text()).toBe('');
 });
+
+test('admin mouse wheel scrolls content with the scrollbar hidden', async ({ context, page, baseURL }) => {
+  loadEnvConfig(process.cwd());
+  const { encrypt } = await import('../src/lib/session');
+  const token = await encrypt({ userId: 'admin-scroll-test', role: 'ADMIN', expiresAt: new Date(Date.now() + 60000) });
+  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: token, url: baseURL! }]);
+  await page.setViewportSize({ width: 1200, height: 420 });
+  await page.goto('/admin');
+  const content = page.getByRole('main', { name: 'Admin workspace content' });
+  await expect(content).toHaveCSS('scrollbar-width', 'none');
+  await page.mouse.move(800, 300);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => content.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+});
+
+test('volunteers reach the scanner and cannot open admin data', async ({ context, page, baseURL }) => {
+  loadEnvConfig(process.cwd());
+  const { encrypt } = await import('../src/lib/session');
+  await page.goto('/volunteer');
+  await expect(page.getByRole('heading', { name: 'Volunteer sign-in' })).toBeVisible();
+  const token = await encrypt({ userId: 'volunteer-test', role: 'COORDINATOR', expiresAt: new Date(Date.now() + 60000) });
+  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: token, url: baseURL! }]);
+  await page.goto('/admin/merch');
+  await expect(page).toHaveURL(/\/volunteer$/);
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  const proof = await context.request.get('/api/admin/verifications/document?kind=entry&id=fc38bdf8-9daf-44b6-8c9f-89d592880c10');
+  expect(proof.status()).toBe(401);
+});

@@ -57,7 +57,25 @@
 .newEvent:hover { background: #e5ddff; }
 .secondary, .publicLink { border: 1px solid var(--edge); color: var(--ink); }
 .secondary:hover, .publicLink:hover { background: #ffffff0c; }
-.content { flex: 1; overflow: auto; min-width: 0; scrollbar-gutter: stable; padding: clamp(24px, 4vw, 52px) clamp(16px, 3vw, 40px); }
+.content { flex: 1; overflow: auto; min-height: 0; min-width: 0; padding: clamp(24px, 4vw, 52px) clamp(16px, 3vw, 40px); }
+.content, .navigation { scrollbar-width: none; overscroll-behavior: contain; }
+.content::-webkit-scrollbar, .navigation::-webkit-scrollbar { display: none; }
+.orderChart { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 16px; padding: 16px; }
+.orderChart dt { font-size: 12px; color: var(--muted); }
+.orderChart dd { font-size: 27px; font-weight: 650; }
+.orderChart div > div { height: 6px; background: var(--edge); border-radius: 8px; }
+.orderChart span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.order + .order { border-top: 1px solid var(--edge); }
+.order summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 15px 17px; cursor: pointer; }
+.order summary:hover { background: #ffffff08; }
+.order summary small { display: block; color: var(--muted); }
+.order summary > strong { white-space: nowrap; }
+.order summary > div strong::before { content: '›'; margin-right: 8px; color: var(--accent); }
+.order[open] summary > div strong::before { content: '⌄'; }
+.orderBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 16px; padding: 5px 17px 20px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.orderBody h3 { color: var(--ink); font-weight: 650; margin-bottom: 5px; }
+.orderBody button, .orderBody select { margin: 6px 5px 0 0; }
+.orderBody select { background: var(--rail); padding: 7px; border: 1px solid var(--edge); border-radius: 8px; }
 .inner { width: min(100%, 1400px); margin-inline: auto; }
 .mobileToggle, .mobileClose, .backdrop { display: none; }
 

@@ -23,7 +23,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     setIsTouchOnly(coarse && !fine);
   }, []);
 
-  const disableLenis = Boolean(prefersReducedMotion || isTouchOnly);
+  const disableLenis = Boolean(prefersReducedMotion || isTouchOnly || pathname.startsWith('/admin') || pathname.startsWith('/volunteer'));
 
   React.useEffect(() => {
     if (disableLenis) return;

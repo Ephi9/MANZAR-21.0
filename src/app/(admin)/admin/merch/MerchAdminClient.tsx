@@ -10,15 +10,12 @@ import {
   CheckCircle2,
   Clock,
   IndianRupee,
-  Copy,
   Check,
-  Eye,
   Download,
   X,
   ExternalLink,
   PackageCheck,
   Ban,
-  Trash2,
 } from 'lucide-react';
 import { updateMerchOrderStatusAction } from '@/features/admin/actions';
 import { openSafeScreenshot } from '@/lib/safe-screenshot';
@@ -461,221 +458,43 @@ export function MerchAdminClient({ initialOrders }: MerchAdminClientProps) {
         </div>
       </div>
 
-      {/* Orders Table */}
-      <div className="bg-[#0C0F17] border border-slate-800/80 rounded-xl overflow-hidden shadow-xs flex flex-col">
-        <div className="p-4 border-b border-slate-800/80 flex flex-wrap gap-2 justify-between items-center bg-slate-900/40">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">
-            Merchandise Pre-Orders ({filteredOrders.length})
-          </h2>
-          <span className="text-[11px] font-mono text-slate-500">
-            Click thumbnail to inspect proof screenshot
-          </span>
-        </div>
+      <section className={styles.activity}>
+        <header><h2>Order fulfillment</h2><span>{filteredOrders.length} of {totalOrders} shown</span></header>
+        <dl className={styles.orderChart}>
+          {[
+            ['Pending', pendingCount], ['Verified', verifiedCount], ['Collected', collectedCount],
+            ['Cancelled', totalOrders - pendingCount - verifiedCount - collectedCount],
+          ].map(([label, count]) => (
+            <div key={label}><dt>{label}</dt><dd>{count}</dd><div aria-hidden="true"><span style={{ width: `${Number(count) / Math.max(totalOrders, 1) * 100}%` }} /></div></div>
+          ))}
+        </dl>
+      </section>
 
-        <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-950/60 text-slate-500 border-b border-slate-800/80 uppercase font-mono text-[10px]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Pass ID</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Allocation</th>
-                <th className="px-4 py-3 font-medium">Amount</th>
-                <th className="px-4 py-3 font-medium">Payment Screenshot</th>
-                <th className="px-4 py-3 font-medium">Fulfillment Mode</th>
-                <th className="px-4 py-3 font-medium">Status &amp; Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/50">
-              {filteredOrders.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500 font-mono">
-                    No merchandise pre-orders found matching your filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredOrders.map((order) => {
-                  const itemsList = Array.isArray(order.items) ? order.items : [];
-
-                  return (
-                    <tr key={order.id} className="hover:bg-slate-800/25 transition-colors">
-                      {/* Pass ID */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">
-                            {order.orderNumber}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(order.orderNumber, order.id)}
-                            className="text-slate-500 hover:text-white p-1 cursor-pointer transition-colors"
-                            title="Copy Pass ID"
-                          >
-                            {copiedId === order.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                        <div className="text-[10px] text-slate-500 font-mono mt-1">
-                          {new Date(order.createdAt).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </div>
-                      </td>
-
-                      {/* Customer Info */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="font-bold text-white text-xs">{order.customerName}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{order.customerEmail}</div>
-                        <div className="flex items-center gap-2 mt-1 text-[10px] text-slate-500 font-mono">
-                          <span>📞 {order.customerPhone}</span>
-                          <span>•</span>
-                          <span>🏫 {order.customerRoll}</span>
-                        </div>
-                      </td>
-
-                      {/* Reserved Pieces */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="space-y-1 max-w-55">
-                          {itemsList.map((it: any, idx: number) => (
-                            <div key={idx} className="space-y-0.5 border-b border-white/5 pb-1 last:border-0">
-                              <div className="flex justify-between text-[11px] text-slate-300 font-mono">
-                                <span className="truncate pr-1">
-                                  {it.product?.name || 'T-Shirt'}
-                                </span>
-                                <span className="text-orange-300 font-bold shrink-0">
-                                  Size {it.size} × {it.quantity}
-                                </span>
-                              </div>
-                              {customArtwork(it) && (
-                                <div className="flex items-center gap-1.5 pt-0.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => triggerArtworkDownload(customArtwork(it), `${order.orderNumber}-custom-artwork.png`)}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[9px] font-mono font-bold transition-colors cursor-pointer"
-                                  >
-                                    <Download className="w-2.5 h-2.5" />
-                                    <span>Download Custom A4 Artwork</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </td>
-
-                      {/* Amount & UTR */}
-                      <td className="px-4 py-3 align-top font-mono">
-                        <div className="text-sm font-bold text-white">₹{order.totalAmount}</div>
-                        {order.transactionRef ? (
-                          <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-32.5" title={order.transactionRef}>
-                            UTR: <span className="text-slate-300">{order.transactionRef}</span>
-                          </div>
-                        ) : (
-                          <div className="text-[10px] text-slate-500 mt-0.5">No UTR logged</div>
-                        )}
-                      </td>
-
-                      {/* Payment Proof Screenshot Thumbnail */}
-                      <td className="px-4 py-3 align-top">
-                        {order.paymentProofUrl ? (
-                          <div className="flex flex-col gap-1.5 items-start">
-                            <button
-                              type="button"
-                              onClick={() => setActiveProofModal(order)}
-                              className="group relative flex items-center gap-2.5 rounded-xl border border-white/10 bg-slate-900/80 p-1.5 hover:border-orange-500/50 hover:bg-slate-800 transition-all cursor-pointer text-left"
-                            >
-                              <div className="relative h-12 w-12 shrink-0 rounded-lg overflow-hidden bg-black/60 border border-white/10">
-                                <Image
-                                  src={order.paymentProofUrl}
-                                  alt={`Payment proof for ${order.orderNumber}`}
-                                  fill
-                                  sizes="48px"
-                                  unoptimized
-                                  className="object-cover group-hover:scale-105 transition-transform"
-                                />
-                              </div>
-                              <div className="min-w-0 pr-1">
-                                <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-orange-400 group-hover:underline">
-                                  <Eye className="w-3 h-3" />
-                                  <span>Inspect</span>
-                                </span>
-                                <span className="text-[10px] text-emerald-400 font-mono block">
-                                  Attached ✓
-                                </span>
-                              </div>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                triggerArtworkDownload(
-                                  order.paymentProofUrl,
-                                  `${order.orderNumber}-payment-proof.${getImageExtension(order.paymentProofUrl)}`
-                                )
-                              }
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-400/10 hover:bg-sky-400/20 text-sky-300 border border-sky-400/30 text-[10px] font-mono font-bold transition-colors cursor-pointer"
-                            >
-                              <Download className="w-2.5 h-2.5" />
-                              <span>Download Proof</span>
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] font-mono text-slate-500 italic">
-                            No screenshot
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Pickup Window */}
-                      <td className="px-4 py-3 align-top text-slate-300 font-mono text-[11px]">
-                        <span className="bg-slate-900 border border-slate-800 px-2 py-1 rounded inline-block">
-                          {order.pickupDay}
-                        </span>
-                      </td>
-
-                      {/* Status & Action Selector */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="space-y-1.5">
-                          <div>{getStatusBadge(order.status)}</div>
-
-                          <div className="flex items-center gap-1 pt-1">
-                            <div className="flex items-center gap-1.5">
-                              <select
-                                value={order.status}
-                                disabled={updatingId === order.id || deletingOrderId === order.id}
-                                onChange={(e) => handleUpdateStatus(order.id, e.target.value as any)}
-                                className="bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 rounded px-2 py-1 focus:outline-none focus:border-orange-500 cursor-pointer"
-                              >
-                                <option value="PENDING">Pending</option>
-                                <option value="VERIFIED">Verify &amp; Reserve</option>
-                                <option value="COLLECTED">Mark Collected</option>
-                                <option value="CANCELLED">Cancel Order</option>
-                              </select>
-                              <button
-                                type="button"
-                                disabled={deletingOrderId === order.id}
-                                onClick={() => handleDeleteOrder(order.id, order.orderNumber)}
-                                title="Cancel order (keeps details and proof)"
-                                className="p-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 hover:border-rose-500/40 transition-colors cursor-pointer disabled:opacity-40"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <section className={styles.activity} aria-label="Merchandise orders">
+        <header><h2>Merchandise orders</h2></header>
+        {!filteredOrders.length && <p className={styles.empty}>No matching orders.</p>}
+        {filteredOrders.map(order => (
+          <details key={order.id} className={styles.order}>
+            <summary>
+              <div><strong>{order.customerName}</strong><small>{order.orderNumber}</small></div>
+              <span>{getStatusBadge(order.status)}</span>
+              <strong>₹{Number(order.totalAmount).toLocaleString('en-IN')}</strong>
+            </summary>
+            <div className={styles.orderBody}>
+              <div><h3>Customer</h3><p>{order.customerEmail}</p><p>{order.customerPhone} · {order.customerRoll}</p><p>{order.pickupDay}</p><p>{new Date(order.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p></div>
+              <div><h3>Items</h3>{Array.isArray(order.items) && order.items.map((item: MerchOrderItem, index: number) => <div key={index}><p>{item.product?.name} · {item.size} × {item.quantity}</p>{customArtwork(item) && <button type="button" className={styles.secondary} onClick={() => triggerArtworkDownload(customArtwork(item), `${order.orderNumber}-item-${index + 1}-artwork.png`)}>Download custom artwork</button>}</div>)}</div>
+              <div><h3>Payment & actions</h3><p>{order.transactionRef ? `UTR: ${order.transactionRef}` : 'No UTR logged'}</p>
+                {order.paymentProofUrl && <button type="button" className={styles.secondary} onClick={() => setActiveProofModal(order)}>Inspect payment proof</button>}
+                <button type="button" className={styles.secondary} onClick={() => handleCopy(order.orderNumber, order.id)}>{copiedId === order.id ? 'Copied' : 'Copy order ID'}</button>
+                <select aria-label="Order status" value={order.status} disabled={updatingId === order.id || deletingOrderId === order.id} onChange={event => handleUpdateStatus(order.id, event.target.value as MerchOrderRecord['status'])}>
+                  <option value="PENDING">Pending</option><option value="VERIFIED">Verify & reserve</option><option value="COLLECTED">Mark collected</option><option value="CANCELLED">Cancel order</option>
+                </select>
+                <button type="button" className={styles.secondary} disabled={deletingOrderId === order.id} onClick={() => handleDeleteOrder(order.id, order.orderNumber)}>Cancel order</button>
+              </div>
+            </div>
+          </details>
+        ))}
+      </section>
 
       {/* Screenshot Fullscreen Lightbox Modal */}
       {activeProofModal && (

@@ -208,11 +208,13 @@ export const loginAction = actionClient
       throw new Error('Invalid email or password');
     }
 
+    if (data.volunteer && user.role !== 'COORDINATOR') throw new Error('An assigned volunteer account is required.');
+
     if (user.role === 'STUDENT') {
       await ensureFestivalRegistration(user.id).catch(console.error);
     }
 
-    const redirectPath = '/dashboard';
+    const redirectPath = user.role === 'COORDINATOR' ? '/volunteer' : '/dashboard';
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');

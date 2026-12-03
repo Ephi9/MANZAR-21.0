@@ -21,6 +21,7 @@ const navigation = [
       { name: 'Payments', href: '/admin/payments', icon: CreditCard },
       { name: 'Merchandise', href: '/admin/merch', icon: ShoppingBag },
       { name: 'Gate check-in', href: '/admin/check-in', icon: ScanLine },
+      { name: 'Volunteers', href: '/admin/volunteers', icon: Users },
     ],
   },
   {
@@ -111,7 +112,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/events/new" className={styles.newEvent}><Plus size={16} aria-hidden="true" /><span>New event</span></Link>
           </div>
         </header>
-        <main className={styles.content}>
+        <main className={styles.content} tabIndex={0} aria-label="Admin workspace content">
           <div className={styles.inner}>{children}</div>
         </main>
       </div>
