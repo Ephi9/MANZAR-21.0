@@ -74,7 +74,7 @@ export async function getRegistrationPolicy(): Promise<RegistrationAccessPolicy>
           ? raw.manzarNightTiers
           : DEFAULT_REGISTRATION_POLICY.manzarNightTiers,
       competitionSlugs:
-        Array.isArray(raw.competitionSlugs) && raw.competitionSlugs.length > 0
+        Array.isArray(raw.competitionSlugs)
           ? raw.competitionSlugs
           : DEFAULT_REGISTRATION_POLICY.competitionSlugs,
     };
