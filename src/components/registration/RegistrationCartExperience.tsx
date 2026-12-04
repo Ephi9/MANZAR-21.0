@@ -198,6 +198,10 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
       const res = await fetch('/api/cart/state', { cache: 'no-store' });
       if (!res.ok) throw new Error('Unable to load registration. Please refresh to retry.');
       const data = (await res.json()) as CartStateResponse;
+      if (initialEventSlug && !data.authenticated) {
+        window.location.replace(`/login?redirect=${encodeURIComponent(`/cart?event=${initialEventSlug}`)}`);
+        return;
+      }
       setState(data);
       if (data.user) {
         setCategory(data.user.participantCategory || 'ICT_STUDENT');
@@ -214,7 +218,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
     } finally {
       setLoading(false);
     }
-  }, [setState, setCategory, setLeaderName, setLeaderPhone, setInstituteName, setAlumniYear, setAlumniDept, setAlumniDegree, setAlumniRoll, setErrorBanner, setLoading]);
+  }, [initialEventSlug, setState, setCategory, setLeaderName, setLeaderPhone, setInstituteName, setAlumniYear, setAlumniDept, setAlumniDegree, setAlumniRoll, setErrorBanner, setLoading]);
 
   React.useEffect(() => {
     void fetchCartState();

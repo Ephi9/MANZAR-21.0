@@ -100,9 +100,9 @@ export function PreRegistrationLoginForm({ initialMode = 'signup' }: Props) {
     }
 
     if (mode === 'signup') {
-      executeRegister({ email: cleanEmail, password, category, instituteName: cleanInstitute });
+      executeRegister({ email: cleanEmail, password, category, instituteName: cleanInstitute, redirectUrl });
     } else {
-      executeLogin({ identifier: cleanEmail, password });
+      executeLogin({ identifier: cleanEmail, password, redirectUrl });
     }
   };
 

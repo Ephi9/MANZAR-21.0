@@ -17,6 +17,7 @@ const preRegisterSchema = z.object({
   password: z.string().min(1, 'Password is required'),
   category: z.enum(['ict_student', 'alumni', 'other_college']).default('other_college'),
   instituteName: z.string().optional(),
+  redirectUrl: z.string().optional(),
 });
 
 /**
@@ -78,7 +79,7 @@ export const preRegisterAction = actionClient
 
       await ensureFestivalRegistration(user.id, data.category).catch(console.error);
 
-      const redirectPath = '/dashboard';
+      const redirectPath = data.redirectUrl?.startsWith('/cart?event=') ? data.redirectUrl : '/dashboard';
       await createSession(user.id, user.role as any);
       revalidatePath('/');
       revalidatePath('/admin/registrations');
@@ -125,7 +126,7 @@ export const preRegisterAction = actionClient
     await createSession(user.id, user.role as any);
     revalidatePath('/');
     revalidatePath('/admin/registrations');
-    return { success: true, redirectPath: '/dashboard' };
+    return { success: true, redirectPath: data.redirectUrl?.startsWith('/cart?event=') ? data.redirectUrl : '/dashboard' };
   });
 
 export const registerAction = actionClient
@@ -214,7 +215,7 @@ export const loginAction = actionClient
       await ensureFestivalRegistration(user.id).catch(console.error);
     }
 
-    const redirectPath = user.role === 'COORDINATOR' ? '/volunteer' : '/dashboard';
+    const redirectPath = user.role === 'COORDINATOR' ? '/volunteer' : (data.redirectUrl?.startsWith('/cart?event=') ? data.redirectUrl : '/dashboard');
 
     await createSession(user.id, user.role as any);
     revalidatePath('/');

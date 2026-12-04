@@ -100,7 +100,8 @@ export async function POST(request: NextRequest) {
     // 4. Issue HTTP-only Jose session
     await createSession(user.id, user.role as any);
 
-    const redirectPath = user.role === 'ADMIN' ? '/admin' : '/dashboard';
+    const rawRedirect = typeof body.redirectUrl === 'string' ? body.redirectUrl : '/dashboard';
+    const redirectPath = user.role === 'ADMIN' ? '/admin' : (rawRedirect.startsWith('/cart?event=') ? rawRedirect : '/dashboard');
     return NextResponse.json({
       success: true,
       redirectPath,

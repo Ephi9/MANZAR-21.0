@@ -98,6 +98,7 @@ export async function executeGoogleAuth({
           mode,
           attendeeType,
           instituteName,
+          redirectUrl,
         }),
       });
 

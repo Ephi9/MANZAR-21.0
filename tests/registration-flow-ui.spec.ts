@@ -27,11 +27,12 @@ for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await mockRegistration(page);
-    await page.goto('/register/bandwars');
+    await page.goto('/cart?event=bandwars');
     await expect(page).toHaveURL(/\/cart\?event=bandwars/);
-    await expect(page.getByRole('heading', { name: 'Your next big moment.' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Registration steps' })).toBeVisible();
+    await expect(page.getByLabel('Your ID proof')).toBeVisible();
     await page.getByLabel('Full Name / Team Leader').fill('Updated Delegate');
-    await page.getByRole('button', { name: 'Choose events & team' }).click();
+    await page.getByRole('button', { name: 'Continue to participation & team' }).click();
     await expect(page.getByRole('heading', { name: 'Your crew' })).toBeVisible();
     await page.getByLabel('Bandwars team name').fill('The Locals');
     await page.getByLabel('Bandwars teammate 2 full name').fill('Teammate Two');
@@ -41,7 +42,7 @@ for (const width of [1440, 390, 320]) {
     await expect(page.getByRole('heading', { name: 'One last look.' })).toBeVisible();
     await expect(page.getByText('The Locals · 4 members')).toBeVisible();
     await expect(page.getByText('Updated Delegate', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Edit events & team' }).click();
+    await page.getByRole('button', { name: 'Edit participation & team' }).click();
     await expect(page.getByLabel('Bandwars teammate 2 full name')).toHaveValue('Teammate Two');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('registration-events.png'), fullPage: true });
