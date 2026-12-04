@@ -43,7 +43,7 @@ interface CatalogCompetition {
   ictGroupBlocked: boolean;
 }
 
-interface CartStateResponse {
+export interface CartStateResponse {
   authenticated: boolean;
   policy: {
     phase2Open: boolean;
@@ -127,7 +127,13 @@ function VerificationBadge({ status }: { status: string }) {
   );
 }
 
-export function RegistrationCartExperience({ initialEventSlug }: { initialEventSlug?: string }) {
+export function RegistrationCartExperience({
+  initialEventSlug,
+  initialState,
+}: {
+  initialEventSlug?: string;
+  initialState?: CartStateResponse;
+}) {
   const {
     items: savedItems,
     includeManzarNight,
@@ -141,8 +147,8 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   const latestItems = React.useRef(savedItems);
   React.useEffect(() => { latestItems.current = savedItems; }, [savedItems]);
 
-  const [state, setState] = React.useState<CartStateResponse | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const [state, setState] = React.useState<CartStateResponse | null>(initialState ?? null);
+  const [loading, setLoading] = React.useState(!initialState);
   const [step, setStep] = React.useState(0);
   const initialEventAdded = React.useRef(false);
   const flowRef = React.useRef<HTMLElement>(null);
@@ -220,8 +226,8 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   }, [initialEventSlug, setState, setCategory, setLeaderName, setLeaderPhone, setInstituteName, setAlumniYear, setAlumniDept, setAlumniDegree, setAlumniRoll, setErrorBanner, setLoading]);
 
   React.useEffect(() => {
-    void fetchCartState();
-  }, [fetchCartState]);
+    if (!initialState) void fetchCartState();
+  }, [fetchCartState, initialState]);
 
   const phase2Open = state?.policy?.phase2Open ?? false;
   const externalLockedForCategory = category !== 'ICT_STUDENT' && !phase2Open;
