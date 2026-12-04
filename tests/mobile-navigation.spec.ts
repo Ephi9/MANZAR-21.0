@@ -76,8 +76,7 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
     await expect(loginButton).toBeVisible();
 
     const registerButton = mobileMenu.getByRole('link', { name: 'Register', exact: true });
-    await expect(registerButton).toBeVisible();
-    await expect(registerButton).toHaveAttribute('href', '/cart');
+    await expect(registerButton).toHaveCount(0);
 
     // Verify close button dismisses menu
     const closeButton = mobileMenu.getByRole('button', { name: /Close menu/i });
@@ -116,7 +115,7 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
     await homeLink.click();
 
     // Should navigate back to /
-    await expect(page).toHaveURL(/localhost:3000\/?$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(mobileMenu).not.toBeVisible();
   });
 
@@ -137,9 +136,9 @@ test.describe('Mobile Navigation Menu and Hero Improvements', () => {
     await expect(homeLink).toBeVisible();
 
     // Verify last link (Awaaz) and action buttons are accessible via scroll
-    const registerButton = mobileMenu.getByRole('link', { name: 'Register', exact: true });
-    await registerButton.scrollIntoViewIfNeeded();
-    await expect(registerButton).toBeVisible();
+    const loginButton = mobileMenu.getByRole('link', { name: 'Sign in', exact: true });
+    await loginButton.scrollIntoViewIfNeeded();
+    await expect(loginButton).toBeVisible();
 
     // Test dismiss via Escape key
     await page.keyboard.press('Escape');

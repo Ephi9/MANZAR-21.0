@@ -1,3 +1,4 @@
+import { Footer } from '@/components/layout/Footer';
 import { notFound } from 'next/navigation';
 import { getEventBySlug } from '@/features/events/repository';
 import { EventDetailPage } from '@/features/events/components/EventDetailPage';
@@ -26,5 +27,5 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     registrationFee: Number(event.registrationFee),
   };
 
-  return <EventDetailPage event={serializedEvent} />;
+  return <><EventDetailPage event={serializedEvent} /><Footer eventContacts={event.coordinators ?? []} /></>;
 }

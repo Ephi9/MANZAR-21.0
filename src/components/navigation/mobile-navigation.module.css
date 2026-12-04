@@ -64,8 +64,6 @@
 .destinations a[aria-current], .destinations a[aria-current] svg { color: var(--gold); }
 .menuActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-top: 15px; margin-top: 15px; border-top: 1px solid var(--edge); }
 .menuActions :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px; border-radius: 14px; font-size: 13px; font-weight: 650; cursor: pointer; }
-.register { grid-column: 1 / -1; background: var(--gold); color: #211828; }
-.register:hover { background: #ffe8b9; }
 .account { border: 1px solid var(--edge); color: var(--ink); }
 .account:hover { background: #ffffff14; }
 .social { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 10px; color: var(--muted); font-size: 12px; }

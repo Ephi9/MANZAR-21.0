@@ -15,7 +15,6 @@ import { MANZAR_SECRETARIES, getEventTheme } from '@/features/events/constants';
 import type { EventCoordinatorContact, EventStructuredRulebook } from '@/features/events/types';
 import {
   EventRulebookSections,
-  CoordinatorContactsSection,
 } from './EventRulebookSections';
 import {
   SectionEntrance,
@@ -81,7 +80,6 @@ export function EventDetailPage({ event }: Props) {
     rules,
     eligibility,
     venue,
-    coordinators,
     isCurrentTenure,
     dateLabel,
     scheduleDetail,
@@ -151,7 +149,6 @@ export function EventDetailPage({ event }: Props) {
             <EventRulebookSections
               slug={slug}
               rulebook={rulebook}
-              coordinators={coordinators}
               feeLabel={feeLabel}
               prizeLabel={prizeLabel}
               isFeeTba={isFeeTba}
@@ -202,7 +199,6 @@ export function EventDetailPage({ event }: Props) {
                 </SectionEntrance>
               )}
 
-              <CoordinatorContactsSection coordinators={coordinators} slug={slug} />
             </>
           )}
         </div>

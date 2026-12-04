@@ -8,7 +8,7 @@ interface TicketPassProps {
     id: string;
     ticketCode: string;
     status: string;
-    event: { title: string; date: Date; time: string; venue: string };
+    event: { title: string; date: Date; dateLabel?: string; time: string; venue: string };
     user: { name: string };
   };
   qrDataUrl: string;
@@ -20,24 +20,9 @@ export function TicketPass({ ticket, qrDataUrl }: TicketPassProps) {
   };
 
   const concertBackground = '/images/gallery/events/live-performer-energy.jpg';
-  const rawTitle = ticket.event.title || '';
-  const isCompetitionPreReg =
-    rawTitle.toLowerCase().includes('camp') ||
-    rawTitle.toLowerCase().includes('pre-registration') ||
-    rawTitle.toLowerCase().includes('competitions') ||
-    rawTitle.toLowerCase().includes('manzar night') ||
-    !rawTitle;
-
-  const displayTitle = isCompetitionPreReg
-    ? 'MANZAR 21.0 Competitions'
-    : rawTitle;
-
-  const rawVenue = ticket.event.venue || '';
-  const displayVenue = isCompetitionPreReg
-    ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
-    : rawVenue;
-
-  const displayDate = '8-12 JAN 2027';
+  const displayTitle = ticket.event.title;
+  const displayVenue = ticket.event.venue;
+  const displayDate = ticket.event.dateLabel || new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(ticket.event.date));
 
   return (
     <div className="relative flex flex-col items-center p-6 sm:p-8 bg-neutral-950 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.95)] max-w-md w-full border border-amber-500/35 overflow-hidden print:bg-white print:border-none print:shadow-none print:text-black">

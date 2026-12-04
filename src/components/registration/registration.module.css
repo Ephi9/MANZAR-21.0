@@ -21,9 +21,7 @@
 .offerBanner:hover span { animation-play-state: paused; }
 @keyframes offerMove { from { transform: translateX(30%); } to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .offerBanner span { animation: none; white-space: normal; } }
-.header { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 32px; }
-.header h1 { max-width: 760px; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.03; letter-spacing: -.065em; font-weight: 650; }
-.header p { max-width: 55ch; margin-top: 18px; color: var(--ink-muted); font-size: 15px; line-height: 1.7; }
+.header { display: flex; justify-content: flex-end; }
 .passLink { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 13px; color: #bdb5e8; padding: 12px 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border-subtle); }
 .steps button { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 22px 8px; color: var(--ink-muted); font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
@@ -75,8 +73,6 @@
 }
 @media (max-width: 600px) {
   .page { padding: 108px 16px 50px; }
-  .header { align-items: start; flex-direction: column; gap: 12px; padding-bottom: 0; }
-  .header p { font-size: 14px; }
   .steps button { flex-direction: column; gap: 8px; padding: 16px 2px; font-size: 12px; }
   .panel { padding: 20px; }
   .panel h2 { font-size: 21px; }

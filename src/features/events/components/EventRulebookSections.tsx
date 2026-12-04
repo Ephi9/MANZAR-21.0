@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Info,
-  Mail,
   MessageSquareQuote,
-  Phone,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -16,7 +14,6 @@ import {
   Users,
 } from 'lucide-react';
 import type {
-  EventCoordinatorContact,
   EventRound,
   EventStructuredRulebook,
 } from '@/features/events/types';
@@ -210,7 +207,6 @@ function RoundCard({ round, accent = '#A06932' }: { round: EventRound; accent?: 
 interface RulebookSectionsProps {
   slug?: string;
   rulebook: EventStructuredRulebook;
-  coordinators?: EventCoordinatorContact[] | null;
   feeLabel?: string;
   prizeLabel?: string;
   isFeeTba?: boolean;
@@ -220,7 +216,6 @@ interface RulebookSectionsProps {
 export function EventRulebookSections({
   slug,
   rulebook,
-  coordinators,
   feeLabel,
   prizeLabel,
   isFeeTba,
@@ -670,98 +665,6 @@ export function EventRulebookSections({
         </SectionEntrance>
       )}
 
-      {/* 9. Event Coordinators & Contacts */}
-      <CoordinatorContactsSection
-        slug={slug}
-        coordinators={coordinators}
-        isContactsTba={rulebook.isContactsTba}
-        tbaLabel={rulebook.coordinatorsTbaLabel}
-      />
     </div>
-  );
-}
-
-export function CoordinatorContactsSection({
-  coordinators,
-  isContactsTba,
-  tbaLabel,
-  slug,
-}: {
-  coordinators?: EventCoordinatorContact[] | null;
-  isContactsTba?: boolean;
-  tbaLabel?: string;
-  slug?: string;
-}) {
-  const hasCoordinators = Boolean(coordinators && coordinators.length > 0);
-  if (!hasCoordinators && !isContactsTba) return null;
-
-  const eventTheme = getEventTheme(slug);
-
-  return (
-    <SectionEntrance variant="none">
-      <section
-        id="event-coordinators"
-        className="space-y-4"
-      >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl sm:text-3xl font-black font-heading flex items-center gap-3">
-          <Phone className="w-5 h-5 shrink-0" style={{ color: eventTheme.accent }} aria-hidden="true" />
-          <span className={`bg-linear-to-r ${eventTheme.gradient} bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]`}>
-            Event Heads &amp; Contact Details
-          </span>
-        </h2>
-        {isContactsTba && <TbaBadge text="Contacts TBA" accent={eventTheme.accent} />}
-      </div>
-
-      {hasCoordinators ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-          {coordinators!.map((coord) => {
-            const cleanTel = coord.phone ? coord.phone.replace(/\s+/g, '') : null;
-            return (
-              <div
-                key={coord.name}
-                className="pt-2 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <p className="font-bold text-white text-base">{coord.name}</p>
-                  {coord.role && (
-                    <p className="text-xs font-mono uppercase tracking-wider text-zinc-400 mt-0.5">
-                      {coord.role}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {cleanTel && (
-                    <a
-                      href={`tel:${cleanTel}`}
-                      className="inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 font-mono text-xs font-semibold transition-all duration-200"
-                      style={{ color: eventTheme.accent }}
-                    >
-                      <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{coord.displayPhone || coord.phone}</span>
-                    </a>
-                  )}
-                  {coord.email && (
-                    <a
-                      href={`mailto:${coord.email}`}
-                      className="inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-xl bg-zinc-950/70 hover:bg-zinc-900 active:scale-95 border border-zinc-800 hover:border-zinc-700 text-zinc-300 font-mono text-xs transition-all duration-200"
-                    >
-                      <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate max-w-50">{coord.email}</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="rounded-xl bg-zinc-950/70 border border-zinc-800/80 p-4 text-sm text-zinc-300">
-          {tbaLabel || 'Event-head contact details: To be announced (TBA).'}
-        </div>
-      )}
-      </section>
-    </SectionEntrance>
   );
 }

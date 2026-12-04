@@ -25,7 +25,7 @@ test('event registration uses account details and submits only the chosen event 
     await route.fulfill({ json: { status: 'PAYMENT_REQUIRED' } });
   });
   await page.goto('/cart?event=open-mic');
-  await expect(page.getByRole('heading', { name: 'Open Mic registration' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Open Mic registration' })).toHaveClass('sr-only');
   await expect(page.locator('#leader-name')).toHaveValue('Test Delegate');
   await expect(page.getByText('Account email: delegate@example.com')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add Competition' })).toHaveCount(0);

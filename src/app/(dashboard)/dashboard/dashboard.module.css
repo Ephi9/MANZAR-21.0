@@ -1,0 +1,49 @@
+.dashboard { --muted: #aaa7b9; --edge: #ffffff16; color: #f4f1fa; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 20px 0 36px; }
+.heading h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 650; letter-spacing: -.055em; }
+.heading p, .muted { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.primary, .passButton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; border-radius: 15px; background: #b9a9ef; color: #181021; font-size: 13px; font-weight: 650; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.main, .sidebar { min-width: 0; display: grid; gap: 28px; }
+.registrations, .merch { border: 1px solid var(--edge); border-radius: 24px; background: #101017; overflow: hidden; }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-bottom: 1px solid var(--edge); }
+.sectionHeading h2, .passWallet h2 { font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
+.sectionHeading > span, .sectionHeading a { font-size: 12px; color: var(--muted); }
+.sectionHeading a, .empty a { display: inline-flex; align-items: center; gap: 8px; }
+.event { padding: 24px; display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 20px; }
+.event + .event { border-top: 1px solid var(--edge); }
+.eventDate { display: grid; align-content: start; gap: 10px; font-size: 12px; color: #c2b6e6; line-height: 1.6; }
+.eventInfo h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.eventInfo p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 6px 0 12px; }
+.status { font-size: 12px; color: #e1c39a; }
+.status[data-confirmed=true] { color: #9ed6bd; }
+.eventActions { grid-column: 2; display: grid; justify-items: start; gap: 14px; font-size: 12px; }
+.eventActions > a:not(.passButton), .eventActions details a { color: #c9baf5; }
+.eventActions summary { cursor: pointer; color: var(--muted); }
+.eventActions details p { margin: 10px 0; overflow-wrap: anywhere; }
+.empty { padding: 40px 28px; display: grid; justify-items: start; gap: 16px; color: var(--muted); line-height: 1.7; font-size: 14px; }
+.empty h3 { color: #f4f1fa; font-size: 22px; font-weight: 600; }
+.empty a { color: #c9baf5; }
+.merch > p { padding: 24px; font-size: 14px; }
+.order { padding: 20px 24px; }
+.order + .order { border-top: 1px solid var(--edge); }
+.order summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; cursor: pointer; font-size: 13px; }
+.order summary span { font-size: 12px; color: var(--muted); }
+.order summary b { margin-left: auto; }
+.orderDetails { padding-top: 20px; display: grid; gap: 12px; }
+.orderDetails p { font-size: 12px; color: var(--muted); }
+.passWallet { background: #d7c9ef; color: #30253c; border-radius: 26px; padding: 28px; }
+.passWallet h2 { margin-top: 20px; }
+.passCount { font-size: 54px; line-height: 1.1; margin: 18px 0; letter-spacing: -.05em; }
+.passCount span { display: block; margin-top: 8px; font-size: 13px; letter-spacing: 0; }
+.passWallet p:not(.passCount) { font-size: 13px; line-height: 1.7; }
+.passWallet a { display: block; margin-top: 24px; border-top: 1px dashed #30253c44; padding-top: 20px; font-size: 13px; font-weight: 650; }
+.shortcuts { display: grid; }
+.shortcuts a { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--edge); font-size: 14px; }
+.shortcuts span { flex: 1; }
+.shortcuts small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+.help { color: var(--muted); font-size: 12px; line-height: 1.9; }
+.help a { color: #c9baf5; }
+.dashboard :is(a, summary):focus-visible { outline: 2px solid #c9baf5; outline-offset: 5px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sidebar { grid-template-columns: 1fr 1fr; } .help { grid-column: 1 / -1; } }
+@media (max-width: 540px) { .heading { align-items: start; flex-direction: column; margin-top: 12px; } .sidebar { grid-template-columns: 1fr; } .event { padding: 20px; grid-template-columns: 1fr; gap: 12px; } .eventDate { display: flex; align-items: center; } .eventActions { grid-column: 1; } .sectionHeading { padding: 20px; } }

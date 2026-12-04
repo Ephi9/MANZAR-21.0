@@ -5,10 +5,16 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Instagram, Linkedin, Phone, Mail, MapPin } from 'lucide-react';
+import type { EventCoordinatorContact } from '@/features/events/types';
+import { MANZAR_SECRETARIES } from '@/features/events/constants';
 import { SectionEntrance } from '@/components/animations/AaaMotionPrimitives';
 
-export function Footer() {
+export function Footer({ eventContacts }: { eventContacts?: EventCoordinatorContact[] | null }) {
   const pathname = usePathname();
+
+  const heads = eventContacts?.filter(contact => contact.name && (contact.phone || contact.email) && !MANZAR_SECRETARIES.some(secretary => secretary.name === contact.name)) ?? [];
+  const contacts = heads.length ? heads : MANZAR_SECRETARIES;
+  if (pathname.startsWith('/events/') && eventContacts === undefined) return null;
 
   // Hide footer on full-screen canvas experiences
   if (pathname === '/gallery' || pathname === '/schedule' || pathname === '/awaaz' || pathname === '/awwaz' || pathname === '/merch') {
@@ -102,34 +108,16 @@ export function Footer() {
           {/* Secretaries Desk (Right column on mobile, 3 cols on lg) */}
           <SectionEntrance variant="terminal-boot" delay={0.18} className="col-span-1 lg:col-span-3 min-w-0">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">
-              Secretaries Desk
+              {heads.length ? 'Event heads' : 'Secretaries Desk'}
             </h3>
             <div className="space-y-3.5 text-xs text-zinc-400">
-              {/* Shreeya Giripunje */}
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-zinc-200">Shreeya Giripunje</span>
+              {contacts.map(contact => (
+                <div key={contact.name} className="space-y-1">
+                  <p className="font-medium text-zinc-200">{contact.name}</p>
+                  {contact.phone && <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="flex items-center gap-1.5 text-xs hover:text-white"><Phone size={12} aria-hidden="true" />{contact.displayPhone || contact.phone}</a>}
+                  {contact.email && !MANZAR_SECRETARIES.some(secretary => secretary.email === contact.email) && <a href={`mailto:${contact.email}`} className="block break-all hover:text-white">{contact.email}</a>}
                 </div>
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
-                  <Phone className="w-3 h-3 text-zinc-500 shrink-0" />
-                  <a href="tel:9699270554" className="hover:text-white transition-colors">
-                    +91 96992 70554
-                  </a>
-                </div>
-              </div>
-
-              {/* Arnav Gupta */}
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-zinc-200">Arnav Gupta</span>
-                </div>
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
-                  <Phone className="w-3 h-3 text-zinc-500 shrink-0" />
-                  <a href="tel:6006014704" className="hover:text-white transition-colors">
-                    +91 60060 14704
-                  </a>
-                </div>
-              </div>
+              ))}
 
               {/* Secretariat Email */}
               <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-zinc-400 min-w-0">

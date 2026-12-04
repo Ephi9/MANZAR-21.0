@@ -18,7 +18,7 @@ for (const width of [1440, 1280, 390, 320]) {
     if (width >= 1280) {
       const nav = page.getByRole('navigation', { name: 'Main navigation' });
       await expect(nav).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Register', exact: true })).toBeVisible();
+      await expect(nav.getByRole('link', { name: 'Register', exact: true })).toHaveCount(0);
       await expect(nav.getByRole('link', { name: 'Archive', exact: true })).toBeVisible();
       const brand = await page.getByRole('link', { name: 'MANZAR Home' }).boundingBox();
       const navigation = await nav.boundingBox();

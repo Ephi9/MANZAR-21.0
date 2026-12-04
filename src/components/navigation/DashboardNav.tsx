@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Ticket, User, LayoutDashboard, LogOut, ArrowLeft } from 'lucide-react';
+import { User, LayoutDashboard, LogOut, ArrowLeft } from 'lucide-react';
 import { logoutAction } from '@/features/auth/actions';
 
 export function DashboardNav() {
@@ -32,10 +32,10 @@ export function DashboardNav() {
   ];
 
   return (
-    <nav className="fixed top-0 inset-x-0 w-full z-50 border-b border-white/10 bg-black/70 backdrop-blur-xl">
+    <nav aria-label="Account navigation" className="fixed top-0 inset-x-0 w-full z-50 border-b border-white/10 bg-black/70 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href="/" className="flex items-center gap-2.5 group" aria-label="MANZAR Home">
             <div className="relative w-8 h-8 rounded-full overflow-hidden border border-amber-400/40">
               <Image
                 src="/manzar-logo.png"
@@ -45,7 +45,7 @@ export function DashboardNav() {
                 className="object-cover"
               />
             </div>
-            <span className="font-stencil text-lg tracking-wider text-white group-hover:text-amber-300 transition-colors">
+            <span className="hidden sm:inline font-stencil text-lg tracking-wider text-white group-hover:text-amber-300 transition-colors">
               MANZAR <span className="text-amber-400 text-xs font-normal">21.0</span>
             </span>
           </Link>
@@ -61,6 +61,8 @@ export function DashboardNav() {
             return (
               <Link
                 key={item.href}
+                aria-label={item.name}
+                aria-current={isActive ? 'page' : undefined}
                 href={item.href}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
                   isActive

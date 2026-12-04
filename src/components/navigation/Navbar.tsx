@@ -18,7 +18,6 @@ export interface NavbarProps {
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'Events', href: '/events' },
-  { name: 'Register', href: '/cart' },
   { name: 'Schedule', href: '/schedule' },
   { name: 'Merch', href: '/merch' },
   { name: 'Archive', href: '/archive' },
@@ -113,7 +112,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
         transition={{ duration: reducedMotion ? 0 : 0.35, ease: 'easeInOut' }}
         className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-3 sm:pt-4 px-4 sm:px-6 md:px-10 transform-gpu will-change-transform"
       >
-        <div className="relative max-w-[1600px] mx-auto flex items-center justify-between pointer-events-auto min-h-[44px]">
+        <div className="relative max-w-[1600px] mx-auto flex items-center justify-between gap-3 pointer-events-auto min-h-[44px]">
           {/* Brand Logo & Title (Top-Left) */}
           <Link
             href="/"
@@ -141,8 +140,8 @@ export function Navbar({ user: initialUser }: NavbarProps) {
             </div>
           </Link>
 
-          {/* Mathematically Centered Frosted Glass Pill Navigation */}
-          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-2 absolute left-1/2 -translate-x-1/2 z-0">
+          {/* Navigation stays in the layout so account controls cannot overlap it. */}
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center shrink-0 z-0">
             <div className="relative flex items-center gap-1 rounded-full bg-white/10 px-1 py-1 ring-1 ring-white/15 backdrop-blur-xl shadow-2xl">
               {navLinks.map((link) => {
                 const isActive =
@@ -197,9 +196,9 @@ export function Navbar({ user: initialUser }: NavbarProps) {
           {/* Right Action: Merch Cart Button (on /merch) + User Profile Pill or Login Button */}
           <div className="hidden xl:flex items-center gap-3 z-10 shrink-0">
             {pathname === '/events' && (
-              <label className="inline-flex h-10 w-56 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 text-white/70 backdrop-blur-md">
+              <label className="inline-flex h-10 w-32 2xl:w-56 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 text-white/70 backdrop-blur-md">
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <input type="search" aria-label="Search events, categories, or venues" placeholder="Search events..." value={eventSearch} onChange={(e) => updateEventSearch(e.target.value)} className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/45" />
+                <input type="search" aria-label="Search events, categories, or venues" placeholder="Search events..." value={eventSearch} onChange={(e) => updateEventSearch(e.target.value)} className="w-full min-w-0 bg-transparent text-xs text-white outline-none placeholder:text-white/45" />
               </label>
             )}
             {isMerchPage && (
@@ -238,7 +237,7 @@ export function Navbar({ user: initialUser }: NavbarProps) {
 
             {user ? (
               <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10 backdrop-blur">
-                <span className="max-w-24 truncate text-xs font-medium text-slate-200 font-sans">
+                <span className="hidden 2xl:block max-w-24 truncate text-xs font-medium text-slate-200 font-sans">
                   {user.name}
                 </span>
                 {user.role === 'ADMIN' ? (

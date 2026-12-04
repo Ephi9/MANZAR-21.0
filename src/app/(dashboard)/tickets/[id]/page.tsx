@@ -1,15 +1,21 @@
 import React from 'react';
+import { verifySession } from '@/features/auth/dal';
+import { redirect } from 'next/navigation';
+import { OFFICIAL_MANZAR_EVENTS } from '@/features/events/constants';
 import { TicketPass } from '@/features/tickets/components/TicketPass';
 import { prisma } from '@/lib/db';
 import QRCode from 'qrcode';
 
 export default async function TicketViewPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await verifySession();
+  if (!session.isAuth || !session.userId) redirect('/login');
   const { id } = await params;
 
   let dbTicket = null;
   try {
     dbTicket = await prisma.ticket.findFirst({
       where: {
+        registration: { userId: session.userId, deletedAt: null },
         OR: [
           { id },
           { ticketCode: id.toUpperCase() },
@@ -53,32 +59,18 @@ export default async function TicketViewPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const rawTitle = dbTicket?.registration?.event?.title || '';
-  const isCompetitionPreReg =
-    rawTitle.toLowerCase().includes('camp') ||
-    rawTitle.toLowerCase().includes('pre-registration') ||
-    rawTitle.toLowerCase().includes('competitions') ||
-    rawTitle.toLowerCase().includes('manzar night') ||
-    !rawTitle;
-
-  const title = isCompetitionPreReg
-    ? 'MANZAR 21.0 Competitions'
-    : rawTitle;
-
-  const rawVenue = dbTicket?.registration?.event?.venue || '';
-  const venue = isCompetitionPreReg
-    ? 'ICT Mumbai Campus (Main Arena & Auditoriums)'
-    : rawVenue;
+  const official = OFFICIAL_MANZAR_EVENTS.find(event => event.slug === dbTicket.registration.event.slug);
 
   const ticketData = {
     id: dbTicket?.id || id,
     ticketCode: dbTicket?.ticketCode || `MNZ21-${id.substring(0, 6).toUpperCase()}`,
     status: dbTicket?.status || 'VALID',
     event: {
-      title,
-      date: dbTicket?.registration?.event?.startDate || new Date('2027-01-08T18:00:00Z'),
-      time: '06:00 PM IST',
-      venue,
+      title: official?.title || dbTicket.registration.event.title,
+      date: official?.startDate || dbTicket.registration.event.startDate,
+      dateLabel: official?.dateLabel,
+      time: official?.scheduleDetail || 'Time TBA',
+      venue: official?.venue || dbTicket.registration.event.venue || 'Venue TBA',
     },
     user: {
       name: dbTicket?.registration?.user?.name || 'Festival Delegate',

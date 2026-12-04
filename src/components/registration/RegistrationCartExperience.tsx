@@ -455,7 +455,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
     <div className={styles.page}>
       {/* Header */}
       <header className={styles.header}>
-        <h1>{selectedCompetition.title} registration</h1>
+        <h1 className="sr-only">{selectedCompetition.title} registration</h1>
         <Link
           href="/dashboard"
           className={styles.passLink}

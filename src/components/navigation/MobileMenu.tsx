@@ -102,9 +102,6 @@ export function MobileMenu({ onClose, user, onLogout }: MobileMenuProps) {
         </nav>
 
         <div className={styles.menuActions}>
-          <Link href="/cart" onClick={onClose} className={styles.register} aria-current={pathname === '/cart' ? 'page' : undefined}>
-            <Ticket size={18} aria-hidden="true" /><span>Register</span><ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
           {user ? (
             <>
               <Link href={user.role === 'ADMIN' ? '/admin' : '/dashboard'} onClick={onClose} className={styles.account}>
