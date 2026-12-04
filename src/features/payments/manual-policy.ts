@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 export const MANUAL_UPI_PROVIDER = 'MANUAL_UPI';
+export const REGISTRATION_UPI_INSTRUCTIONS = {
+  qrPath: '/payments/registration-sbi-qr.png',
+  upiId: 'instituteofchemicaltechnology@sbi',
+};
 export const manualProofSchema = z.object({
   checkoutOrderId: z.string().uuid(),
   transactionRef: z.string().trim().min(6).max(80),

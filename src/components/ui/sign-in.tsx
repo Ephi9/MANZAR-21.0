@@ -161,7 +161,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
             </h1>
             <p className="animate-element animate-delay-100 text-[11px] sm:text-xs [@media(min-height:860px)]:text-sm text-muted-foreground leading-snug">
               {mode === 'signup'
-                ? 'Register for MANZAR 21.0 Competitions (8–12 Jan 2027) to confirm your participation slots and festival passes.'
+                ? 'Register for MANZAR 21.0 Competitions (9–12 Jan 2027) to confirm your participation slots and festival passes.'
                 : 'Sign in to access your festival dashboard, priority passes, and event schedule.'}
             </p>
           </div>

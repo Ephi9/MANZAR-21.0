@@ -36,7 +36,7 @@ const PHOTOS: [string, string][] = [
   ['Beach Cleanup', '/images/gallery/awaaz/beach-cleanup.jpg'],
   ['Blood and Stem Cell Donation', '/images/gallery/awaaz/blood-stem-cell-donation.jpg'],
   ['Joy of Giving', '/images/gallery/awaaz/joy-of-giving.jpg'],
-  ['Mangrove Cleanup', '/images/gallery/awaaz/mangrove-cleanup.jpg'],
+  ['Beach Cleanup', '/images/gallery/awaaz/mangrove-cleanup.jpg'],
 ];
 
 const SPANS = ['md:col-span-2 md:row-span-2', '', '', 'md:row-span-2', '', 'md:col-span-2'];

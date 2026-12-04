@@ -280,7 +280,7 @@ const defaultSignUpContent = {
   },
   quote: {
     text: 'The stage is yours.',
-    author: '8–12 January 2027 · ICT Mumbai',
+    author: '9–12 January · Pronite 16 January 2027 · ICT Mumbai',
   },
 };
 

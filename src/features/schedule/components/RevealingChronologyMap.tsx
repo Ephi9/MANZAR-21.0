@@ -84,29 +84,14 @@ export const FESTIVAL_STAGES: MilestoneStage[] = [
     ctaLink: '/events/orientation-21',
   },
   {
-    id: 3,
-    stageBadge: 'STAGE 03',
-    title: 'Mangrove Eco-Restoration',
-    category: 'AWAAZ ENVIRONMENTAL INITIATIVE',
-    dates: 'Pre-Fest (Dates TBA)',
-    venue: 'Sewri & Mahim Wetland Belts',
-    description:
-      'Hands-on coastal conservation initiative protecting Mumbai vital mangrove ecosystem and urban biodiversity.',
-    bgImage:
-      'https://images.unsplash.com/photo-1544979590-37e9b47eb705?auto=format&fit=crop&w=1200&q=80',
-    icon: Trees,
-    ctaText: 'View Eco-Drives',
-    ctaLink: '/awaaz',
-  },
-  {
     id: 4,
     stageBadge: 'MAIN STAGE',
     title: 'MANZAR 21.0 Cultural Arena',
     category: 'FLAGSHIP ARENA, COMPETITIONS & PRONITES',
-    dates: '8 – 12 January 2027',
+    dates: '9–12 January 2027 · Pronite 16 January',
     venue: 'Dublin Square & ICT Mumbai Arena',
     description:
-      'The monumental 5-day cultural arena spectacle. Featuring 10 inter-college national competitions, celebrity pronites, fashion runway, and band showdowns.',
+      'Four days of competitions, fashion, dance and music, followed by Pronite on 16 January.',
     bgImage:
       'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
     isFlagship: true,
@@ -117,7 +102,7 @@ export const FESTIVAL_STAGES: MilestoneStage[] = [
   },
   {
     id: 5,
-    stageBadge: 'STAGE 04',
+    stageBadge: 'STAGE 03',
     title: 'Creative Camp & Masterclasses',
     category: 'ARTS, WORKSHOPS & INSTALLATIONS',
     dates: 'Festival Days (Dates TBA)',
@@ -129,6 +114,21 @@ export const FESTIVAL_STAGES: MilestoneStage[] = [
     icon: Palette,
     ctaText: 'Explore Workshops',
     ctaLink: '/events',
+  },
+  {
+    id: 3,
+    stageBadge: 'STAGE 04',
+    title: 'Mangrove Eco-Restoration',
+    category: 'AWAAZ ENVIRONMENTAL INITIATIVE',
+    dates: 'Post-Fest (Dates TBA)',
+    venue: 'Sewri & Mahim Wetland Belts',
+    description:
+      'Hands-on coastal conservation initiative protecting Mumbai vital mangrove ecosystem and urban biodiversity.',
+    bgImage:
+      'https://images.unsplash.com/photo-1544979590-37e9b47eb705?auto=format&fit=crop&w=1200&q=80',
+    icon: Trees,
+    ctaText: 'View Eco-Drives',
+    ctaLink: '/awaaz',
   },
   {
     id: 6,
@@ -151,18 +151,19 @@ export const FESTIVAL_DAYS: FestivalDay[] = [
   {
     dayId: 'day-1',
     dayNumber: 'DAY 01',
-    dateStr: '8 January 2027',
-    theme: 'The Awakening & Sonic Showdown',
+    dateStr: '9 January 2027',
+    theme: 'E-Clash & Bandwars',
     highlights: [
       {
-        time: '10:00 AM – 12:30 PM',
-        title: 'Grand Inaugural Ceremony & Torch Relay',
-        category: 'CEREMONY',
-        venue: 'K.V. Auditorium',
-        description: 'Official opening ceremony, patron address, and unveiling of festival stages.',
+        time: 'Time TBA',
+        title: 'E-Clash: Esports Invitational Finale',
+        category: 'GAMING & ESPORTS',
+        venue: 'Gaming Arena',
+        description: 'High-stakes tactical gaming showdown streamed live across festival displays.',
+        slug: 'e-clash',
       },
       {
-        time: '02:00 PM – 06:30 PM',
+        time: 'Time TBA',
         title: 'Bandwars: Live Band Showdown',
         category: 'MUSIC & BANDWARS',
         venue: 'Dublin Square Main Arena',
@@ -170,8 +171,89 @@ export const FESTIVAL_DAYS: FestivalDay[] = [
           'High-energy national rock and fusion bands clashing for the championship title.',
         slug: 'bandwars',
       },
+    ],
+  },
+  {
+    dayId: 'day-2',
+    dayNumber: 'DAY 02',
+    dateStr: '10 January 2027',
+    theme: 'Film, Belladonna & Fashion',
+    highlights: [
       {
-        time: '07:30 PM – 10:00 PM',
+        time: 'Time TBA',
+        title: 'Cine-Maa: Film Screenings & Jury Review',
+        category: 'FILM & CINEMA',
+        venue: 'K.V. Auditorium',
+        description:
+          'Screening of top shortlisted student short films with celebrity director feedback.',
+        slug: 'cine-maa',
+      },
+      {
+        time: 'Time TBA',
+        title: 'Belladonna: Personality & Pageant Finale',
+        category: 'FASHION & VOGUE',
+        venue: 'Grand Runway Arena',
+        description: 'Elegance, charisma, talent rounds, and crowning of Belladonna 21.0.',
+        slug: 'belladonna-pageant',
+      },
+      {
+        time: 'Time TBA',
+        title: 'Fashion Show: National College Runway Clash',
+        category: 'FASHION & VOGUE',
+        venue: 'Grand Runway Arena',
+        description: 'Couture collections, creative themes, and Best Walk honours.',
+        slug: 'fashion-show',
+      },
+    ],
+  },
+  {
+    dayId: 'day-3',
+    dayNumber: 'DAY 03',
+    dateStr: '11 January 2027',
+    theme: 'Open Mic & Dance',
+    highlights: [
+      {
+        time: 'Time TBA',
+        title: 'Open Mic: Poetry, Comedy & Storytelling',
+        category: 'LITERARY & OPEN MIC',
+        venue: 'Amphitheatre',
+        description: 'Original poetry, standup comedy, and acoustic spoken word performances.',
+        slug: 'open-mic',
+      },
+      {
+        time: 'Time TBA',
+        title: 'National Dance Competition: Solo & Group',
+        category: 'DANCE & CHOREOGRAPHY',
+        venue: 'Dublin Square Stage',
+        description: 'Synchronized Bollywood, contemporary, and hip-hop group routines.',
+        slug: 'dance-competition',
+      },
+    ],
+  },
+  {
+    dayId: 'day-4',
+    dayNumber: 'DAY 04',
+    dateStr: '12 January 2027',
+    theme: 'Street Dance, Mingle Matrix & Instrumentals',
+    highlights: [
+      {
+        time: 'Time TBA',
+        title: 'Street Dance Battle: 1v1 & Crew Showdowns',
+        category: 'DANCE & STREET',
+        venue: 'Underground Arena',
+        description: 'High-octane cyphers, popping, locking, and breaking battles.',
+        slug: 'street-dance-battle',
+      },
+      {
+        time: 'Time TBA',
+        title: 'Mingle Matrix: Interactive Social Arena',
+        category: 'INTERACTIVE SOCIAL GAME',
+        venue: 'Courtyard Lawn',
+        description: 'Speed networking, collaborative team challenges, and social puzzles.',
+        slug: 'mingle-matrix',
+      },
+      {
+        time: 'Time TBA',
         title: 'Solo Instrumentals Finale',
         category: 'SOLO MUSIC',
         venue: 'Acoustic Stage',
@@ -182,120 +264,16 @@ export const FESTIVAL_DAYS: FestivalDay[] = [
     ],
   },
   {
-    dayId: 'day-2',
-    dayNumber: 'DAY 02',
-    dateStr: '9 January 2027',
-    theme: 'Urban Rhythm & Spoken Soul',
-    highlights: [
-      {
-        time: '11:00 AM – 03:00 PM',
-        title: 'Open Mic: Poetry, Comedy & Storytelling',
-        category: 'LITERARY & OPEN MIC',
-        venue: 'Amphitheatre',
-        description: 'Original poetry, standup comedy, and acoustic spoken word performances.',
-        slug: 'open-mic',
-      },
-      {
-        time: '03:30 PM – 07:30 PM',
-        title: 'Street Dance Battle: 1v1 & Crew Showdowns',
-        category: 'DANCE & STREET',
-        venue: 'Underground Arena',
-        description: 'High-octane cyphers, popping, locking, and breaking battles.',
-        slug: 'street-dance-battle',
-      },
-      {
-        time: '08:00 PM – 10:00 PM',
-        title: 'DJ & EDM Arena Night',
-        category: 'CONCERT',
-        venue: 'Main Festival Ground',
-        description:
-          'Pounding electronic beats, laser spectacle, and energetic crowd celebrations.',
-      },
-    ],
-  },
-  {
-    dayId: 'day-3',
-    dayNumber: 'DAY 03',
-    dateStr: '10 January 2027',
-    theme: 'Celluloid Vision & Social Matrix',
-    highlights: [
-      {
-        time: '10:00 AM – 01:00 PM',
-        title: 'Cine-Maa: Film Screenings & Jury Review',
-        category: 'FILM & CINEMA',
-        venue: 'K.V. Auditorium',
-        description:
-          'Screening of top shortlisted student short films with celebrity director feedback.',
-        slug: 'cine-maa',
-      },
-      {
-        time: '02:00 PM – 05:30 PM',
-        title: 'Mingle Matrix: Interactive Social Arena',
-        category: 'INTERACTIVE SOCIAL GAME',
-        venue: 'Courtyard Lawn',
-        description: 'Speed networking, collaborative team challenges, and social puzzles.',
-        slug: 'mingle-matrix',
-      },
-      {
-        time: '06:00 PM – 10:00 PM',
-        title: 'E-Clash: Esports Invitational Finale',
-        category: 'GAMING & ESPORTS',
-        venue: 'Gaming Arena',
-        description: 'High-stakes tactical gaming showdown streamed live across festival displays.',
-        slug: 'e-clash',
-      },
-    ],
-  },
-  {
-    dayId: 'day-4',
-    dayNumber: 'DAY 04',
-    dateStr: '11 January 2027',
-    theme: 'Choreographic Spectacle & Crown Glory',
-    highlights: [
-      {
-        time: '11:00 AM – 04:00 PM',
-        title: 'National Dance Competition: Solo & Group',
-        category: 'DANCE & CHOREOGRAPHY',
-        venue: 'Dublin Square Stage',
-        description: 'Synchronized Bollywood, contemporary, and hip-hop group routines.',
-        slug: 'dance-competition',
-      },
-      {
-        time: '05:30 PM – 09:30 PM',
-        title: 'Belladonna: Personality & Pageant Finale',
-        category: 'FASHION & VOGUE',
-        venue: 'Grand Runway Arena',
-        description: 'Elegance, charisma, talent rounds, and crowning of Belladonna 21.0.',
-        slug: 'belladonna-pageant',
-      },
-    ],
-  },
-  {
     dayId: 'day-5',
-    dayNumber: 'DAY 05',
-    dateStr: '12 January 2027',
-    theme: 'The Grand Finale & Star Pronite',
+    dayNumber: 'PRONITE',
+    dateStr: '16 January 2027',
+    theme: 'Pronite',
     highlights: [
       {
-        time: '02:00 PM – 06:00 PM',
-        title: 'Fashion Show: National College Runway Clash',
-        category: 'FASHION & VOGUE',
-        venue: 'Grand Runway Arena',
-        description: 'Couture collections, creative themes, and Best Walk honours.',
-        slug: 'fashion-show',
-      },
-      {
-        time: '06:30 PM – 07:30 PM',
-        title: 'Valedictory & Awards Ceremony',
-        category: 'AWARDS',
-        venue: 'Main Arena',
-        description:
-          'Felicitation of competition champions, overall trophies, and sponsor gratitude.',
-      },
-      {
-        time: '08:00 PM – 10:30 PM',
+        time: 'Time TBA',
         title: 'Celebrity Headline Pronite Concert',
         category: 'FLAGSHIP PRONITE',
+        slug: 'manzar-main-event',
         venue: 'Dublin Square Main Arena',
         description: 'Massive star musical performance concluding MANZAR 21.0 in grand style.',
       },
@@ -341,7 +319,7 @@ export function RevealingChronologyMap() {
                 : 'bg-zinc-900/90 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-700'
             }`}
           >
-            8–12 January
+            9–12 & 16 January
           </button>
         </div>
       </div>

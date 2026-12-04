@@ -16,7 +16,7 @@ const campaigns = [
     image: 'mangrove-cleanup.jpg',
     alt: 'Volunteers gathered with bags of collected waste at a Mumbai cleanup',
     description: 'Help remove litter from Mumbai’s mangrove wetlands and protect coastal habitats.',
-    date: 'Date to be announced',
+    date: 'After the main festival · Date TBA',
     venue: 'Sewri and Mahim mangrove belts',
   },
   {
