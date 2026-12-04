@@ -7,6 +7,7 @@ import {
 } from '@/features/registration/checkout-service';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
   const session = await verifySession();

@@ -198,7 +198,7 @@ export async function validateAndPriceCartCheckout(
 
   if (rawInput.items.length === 0 && !rawInput.includeManzarNight) {
     throw new CheckoutValidationError(
-      'Your registration cart is empty. Add at least one competition or Manzar Night pass.',
+      'Your registration cart is empty. Add at least one competition or Pro Nite pass.',
       'EMPTY_CART',
       400
     );
@@ -444,7 +444,7 @@ export async function validateAndPriceCartCheckout(
   const manzarNightEvent = eventBySlug.get(policy.manzarNightEventSlug) || null;
   if (rawInput.includeManzarNight && !manzarNightEvent) {
     throw new CheckoutValidationError(
-      'Manzar Night entry pass event is unavailable.',
+      'Pro Nite entry pass event is unavailable.',
       'MANZAR_NIGHT_MISSING',
       404
     );
@@ -471,7 +471,7 @@ export async function validateAndPriceCartCheckout(
   if (breakdown.items.length === 0 && !breakdown.manzarNightIncluded) {
     throw new CheckoutValidationError(
       hasManzarNightPass
-        ? 'You already hold a confirmed Manzar Night pass and have no new competitions selected.'
+        ? 'You already hold a confirmed Pro Nite pass and have no new competitions selected.'
         : 'No payable or registerable items remain in cart.',
       'NOTHING_TO_CHECKOUT',
       400
@@ -742,14 +742,14 @@ export async function createCartCheckoutOrder(
       }
     }
 
-    // Manzar Night Pass Line Item
+    // Pro Nite Pass Line Item
     if (breakdown.manzarNightIncluded && manzarNightEventId) {
       const existingNight = await tx.registration.findFirst({
         where: { userId: user.id, eventId: manzarNightEventId },
       });
 
       if (existingNight && existingNight.status !== RegistrationStatus.CANCELLED && !existingNight.deletedAt) {
-        throw new CheckoutValidationError('A Manzar Night registration already exists. Resolve the existing order first.', 'DUPLICATE_REGISTRATION', 409);
+        throw new CheckoutValidationError('A Pro Nite registration already exists. Resolve the existing order first.', 'DUPLICATE_REGISTRATION', 409);
       }
 
       const nightData = {
@@ -807,7 +807,7 @@ export async function createCartCheckoutOrder(
             ticketId: t.id,
             ticketCode: t.ticketCode,
             participantEmail: user.email,
-            eventTitle: 'Manzar Night',
+            eventTitle: 'Pro Nite',
           });
         }
       }
@@ -843,7 +843,7 @@ export async function createCartCheckoutOrder(
       createdRegistrationIds,
       createdTickets,
     };
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }, { maxWait: 5_000, timeout: 20_000, isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
   if (isZeroAmount) {
     return {

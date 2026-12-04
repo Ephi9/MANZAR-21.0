@@ -11,7 +11,6 @@ import {
   Upload,
   ShieldCheck,
   AlertTriangle,
-  Ticket,
   ArrowRight,
   GraduationCap,
   XCircle,
@@ -227,7 +226,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   const phase2Open = state?.policy?.phase2Open ?? false;
   const externalLockedForCategory = category !== 'ICT_STUDENT' && !phase2Open;
 
-  // Dynamic Manzar Night preview calculation matching server logic
+  // Dynamic Pro Nite preview calculation matching server logic
   const pricingPreview = React.useMemo(() => {
     const prior = state?.priorPaidCompetitions ?? 0;
     const compSubtotal = items.reduce((sum, it) => sum + Number(it.unitPrice || 0), 0);
@@ -451,23 +450,13 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
   }
 
   if (!initialEventSlug || (initialEventSlug !== 'manzar-night' && !state?.competitions.some((comp) => comp.slug === initialEventSlug))) {
-    return <div className={styles.page}><h1>Choose your event</h1><p>Open an event to read its rules and register.</p><Link href="/events" className={styles.primary}>Explore events</Link><Link href="/cart?event=manzar-night" className={styles.textButton}>Manzar Night entry pass</Link></div>;
+    return <div className={styles.page}><h1>Choose your event</h1><p>Open an event to read its rules and register.</p><Link href="/events" className={styles.primary}>Explore events</Link><Link href="/cart?event=manzar-night" className={styles.textButton}>Pro Nite entry pass</Link></div>;
   }
-  const selectedCompetition = state?.competitions.find((comp) => comp.slug === initialEventSlug) || { title: 'Manzar Night', feeLabel: 'Your entry price includes discounts from confirmed competition registrations.', hasDualTracks: false, maxTeamSize: 1, registrationFee: 0 };
+  const selectedCompetition = state?.competitions.find((comp) => comp.slug === initialEventSlug) || { title: 'Pro Nite', feeLabel: 'Your entry price includes discounts from confirmed competition registrations.', hasDualTracks: false, maxTeamSize: 1, registrationFee: 0 };
   if (initialEventSlug === 'e-clash') return <div className={styles.page}><h1>E-Clash registration will start soon.</h1><Link href="/events/e-clash" className={styles.textButton}>Back to event details</Link></div>;
   return (
     <div className={styles.page}>
-      {/* Header */}
-      <header className={styles.header}>
-        <h1 className="sr-only">{selectedCompetition.title} registration</h1>
-        <Link
-          href="/dashboard"
-          className={styles.passLink}
-        >
-          <Ticket className="w-3.5 h-3.5" />
-          <span>My passes</span>
-        </Link>
-      </header>
+      <h1 className="sr-only">{selectedCompetition.title} registration</h1>
       <NightPassOffer />
 
       {state?.authenticated && <ManualPaymentOrders refreshKey={paymentRefresh} />}
@@ -930,7 +919,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                     <span>₹{item.unitPrice}</span>
                   </div>
                 ))}
-                {!items.length && <p>No competitions selected. You can still register for Manzar Night.</p>}
+                {!items.length && <p>No competitions selected. You can still register for Pro Nite.</p>}
               </div>
               <button type="button" onClick={() => changeStep(1)} className={styles.textButton}>Edit participation & team</button>
               <div className={styles.paymentNote}>
@@ -942,7 +931,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
           )}
         </div>
 
-        {/* Right 4 Cols: Sticky Cart Summary & Manzar Night Tier Meter */}
+        {/* Right 4 Cols: Sticky Cart Summary & Pro Nite Tier Meter */}
         <aside className={styles.summary} aria-label="Registration order summary">
           <div className={`${styles.panel} space-y-5`}>
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
@@ -978,7 +967,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
               )}
             </div>
 
-            {/* Manzar Night Pass Line Item & Tier Meter */}
+            {/* Pro Nite Pass Line Item & Tier Meter */}
             {initialEventSlug === 'manzar-night' ? <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 space-y-2.5 text-xs">
               <label className="flex items-start justify-between gap-2 cursor-pointer">
                 <div className="flex items-start gap-2">
@@ -990,7 +979,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                     className="mt-0.5 rounded border-[var(--border-strong)]"
                   />
                   <div>
-                    <span className="font-bold text-[var(--ink-primary)] block">Manzar Night Entry Ticket</span>
+                    <span className="font-bold text-[var(--ink-primary)] block">Pro Nite Entry Ticket</span>
                     <span className="text-[10px] font-mono text-[var(--accent-brand)]">
                       {pricingPreview.alreadyOwned
                         ? 'Already Owned'
@@ -1026,7 +1015,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
               )}
             </div>
 
-            : <Link href="/cart?event=manzar-night" className={styles.textButton}>Get a Manzar Night pass</Link>}
+            : <Link href="/cart?event=manzar-night" className={styles.textButton}>Get a Pro Nite pass</Link>}
 
             {/* Price Breakdown */}
             <div className="space-y-1.5 text-xs font-mono pt-1">
@@ -1035,7 +1024,7 @@ export function RegistrationCartExperience({ initialEventSlug }: { initialEventS
                 <span>₹{pricingPreview.compSubtotal}</span>
               </div>
               <div className="flex justify-between text-[var(--ink-muted)]">
-                <span>Manzar Night Pass</span>
+                <span>Pro Nite Pass</span>
                 <span>
                   {includeManzarNight ? category === 'ICT_STUDENT' ? 'FREE (₹0)' : `₹${pricingPreview.nightFinal}` : 'Not included'}
                 </span>

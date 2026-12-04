@@ -11,18 +11,18 @@
   --cta-text: #151027;
   width: min(1280px, 100%);
   margin: 0 auto;
-  padding: 140px 32px 80px;
+  padding: 76px 32px 80px;
   color: var(--ink-primary);
   font-family: var(--font-body), sans-serif;
 }
 .page > * + * { margin-top: 28px; }
-.offerBanner { overflow: hidden; border-block: 1px solid var(--border-subtle); padding: 12px 0; color: var(--accent-brand); }
-.offerBanner span { display: inline-block; white-space: nowrap; animation: offerMove 26s linear infinite; }
-.offerBanner:hover span { animation-play-state: paused; }
-@keyframes offerMove { from { transform: translateX(30%); } to { transform: translateX(-100%); } }
-@media (prefers-reduced-motion: reduce) { .offerBanner span { animation: none; white-space: normal; } }
-.header { display: flex; justify-content: flex-end; }
-.passLink { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 13px; color: #bdb5e8; padding: 12px 0; }
+.offerBanner { overflow: hidden; border-block: 1px solid var(--border-subtle); padding: 10px 0; color: var(--accent-brand); background: linear-gradient(90deg, #a99bff08, #a99bff12, #a99bff08); }
+.offerTrack { display: flex; width: max-content; align-items: center; white-space: nowrap; font-size: clamp(12px, .9vw, 14px); font-weight: 600; }
+.offerTrack span { padding-inline: 24px; }
+.offerTrack b { color: #d6cbff; }
+.offerTrackStatic { display: block; width: 100%; white-space: normal; text-align: center; }
+.offerTrackStatic span { display: block; padding-inline: 8px; }
+.offerTrackStatic span[aria-hidden="true"] { display: none; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border-subtle); }
 .steps button { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 22px 8px; color: var(--ink-muted); font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
 .steps button > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ffffff09; font-size: 12px; flex-shrink: 0; }
@@ -72,7 +72,7 @@
   .summary { position: static; }
 }
 @media (max-width: 600px) {
-  .page { padding: 108px 16px 50px; }
+  .page { padding: 76px 16px 50px; }
   .steps button { flex-direction: column; gap: 8px; padding: 16px 2px; font-size: 12px; }
   .panel { padding: 20px; }
   .panel h2 { font-size: 21px; }

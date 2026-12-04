@@ -52,10 +52,10 @@ export function computeManzarNightPrice(
   let nextTierHint: string | null = null;
   if (totalPaidCompetitions < 5) {
     const needed = 5 - totalPaidCompetitions;
-    nextTierHint = `Add ${needed} more competition${needed === 1 ? '' : 's'} to unlock ₹500 Manzar Night entry (save ₹250).`;
+    nextTierHint = `Add ${needed} more competition${needed === 1 ? '' : 's'} to unlock ₹500 Pro Nite entry (save ₹250).`;
   } else if (totalPaidCompetitions < 10) {
     const needed = 10 - totalPaidCompetitions;
-    nextTierHint = `Add ${needed} more competition${needed === 1 ? '' : 's'} to unlock ₹400 Manzar Night entry (save ₹350).`;
+    nextTierHint = `Add ${needed} more competition${needed === 1 ? '' : 's'} to unlock ₹400 Pro Nite entry (save ₹350).`;
   }
 
   return {
